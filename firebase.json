@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "halphy-ef84a",
+    "site": "halphy",
     "public": "docs",
     "ignore": [
       "firebase.json",

@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halphy — Agentic Plugin</title>
 <meta name="description" content="Halphy: a multi-agent development crew that lives inside your repository. Install, init, and put it on autopilot with Claude Code.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Halphy — Agentic Plugin">
+<meta property="og:description" content="A multi-agent development crew that lives inside your repository.">
+<meta property="og:image" content="https://halphy.web.app/assets/halphy/og.png">
+<meta property="og:url" content="https://halphy.web.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://halphy.web.app/assets/halphy/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -94,7 +103,7 @@ REFERENCE: repository & marketplace source https://github.com/lordiwa/halphy . A
 </pre>
 
 <div style="position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; display:flex; align-items:center; justify-content:center;">
-  <img id="rotmon" src="assets/monitor/0.png" alt="" style="width:min(1150px,94vw); max-width:none; height:auto; opacity:.24; filter:blur(5px); image-rendering:pixelated; animation:bob 8s ease-in-out infinite;">
+  <img id="rotmon" src="assets/halphy/0.png" alt="" style="width:min(1150px,94vw); max-width:none; height:auto; opacity:.24; filter:blur(5px); image-rendering:pixelated; animation:bob 8s ease-in-out infinite;">
 </div>
 <div style="position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 120% 80% at 50% 40%, rgba(5,6,10,0) 40%, rgba(5,6,10,.75) 100%);"></div>
 <div style="position:fixed; inset:0; z-index:2; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0px, rgba(0,0,0,.28) 1px, transparent 1px, transparent 3px); animation:flick 4s infinite;"></div>
@@ -125,6 +134,10 @@ const T = {
     s3desc: "For a one-off ticket, just ask in plain language. To move several toward a goal unsupervised, start the loop: it repeats the full flow — research, test, implement, review, close.",
     s3comment: "# give it a goal and confirm",
     s3gates: "It only stops at 5 safety gates: before closing or publishing, on UAT verdicts, if scope is ambiguous, before a release, and every few tickets so you can review what shipped.",
+    mcpTitle: "USE IT FROM CLAUDE DESKTOP / CURSOR",
+    mcpDesc: "Any MCP client can use Halphy's tools. Add this to its MCP config and set HALPHY_PROJECT_DIR to your project.",
+    mcpNote: "Needs Node 20+ and git. On Windows use npx.cmd if the client can't start npx.",
+    mcpLink: "Full guide: MCP-PORTABLE.md ►",
     s3auto: "Or, if you're feeling adventurous, you can put it in auto-mode.",
     footer: "Under the hood: specialized agents, a real ticket queue, a graph-backed knowledge base and a local kanban board",
     btnDonate: "♥ DONATE",
@@ -195,6 +208,10 @@ const T = {
     s3desc: "Para un ticket puntual, pídelo en lenguaje natural. Para avanzar varios hacia una meta sin supervisión, arranca el loop: repite el flujo completo — investigar, testear, implementar, revisar, cerrar.",
     s3comment: "# le das una meta y confirma",
     s3gates: "Se detiene solo en 5 puntos de seguridad: antes de cerrar o publicar, en verdictos de UAT, si el alcance es ambiguo, antes de un release, y cada pocos tickets para que revises lo que salió.",
+    mcpTitle: "ÚSALO DESDE CLAUDE DESKTOP / CURSOR",
+    mcpDesc: "Cualquier cliente MCP puede usar las herramientas de Halphy. Agrega esto a su config MCP y pon HALPHY_PROJECT_DIR con la ruta de tu proyecto.",
+    mcpNote: "Requiere Node 20+ y git. En Windows usa npx.cmd si el cliente no puede iniciar npx.",
+    mcpLink: "Guía completa: MCP-PORTABLE.md ►",
     s3auto: "O si te sientes aventurero puedes ponerlo en auto-mode.",
     footer: "Bajo el capó: agentes especializados, cola de tickets real, base de conocimiento con grafo y un tablero kanban local",
     btnDonate: "♥ DONAR",
@@ -313,6 +330,7 @@ function render() {
   <section style="max-width:1080px; margin:0 auto; padding:22px 0 40px; text-align:center;">
     <div style="font-family:'VT323',monospace; font-size:16px; color:#b07fff; letter-spacing:3px; margin-bottom:14px;">╡ ${esc(t.label)} ╞</div>
     <div style="display:inline-block; position:relative; animation:bob 6s ease-in-out infinite;">
+      <img src="assets/halphy/logo.png" alt="" width="96" height="72" style="display:block; margin:0 auto; width:clamp(72px,12vw,120px); height:auto; image-rendering:pixelated; filter:drop-shadow(0 0 14px rgba(255,154,31,.45));">
       <h1 style="${PS} font-size:clamp(30px,7vw,68px); line-height:1.05; margin:8px 0 0; letter-spacing:2px; color:#ff9a1f; text-shadow:4px 4px 0 #7a3d00, 0 0 26px rgba(255,154,31,.5); -webkit-text-stroke:1px #ffd39a;">HALPHY</h1>
     </div>
     <p style="${PS} font-size:clamp(9px,1.6vw,13px); color:#b07fff; letter-spacing:2px; margin:16px 0 0; text-shadow:2px 2px 0 #3a1a6e;">A G E N T I C&nbsp;&nbsp;P L U G I N</p>
@@ -383,6 +401,20 @@ function render() {
         </div>
         <div style="font-size:20px; color:#9fb4d8; line-height:1.45;">${esc(t.s3gates)} <span style="color:#b07fff;">${esc(t.s3auto)}</span></div>
       </div>
+    </div>
+    <div style="margin-top:34px; padding-top:22px; border-top:2px dashed #1d2740;">
+      <h3 style="${PS} font-size:14px; color:#8bd6ff; margin:0 0 10px; letter-spacing:1px; line-height:1.5;">${esc(t.mcpTitle)}</h3>
+      <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.mcpDesc)}</p>
+      <div style="${codeBox} overflow-x:auto;"><pre style="margin:0; font:inherit; line-height:1.3; color:#e9f1ff; white-space:pre;">{
+  "mcpServers": {
+    "halphy": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:lordiwa/halphy", "halphy-mcp"],
+      "env": { "HALPHY_PROJECT_DIR": "/absolute/path/to/your/project" }
+    }
+  }
+}</pre></div>
+      <p style="font-size:19px; color:#9fb4d8; margin:12px 0 0;">${esc(t.mcpNote)} <a href="https://github.com/lordiwa/halphy/blob/main/docs/MCP-PORTABLE.md" target="_blank" rel="noopener" style="color:#8bd6ff;">${esc(t.mcpLink)}</a></p>
     </div>
   </section>
 
@@ -480,12 +512,12 @@ document.addEventListener("click", ev => {
 
 function setLang(l) { lang = l; document.documentElement.lang = l; render(); }
 
-// Floating monitor — full-rotation flipbook (8 PixelLab directions, clockwise)
-(function rotateMonitor(){
+// Floating Halphy mascot — 8-frame flipbook (visor scan, antenna light, wave)
+(function animateMascot(){
   var el = document.getElementById("rotmon");
   if (!el) return;
   var frames = [];
-  for (var i = 0; i < 8; i++) { var im = new Image(); im.src = "assets/monitor/" + i + ".png"; frames.push(im.src); }
+  for (var i = 0; i < 8; i++) { var im = new Image(); im.src = "assets/halphy/" + i + ".png"; frames.push(im.src); }
   var f = 0;
   setInterval(function(){ f = (f + 1) % 8; el.src = frames[f]; }, 250);
 })();
