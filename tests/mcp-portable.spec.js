@@ -11,6 +11,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { createPortableServer, makeProjectResolver, registerCommandPrompts } from '../src/mcp-portable.js';
 import { createServer } from '../src/mcp-server.js';
+import { asyncRunner } from '../src/framework-bug-report.js';
 import { REPO_ROOT } from './helpers/repoRoot.js';
 
 async function connect(resolveProject, { prompts = false, ghRunner } = {}) {
@@ -118,9 +119,8 @@ describe('TASK-263 portable MCP server', () => {
   it('report_framework_bug_confirm_needs_a_preview_issued_by_this_server_and_concurrent_confirms_file_once (TASK-264 R-2, R-3)', async () => {
     // Harm prevented: publishing a report no one previewed in this session (forged/stale id), or a double-click opening two public issues.
     const creates = [];
-    let stubDone = false;
     const ghRunner = (cmd, args) => {
-      if (args[0] === 'issue') { creates.push(args); return new Promise((r) => setTimeout(() => { stubDone = true; r({ status: 0, stdout: 'https://github.com/lordiwa/halphy/issues/7\n', stderr: '' }); }, 800)); }
+      if (args[0] === 'issue') { creates.push(args); return asyncRunner(process.execPath, ['-e', "setTimeout(()=>console.log('https://github.com/lordiwa/halphy/issues/7'),800)"], { timeout: 20_000 }); } // a REAL 800 ms child
       return { status: 0, stdout: 'gh', stderr: '' };
     };
     const fields = { title: 'T', observed: 'o', expected: 'e', steps: 's', environment: 'env', severity: 'low' };
@@ -132,9 +132,11 @@ describe('TASK-263 portable MCP server', () => {
     expect(foreign.isError).toBe(true);
     expect(creates).toHaveLength(0);
     const filing = Promise.all([1, 2].map(() => call(first, 'report_framework_bug', { ...fields, confirm: true, preview_id: id })));
-    // N-8: a slow gh must not freeze the server: another request is answered while the filing is still pending (ordering, not ms)
+    // N-8: a slow gh (a real 800 ms child) must not freeze the server: another request is answered while the filing is still pending (ordering, not ms)
+    let settled = false;
+    filing.then(() => { settled = true; });
     await first.listTools();
-    expect(stubDone).toBe(false);
+    expect(settled).toBe(false);
     const both = await filing;
     expect(creates).toHaveLength(1);
     for (const r of both) expect(JSON.parse(body(r)).url).toBe('https://github.com/lordiwa/halphy/issues/7');
