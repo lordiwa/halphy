@@ -12674,7 +12674,8 @@ async function runWizardAndWriteProjectMd({
   suppliedAnswers,
   skipConfirm,
   packDescriptors = BUILTIN_PACK_DESCRIPTORS,
-  packModules = BUILTIN_PACK_MODULES
+  packModules = BUILTIN_PACK_MODULES,
+  skipClaudeSettings = false
 }) {
   const { activePacks } = loadActivePacks({ descriptors: packDescriptors, moduleRegistry: packModules });
   let answers;
@@ -12764,7 +12765,7 @@ async function runWizardAndWriteProjectMd({
     "Task board: use the /halphy:task-status slash command in Claude Code to open the kanban board."
   );
   try {
-    writeClaudeSettings({ repoRoot });
+    if (!skipClaudeSettings) writeClaudeSettings({ repoRoot });
   } catch (err) {
     console.warn(
       `context-monitor settings scaffold failed: ${err && err.message ? err.message : err}`
@@ -12805,7 +12806,10 @@ async function runInit({
   now = () => (/* @__PURE__ */ new Date()).toISOString(),
   answers = null,
   packDescriptors = BUILTIN_PACK_DESCRIPTORS,
-  packModules = BUILTIN_PACK_MODULES
+  packModules = BUILTIN_PACK_MODULES,
+  // TASK-264 CU11 — the portable MCP server (npx) passes true: the hooks/statusLine entries
+  // would point into the ephemeral npx cache. The Claude Code plugin never sets it.
+  skipClaudeSettings = false
 }) {
   const parsed = parseArgs(argv);
   if (answers) {
@@ -12905,7 +12909,8 @@ async function runInit({
       suppliedAnswers: answers,
       skipConfirm,
       packDescriptors,
-      packModules
+      packModules,
+      skipClaudeSettings
     });
     if (wResult2 && wResult2.aborted) {
       console.log("Init cancelled \u2014 no changes written.");
@@ -12937,7 +12942,8 @@ async function runInit({
         suppliedAnswers: answers,
         skipConfirm,
         packDescriptors,
-        packModules
+        packModules,
+        skipClaudeSettings
       });
       if (wResult2 && wResult2.aborted) {
         console.log("Init cancelled \u2014 no changes written.");
@@ -12964,7 +12970,8 @@ async function runInit({
     suppliedAnswers: answers,
     skipConfirm,
     packDescriptors,
-    packModules
+    packModules,
+    skipClaudeSettings
   });
   if (wResult && wResult.aborted) {
     console.log("Init cancelled \u2014 no changes written.");

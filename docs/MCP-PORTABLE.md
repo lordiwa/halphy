@@ -27,6 +27,8 @@ because Cursor reports the open folder as an MCP root.
 
 On Windows use `"command": "npx.cmd"` if your client cannot start `npx` directly.
 
+`init_project` run from this server does not write `.claude/settings.json` hooks or a statusLine (they would point into the temporary npx cache); the Claude Code plugin's own init still does.
+
 ## Which folder is "the project"
 
 1. `HALPHY_PROJECT_DIR` (absolute path to an existing folder), else

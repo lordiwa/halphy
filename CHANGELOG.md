@@ -35,6 +35,7 @@ as a Claude Code plugin (TASK-263, TASK-264). The Claude Code plugin is unchange
 - The bug-report scrubber also masks `password:`/`token=`/`secret=`/`api_key=` pairs, JWTs, AWS secret keys, npm and GitLab tokens and short GitHub tokens; the issue body now goes to `gh` on stdin, `gh issue create` has a 60 s timeout that warns the issue may exist, and the project name in the context block is read correctly (TASK-264).
 
 ### Changed
+- `init_project` from the portable server no longer writes context-monitor hooks/statusLine into the project's `.claude/settings.json` (they pointed at the temporary npx cache), and `context-monitor/` is no longer part of the npx package (TASK-264, CU11). The plugin's init is unchanged.
 - `npx` now downloads about 0.9 MB (104 files) instead of 4.7 MB (1104 files): `package.json`
   has a `files` list limited to what `halphy-mcp` reads at runtime (TASK-264).
 - The portable server no longer exposes `mcp_build_status`, which only makes sense for the

@@ -763,6 +763,7 @@ function normalizeAgentModelsAnswer(answers) {
 async function runWizardAndWriteProjectMd({
   repoRoot, sessionId, prompter, now, suppliedAnswers, skipConfirm,
   packDescriptors = BUILTIN_PACK_DESCRIPTORS, packModules = BUILTIN_PACK_MODULES,
+  skipClaudeSettings = false,
 }) {
   // TASK-128 — minimal pack-loading seam (src/pack-loader.js): bind admitted
   // descriptors (src/pack-registry.js's resolveActivePacks) to their pack
@@ -952,7 +953,7 @@ async function runWizardAndWriteProjectMd({
   // workflows are already on disk; the user must learn about a failed
   // settings write immediately. Silent-continue is NOT acceptable.
   try {
-    writeClaudeSettings({ repoRoot });
+    if (!skipClaudeSettings) writeClaudeSettings({ repoRoot });
   } catch (err) {
     // eslint-disable-next-line no-console
     console.warn(
@@ -1059,6 +1060,9 @@ export async function runInit({
   answers = null,
   packDescriptors = BUILTIN_PACK_DESCRIPTORS,
   packModules = BUILTIN_PACK_MODULES,
+  // TASK-264 CU11 — the portable MCP server (npx) passes true: the hooks/statusLine entries
+  // would point into the ephemeral npx cache. The Claude Code plugin never sets it.
+  skipClaudeSettings = false,
 }) {
   const parsed = parseArgs(argv);
 
@@ -1235,7 +1239,7 @@ export async function runInit({
     const { sessionId } = await startSession({ repoRoot });
     const wResult = await runWizardAndWriteProjectMd({
       repoRoot, sessionId, prompter, now, suppliedAnswers: answers, skipConfirm,
-      packDescriptors, packModules,
+      packDescriptors, packModules, skipClaudeSettings,
     });
     if (wResult && wResult.aborted) {
       // eslint-disable-next-line no-console
@@ -1273,7 +1277,7 @@ export async function runInit({
       const sessionId = pointer.active_session_id;
       const wResult = await runWizardAndWriteProjectMd({
         repoRoot, sessionId, prompter, now, suppliedAnswers: answers, skipConfirm,
-        packDescriptors, packModules,
+        packDescriptors, packModules, skipClaudeSettings,
       });
       if (wResult && wResult.aborted) {
         // eslint-disable-next-line no-console
@@ -1307,7 +1311,7 @@ export async function runInit({
   const { sessionId } = await startSession({ repoRoot });
   const wResult = await runWizardAndWriteProjectMd({
     repoRoot, sessionId, prompter, now, suppliedAnswers: answers, skipConfirm,
-    packDescriptors, packModules,
+    packDescriptors, packModules, skipClaudeSettings,
   });
   if (wResult && wResult.aborted) {
     // eslint-disable-next-line no-console

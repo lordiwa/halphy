@@ -254,6 +254,7 @@ export function createPortableServer({
         prompter: null,
         repoRoot,
         answers: flat,
+        skipClaudeSettings: true, // CU11: no hooks/statusLine pointing into the npx cache
       });
       return text({ ok: true, ...result, projectDir: repoRoot });
     },

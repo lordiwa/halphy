@@ -35,6 +35,13 @@ describe('TASK-263 portable MCP server (disk)', () => {
     const c = await connect(makeProjectResolver({ env: { HALPHY_PROJECT_DIR: dir }, getRoots: async () => [] }));
     const first = JSON.parse(body(await call(c, 'init_project', { answers: ANSWERS })));
     expect(first.state).toBe('created');
+    // TASK-264 CU11. Harm prevented: hooks/statusLine pointing into the ephemeral npx cache (errors when the project is opened in Claude Code).
+    const everyFile = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? everyFile(join(d, e.name)) : [join(d, e.name)]));
+    const needles = [REPO_ROOT, REPO_ROOT.replaceAll('\\', '/'), 'context-monitor'];
+    for (const f of everyFile(dir)) {
+      const t = readFileSync(f, 'utf8');
+      for (const n of needles) expect(t.includes(n), `${f} mentions ${n}`).toBe(false);
+    }
     expect(existsSync(join(dir, 'state', 'session.json'))).toBe(true);
     const project = readFileSync(join(dir, 'PROJECT.md'), 'utf8');
     const tasks = readdirSync(join(dir, 'tasks')).length;

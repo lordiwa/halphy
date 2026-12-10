@@ -17,11 +17,11 @@ describe('TASK-264 portable package contents', () => {
       'dist/halphy-mcp.cjs', '.claude-plugin/plugin.json',
       'skills/orchestrator-routing/SKILL.md', 'agents/developer.md', 'commands/init-project.md',
       'assimilated-skills/watch/SKILL.md', 'assimilated-skills/ui-ux-pro-max/SKILL.md',
-      'context-monitor/statusline.mjs', 'context-monitor/stop-hook.mjs', 'context-monitor/session-start.mjs', 'context-monitor/usage.mjs',
     ]) expect(paths, needed).toContain(needed);
     expect(paths.some((p) => p.startsWith('workflows/'))).toBe(true);
     expect(paths.filter((p) => /^(tests|src|bin|docs|tasks|node_modules|state|design)\//.test(p))).toEqual([]);
     expect(paths).not.toContain('dist/mcp-server.cjs');
+    expect(paths.some((p) => p.startsWith('context-monitor/'))).toBe(false); // init_project writes no hooks (CU11), nothing reads it
     expect(unpackedSize).toBeLessThan(8 * 1024 * 1024);
   });
 });

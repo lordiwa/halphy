@@ -14,9 +14,7 @@
     "agents/",
     "commands/",
     "workflows/",
-    "assimilated-skills/",
-    "context-monitor/",
-    "!context-monitor/settings-migrate.mjs"
+    "assimilated-skills/"
   ],
   "scripts": {
     "test": "vitest run",
