@@ -65,7 +65,7 @@ var SECRET_PATTERNS = [
     // quotes); a quote with no closing quote on the line masks the next <=64 characters; PGPASSWORD-style
     // names (no separator before PASSWORD) count. No length cap on the name or the spaces (a cap would
     // un-mask what was masked before); the scan stays linear because only one \b start exists per word.
-    re: /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PASSWORD)\s*=\s*(?:"(?:\\.|[^"\\\r\n])+"|'(?:\\.|[^'\\\r\n])+'|“[^”\r\n]+”|‘[^’\r\n]+’|"[^"\r\n]+"|'[^'\r\n]+'|"(?!\s)(?!(?:\\.|[^"\\\r\n])*")[^\r\n]{1,64}|'(?!\s)(?!(?:\\.|[^'\\\r\n])*')[^\r\n]{1,64}|“(?!\s)(?![^”\r\n]*”)[^\r\n]{1,64}|‘(?!\s)(?![^’\r\n]*’)[^\r\n]{1,64}|["']?[^\s"']+["']?)/gi,
+    re: /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PASSWORD)\s*=\s*(?:"(?:\\.|[^"\\\r\n])+"|'(?:\\.|[^'\\\r\n])+'|“[^”\r\n]+”|‘[^’\r\n]+’|"[^"\r\n]+"|'[^'\r\n]+'|"(?!\s)(?!(?:\\.|[^"\\\r\n]){0,512}")[^\r\n]{1,64}|'(?!\s)(?!(?:\\.|[^'\\\r\n]){0,512}')[^\r\n]{1,64}|“(?!\s)(?![^”\r\n]{0,512}”)[^\r\n]{1,64}|‘(?!\s)(?![^’\r\n]{0,512}’)[^\r\n]{1,64}|["']?[^\s"']+["']?)/gi,
     label: "env_secret"
   },
   // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
@@ -80,7 +80,7 @@ var SECRET_PATTERNS = [
     // quote, or - when the line never closes it - for at most 64 characters (not the whole line); the last
     // alternative is the original bare class, so nothing masked by earlier versions can leak (short curly values).
     // "pwd" needs a non-letter before it so OLDPWD=/PWD= are not treated as passwords.
-    re: /((?:(?<![A-Za-z])pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?\s*[=:]\s*(?:[=>:]\s*)?)(?:"(?:\\.|[^"\\\r\n]){4,}"|'(?:\\.|[^'\\\r\n]){4,}'|"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|“[^”\r\n]{4,}”|‘[^’\r\n]{4,}’|"(?!\s)(?!(?:\\.|[^"\\\r\n])*")[^\r\n]{4,64}|'(?!\s)(?!(?:\\.|[^'\\\r\n])*')[^\r\n]{4,64}|“(?!\s)(?![^”\r\n]*”)[^\r\n]{4,64}|‘(?!\s)(?![^’\r\n]*’)[^\r\n]{4,64}|[^\s"',;&]{4,})/gi,
+    re: /((?:(?<![A-Za-z])pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?\s*[=:]\s*(?:[=>:]\s*)?)(?:"(?:\\.|[^"\\\r\n]){4,}"|'(?:\\.|[^'\\\r\n]){4,}'|"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|“[^”\r\n]{4,}”|‘[^’\r\n]{4,}’|"(?!\s)(?!(?:\\.|[^"\\\r\n]){0,512}")[^\r\n]{4,64}|'(?!\s)(?!(?:\\.|[^'\\\r\n]){0,512}')[^\r\n]{4,64}|“(?!\s)(?![^”\r\n]{0,512}”)[^\r\n]{4,64}|‘(?!\s)(?![^’\r\n]{0,512}’)[^\r\n]{4,64}|[^\s"',;&]{4,})/gi,
     label: "kv_secret",
     replace: (_m, head) => `${head}${REDACT_PREFIX}:kv_secret]`
   }
