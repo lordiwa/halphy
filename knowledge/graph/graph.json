@@ -1890,6 +1890,12 @@
       "type": "task",
       "ref": "tasks/TASK-262.json",
       "label": "Bajo contención, appendComment concurrente falla con EPERM en vez del error tipado E_TASK_MUTATION_LOCK_TIMEOUT (Windows)"
+    },
+    {
+      "id": "task-263",
+      "type": "task",
+      "ref": "tasks/TASK-263.json",
+      "label": "MCP portable: usar Halphy desde cualquier cliente MCP (Claude Desktop, Cursor), conviviendo con el plugin"
     }
   ],
   "edges": [
