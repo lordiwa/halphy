@@ -2,7 +2,7 @@
 // TASK-264 — portable pack_plan / pack_apply and the report_framework_bug local fallback, real disk I/O
 // in temp dirs. gh is ALWAYS a stub: no real GitHub issue is ever created.
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, existsSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
@@ -100,5 +100,46 @@ describe('TASK-264 portable packs + bug-report fallback (disk)', () => {
     expect(noProject.isError).toBe(true);
     expect(body(noProject)).toMatch(/nothing was written/i);
     expect(readdirSync(process.cwd()).sort()).toEqual(cwdBefore);
+  });
+
+  it('pack_apply_never_deletes_outside_the_project_for_traversal_ids_or_a_linked_skills_dir (TASK-264 R-1)', async () => {
+    // Harm prevented: a crafted integrations.lock.json key ("skill:../../../x") or a junctioned .claude/skills
+    // making pack_apply rm -rf a folder outside <project>/.claude/skills.
+    const lockEntry = {
+      kind: 'skill', origin: 'x', pin: '1', integrity: `sha256:${'0'.repeat(64)}`, scope: 'project', owners: [], required: 'soft',
+      installed_at: '2026-01-01T00:00:00.000Z', install_method: 'assimilated', verified: 'unsigned',
+    };
+    const setup = async () => {
+      const parent = mkdtempSync(join(tmpdir(), 'halphy-atk-'));
+      const proj = join(parent, 'proj');
+      mkdirSync(proj);
+      const victim = join(parent, 'victim');
+      mkdirSync(victim);
+      writeFileSync(join(victim, 'precious.txt'), 'x');
+      const c = await connect(proj);
+      await call(c, 'init_project', { answers: ANSWERS });
+      return { c, proj, victim, parent };
+    };
+    const writeLock = (proj, resources) => writeFileSync(join(proj, 'integrations.lock.json'), JSON.stringify({ schema_version: 1, resources }));
+
+    const a = await setup(); // 1) traversal id
+    writeLock(a.proj, { 'skill:../../../victim': lockEntry });
+    const plan = JSON.parse(body(await call(a.c, 'pack_plan')));
+    expect(plan.plan.remove).toEqual([]); // plan and apply agree: never a removal candidate...
+    expect(plan.rejected.map((r) => r.id)).toEqual(['skill:../../../victim']); // ...but reported
+    const applied = await call(a.c, 'pack_apply');
+    expect(applied.isError).toBe(true);
+    expect(JSON.parse(body(applied)).rejected).toHaveLength(1);
+    expect(existsSync(join(a.victim, 'precious.txt'))).toBe(true);
+
+    const b = await setup(); // 2) .claude/skills junctioned outside; a perfectly safe id must not delete through it
+    mkdirSync(join(b.proj, '.claude'), { recursive: true });
+    mkdirSync(join(b.victim, 'stale'));
+    writeFileSync(join(b.victim, 'stale', 'SKILL.md'), 'x');
+    symlinkSync(b.victim, join(b.proj, '.claude', 'skills'), 'junction');
+    writeLock(b.proj, { 'skill:stale': lockEntry });
+    await call(b.c, 'pack_apply');
+    expect(existsSync(join(b.victim, 'stale', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(b.victim, 'precious.txt'))).toBe(true);
   });
 });

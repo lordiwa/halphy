@@ -8974,8 +8974,35 @@ function shippedPinWins(precedence) {
 function bareSkillId(id) {
   return id.startsWith(SKILL_ID_PREFIX) ? id.slice(SKILL_ID_PREFIX.length) : id;
 }
+var SAFE_SKILL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+function isSafeSkillId(bareId) {
+  return typeof bareId === "string" && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes("..");
+}
+function realResolve(p) {
+  const tail = [];
+  let cur = p;
+  for (; ; ) {
+    if ((0, import_node_fs4.existsSync)(cur)) return (0, import_node_path4.join)((0, import_node_fs4.realpathSync)(cur), ...tail.reverse());
+    const parent = (0, import_node_path4.dirname)(cur);
+    if (parent === cur) return (0, import_node_path4.join)(cur, ...tail.reverse());
+    tail.push(cur.slice(parent.length).replace(/^[\\/]+/, ""));
+    cur = parent;
+  }
+}
+function isInside(parent, child) {
+  const rel = (0, import_node_path4.relative)(parent, child);
+  return rel !== "" && !rel.startsWith("..") && !(0, import_node_path4.isAbsolute)(rel);
+}
 function liveSkillDir(root, bareId) {
-  return (0, import_node_path4.join)(root, ...LIVE_SKILLS_SUBDIR, bareId);
+  if (!isSafeSkillId(bareId)) {
+    throw new Error(`unsafe skill id ${JSON.stringify(bareId)}: rejected, nothing was touched (a skill id must be a single name of letters, digits, ".", "_" or "-")`);
+  }
+  const dir = (0, import_node_path4.join)(root, ...LIVE_SKILLS_SUBDIR, bareId);
+  const realSkills = realResolve((0, import_node_path4.join)(root, ...LIVE_SKILLS_SUBDIR));
+  if (!isInside(realResolve(root), realSkills) || !isInside(realSkills, realResolve(dir))) {
+    throw new Error(`skill path for "${bareId}" resolves outside <project>/.claude/skills (symlink or junction?): rejected, nothing was touched`);
+  }
+  return dir;
 }
 function walkAllFiles(dir) {
   const out = [];
@@ -9046,6 +9073,7 @@ function executeInstall(lock, op, {
 }) {
   const { id, resource } = op;
   const bareId = resource.id;
+  const liveDir = liveSkillDir(root, bareId);
   const priorEntry = lock.resources[id];
   const hasPriorPin = Boolean(priorEntry && priorEntry.pin !== void 0);
   const pinDiverges = hasPriorPin && priorEntry.pin !== resource.pin;
@@ -9065,7 +9093,6 @@ function executeInstall(lock, op, {
       throw new ContentIntegrityMismatchError(id, priorEntry.content_integrity, actualContentIntegrity);
     }
   }
-  const liveDir = liveSkillDir(root, bareId);
   (0, import_node_fs4.mkdirSync)((0, import_node_path4.dirname)(liveDir), { recursive: true });
   (0, import_node_fs4.rmSync)(liveDir, { recursive: true, force: true });
   (0, import_node_fs4.cpSync)(sourceDir, liveDir, { recursive: true });
@@ -9098,9 +9125,9 @@ function executeInstall(lock, op, {
 }
 function executeRemove(lock, op, { root, owner }) {
   const { id } = op;
+  const liveDir = liveSkillDir(root, bareSkillId(id));
   dropOwner(lock, id, owner);
   if (!isOrphaned(lock, id)) return;
-  const liveDir = liveSkillDir(root, bareSkillId(id));
   if ((0, import_node_fs4.existsSync)(liveDir)) (0, import_node_fs4.rmSync)(liveDir, { recursive: true, force: true });
   delete lock.resources[id];
 }
@@ -9264,6 +9291,15 @@ function plan(desired, lock, actual) {
   for (const [id, entry] of Object.entries(lockResources)) {
     if (!entry || entry.kind !== "skill") continue;
     if (desiredSkillIds.has(id)) continue;
+    if (!isSafeSkillId(id.startsWith("skill:") ? id.slice("skill:".length) : id)) {
+      report.push({
+        id,
+        reason: `unsafe skill id in integrations.lock.json (${JSON.stringify(id)}): rejected and left untouched; edit or delete that lock entry by hand`,
+        blocking: true,
+        unsafe: true
+      });
+      continue;
+    }
     const owners = Array.isArray(entry.owners) ? entry.owners : [];
     const orphaned = owners.length === 0;
     if (orphaned && entry.required === "soft") {

@@ -24,7 +24,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 
-import { PROVENANCE_HEADING } from './pack-apply.js';
+import { PROVENANCE_HEADING, isSafeSkillId } from './pack-apply.js';
 
 const SKILL_FILENAME = 'SKILL.md';
 // TASK-149: PROVENANCE_HEADING is now imported from src/pack-apply.js (the
@@ -228,6 +228,17 @@ export function plan(desired, lock, actual) {
   for (const [id, entry] of Object.entries(lockResources)) {
     if (!entry || entry.kind !== 'skill') continue; // Wave 1 scope
     if (desiredSkillIds.has(id)) continue; // still wanted -> never a removal candidate
+    // TASK-264 R-1 — a lock key is untrusted data that becomes a delete path: an id that is not
+    // a single safe name is REPORTED (blocking, unsafe:true) and never planned for removal.
+    if (!isSafeSkillId(id.startsWith('skill:') ? id.slice('skill:'.length) : id)) {
+      report.push({
+        id,
+        reason: `unsafe skill id in integrations.lock.json (${JSON.stringify(id)}): rejected and left untouched; edit or delete that lock entry by hand`,
+        blocking: true,
+        unsafe: true,
+      });
+      continue;
+    }
     const owners = Array.isArray(entry.owners) ? entry.owners : [];
     const orphaned = owners.length === 0;
     if (orphaned && entry.required === 'soft') {

@@ -61,9 +61,9 @@
 // that carries a real baseline gets the new tamper-check for free.
 
 import {
-  existsSync, mkdirSync, cpSync, rmSync, readdirSync, readFileSync,
+  existsSync, mkdirSync, cpSync, rmSync, readdirSync, readFileSync, realpathSync,
 } from 'node:fs';
-import { join, dirname, relative, sep } from 'node:path';
+import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
 
 import {
@@ -188,8 +188,43 @@ function bareSkillId(id) {
   return id.startsWith(SKILL_ID_PREFIX) ? id.slice(SKILL_ID_PREFIX.length) : id;
 }
 
+// TASK-264 R-1 — a bare skill id becomes a path segment under <root>/.claude/skills/ that
+// rmSync(recursive)/cpSync then act on, and remove ids come from the project's own
+// integrations.lock.json (untrusted data). Only a single safe segment is accepted.
+const SAFE_SKILL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+export function isSafeSkillId(bareId) {
+  return typeof bareId === 'string' && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes('..');
+}
+
+// realpath of the deepest existing ancestor of `p`, re-joined with the not-yet-existing tail,
+// so a symlinked/junctioned directory anywhere on the way is resolved before the comparison.
+function realResolve(p) {
+  const tail = [];
+  let cur = p;
+  for (;;) {
+    if (existsSync(cur)) return join(realpathSync(cur), ...tail.reverse());
+    const parent = dirname(cur);
+    if (parent === cur) return join(cur, ...tail.reverse());
+    tail.push(cur.slice(parent.length).replace(/^[\\/]+/, ''));
+    cur = parent;
+  }
+}
+
+function isInside(parent, child) {
+  const rel = relative(parent, child);
+  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
+}
+
 function liveSkillDir(root, bareId) {
-  return join(root, ...LIVE_SKILLS_SUBDIR, bareId);
+  if (!isSafeSkillId(bareId)) {
+    throw new Error(`unsafe skill id ${JSON.stringify(bareId)}: rejected, nothing was touched (a skill id must be a single name of letters, digits, ".", "_" or "-")`);
+  }
+  const dir = join(root, ...LIVE_SKILLS_SUBDIR, bareId);
+  const realSkills = realResolve(join(root, ...LIVE_SKILLS_SUBDIR));
+  if (!isInside(realResolve(root), realSkills) || !isInside(realSkills, realResolve(dir))) {
+    throw new Error(`skill path for "${bareId}" resolves outside <project>/.claude/skills (symlink or junction?): rejected, nothing was touched`);
+  }
+  return dir;
 }
 
 // Recursive ignore-nothing directory walk, mirroring the sibling walkers in
@@ -377,6 +412,8 @@ function executeInstall(lock, op, {
 }) {
   const { id, resource } = op;
   const bareId = resource.id;
+  // TASK-264 R-1 — validated before any read-for-write or lock mutation; also used below.
+  const liveDir = liveSkillDir(root, bareId);
 
   const priorEntry = lock.resources[id];
   const hasPriorPin = Boolean(priorEntry && priorEntry.pin !== undefined);
@@ -431,7 +468,6 @@ function executeInstall(lock, op, {
     }
   }
 
-  const liveDir = liveSkillDir(root, bareId);
   mkdirSync(dirname(liveDir), { recursive: true });
   // TASK-120 (carried LOW from the TASK-119 review): cpSync alone MERGES into
   // a pre-existing live dir, so a stale file that the new owned source no
@@ -529,10 +565,10 @@ function executeInstall(lock, op, {
 // This is the "still-owned resource is never deleted" guarantee.
 function executeRemove(lock, op, { root, owner }) {
   const { id } = op;
+  const liveDir = liveSkillDir(root, bareSkillId(id)); // TASK-264 R-1: validate BEFORE any mutation
   dropOwner(lock, id, owner);
   if (!isOrphaned(lock, id)) return; // still wanted by another owner -> leave in place
 
-  const liveDir = liveSkillDir(root, bareSkillId(id));
   if (existsSync(liveDir)) rmSync(liveDir, { recursive: true, force: true });
   delete lock.resources[id];
 }

@@ -30,6 +30,10 @@ as a Claude Code plugin (TASK-263, TASK-264). The Claude Code plugin is unchange
   URL, or saves it under `<project>/.claude/framework-bug-reports/` and says why `gh` was
   not used. A confirm whose content differs from the preview is rejected.
 
+### Fixed
+- The addon-pack applier (CLI and `pack_apply`) rejects lock-file skill ids that are not a single safe name and never deletes or copies outside `<project>/.claude/skills` (TASK-264).
+- The bug-report scrubber also masks `password:`/`token=`/`secret=`/`api_key=` pairs, JWTs, AWS secret keys, npm and GitLab tokens and short GitHub tokens; the issue body now goes to `gh` on stdin, `gh issue create` has a 60 s timeout that warns the issue may exist, and the project name in the context block is read correctly (TASK-264).
+
 ### Changed
 - `npx` now downloads about 0.9 MB (104 files) instead of 4.7 MB (1104 files): `package.json`
   has a `files` list limited to what `halphy-mcp` reads at runtime (TASK-264).

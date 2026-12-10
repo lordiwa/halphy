@@ -278,6 +278,7 @@ export function createPortableServer({
   // --- addon packs (TASK-264): pack-ctl reconcile-plan / reconcile-apply, in-process ----
   // Needs an initialized project (PROJECT.md holds the design profile the plan is computed
   // from). Without one: a clear error, nothing read beyond the existence check, nothing written.
+  const rejectedEntries = (plan) => ((plan && plan.report) || []).filter((r) => r.unsafe);
   async function packProject() {
     const repoRoot = await resolveProject();
     if (!existsSync(join(repoRoot, 'PROJECT.md'))) {
@@ -295,7 +296,8 @@ export function createPortableServer({
     async () => {
       const { repoRoot, error } = await packProject();
       if (error) return error;
-      return text({ ok: true, projectDir: repoRoot, ...(await packRun('reconcile-plan', { repoRoot })) });
+      const result = await packRun('reconcile-plan', { repoRoot });
+      return text({ ok: true, projectDir: repoRoot, ...result, rejected: rejectedEntries(result.plan) });
     },
   );
   server.registerTool(
@@ -309,15 +311,19 @@ export function createPortableServer({
       const { repoRoot, error } = await packProject();
       if (error) return error;
       const result = await packRun('reconcile-apply', { repoRoot });
-      const payload = { projectDir: repoRoot, ...result };
-      return result.ok === false ? fail(JSON.stringify(payload)) : text(payload);
+      const rejected = rejectedEntries(result.plan);
+      const payload = { projectDir: repoRoot, ...result, rejected };
+      if (result.ok === false) return fail(JSON.stringify(payload));
+      // Unsafe lock entries are never touched, but never skipped silently either.
+      return rejected.length ? fail(JSON.stringify({ ...payload, ok: false, message: `Applied the rest of the plan, but ${rejected.length} integrations.lock.json entr${rejected.length === 1 ? 'y was' : 'ies were'} rejected as unsafe and left untouched (see "rejected"); fix the lock file by hand.` })) : text(payload);
     },
   );
 
   // --- framework bug report (TASK-264): preview first, file only on a matching confirm ----
   // Both steps recompute the SCRUBBED title+body from the same input; preview_id is the
   // sha256 of exactly that content, so a confirm can only publish what was previewed.
-  const filedByPreview = new Map(); // preview_id -> GitHub outcome: a repeated confirm never opens a second issue
+  const issuedPreviews = new Set(); // preview ids issued by THIS process: a confirm must name one of them (restart = preview again)
+  const filings = new Map(); // preview_id -> { promise, done } in-flight/finished GitHub filing
   function composeReport(f, projectDir) {
     const title = scrubSecrets(f.title).replace(/\s*[\r\n]+\s*/g, ' ').trim();
     // projectDir null (no project resolved): collectContext degrades to "unknown"
@@ -355,6 +361,7 @@ export function createPortableServer({
       if (!title) return fail('The title is empty after cleaning; give the bug a one-line title. Nothing was filed or written.');
 
       if (confirm !== true) {
+        issuedPreviews.add(previewId);
         return text({
           mode: 'preview', filed: false, repo: DEFAULT_REPO, preview_id: previewId, title, body,
           next: 'Nothing was sent or written. Show this to the user; only if they approve publishing exactly this text, call report_framework_bug again with the same fields, confirm: true and this preview_id.',
@@ -364,37 +371,62 @@ export function createPortableServer({
       if (preview_id !== previewId) {
         return fail('Rejected: the report content differs from the one that was previewed (fields or context changed). Nothing was filed or written. Call report_framework_bug again WITHOUT confirm to get a new preview and ask the user to approve it.');
       }
-      if (filedByPreview.has(previewId)) return text({ ...filedByPreview.get(previewId), already_filed: true });
-
-      let result;
-      try {
-        result = await fileFrameworkBug({
-          title, body, pluginRoot: assetRoot, repo: DEFAULT_REPO,
-          projectDir: projectDir ?? '<no-project>',
-          runner: ghRunner,
-          // With no project the report must not land anywhere: the writer is a no-op and handled below.
-          ...(projectDir ? {} : { fallbackWriter: () => {} }),
-        });
-      } catch (err) {
-        return fail(`Could not file or save the report: ${scrubSecrets(String(err?.message ?? err))}. Nothing was published.`);
+      if (!issuedPreviews.has(previewId)) {
+        return fail('Rejected: this server process never issued that preview (it was restarted, or the id was not obtained from a preview call). Nothing was filed or written. Call report_framework_bug WITHOUT confirm to get a preview, and ask the user to approve it.');
       }
-      if (result.filed === 'github') {
-        const out = { mode: 'filed', filed: true, destination: 'github', url: result.url, repo: DEFAULT_REPO };
-        filedByPreview.set(previewId, out);
-        return text(out);
+      // Concurrent identical confirms share ONE filing (the marker is set before the first await);
+      // after a GitHub success a repeated confirm returns that URL instead of opening a second issue.
+      const existing = filings.get(previewId);
+      if (existing) {
+        const out = await existing.promise;
+        return existing.done && out.data ? text({ ...out.data, already_filed: true }) : out.response;
       }
-      const reason = scrubSecrets(String(result.reason ?? 'unknown'));
-      if (!projectDir) {
-        return fail(`Could not file on GitHub (${reason}) and there is no resolved project to save the report in, so nothing was written. `
-          + `Set HALPHY_PROJECT_DIR or fix gh (\`gh auth login\`) and retry. The report, to file by hand: title: ${title}\n\n${body}`);
-      }
-      const out = {
-        mode: 'saved_locally', filed: false, destination: 'local', path: result.path, reason,
-        next: `To file it manually: gh issue create --repo ${DEFAULT_REPO} --title "<title>" --body-file "${result.path}"`,
-      };
-      return text(out);
+      const entry = { done: false, promise: null };
+      entry.promise = (async () => {
+        try {
+          return await fileOnce({ title, body, projectDir });
+        } finally {
+          entry.done = true;
+        }
+      })();
+      filings.set(previewId, entry);
+      const out = await entry.promise;
+      if (!out.data) filings.delete(previewId); // not filed on GitHub: a later confirm may retry
+      return out.response;
     },
   );
+
+  async function fileOnce({ title, body, projectDir }) {
+    let result;
+    try {
+      result = await fileFrameworkBug({
+        title, body, pluginRoot: assetRoot, repo: DEFAULT_REPO,
+        projectDir: projectDir ?? '<no-project>',
+        runner: ghRunner,
+        // With no project the report must not land anywhere: the writer is a no-op and handled below.
+        ...(projectDir ? {} : { fallbackWriter: () => {} }),
+      });
+    } catch (err) {
+      return { response: fail(`Could not file or save the report: ${scrubSecrets(String(err?.message ?? err))}. Nothing was published.`) };
+    }
+    if (result.filed === 'github') {
+      const data = { mode: 'filed', filed: true, destination: 'github', url: result.url, repo: DEFAULT_REPO };
+      return { response: text(data), data };
+    }
+    const reason = scrubSecrets(String(result.reason ?? 'unknown'));
+    const maybe = /MAY have been created/.test(reason)
+      ? ` WARNING: the issue may already exist on GitHub - check https://github.com/${DEFAULT_REPO}/issues before filing it again.` : '';
+    if (!projectDir) {
+      return { response: fail(`Could not file on GitHub (${reason}) and there is no resolved project to save the report in, so nothing was written.${maybe} `
+        + `Set HALPHY_PROJECT_DIR or fix gh (\`gh auth login\`) and retry. The report, to file by hand: title: ${title}\n\n${body}`) };
+    }
+    return {
+      response: text({
+        mode: 'saved_locally', filed: false, destination: 'local', path: result.path, reason,
+        next: `To file it manually: gh issue create --repo ${DEFAULT_REPO} --title "<title>" --body-file "${result.path}".${maybe}`,
+      }),
+    };
+  }
 
   // --- resources: halphy://skills/<name>[/<reference>] -------------------------
   const asResource = async (uri, result) => {

@@ -1051,3 +1051,52 @@ describe('AC5 — body assembly is non-tautological', () => {
     expect(body).toMatch(/line 42/);
   });
 });
+
+// ---------------------------------------------------------------------------
+// TASK-264 R-6 / L-1..L-4 — scrubber coverage and gh-call hardening
+// ---------------------------------------------------------------------------
+describe('TASK-264 — scrubber shapes and gh call hardening', () => {
+  it('masks_password_kv_jwt_aws_npm_gitlab_and_short_gh_tokens_but_not_prose (R-6)', () => {
+    // Harm prevented: a credential in a bug report reaching a public GitHub issue because its shape was not covered.
+    const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r';
+    const aws = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
+    const cases = {
+      'password: hunter2': 'hunter2', 'password=hunter2': 'hunter2', '"password": "hunter2"': 'hunter2',
+      'token=abc123def456': 'abc123def456', 'secret: s3cr3tvalue': 's3cr3tvalue', 'api_key=AbCdEf123456': 'AbCdEf123456',
+      [`aws_secret_access_key = ${aws}`]: aws, [`AWS_SECRET_ACCESS_KEY: ${aws}`]: aws,
+      [`jwt ${jwt}`]: jwt, 'npm_abcdefghijklmnopqrstuvwxyz0123456789': 'npm_abcdefghij',
+      'glpat-abcdefghij0123456789': 'glpat-abcdefghij', 'ghp_abcdefghij0123456789': 'ghp_abcdefghij',
+    };
+    for (const [input, secret] of Object.entries(cases)) {
+      const out = scrubSecrets(`before ${input} after`);
+      expect(out, input).not.toContain(secret);
+      expect(out, input).toContain('[REDACTED');
+    }
+    const prose = 'The login token expires after one hour; max_tokens: 100, tokens=5, token_count=1234, and the password field is hidden.';
+    expect(scrubSecrets(prose)).toBe(prose);
+  });
+
+  it('gh_body_goes_on_stdin_with_a_long_timeout_and_spawn_failures_report_their_real_cause (L-1..L-4)', () => {
+    // Harm prevented: ENAMETOOLONG on long bodies, a timeout reported as a clean failure (duplicate issue on retry),
+    // "not authenticated" masking a spawn error, and "unknown" project names in every report.
+    let seen;
+    const ok = (cmd, args, opts) => { seen = { args, opts }; return { status: 0, stdout: 'https://github.com/lordiwa/halphy/issues/1\n', stderr: '' }; };
+    const big = 'x'.repeat(500_000);
+    ghIssueCreate({ title: 't', body: big, repo: 'lordiwa/halphy' }, ok);
+    expect(seen.args.join(' ')).not.toContain('xxxx');
+    expect(seen.args).toContain('--body-file');
+    expect(seen.opts.input).toBe(big);
+    expect(seen.opts.timeout).toBeGreaterThanOrEqual(30_000);
+    const timedOut = () => ({ status: null, signal: 'SIGTERM', stdout: '', stderr: '', error: Object.assign(new Error('spawnSync gh ETIMEDOUT'), { code: 'ETIMEDOUT' }) });
+    expect(() => ghIssueCreate({ title: 't', body: 'b', repo: 'r' }, timedOut)).toThrow(/MAY have been created/);
+    const authSpawnFails = (cmd, args) => (args[0] === '--version'
+      ? { status: 0, stdout: 'gh', stderr: '' }
+      : { status: null, stdout: '', stderr: null, error: new Error('spawn EACCES') });
+    expect(detectGh(authSpawnFails).reason).toMatch(/EACCES/);
+    const projectMd = '---\nname: my-real-project\ntype: cli-tool\n---\n# my-real-project\n';
+    const ctx = collectContext({
+      pluginRoot: '/p', projectDir: '/d', exists: (p) => p.endsWith('PROJECT.md'), readFile: () => projectMd,
+    });
+    expect(ctx).toContain('project: my-real-project');
+  });
+});

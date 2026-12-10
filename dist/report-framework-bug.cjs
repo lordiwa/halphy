@@ -14,11 +14,15 @@ var SECRET_PATTERNS = [
   // Loosened lower bound: `github_pat_` prefix alone is a strong signal; 20+ suffix chars
   { re: /github_pat_[A-Za-z0-9_]{20,}/g, label: "github_pat" },
   // GitHub classic tokens
-  { re: /ghp_[A-Za-z0-9]{36,}/g, label: "ghp_token" },
-  { re: /gho_[A-Za-z0-9]{36,}/g, label: "gho_token" },
-  { re: /ghs_[A-Za-z0-9]{36,}/g, label: "ghs_token" },
-  { re: /ghu_[A-Za-z0-9]{36,}/g, label: "ghu_token" },
-  { re: /ghr_[A-Za-z0-9]{36,}/g, label: "ghr_token" },
+  { re: /ghp_[A-Za-z0-9]{20,}/g, label: "ghp_token" },
+  { re: /gho_[A-Za-z0-9]{20,}/g, label: "gho_token" },
+  { re: /ghs_[A-Za-z0-9]{20,}/g, label: "ghs_token" },
+  { re: /ghu_[A-Za-z0-9]{20,}/g, label: "ghu_token" },
+  { re: /ghr_[A-Za-z0-9]{20,}/g, label: "ghr_token" },
+  // TASK-264 R-6: npm, GitLab tokens and JWTs (header.payload.signature, both JSON parts start "eyJ")
+  { re: /\bnpm_[A-Za-z0-9]{30,}/g, label: "npm_token" },
+  { re: /\bglpat-[A-Za-z0-9_-]{20,}/g, label: "gitlab_token" },
+  { re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}/g, label: "jwt" },
   // Anthropic API keys (must come before generic sk-)
   { re: /sk-ant-[A-Za-z0-9\-_]{10,}/g, label: "sk_ant_key" },
   // Modern OpenAI keys: sk-proj-..., sk-svcacct-..., sk-admin-..., and legacy sk-<chars>
@@ -58,6 +62,15 @@ var SECRET_PATTERNS = [
   {
     re: /\b(?:\w+_TOKEN|\w+_SECRET|\w+_KEY|\w+_PASSWORD|\w+_CREDENTIAL|\w*_AUTH|PASSWORD)\s*=\s*["']?[^\s"']{1,}["']?/gi,
     label: "env_secret"
+  },
+  // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
+  // JSON ("password": "x") and AWS-style secret_access_key pairs. The key name must END at the keyword
+  // (so "tokens=5", "token_count=1234", "max_tokens: 100" are left alone) and the value must be 4+
+  // non-space characters. The key and separator stay legible; only the value is replaced.
+  {
+    re: /\b((?:[\w-]*[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s*[=:]\s*)(["']?)[^\s"',;&]{4,}\2/gi,
+    label: "kv_secret",
+    replace: (_m, head) => `${head}${REDACT_PREFIX}:kv_secret]`
   }
 ];
 function scrubSecrets(text) {
@@ -87,8 +100,9 @@ function collectContext({
     const projectMdPath = (0, import_node_path.join)(projectDir, "PROJECT.md");
     if (exists(projectMdPath)) {
       const raw = readFile(projectMdPath);
-      const m = raw.match(/^---[\s\S]*?project_name:\s*(.+?)[\s\S]*?---/m);
-      if (m) projectName = m[1].trim();
+      const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      const m = fm && fm[1].match(/^(?:project_name|name):[ \t]*(.+?)[ \t]*$/m);
+      if (m) projectName = m[1].replace(/^["']|["']$/g, "");
     }
   } catch {
   }
@@ -158,14 +172,21 @@ ${context}`);
   const raw = parts.join("\n\n");
   return scrubSecrets(raw);
 }
-function defaultRunner(cmd, args) {
-  return (0, import_node_child_process.spawnSync)(cmd, args, { encoding: "utf8", timeout: 8e3 });
+function defaultRunner(cmd, args, opts = {}) {
+  return (0, import_node_child_process.spawnSync)(cmd, args, { encoding: "utf8", timeout: 8e3, ...opts });
 }
+var GH_CREATE_TIMEOUT_MS = 6e4;
 function detectGh(runner = defaultRunner) {
   const ver = runner("gh", ["--version"]);
-  if (ver.status !== 0) return { available: false, authenticated: false };
+  if (ver.status !== 0) {
+    const real = ver.error && ver.error.code !== "ENOENT" ? { reason: `gh could not be run: ${ver.error.message}` } : {};
+    return { available: false, authenticated: false, ...real };
+  }
   const auth = runner("gh", ["auth", "status"]);
-  const authenticated = auth.status === 0 && !auth.stderr.includes("not logged into any GitHub hosts");
+  if (auth.error) {
+    return { available: true, authenticated: false, reason: `could not check gh login (gh auth status failed to run: ${auth.error.message})` };
+  }
+  const authenticated = auth.status === 0 && !String(auth.stderr ?? "").includes("not logged into any GitHub hosts");
   return { available: true, authenticated };
 }
 function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
@@ -176,9 +197,13 @@ function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
     repo,
     "--title",
     title,
-    "--body",
-    body
-  ]);
+    "--body-file",
+    "-"
+  ], { input: body, timeout: GH_CREATE_TIMEOUT_MS });
+  if (result.error && (result.error.code === "ETIMEDOUT" || result.signal)) {
+    throw new Error(`gh issue create timed out after ${GH_CREATE_TIMEOUT_MS / 1e3}s; the issue MAY have been created on GitHub - check https://github.com/${repo}/issues before retrying`);
+  }
+  if (result.error) throw new Error(`gh issue create could not run: ${result.error.message}`);
   if (result.status !== 0) {
     throw new Error(
       `gh issue create failed (exit ${result.status}): ${result.stderr}`
@@ -202,11 +227,11 @@ async function fileFrameworkBug({
 }) {
   let reason;
   try {
-    const { available, authenticated } = detectGh(runner);
+    const { available, authenticated, reason: detectReason } = detectGh(runner);
     if (!available) {
-      reason = "gh CLI not found";
+      reason = detectReason ?? "gh CLI not found";
     } else if (!authenticated) {
-      reason = "gh not authenticated";
+      reason = detectReason ?? "gh not authenticated";
     } else {
       try {
         const { url } = ghIssueCreate({ title, body, repo }, runner);

@@ -33307,8 +33307,35 @@ function shippedPinWins(precedence) {
 function bareSkillId(id) {
   return id.startsWith(SKILL_ID_PREFIX) ? id.slice(SKILL_ID_PREFIX.length) : id;
 }
+var SAFE_SKILL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+function isSafeSkillId(bareId) {
+  return typeof bareId === "string" && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes("..");
+}
+function realResolve(p) {
+  const tail = [];
+  let cur = p;
+  for (; ; ) {
+    if ((0, import_node_fs22.existsSync)(cur)) return (0, import_node_path22.join)((0, import_node_fs22.realpathSync)(cur), ...tail.reverse());
+    const parent = (0, import_node_path22.dirname)(cur);
+    if (parent === cur) return (0, import_node_path22.join)(cur, ...tail.reverse());
+    tail.push(cur.slice(parent.length).replace(/^[\\/]+/, ""));
+    cur = parent;
+  }
+}
+function isInside(parent, child) {
+  const rel = (0, import_node_path22.relative)(parent, child);
+  return rel !== "" && !rel.startsWith("..") && !(0, import_node_path22.isAbsolute)(rel);
+}
 function liveSkillDir(root, bareId) {
-  return (0, import_node_path22.join)(root, ...LIVE_SKILLS_SUBDIR, bareId);
+  if (!isSafeSkillId(bareId)) {
+    throw new Error(`unsafe skill id ${JSON.stringify(bareId)}: rejected, nothing was touched (a skill id must be a single name of letters, digits, ".", "_" or "-")`);
+  }
+  const dir = (0, import_node_path22.join)(root, ...LIVE_SKILLS_SUBDIR, bareId);
+  const realSkills = realResolve((0, import_node_path22.join)(root, ...LIVE_SKILLS_SUBDIR));
+  if (!isInside(realResolve(root), realSkills) || !isInside(realSkills, realResolve(dir))) {
+    throw new Error(`skill path for "${bareId}" resolves outside <project>/.claude/skills (symlink or junction?): rejected, nothing was touched`);
+  }
+  return dir;
 }
 function walkAllFiles(dir) {
   const out = [];
@@ -33379,6 +33406,7 @@ function executeInstall(lock, op, {
 }) {
   const { id, resource } = op;
   const bareId = resource.id;
+  const liveDir = liveSkillDir(root, bareId);
   const priorEntry = lock.resources[id];
   const hasPriorPin = Boolean(priorEntry && priorEntry.pin !== void 0);
   const pinDiverges = hasPriorPin && priorEntry.pin !== resource.pin;
@@ -33398,7 +33426,6 @@ function executeInstall(lock, op, {
       throw new ContentIntegrityMismatchError(id, priorEntry.content_integrity, actualContentIntegrity);
     }
   }
-  const liveDir = liveSkillDir(root, bareId);
   (0, import_node_fs22.mkdirSync)((0, import_node_path22.dirname)(liveDir), { recursive: true });
   (0, import_node_fs22.rmSync)(liveDir, { recursive: true, force: true });
   (0, import_node_fs22.cpSync)(sourceDir, liveDir, { recursive: true });
@@ -33431,9 +33458,9 @@ function executeInstall(lock, op, {
 }
 function executeRemove(lock, op, { root, owner }) {
   const { id } = op;
+  const liveDir = liveSkillDir(root, bareSkillId(id));
   dropOwner(lock, id, owner);
   if (!isOrphaned(lock, id)) return;
-  const liveDir = liveSkillDir(root, bareSkillId(id));
   if ((0, import_node_fs22.existsSync)(liveDir)) (0, import_node_fs22.rmSync)(liveDir, { recursive: true, force: true });
   delete lock.resources[id];
 }
@@ -33597,6 +33624,15 @@ function plan(desired, lock, actual) {
   for (const [id, entry] of Object.entries(lockResources)) {
     if (!entry || entry.kind !== "skill") continue;
     if (desiredSkillIds.has(id)) continue;
+    if (!isSafeSkillId(id.startsWith("skill:") ? id.slice("skill:".length) : id)) {
+      report.push({
+        id,
+        reason: `unsafe skill id in integrations.lock.json (${JSON.stringify(id)}): rejected and left untouched; edit or delete that lock entry by hand`,
+        blocking: true,
+        unsafe: true
+      });
+      continue;
+    }
     const owners = Array.isArray(entry.owners) ? entry.owners : [];
     const orphaned = owners.length === 0;
     if (orphaned && entry.required === "soft") {
@@ -34795,11 +34831,15 @@ var SECRET_PATTERNS = [
   // Loosened lower bound: `github_pat_` prefix alone is a strong signal; 20+ suffix chars
   { re: /github_pat_[A-Za-z0-9_]{20,}/g, label: "github_pat" },
   // GitHub classic tokens
-  { re: /ghp_[A-Za-z0-9]{36,}/g, label: "ghp_token" },
-  { re: /gho_[A-Za-z0-9]{36,}/g, label: "gho_token" },
-  { re: /ghs_[A-Za-z0-9]{36,}/g, label: "ghs_token" },
-  { re: /ghu_[A-Za-z0-9]{36,}/g, label: "ghu_token" },
-  { re: /ghr_[A-Za-z0-9]{36,}/g, label: "ghr_token" },
+  { re: /ghp_[A-Za-z0-9]{20,}/g, label: "ghp_token" },
+  { re: /gho_[A-Za-z0-9]{20,}/g, label: "gho_token" },
+  { re: /ghs_[A-Za-z0-9]{20,}/g, label: "ghs_token" },
+  { re: /ghu_[A-Za-z0-9]{20,}/g, label: "ghu_token" },
+  { re: /ghr_[A-Za-z0-9]{20,}/g, label: "ghr_token" },
+  // TASK-264 R-6: npm, GitLab tokens and JWTs (header.payload.signature, both JSON parts start "eyJ")
+  { re: /\bnpm_[A-Za-z0-9]{30,}/g, label: "npm_token" },
+  { re: /\bglpat-[A-Za-z0-9_-]{20,}/g, label: "gitlab_token" },
+  { re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}/g, label: "jwt" },
   // Anthropic API keys (must come before generic sk-)
   { re: /sk-ant-[A-Za-z0-9\-_]{10,}/g, label: "sk_ant_key" },
   // Modern OpenAI keys: sk-proj-..., sk-svcacct-..., sk-admin-..., and legacy sk-<chars>
@@ -34839,6 +34879,15 @@ var SECRET_PATTERNS = [
   {
     re: /\b(?:\w+_TOKEN|\w+_SECRET|\w+_KEY|\w+_PASSWORD|\w+_CREDENTIAL|\w*_AUTH|PASSWORD)\s*=\s*["']?[^\s"']{1,}["']?/gi,
     label: "env_secret"
+  },
+  // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
+  // JSON ("password": "x") and AWS-style secret_access_key pairs. The key name must END at the keyword
+  // (so "tokens=5", "token_count=1234", "max_tokens: 100" are left alone) and the value must be 4+
+  // non-space characters. The key and separator stay legible; only the value is replaced.
+  {
+    re: /\b((?:[\w-]*[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s*[=:]\s*)(["']?)[^\s"',;&]{4,}\2/gi,
+    label: "kv_secret",
+    replace: (_m, head) => `${head}${REDACT_PREFIX}:kv_secret]`
   }
 ];
 function scrubSecrets(text2) {
@@ -34868,8 +34917,9 @@ function collectContext({
     const projectMdPath = (0, import_node_path29.join)(projectDir, "PROJECT.md");
     if (exists(projectMdPath)) {
       const raw = readFile8(projectMdPath);
-      const m = raw.match(/^---[\s\S]*?project_name:\s*(.+?)[\s\S]*?---/m);
-      if (m) projectName = m[1].trim();
+      const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      const m = fm && fm[1].match(/^(?:project_name|name):[ \t]*(.+?)[ \t]*$/m);
+      if (m) projectName = m[1].replace(/^["']|["']$/g, "");
     }
   } catch {
   }
@@ -34939,14 +34989,21 @@ ${context}`);
   const raw = parts.join("\n\n");
   return scrubSecrets(raw);
 }
-function defaultRunner(cmd, args) {
-  return (0, import_node_child_process3.spawnSync)(cmd, args, { encoding: "utf8", timeout: 8e3 });
+function defaultRunner(cmd, args, opts = {}) {
+  return (0, import_node_child_process3.spawnSync)(cmd, args, { encoding: "utf8", timeout: 8e3, ...opts });
 }
+var GH_CREATE_TIMEOUT_MS = 6e4;
 function detectGh(runner = defaultRunner) {
   const ver = runner("gh", ["--version"]);
-  if (ver.status !== 0) return { available: false, authenticated: false };
+  if (ver.status !== 0) {
+    const real = ver.error && ver.error.code !== "ENOENT" ? { reason: `gh could not be run: ${ver.error.message}` } : {};
+    return { available: false, authenticated: false, ...real };
+  }
   const auth = runner("gh", ["auth", "status"]);
-  const authenticated = auth.status === 0 && !auth.stderr.includes("not logged into any GitHub hosts");
+  if (auth.error) {
+    return { available: true, authenticated: false, reason: `could not check gh login (gh auth status failed to run: ${auth.error.message})` };
+  }
+  const authenticated = auth.status === 0 && !String(auth.stderr ?? "").includes("not logged into any GitHub hosts");
   return { available: true, authenticated };
 }
 function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
@@ -34957,9 +35014,13 @@ function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
     repo,
     "--title",
     title,
-    "--body",
-    body
-  ]);
+    "--body-file",
+    "-"
+  ], { input: body, timeout: GH_CREATE_TIMEOUT_MS });
+  if (result.error && (result.error.code === "ETIMEDOUT" || result.signal)) {
+    throw new Error(`gh issue create timed out after ${GH_CREATE_TIMEOUT_MS / 1e3}s; the issue MAY have been created on GitHub - check https://github.com/${repo}/issues before retrying`);
+  }
+  if (result.error) throw new Error(`gh issue create could not run: ${result.error.message}`);
   if (result.status !== 0) {
     throw new Error(
       `gh issue create failed (exit ${result.status}): ${result.stderr}`
@@ -34983,11 +35044,11 @@ async function fileFrameworkBug({
 }) {
   let reason;
   try {
-    const { available, authenticated } = detectGh(runner);
+    const { available, authenticated, reason: detectReason } = detectGh(runner);
     if (!available) {
-      reason = "gh CLI not found";
+      reason = detectReason ?? "gh CLI not found";
     } else if (!authenticated) {
-      reason = "gh not authenticated";
+      reason = detectReason ?? "gh not authenticated";
     } else {
       try {
         const { url } = ghIssueCreate({ title, body, repo }, runner);
@@ -35206,6 +35267,7 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
       return text({ ok: true, mode });
     }
   );
+  const rejectedEntries = (plan2) => (plan2 && plan2.report || []).filter((r) => r.unsafe);
   async function packProject() {
     const repoRoot = await resolveProject();
     if (!(0, import_node_fs30.existsSync)((0, import_node_path30.join)(repoRoot, "PROJECT.md"))) {
@@ -35222,7 +35284,8 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
     async () => {
       const { repoRoot, error: error2 } = await packProject();
       if (error2) return error2;
-      return text({ ok: true, projectDir: repoRoot, ...await run("reconcile-plan", { repoRoot }) });
+      const result = await run("reconcile-plan", { repoRoot });
+      return text({ ok: true, projectDir: repoRoot, ...result, rejected: rejectedEntries(result.plan) });
     }
   );
   server.registerTool(
@@ -35235,11 +35298,14 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
       const { repoRoot, error: error2 } = await packProject();
       if (error2) return error2;
       const result = await run("reconcile-apply", { repoRoot });
-      const payload = { projectDir: repoRoot, ...result };
-      return result.ok === false ? fail(JSON.stringify(payload)) : text(payload);
+      const rejected = rejectedEntries(result.plan);
+      const payload = { projectDir: repoRoot, ...result, rejected };
+      if (result.ok === false) return fail(JSON.stringify(payload));
+      return rejected.length ? fail(JSON.stringify({ ...payload, ok: false, message: `Applied the rest of the plan, but ${rejected.length} integrations.lock.json entr${rejected.length === 1 ? "y was" : "ies were"} rejected as unsafe and left untouched (see "rejected"); fix the lock file by hand.` })) : text(payload);
     }
   );
-  const filedByPreview = /* @__PURE__ */ new Map();
+  const issuedPreviews = /* @__PURE__ */ new Set();
+  const filings = /* @__PURE__ */ new Map();
   function composeReport(f, projectDir) {
     const title = scrubSecrets(f.title).replace(/\s*[\r\n]+\s*/g, " ").trim();
     const context = collectContext({ pluginRoot: assetRoot, projectDir });
@@ -35274,6 +35340,7 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
       const { title, body, previewId } = composeReport(fields, projectDir);
       if (!title) return fail("The title is empty after cleaning; give the bug a one-line title. Nothing was filed or written.");
       if (confirm !== true) {
+        issuedPreviews.add(previewId);
         return text({
           mode: "preview",
           filed: false,
@@ -35288,45 +35355,67 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
       if (preview_id !== previewId) {
         return fail("Rejected: the report content differs from the one that was previewed (fields or context changed). Nothing was filed or written. Call report_framework_bug again WITHOUT confirm to get a new preview and ask the user to approve it.");
       }
-      if (filedByPreview.has(previewId)) return text({ ...filedByPreview.get(previewId), already_filed: true });
-      let result;
-      try {
-        result = await fileFrameworkBug({
-          title,
-          body,
-          pluginRoot: assetRoot,
-          repo: DEFAULT_REPO,
-          projectDir: projectDir ?? "<no-project>",
-          runner: ghRunner,
-          // With no project the report must not land anywhere: the writer is a no-op and handled below.
-          ...projectDir ? {} : { fallbackWriter: () => {
-          } }
-        });
-      } catch (err) {
-        return fail(`Could not file or save the report: ${scrubSecrets(String(err?.message ?? err))}. Nothing was published.`);
+      if (!issuedPreviews.has(previewId)) {
+        return fail("Rejected: this server process never issued that preview (it was restarted, or the id was not obtained from a preview call). Nothing was filed or written. Call report_framework_bug WITHOUT confirm to get a preview, and ask the user to approve it.");
       }
-      if (result.filed === "github") {
-        const out2 = { mode: "filed", filed: true, destination: "github", url: result.url, repo: DEFAULT_REPO };
-        filedByPreview.set(previewId, out2);
-        return text(out2);
+      const existing = filings.get(previewId);
+      if (existing) {
+        const out2 = await existing.promise;
+        return existing.done && out2.data ? text({ ...out2.data, already_filed: true }) : out2.response;
       }
-      const reason = scrubSecrets(String(result.reason ?? "unknown"));
-      if (!projectDir) {
-        return fail(`Could not file on GitHub (${reason}) and there is no resolved project to save the report in, so nothing was written. Set HALPHY_PROJECT_DIR or fix gh (\`gh auth login\`) and retry. The report, to file by hand: title: ${title}
+      const entry = { done: false, promise: null };
+      entry.promise = (async () => {
+        try {
+          return await fileOnce({ title, body, projectDir });
+        } finally {
+          entry.done = true;
+        }
+      })();
+      filings.set(previewId, entry);
+      const out = await entry.promise;
+      if (!out.data) filings.delete(previewId);
+      return out.response;
+    }
+  );
+  async function fileOnce({ title, body, projectDir }) {
+    let result;
+    try {
+      result = await fileFrameworkBug({
+        title,
+        body,
+        pluginRoot: assetRoot,
+        repo: DEFAULT_REPO,
+        projectDir: projectDir ?? "<no-project>",
+        runner: ghRunner,
+        // With no project the report must not land anywhere: the writer is a no-op and handled below.
+        ...projectDir ? {} : { fallbackWriter: () => {
+        } }
+      });
+    } catch (err) {
+      return { response: fail(`Could not file or save the report: ${scrubSecrets(String(err?.message ?? err))}. Nothing was published.`) };
+    }
+    if (result.filed === "github") {
+      const data = { mode: "filed", filed: true, destination: "github", url: result.url, repo: DEFAULT_REPO };
+      return { response: text(data), data };
+    }
+    const reason = scrubSecrets(String(result.reason ?? "unknown"));
+    const maybe = /MAY have been created/.test(reason) ? ` WARNING: the issue may already exist on GitHub - check https://github.com/${DEFAULT_REPO}/issues before filing it again.` : "";
+    if (!projectDir) {
+      return { response: fail(`Could not file on GitHub (${reason}) and there is no resolved project to save the report in, so nothing was written.${maybe} Set HALPHY_PROJECT_DIR or fix gh (\`gh auth login\`) and retry. The report, to file by hand: title: ${title}
 
-${body}`);
-      }
-      const out = {
+${body}`) };
+    }
+    return {
+      response: text({
         mode: "saved_locally",
         filed: false,
         destination: "local",
         path: result.path,
         reason,
-        next: `To file it manually: gh issue create --repo ${DEFAULT_REPO} --title "<title>" --body-file "${result.path}"`
-      };
-      return text(out);
-    }
-  );
+        next: `To file it manually: gh issue create --repo ${DEFAULT_REPO} --title "<title>" --body-file "${result.path}".${maybe}`
+      })
+    };
+  }
   const asResource = async (uri, result) => {
     if (result.isError) throw new Error(result.content[0].text);
     return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: result.content[0].text }] };

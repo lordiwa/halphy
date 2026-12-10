@@ -52,7 +52,7 @@ On Windows use `"command": "npx.cmd"` if your client cannot start `npx` directly
 Both need an initialized project (`PROJECT.md`); in a folder without one they return an error telling you to run `init_project` first and write nothing.
 `pack_plan` shows which skills would be installed, removed or replaced (plus the MCP/plugin resources the reconciler leaves to you) and never writes.
 `pack_apply` installs that same plan into `<project>/.claude/skills/` and writes `<project>/integrations.lock.json`; nothing outside the project
-is touched, and running it again changes nothing. The assimilate flow (vendoring third-party skills) is **not** available here: it needs an
+is touched, and running it again changes nothing. A skill id in `integrations.lock.json` that is not a single plain name, or whose folder resolves outside `.claude/skills` (symlink/junction), is never deleted or written: `pack_plan` lists it under `rejected` and `pack_apply` reports it as an error. The assimilate flow (vendoring third-party skills) is **not** available here: it needs an
 isolated security reviewer, which requires subagents.
 
 ## Reporting a Halphy bug (`report_framework_bug`)
@@ -60,12 +60,12 @@ isolated security reviewer, which requires subagents.
 Nothing leaves your machine without your explicit approval of the exact text:
 
 1. Call it with the report fields and **without** `confirm`. It returns the issue title and body with secrets masked (GitHub/Anthropic/OpenAI/AWS/Slack/Google
-   keys, bearer tokens, `user:pass@` URLs, `*_TOKEN=`-style assignments, private keys) and a `preview_id` (a SHA-256 of that exact content). No `gh` call, no file.
+   keys, bearer tokens, `user:pass@` URLs, `*_TOKEN=`-style assignments, private keys) and a `preview_id` (a SHA-256 of that exact content, remembered by this server process). No `gh` call, no file.
 2. Read the preview. If you agree, the model calls it again with the **same** fields, `confirm: true` and the `preview_id`. If anything differs from the
-   preview (or the id is missing) the call is rejected and you must request a new preview. A repeated confirm of the same preview never opens a second issue.
+   preview (or the id is missing) the call is rejected and you must request a new preview. A confirm is only accepted for a preview this server process issued: after a restart (or with an id from elsewhere) you must preview again. A repeated or simultaneous confirm of the same preview opens one issue, not two.
 3. With `gh` installed and logged in it files on `lordiwa/halphy` and returns the issue URL. Otherwise (no `gh`, no login, or `gh issue create` fails) it saves the report to
    `<project>/.claude/framework-bug-reports/` and tells you where and why. With **no resolved project** nothing is written anywhere: it returns an error that
-   includes the scrubbed report so you can file it by hand. The scrubber catches common patterns only; review the preview.
+   includes the scrubbed report so you can file it by hand. The scrubber catches common patterns only; review the preview. If `gh issue create` times out (60 s) the issue may nevertheless exist: the result says so, check GitHub before filing again.
 
 ## Limits
 

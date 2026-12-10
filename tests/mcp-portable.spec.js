@@ -108,4 +108,24 @@ describe('TASK-263 portable MCP server', () => {
     await call(c, 'report_framework_bug', { ...fields, confirm: true, preview_id: pv.preview_id });
     expect(calls.filter((a) => a[1] === 'issue')).toHaveLength(1);
   });
+
+  it('report_framework_bug_confirm_needs_a_preview_issued_by_this_server_and_concurrent_confirms_file_once (TASK-264 R-2, R-3)', async () => {
+    // Harm prevented: publishing a report no one previewed in this session (forged/stale id), or a double-click opening two public issues.
+    const creates = [];
+    const ghRunner = (cmd, args) => {
+      if (args[0] === 'issue') { creates.push(args); return { status: 0, stdout: 'https://github.com/lordiwa/halphy/issues/7\n', stderr: '' }; }
+      return { status: 0, stdout: 'gh', stderr: '' };
+    };
+    const fields = { title: 'T', observed: 'o', expected: 'e', steps: 's', environment: 'env', severity: 'low' };
+    const mk = () => connect(makeProjectResolver({ env: {}, getRoots: async () => [] }), { ghRunner });
+    const first = await mk();
+    const id = JSON.parse(body(await call(first, 'report_framework_bug', fields))).preview_id;
+    const fresh = await mk(); // same content => same id, but this process never issued it
+    const foreign = await call(fresh, 'report_framework_bug', { ...fields, confirm: true, preview_id: id });
+    expect(foreign.isError).toBe(true);
+    expect(creates).toHaveLength(0);
+    const both = await Promise.all([1, 2].map(() => call(first, 'report_framework_bug', { ...fields, confirm: true, preview_id: id })));
+    expect(creates).toHaveLength(1);
+    for (const r of both) expect(JSON.parse(body(r)).url).toBe('https://github.com/lordiwa/halphy/issues/7');
+  });
 });
