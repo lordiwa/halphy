@@ -132,13 +132,25 @@ describe('TASK-264 portable packs + bug-report fallback (disk)', () => {
     expect(JSON.parse(body(applied)).rejected).toHaveLength(1);
     expect(existsSync(join(a.victim, 'precious.txt'))).toBe(true);
 
+    // N-9: Windows aliases ("watch." is "watch") and device names must be rejected too, never planned for removal
+    const w = await setup();
+    const aliasIds = ['skill:victim.', 'skill:watch.', 'skill:NUL', 'skill:con.txt', 'skill:COM1', 'skill:lpt9', 'skill:trail '];
+    writeLock(w.proj, Object.fromEntries(aliasIds.map((id) => [id, lockEntry])));
+    const wplan = JSON.parse(body(await call(w.c, 'pack_plan')));
+    expect(wplan.plan.remove).toEqual([]);
+    expect(wplan.rejected.map((r) => r.id).sort()).toEqual([...aliasIds].sort());
+
     const b = await setup(); // 2) .claude/skills junctioned outside; a perfectly safe id must not delete through it
     mkdirSync(join(b.proj, '.claude'), { recursive: true });
     mkdirSync(join(b.victim, 'stale'));
     writeFileSync(join(b.victim, 'stale', 'SKILL.md'), 'x');
     symlinkSync(b.victim, join(b.proj, '.claude', 'skills'), 'junction');
     writeLock(b.proj, { 'skill:stale': lockEntry });
-    await call(b.c, 'pack_apply');
+    // N-6: pack_plan agrees with pack_apply: the escaping skills dir is flagged, not just refused at apply time
+    const bplan = JSON.parse(body(await call(b.c, 'pack_plan')));
+    expect(bplan.rejected.map((r) => r.id)).toContain('.claude/skills');
+    const bapply = await call(b.c, 'pack_apply');
+    expect(bapply.isError).toBe(true);
     expect(existsSync(join(b.victim, 'stale', 'SKILL.md'))).toBe(true);
     expect(existsSync(join(b.victim, 'precious.txt'))).toBe(true);
   });

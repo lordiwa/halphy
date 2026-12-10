@@ -48,7 +48,7 @@ var SECRET_PATTERNS = [
   // "://" and "@") is replaced; the captured scheme ($1) is kept so scheme
   // and host both stay legible for triage.
   {
-    re: /(\w+:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
+    re: /(\w{1,64}:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
     label: "uri_userinfo",
     replace: (_match, scheme) => `${scheme}${REDACT_PREFIX}:uri_userinfo]@`
   },
@@ -60,7 +60,10 @@ var SECRET_PATTERNS = [
   // FOO_AUTH=value, bare PASSWORD=value, etc.
   // The whole match is replaced unconditionally; no capture group is needed.
   {
-    re: /\b(?:\w+_TOKEN|\w+_SECRET|\w+_KEY|\w+_PASSWORD|\w+_CREDENTIAL|\w*_AUTH|PASSWORD)\s*=\s*["']?[^\s"']{1,}["']?/gi,
+    // TASK-264 N-1/N-2/N-4: a quoted value is masked up to its closing quote (same line), spaces
+    // included; PGPASSWORD-style names (no separator before PASSWORD) count; every run is bounded
+    // so a long unbroken token cannot make the scan quadratic.
+    re: /\b(?:\w{0,64}_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w{0,64}PASSWORD)\s{0,16}=\s{0,16}(?:"[^"\r\n]+"|'[^'\r\n]+'|["']?[^\s"']+["']?)/gi,
     label: "env_secret"
   },
   // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
@@ -68,7 +71,7 @@ var SECRET_PATTERNS = [
   // (so "tokens=5", "token_count=1234", "max_tokens: 100" are left alone) and the value must be 4+
   // non-space characters. The key and separator stay legible; only the value is replaced.
   {
-    re: /\b((?:[\w-]*[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s*[=:]\s*)(["']?)[^\s"',;&]{4,}\2/gi,
+    re: /\b((?:[\w-]{0,64}[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s{0,16}[=:]\s{0,16})(?:"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|(["']?)[^\s"',;&]{4,}\2)/gi,
     label: "kv_secret",
     replace: (_m, head) => `${head}${REDACT_PREFIX}:kv_secret]`
   }
@@ -175,6 +178,50 @@ ${context}`);
 function defaultRunner(cmd, args, opts = {}) {
   return (0, import_node_child_process.spawnSync)(cmd, args, { encoding: "utf8", timeout: 8e3, ...opts });
 }
+function asyncRunner(cmd, args, { input, timeout } = {}) {
+  return new Promise((resolve) => {
+    let out = "";
+    let err = "";
+    let timedOut = false;
+    let settled = false;
+    const done = (r) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        resolve(r);
+      }
+    };
+    let child;
+    try {
+      child = (0, import_node_child_process.spawn)(cmd, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+    } catch (error) {
+      resolve({ status: null, stdout: "", stderr: "", error });
+      return;
+    }
+    const timer = timeout ? setTimeout(() => {
+      timedOut = true;
+      try {
+        child.kill();
+      } catch {
+      }
+      const error = Object.assign(new Error(`spawn ${cmd} ETIMEDOUT`), { code: "ETIMEDOUT" });
+      done({ status: null, stdout: out, stderr: err, error, signal: "SIGTERM" });
+    }, timeout) : null;
+    child.stdout.setEncoding("utf8").on("data", (d) => {
+      out += d;
+    });
+    child.stderr.setEncoding("utf8").on("data", (d) => {
+      err += d;
+    });
+    child.on("error", (error) => done({ status: null, stdout: out, stderr: err, error }));
+    child.on("close", (status, signal) => {
+      if (!timedOut) done({ status, stdout: out, stderr: err, signal });
+    });
+    child.stdin.on("error", () => {
+    });
+    child.stdin.end(input ?? "");
+  });
+}
 var GH_CREATE_TIMEOUT_MS = 6e4;
 function detectGh(runner = defaultRunner) {
   const ver = runner("gh", ["--version"]);
@@ -189,17 +236,13 @@ function detectGh(runner = defaultRunner) {
   const authenticated = auth.status === 0 && !String(auth.stderr ?? "").includes("not logged into any GitHub hosts");
   return { available: true, authenticated };
 }
-function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
-  const result = runner("gh", [
-    "issue",
-    "create",
-    "--repo",
-    repo,
-    "--title",
-    title,
-    "--body-file",
-    "-"
-  ], { input: body, timeout: GH_CREATE_TIMEOUT_MS });
+async function ghIssueCreateAsync({ title, body, repo }, runner = asyncRunner) {
+  return parseCreateResult(await runner("gh", createArgs({ title, repo }), { input: body, timeout: GH_CREATE_TIMEOUT_MS }), repo);
+}
+function createArgs({ title, repo }) {
+  return ["issue", "create", "--repo", repo, "--title", title, "--body-file", "-"];
+}
+function parseCreateResult(result, repo) {
   if (result.error && (result.error.code === "ETIMEDOUT" || result.signal)) {
     throw new Error(`gh issue create timed out after ${GH_CREATE_TIMEOUT_MS / 1e3}s; the issue MAY have been created on GitHub - check https://github.com/${repo}/issues before retrying`);
   }
@@ -222,19 +265,19 @@ async function fileFrameworkBug({
   pluginRoot,
   projectDir,
   repo = DEFAULT_REPO,
-  runner = defaultRunner,
+  runner,
   fallbackWriter
 }) {
   let reason;
   try {
-    const { available, authenticated, reason: detectReason } = detectGh(runner);
+    const { available, authenticated, reason: detectReason } = detectGh(runner ?? defaultRunner);
     if (!available) {
       reason = detectReason ?? "gh CLI not found";
     } else if (!authenticated) {
       reason = detectReason ?? "gh not authenticated";
     } else {
       try {
-        const { url } = ghIssueCreate({ title, body, repo }, runner);
+        const { url } = await ghIssueCreateAsync({ title, body, repo }, runner ?? asyncRunner);
         return { filed: "github", url };
       } catch (err) {
         reason = err.message;

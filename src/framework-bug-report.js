@@ -5,7 +5,7 @@
 // All public functions accept injectable dependencies (runner, readFile, exists,
 // fallbackWriter) so the full suite runs with zero disk/network I/O in tests.
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { platform, release } from 'node:os';
@@ -56,7 +56,7 @@ const SECRET_PATTERNS = [
   // "://" and "@") is replaced; the captured scheme ($1) is kept so scheme
   // and host both stay legible for triage.
   {
-    re: /(\w+:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
+    re: /(\w{1,64}:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
     label: 'uri_userinfo',
     replace: (_match, scheme) => `${scheme}${REDACT_PREFIX}:uri_userinfo]@`,
   },
@@ -68,7 +68,10 @@ const SECRET_PATTERNS = [
   // FOO_AUTH=value, bare PASSWORD=value, etc.
   // The whole match is replaced unconditionally; no capture group is needed.
   {
-    re: /\b(?:\w+_TOKEN|\w+_SECRET|\w+_KEY|\w+_PASSWORD|\w+_CREDENTIAL|\w*_AUTH|PASSWORD)\s*=\s*["']?[^\s"']{1,}["']?/gi,
+    // TASK-264 N-1/N-2/N-4: a quoted value is masked up to its closing quote (same line), spaces
+    // included; PGPASSWORD-style names (no separator before PASSWORD) count; every run is bounded
+    // so a long unbroken token cannot make the scan quadratic.
+    re: /\b(?:\w{0,64}_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w{0,64}PASSWORD)\s{0,16}=\s{0,16}(?:"[^"\r\n]+"|'[^'\r\n]+'|["']?[^\s"']+["']?)/gi,
     label: 'env_secret',
   },
   // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
@@ -76,7 +79,7 @@ const SECRET_PATTERNS = [
   // (so "tokens=5", "token_count=1234", "max_tokens: 100" are left alone) and the value must be 4+
   // non-space characters. The key and separator stay legible; only the value is replaced.
   {
-    re: /\b((?:[\w-]*[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s*[=:]\s*)(["']?)[^\s"',;&]{4,}\2/gi,
+    re: /\b((?:[\w-]{0,64}[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s{0,16}[=:]\s{0,16})(?:"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|(["']?)[^\s"',;&]{4,}\2)/gi,
     label: 'kv_secret',
     replace: (_m, head) => `${head}${REDACT_PREFIX}:kv_secret]`,
   },
@@ -233,6 +236,37 @@ function defaultRunner(cmd, args, opts = {}) {
   return spawnSync(cmd, args, { encoding: 'utf8', timeout: 8_000, ...opts });
 }
 
+// TASK-264 N-8: spawnSync-shaped result ({status,stdout,stderr,error,signal}) from an ASYNC spawn, so a
+// long-running `gh issue create` does not block the (single-threaded) stdio MCP server.
+export function asyncRunner(cmd, args, { input, timeout } = {}) {
+  return new Promise((resolve) => {
+    let out = '';
+    let err = '';
+    let timedOut = false;
+    let settled = false;
+    const done = (r) => { if (!settled) { settled = true; clearTimeout(timer); resolve(r); } };
+    let child;
+    try {
+      child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    } catch (error) {
+      resolve({ status: null, stdout: '', stderr: '', error });
+      return;
+    }
+    const timer = timeout ? setTimeout(() => {
+      timedOut = true;
+      try { child.kill(); } catch { /* already gone */ }
+      const error = Object.assign(new Error(`spawn ${cmd} ETIMEDOUT`), { code: 'ETIMEDOUT' });
+      done({ status: null, stdout: out, stderr: err, error, signal: 'SIGTERM' });
+    }, timeout) : null;
+    child.stdout.setEncoding('utf8').on('data', (d) => { out += d; });
+    child.stderr.setEncoding('utf8').on('data', (d) => { err += d; });
+    child.on('error', (error) => done({ status: null, stdout: out, stderr: err, error }));
+    child.on('close', (status, signal) => { if (!timedOut) done({ status, stdout: out, stderr: err, signal }); });
+    child.stdin.on('error', () => { /* gh exited before reading the body: the close handler reports it */ });
+    child.stdin.end(input ?? '');
+  });
+}
+
 // `gh issue create` talks to GitHub: far more than the 8 s a local `gh --version` needs.
 export const GH_CREATE_TIMEOUT_MS = 60_000;
 
@@ -276,19 +310,21 @@ export function detectGh(runner = defaultRunner) {
  * @throws {Error} when the gh invocation exits non-zero — message includes "exit <N>"
  */
 export function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
-  // The body travels on stdin (--body-file -), never argv: a long body would hit the
-  // command-line length limit (ENAMETOOLONG on Windows). TASK-264 L-1.
-  const result = runner('gh', [
-    'issue',
-    'create',
-    '--repo',
-    repo,
-    '--title',
-    title,
-    '--body-file',
-    '-',
-  ], { input: body, timeout: GH_CREATE_TIMEOUT_MS });
+  return parseCreateResult(runner('gh', createArgs({ title, repo }), { input: body, timeout: GH_CREATE_TIMEOUT_MS }), repo);
+}
 
+/** Same as ghIssueCreate but awaits the runner (sync stubs still work); the default is an async spawn. */
+export async function ghIssueCreateAsync({ title, body, repo }, runner = asyncRunner) {
+  return parseCreateResult(await runner('gh', createArgs({ title, repo }), { input: body, timeout: GH_CREATE_TIMEOUT_MS }), repo);
+}
+
+// The body travels on stdin (--body-file -), never argv: a long body would hit the
+// command-line length limit (ENAMETOOLONG on Windows). TASK-264 L-1.
+function createArgs({ title, repo }) {
+  return ['issue', 'create', '--repo', repo, '--title', title, '--body-file', '-'];
+}
+
+function parseCreateResult(result, repo) {
   if (result.error && (result.error.code === 'ETIMEDOUT' || result.signal)) {
     // TASK-264 L-2: a timeout is NOT proof the issue was not created.
     throw new Error(`gh issue create timed out after ${GH_CREATE_TIMEOUT_MS / 1000}s; the issue MAY have been created on GitHub - check https://github.com/${repo}/issues before retrying`);
@@ -339,7 +375,7 @@ export async function fileFrameworkBug({
   pluginRoot,
   projectDir,
   repo = DEFAULT_REPO,
-  runner = defaultRunner,
+  runner,
   fallbackWriter,
 }) {
   // Names the actual cause of a fallback instead of a blanket
@@ -348,7 +384,7 @@ export async function fileFrameworkBug({
   let reason;
 
   try {
-    const { available, authenticated, reason: detectReason } = detectGh(runner);
+    const { available, authenticated, reason: detectReason } = detectGh(runner ?? defaultRunner);
 
     if (!available) {
       reason = detectReason ?? 'gh CLI not found';
@@ -356,7 +392,7 @@ export async function fileFrameworkBug({
       reason = detectReason ?? 'gh not authenticated';
     } else {
       try {
-        const { url } = ghIssueCreate({ title, body, repo }, runner);
+        const { url } = await ghIssueCreateAsync({ title, body, repo }, runner ?? asyncRunner);
         return { filed: 'github', url };
       } catch (err) {
         reason = err.message;

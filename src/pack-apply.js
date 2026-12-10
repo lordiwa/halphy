@@ -192,8 +192,12 @@ function bareSkillId(id) {
 // rmSync(recursive)/cpSync then act on, and remove ids come from the project's own
 // integrations.lock.json (untrusted data). Only a single safe segment is accepted.
 const SAFE_SKILL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// TASK-264 N-9: Windows drops a trailing dot/space ("watch." IS "watch") and treats device names
+// (NUL, CON, PRN, AUX, COM1-9, LPT1-9, with or without an extension) as devices, not folders.
+const WIN_RESERVED_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
 export function isSafeSkillId(bareId) {
-  return typeof bareId === 'string' && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes('..');
+  return typeof bareId === 'string' && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes('..')
+    && !/[. ]$/.test(bareId) && !WIN_RESERVED_RE.test(bareId);
 }
 
 // realpath of the deepest existing ancestor of `p`, re-joined with the not-yet-existing tail,
@@ -213,6 +217,11 @@ function realResolve(p) {
 function isInside(parent, child) {
   const rel = relative(parent, child);
   return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
+}
+
+/** TASK-264 N-6: true when <root>/.claude/skills (or a parent) is a symlink/junction leading outside <root>. */
+export function skillsDirEscapes(root) {
+  return !isInside(realResolve(root), realResolve(join(root, ...LIVE_SKILLS_SUBDIR)));
 }
 
 function liveSkillDir(root, bareId) {

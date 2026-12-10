@@ -54,7 +54,7 @@ On Windows use `"command": "npx.cmd"` if your client cannot start `npx` directly
 Both need an initialized project (`PROJECT.md`); in a folder without one they return an error telling you to run `init_project` first and write nothing.
 `pack_plan` shows which skills would be installed, removed or replaced (plus the MCP/plugin resources the reconciler leaves to you) and never writes.
 `pack_apply` installs that same plan into `<project>/.claude/skills/` and writes `<project>/integrations.lock.json`; nothing outside the project
-is touched, and running it again changes nothing. A skill id in `integrations.lock.json` that is not a single plain name, or whose folder resolves outside `.claude/skills` (symlink/junction), is never deleted or written: `pack_plan` lists it under `rejected` and `pack_apply` reports it as an error. The assimilate flow (vendoring third-party skills) is **not** available here: it needs an
+is touched, and running it again changes nothing. A skill id in `integrations.lock.json` that is not a single plain name, or whose folder resolves outside `.claude/skills` (symlink/junction), is never deleted or written: `pack_plan` lists it under `rejected` (a `.claude/skills` that itself resolves outside the project shows up there as `.claude/skills`; ids ending in `.` or a space, or named like a Windows device such as `NUL`/`CON`/`COM1`, are rejected too) and `pack_apply` reports it as an error. The assimilate flow (vendoring third-party skills) is **not** available here: it needs an
 isolated security reviewer, which requires subagents.
 
 ## Reporting a Halphy bug (`report_framework_bug`)

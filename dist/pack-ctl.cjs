@@ -8975,8 +8975,9 @@ function bareSkillId(id) {
   return id.startsWith(SKILL_ID_PREFIX) ? id.slice(SKILL_ID_PREFIX.length) : id;
 }
 var SAFE_SKILL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+var WIN_RESERVED_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
 function isSafeSkillId(bareId) {
-  return typeof bareId === "string" && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes("..");
+  return typeof bareId === "string" && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes("..") && !/[. ]$/.test(bareId) && !WIN_RESERVED_RE.test(bareId);
 }
 function realResolve(p) {
   const tail = [];

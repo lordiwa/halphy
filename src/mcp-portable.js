@@ -41,6 +41,7 @@ import { createServer } from './mcp-server.js';
 import { getMode, setMode, OPERATING_MODES } from './operating-mode.js';
 import { runInit } from '../bin/init.js';
 import { run as packRun } from '../bin/pack-ctl.js';
+import { skillsDirEscapes } from './pack-apply.js';
 import {
   scrubSecrets, collectContext, buildIssueBody, fileFrameworkBug, DEFAULT_REPO,
 } from './framework-bug-report.js';
@@ -298,7 +299,12 @@ export function createPortableServer({
       const { repoRoot, error } = await packProject();
       if (error) return error;
       const result = await packRun('reconcile-plan', { repoRoot });
-      return text({ ok: true, projectDir: repoRoot, ...result, rejected: rejectedEntries(result.plan) });
+      const rejected = rejectedEntries(result.plan);
+      // N-6: plan and apply must agree - a skills dir that escapes the project is flagged here, not only refused by pack_apply.
+      if (skillsDirEscapes(repoRoot)) {
+        rejected.push({ id: '.claude/skills', unsafe: true, blocking: true, reason: '<project>/.claude/skills (or a parent) is a symlink/junction that resolves outside the project: pack_apply will refuse to install or remove any skill until you fix it by hand' });
+      }
+      return text({ ok: true, projectDir: repoRoot, ...result, rejected });
     },
   );
   server.registerTool(
@@ -334,7 +340,10 @@ export function createPortableServer({
     const previewId = createHash('sha256').update(JSON.stringify([title, body])).digest('hex');
     return { title, body, previewId };
   }
-  const reportField = (what) => z.string().min(1).describe(what);
+  // Bounded input (TASK-264 N-4): an over-long field is rejected by the schema with a clear "at most N characters" error.
+  const MAX_TITLE = 300;
+  const MAX_TEXT = 20_000;
+  const reportField = (what, max = MAX_TEXT) => z.string().min(1).max(max, `too long: at most ${max} characters allowed (shorten it; nothing was filed or written)`).describe(`${what} (max ${max} chars)`);
   server.registerTool(
     'report_framework_bug',
     {
@@ -344,13 +353,13 @@ export function createPortableServer({
         + 'if the content changed the call is rejected and you must preview again; otherwise it files the issue with the gh CLI and returns its URL, or, if gh is missing/unauthenticated/fails, '
         + 'saves it to <project>/.claude/framework-bug-reports/ and says where and why. Never confirm on your own.',
       inputSchema: {
-        title: reportField('One-line summary of the defect'),
+        title: reportField('One-line summary of the defect', MAX_TITLE),
         observed: reportField('What actually happened'),
         expected: reportField('What should have happened'),
         steps: reportField('Numbered reproduction steps'),
         environment: reportField('OS / Halphy version / client / command'),
         severity: z.enum(['critical', 'high', 'medium', 'low']),
-        evidence: z.string().optional().describe('Optional verbatim error text or log snippet'),
+        evidence: z.string().max(MAX_TEXT, `too long: at most ${MAX_TEXT} characters allowed (shorten it; nothing was filed or written)`).optional().describe(`Optional verbatim error text or log snippet (max ${MAX_TEXT} chars)`),
         confirm: z.boolean().optional().describe('true ONLY after the user approved the previewed text'),
         preview_id: z.string().optional().describe('The preview_id returned by the preview call; required with confirm'),
       },

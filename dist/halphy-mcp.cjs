@@ -33315,8 +33315,9 @@ function bareSkillId(id) {
   return id.startsWith(SKILL_ID_PREFIX) ? id.slice(SKILL_ID_PREFIX.length) : id;
 }
 var SAFE_SKILL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+var WIN_RESERVED_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
 function isSafeSkillId(bareId) {
-  return typeof bareId === "string" && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes("..");
+  return typeof bareId === "string" && SAFE_SKILL_ID_RE.test(bareId) && !bareId.includes("..") && !/[. ]$/.test(bareId) && !WIN_RESERVED_RE.test(bareId);
 }
 function realResolve(p) {
   const tail = [];
@@ -33332,6 +33333,9 @@ function realResolve(p) {
 function isInside(parent, child) {
   const rel = (0, import_node_path22.relative)(parent, child);
   return rel !== "" && !rel.startsWith("..") && !(0, import_node_path22.isAbsolute)(rel);
+}
+function skillsDirEscapes(root) {
+  return !isInside(realResolve(root), realResolve((0, import_node_path22.join)(root, ...LIVE_SKILLS_SUBDIR)));
 }
 function liveSkillDir(root, bareId) {
   if (!isSafeSkillId(bareId)) {
@@ -34872,7 +34876,7 @@ var SECRET_PATTERNS = [
   // "://" and "@") is replaced; the captured scheme ($1) is kept so scheme
   // and host both stay legible for triage.
   {
-    re: /(\w+:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
+    re: /(\w{1,64}:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
     label: "uri_userinfo",
     replace: (_match, scheme) => `${scheme}${REDACT_PREFIX}:uri_userinfo]@`
   },
@@ -34884,7 +34888,10 @@ var SECRET_PATTERNS = [
   // FOO_AUTH=value, bare PASSWORD=value, etc.
   // The whole match is replaced unconditionally; no capture group is needed.
   {
-    re: /\b(?:\w+_TOKEN|\w+_SECRET|\w+_KEY|\w+_PASSWORD|\w+_CREDENTIAL|\w*_AUTH|PASSWORD)\s*=\s*["']?[^\s"']{1,}["']?/gi,
+    // TASK-264 N-1/N-2/N-4: a quoted value is masked up to its closing quote (same line), spaces
+    // included; PGPASSWORD-style names (no separator before PASSWORD) count; every run is bounded
+    // so a long unbroken token cannot make the scan quadratic.
+    re: /\b(?:\w{0,64}_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w{0,64}PASSWORD)\s{0,16}=\s{0,16}(?:"[^"\r\n]+"|'[^'\r\n]+'|["']?[^\s"']+["']?)/gi,
     label: "env_secret"
   },
   // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
@@ -34892,7 +34899,7 @@ var SECRET_PATTERNS = [
   // (so "tokens=5", "token_count=1234", "max_tokens: 100" are left alone) and the value must be 4+
   // non-space characters. The key and separator stay legible; only the value is replaced.
   {
-    re: /\b((?:[\w-]*[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s*[=:]\s*)(["']?)[^\s"',;&]{4,}\2/gi,
+    re: /\b((?:[\w-]{0,64}[_-])?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["']?\s{0,16}[=:]\s{0,16})(?:"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|(["']?)[^\s"',;&]{4,}\2)/gi,
     label: "kv_secret",
     replace: (_m, head) => `${head}${REDACT_PREFIX}:kv_secret]`
   }
@@ -34999,6 +35006,50 @@ ${context}`);
 function defaultRunner(cmd, args, opts = {}) {
   return (0, import_node_child_process3.spawnSync)(cmd, args, { encoding: "utf8", timeout: 8e3, ...opts });
 }
+function asyncRunner(cmd, args, { input: input2, timeout } = {}) {
+  return new Promise((resolve3) => {
+    let out = "";
+    let err = "";
+    let timedOut = false;
+    let settled = false;
+    const done = (r) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        resolve3(r);
+      }
+    };
+    let child;
+    try {
+      child = (0, import_node_child_process3.spawn)(cmd, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+    } catch (error2) {
+      resolve3({ status: null, stdout: "", stderr: "", error: error2 });
+      return;
+    }
+    const timer = timeout ? setTimeout(() => {
+      timedOut = true;
+      try {
+        child.kill();
+      } catch {
+      }
+      const error2 = Object.assign(new Error(`spawn ${cmd} ETIMEDOUT`), { code: "ETIMEDOUT" });
+      done({ status: null, stdout: out, stderr: err, error: error2, signal: "SIGTERM" });
+    }, timeout) : null;
+    child.stdout.setEncoding("utf8").on("data", (d) => {
+      out += d;
+    });
+    child.stderr.setEncoding("utf8").on("data", (d) => {
+      err += d;
+    });
+    child.on("error", (error2) => done({ status: null, stdout: out, stderr: err, error: error2 }));
+    child.on("close", (status, signal) => {
+      if (!timedOut) done({ status, stdout: out, stderr: err, signal });
+    });
+    child.stdin.on("error", () => {
+    });
+    child.stdin.end(input2 ?? "");
+  });
+}
 var GH_CREATE_TIMEOUT_MS = 6e4;
 function detectGh(runner = defaultRunner) {
   const ver = runner("gh", ["--version"]);
@@ -35013,17 +35064,13 @@ function detectGh(runner = defaultRunner) {
   const authenticated = auth.status === 0 && !String(auth.stderr ?? "").includes("not logged into any GitHub hosts");
   return { available: true, authenticated };
 }
-function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
-  const result = runner("gh", [
-    "issue",
-    "create",
-    "--repo",
-    repo,
-    "--title",
-    title,
-    "--body-file",
-    "-"
-  ], { input: body, timeout: GH_CREATE_TIMEOUT_MS });
+async function ghIssueCreateAsync({ title, body, repo }, runner = asyncRunner) {
+  return parseCreateResult(await runner("gh", createArgs({ title, repo }), { input: body, timeout: GH_CREATE_TIMEOUT_MS }), repo);
+}
+function createArgs({ title, repo }) {
+  return ["issue", "create", "--repo", repo, "--title", title, "--body-file", "-"];
+}
+function parseCreateResult(result, repo) {
   if (result.error && (result.error.code === "ETIMEDOUT" || result.signal)) {
     throw new Error(`gh issue create timed out after ${GH_CREATE_TIMEOUT_MS / 1e3}s; the issue MAY have been created on GitHub - check https://github.com/${repo}/issues before retrying`);
   }
@@ -35046,19 +35093,19 @@ async function fileFrameworkBug({
   pluginRoot,
   projectDir,
   repo = DEFAULT_REPO,
-  runner = defaultRunner,
+  runner,
   fallbackWriter
 }) {
   let reason;
   try {
-    const { available, authenticated, reason: detectReason } = detectGh(runner);
+    const { available, authenticated, reason: detectReason } = detectGh(runner ?? defaultRunner);
     if (!available) {
       reason = detectReason ?? "gh CLI not found";
     } else if (!authenticated) {
       reason = detectReason ?? "gh not authenticated";
     } else {
       try {
-        const { url } = ghIssueCreate({ title, body, repo }, runner);
+        const { url } = await ghIssueCreateAsync({ title, body, repo }, runner ?? asyncRunner);
         return { filed: "github", url };
       } catch (err) {
         reason = err.message;
@@ -35294,7 +35341,11 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
       const { repoRoot, error: error2 } = await packProject();
       if (error2) return error2;
       const result = await run("reconcile-plan", { repoRoot });
-      return text({ ok: true, projectDir: repoRoot, ...result, rejected: rejectedEntries(result.plan) });
+      const rejected = rejectedEntries(result.plan);
+      if (skillsDirEscapes(repoRoot)) {
+        rejected.push({ id: ".claude/skills", unsafe: true, blocking: true, reason: "<project>/.claude/skills (or a parent) is a symlink/junction that resolves outside the project: pack_apply will refuse to install or remove any skill until you fix it by hand" });
+      }
+      return text({ ok: true, projectDir: repoRoot, ...result, rejected });
     }
   );
   server.registerTool(
@@ -35322,19 +35373,21 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
     const previewId = (0, import_node_crypto8.createHash)("sha256").update(JSON.stringify([title, body])).digest("hex");
     return { title, body, previewId };
   }
-  const reportField = (what) => external_exports.string().min(1).describe(what);
+  const MAX_TITLE = 300;
+  const MAX_TEXT = 2e4;
+  const reportField = (what, max = MAX_TEXT) => external_exports.string().min(1).max(max, `too long: at most ${max} characters allowed (shorten it; nothing was filed or written)`).describe(`${what} (max ${max} chars)`);
   server.registerTool(
     "report_framework_bug",
     {
       description: "Report a bug in Halphy itself to github.com/" + DEFAULT_REPO + " (not a project ticket). TWO STEPS. (1) Call with the report fields and WITHOUT confirm: returns the secret-scrubbed issue title+body and a preview_id; nothing leaves the machine, nothing is written. Show the preview to the user. (2) Only after the user explicitly agrees to publish exactly that text, call again with the SAME fields plus confirm: true and that preview_id: if the content changed the call is rejected and you must preview again; otherwise it files the issue with the gh CLI and returns its URL, or, if gh is missing/unauthenticated/fails, saves it to <project>/.claude/framework-bug-reports/ and says where and why. Never confirm on your own.",
       inputSchema: {
-        title: reportField("One-line summary of the defect"),
+        title: reportField("One-line summary of the defect", MAX_TITLE),
         observed: reportField("What actually happened"),
         expected: reportField("What should have happened"),
         steps: reportField("Numbered reproduction steps"),
         environment: reportField("OS / Halphy version / client / command"),
         severity: external_exports.enum(["critical", "high", "medium", "low"]),
-        evidence: external_exports.string().optional().describe("Optional verbatim error text or log snippet"),
+        evidence: external_exports.string().max(MAX_TEXT, `too long: at most ${MAX_TEXT} characters allowed (shorten it; nothing was filed or written)`).optional().describe(`Optional verbatim error text or log snippet (max ${MAX_TEXT} chars)`),
         confirm: external_exports.boolean().optional().describe("true ONLY after the user approved the previewed text"),
         preview_id: external_exports.string().optional().describe("The preview_id returned by the preview call; required with confirm")
       }
