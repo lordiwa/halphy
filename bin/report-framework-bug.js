@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import {
   collectContext,
   buildIssueBody,
+  scrubSecrets,
   fileFrameworkBug,
 } from '../src/framework-bug-report.js';
 
@@ -93,7 +94,8 @@ async function main() {
 
   // File it — gh or local fallback
   const result = await fileFrameworkBug({
-    title,
+    // L-6: the title goes to gh as an argument and into the local file: scrub it like the body, one line.
+    title: scrubSecrets(title).replace(/\s*[\r\n]+\s*/g, ' ').trim(),
     body,
     pluginRoot,
     projectDir,

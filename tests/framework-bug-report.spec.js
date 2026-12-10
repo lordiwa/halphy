@@ -16,7 +16,9 @@
 //          are distinct, non-tautological assertions
 
 import { describe, it, expect, vi } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -29,7 +31,7 @@ const REPO_ROOT = join(__thisDir, '..');
 // ---------------------------------------------------------------------------
 const MOD_URL = pathToFileURL(join(REPO_ROOT, 'src', 'framework-bug-report.js')).href;
 
-let scrubSecrets, collectContext, buildIssueBody, detectGh, ghIssueCreate, ghIssueCreateAsync, asyncRunner, fileFrameworkBug, DEFAULT_REPO;
+let scrubSecrets, collectContext, buildIssueBody, detectGh, ghIssueCreate, ghIssueCreateAsync, asyncRunner, detectGhAsync, fileFrameworkBug, DEFAULT_REPO;
 
 try {
   const mod = await import(MOD_URL);
@@ -40,6 +42,7 @@ try {
   ghIssueCreate = mod.ghIssueCreate;
   ghIssueCreateAsync = mod.ghIssueCreateAsync;
   asyncRunner = mod.asyncRunner;
+  detectGhAsync = mod.detectGhAsync;
   fileFrameworkBug = mod.fileFrameworkBug;
   DEFAULT_REPO = mod.DEFAULT_REPO;
 } catch {
@@ -1073,21 +1076,36 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
       "password='hunter2 with space'": 'with space', 'MY_SECRET="x y z w"': 'y z w',
       // N-2: AWS camelCase JSON and PASSWORD with no separator before it
       [`{"SecretAccessKey": "${aws}"}`]: aws, 'PGPASSWORD=hunter2pw': 'hunter2pw', 'export DBPASSWORD="a b"': 'a b',
+      // M-1: no length cap may un-mask what was masked before (spaces around the separator, very long names)
+      ['password' + ' '.repeat(17) + '= hunter2pass']: 'hunter2pass', ['MY_TOKEN' + ' '.repeat(17) + '=hunter2pass']: 'hunter2pass',
+      ['MY_TOKEN=' + ' '.repeat(17) + 'hunter2pass']: 'hunter2pass', ['a'.repeat(70) + '_TOKEN=hunter2pass']: 'hunter2pass',
+      ['a'.repeat(70) + '_password: hunter2pass']: 'hunter2pass',
+      // L-2: unterminated and backslash-escaped quotes
+      'token: "abc 123 def': 'abc 123 def', "password='hunter2 with space": 'with space', 'MY_SECRET="x y z w': 'y z w',
+      'password="a\\"b secretpw"': 'secretpw',
+      // L-3: camelCase / compound keys and curly quotes
+      'mypassword: hunter2pass': 'hunter2pass', 'userPassword: hunter2pass': 'hunter2pass', 'authToken: hunter2pass': 'hunter2pass',
+      'apiKey: hunter2pass': 'hunter2pass', 'clientSecret: hunter2pass': 'hunter2pass',
+      'password: “correct horse”': 'horse', 'token: ‘abc 123 def’': '123 def',
     };
     for (const [input, secret] of Object.entries(cases)) {
       const out = scrubSecrets(`before ${input} after`);
       expect(out, input).not.toContain(secret);
       expect(out, input).toContain('[REDACTED');
     }
-    const prose = 'The login token expires after one hour; max_tokens: 100, tokens=5, token_count=1234, and the password field is hidden.';
-    expect(scrubSecrets(prose)).toBe(prose);
+    for (const prose of [
+      'The login token expires after one hour; max_tokens: 100, tokens=5, token_count=1234, and the password field is hidden.',
+      'El token expira en una hora; la contraseña es secreta: ver el manual.',
+      'We discussed the secret ingredient: love and patience. tokenizer: bert, secretary: Ana',
+    ]) expect(scrubSecrets(prose)).toBe(prose);
     // N-1: a quote closes the secret, text after it stays legible
     expect(scrubSecrets('password: "a b c d" then more')).toBe('password: [REDACTED:kv_secret] then more');
     // N-4: a long unbroken token must not make the scrubber quadratic (was 20-30 s per 160 KB)
-    for (const evil of ['a'.repeat(160_000), 'a-'.repeat(80_000), 'FOO_KEY'.repeat(23_000), 'password'.repeat(20_000)]) {
+    // (bound 8 s: the fixed code takes < 0.2 s, the quadratic code 7-30 s, so a loaded runner cannot flip it)
+    for (const evil of ['a'.repeat(160_000), 'a-'.repeat(80_000), 'FOO_KEY'.repeat(23_000), 'password'.repeat(20_000), 'eyJaaaaaaaa-'.repeat(13_000)]) {
       const t0 = Date.now();
       scrubSecrets(evil);
-      expect(Date.now() - t0).toBeLessThan(2_000);
+      expect(Date.now() - t0).toBeLessThan(5_000);
     }
   });
 
@@ -1107,12 +1125,23 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     // N-8: the async path gives the same result/errors, and the real async spawn feeds stdin without blocking the event loop.
     expect((await ghIssueCreateAsync({ title: 't', body: 'b', repo: 'r' }, async () => ({ status: 0, stdout: 'https://github.com/x/y/issues/2\n', stderr: '' }))).url).toBe('https://github.com/x/y/issues/2');
     await expect(ghIssueCreateAsync({ title: 't', body: 'b', repo: 'r' }, async () => timedOut())).rejects.toThrow(/MAY have been created/);
-    let ticks = 0;
-    const timer = setInterval(() => { ticks += 1; }, 10);
-    const echo = await asyncRunner(process.execPath, ['-e', "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>setTimeout(()=>console.log(d),300))"], { input: 'body-on-stdin', timeout: 10_000 });
-    clearInterval(timer);
+    // Ordering, not wall-clock: a timer set while the child runs must fire BEFORE the child's result (spawnSync could not).
+    let timerFired = false;
+    setTimeout(() => { timerFired = true; }, 20);
+    const echo = await asyncRunner(process.execPath, ['-e', "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>setTimeout(()=>console.log(d),800))"], { input: 'body-on-stdin', timeout: 20_000 });
     expect(echo.stdout.trim()).toBe('body-on-stdin');
-    expect(ticks).toBeGreaterThan(5); // spawnSync would have frozen the timer for the whole 300 ms
+    expect(timerFired).toBe(true);
+    // L-4: detection is async too, with the same verdicts
+    expect(await detectGhAsync(async (c, a) => (a[0] === '--version' ? { status: 0 } : { status: 0, stderr: '' }))).toEqual({ available: true, authenticated: true });
+    expect(await detectGhAsync(async () => ({ status: null, error: Object.assign(new Error('x'), { code: 'ENOENT' }) }))).toEqual({ available: false, authenticated: false });
+    // L-6: the plugin CLI scrubs --title (and keeps it one line) before it reaches gh or the local file
+    const cliDir = mkdtempSync(join(tmpdir(), 'halphy-cli-'));
+    const cli = spawnSync(process.execPath, [join(REPO_ROOT, 'bin', 'report-framework-bug.js'), '--title', 'Crash PGPASSWORD=hunter2pw\nline2', '--observed', 'o', '--expected', 'e', '--steps', 's', '--environment', 'env', '--severity', 'low', '--project-dir', cliDir, '--plugin-root', REPO_ROOT],
+      { encoding: 'utf8', env: { ...process.env, PATH: dirname(process.execPath) } }); // PATH without gh: local fallback
+    expect(cli.status).toBe(0);
+    const savedDir = join(cliDir, '.claude', 'framework-bug-reports');
+    const saved = readFileSync(join(savedDir, readdirSync(savedDir)[0]), 'utf8');
+    expect(saved.split('\n')[0]).toBe('# Crash [REDACTED:env_secret] line2');
     const slow = await asyncRunner(process.execPath, ['-e', 'setTimeout(()=>{},5000)'], { timeout: 200 });
     expect(slow.error.code).toBe('ETIMEDOUT');
     const authSpawnFails = (cmd, args) => (args[0] === '--version'

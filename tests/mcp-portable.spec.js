@@ -118,8 +118,9 @@ describe('TASK-263 portable MCP server', () => {
   it('report_framework_bug_confirm_needs_a_preview_issued_by_this_server_and_concurrent_confirms_file_once (TASK-264 R-2, R-3)', async () => {
     // Harm prevented: publishing a report no one previewed in this session (forged/stale id), or a double-click opening two public issues.
     const creates = [];
+    let stubDone = false;
     const ghRunner = (cmd, args) => {
-      if (args[0] === 'issue') { creates.push(args); return new Promise((r) => setTimeout(() => r({ status: 0, stdout: 'https://github.com/lordiwa/halphy/issues/7\n', stderr: '' }), 300)); }
+      if (args[0] === 'issue') { creates.push(args); return new Promise((r) => setTimeout(() => { stubDone = true; r({ status: 0, stdout: 'https://github.com/lordiwa/halphy/issues/7\n', stderr: '' }); }, 800)); }
       return { status: 0, stdout: 'gh', stderr: '' };
     };
     const fields = { title: 'T', observed: 'o', expected: 'e', steps: 's', environment: 'env', severity: 'low' };
@@ -131,10 +132,9 @@ describe('TASK-263 portable MCP server', () => {
     expect(foreign.isError).toBe(true);
     expect(creates).toHaveLength(0);
     const filing = Promise.all([1, 2].map(() => call(first, 'report_framework_bug', { ...fields, confirm: true, preview_id: id })));
-    // N-8: a slow gh (300 ms here) must not freeze the server: another request is answered while the filing is pending
-    const t0 = Date.now();
+    // N-8: a slow gh must not freeze the server: another request is answered while the filing is still pending (ordering, not ms)
     await first.listTools();
-    expect(Date.now() - t0).toBeLessThan(250);
+    expect(stubDone).toBe(false);
     const both = await filing;
     expect(creates).toHaveLength(1);
     for (const r of both) expect(JSON.parse(body(r)).url).toBe('https://github.com/lordiwa/halphy/issues/7');
