@@ -1,0 +1,104 @@
+// tests/e2e/mcp-portable-packs.spec.js
+// TASK-264 — portable pack_plan / pack_apply and the report_framework_bug local fallback, real disk I/O
+// in temp dirs. gh is ALWAYS a stub: no real GitHub issue is ever created.
+import { describe, it, expect } from 'vitest';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+
+import { createPortableServer, makeProjectResolver } from '../../src/mcp-portable.js';
+import { REPO_ROOT } from '../helpers/repoRoot.js';
+
+async function connect(dir, ghRunner) {
+  const resolveProject = makeProjectResolver({ env: dir ? { HALPHY_PROJECT_DIR: dir } : {}, getRoots: async () => [] });
+  const { server } = createPortableServer({ resolveProject, assetRoot: REPO_ROOT, ghRunner });
+  const [ct, st] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 't', version: '0' }, { capabilities: {} });
+  await Promise.all([server.connect(st), client.connect(ct)]);
+  return client;
+}
+const call = (c, name, args = {}) => c.callTool({ name, arguments: args });
+const body = (r) => r.content[0].text;
+function snapshot(root) {
+  const out = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p); else out.push(`${relative(root, p)}:${readFileSync(p).length}`);
+    }
+  };
+  walk(root);
+  return out.sort();
+}
+
+const ANSWERS = {
+  project_name: 'demo', project_description: 'd', project_type: 'cli-tool', target_users: 'devs',
+  primary_use_cases: ['automation'], success_criteria: 'ok', problem_statement: 'p', goals: ['g'],
+  scope_in: ['a'], scope_out: ['b'], cli_language: 'node', distribution_channel: 'npm', command_structure: 'flat',
+  design_heavy: 'yes', estimated_screens: 8, stakes: 'real', design_ambition: 'branded', ui_framework: 'react',
+  has_canvas_render: 'no', motion_required: 'no', needs_research: 'have-direction', assets_required: ['none'],
+};
+
+describe('TASK-264 portable packs + bug-report fallback (disk)', () => {
+  it('pack_plan_is_read_only_pack_apply_installs_the_plan_inside_the_project_and_is_idempotent (CU1-CU4)', async () => {
+    // Harm prevented: a "preview" that writes, an apply that differs from the plan or escapes the project, a re-run that changes things.
+    const parent = mkdtempSync(join(tmpdir(), 'halphy-packs-'));
+    const dir = join(parent, 'proj');
+    mkdirSync(dir);
+    const c = await connect(dir);
+    // CU4: no PROJECT.md -> error naming init_project, nothing written.
+    for (const tool of ['pack_plan', 'pack_apply']) {
+      const r = await call(c, tool);
+      expect(r.isError, tool).toBe(true);
+      expect(body(r)).toMatch(/init_project/);
+    }
+    expect(snapshot(parent)).toEqual([]);
+
+    expect((await call(c, 'init_project', { answers: ANSWERS })).isError).toBeFalsy();
+    const initial = snapshot(parent);
+    const plan = JSON.parse(body(await call(c, 'pack_plan'))).plan;
+    expect(snapshot(parent)).toEqual(initial); // CU1: zero writes
+    const planned = plan.install.map((o) => o.id).sort();
+    expect(planned).toContain('skill:watch');
+    expect(planned).toContain('skill:ui-ux-pro-max');
+
+    const applied = JSON.parse(body(await call(c, 'pack_apply')));
+    expect(applied.ok).toBe(true);
+    expect(applied.plan.install.map((o) => o.id).sort()).toEqual(planned); // CU2: same as the plan
+    expect(existsSync(join(dir, '.claude', 'skills', 'watch', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(dir, '.claude', 'skills', 'ui-ux-pro-max', 'SKILL.md'))).toBe(true);
+    const after = snapshot(parent);
+    expect(after.every((p) => !p.startsWith('..'))).toBe(true);
+    expect(readdirSync(parent)).toEqual(['proj']); // nothing written outside the project
+
+    const second = JSON.parse(body(await call(c, 'pack_apply')));
+    expect(second.ok).toBe(true);
+    expect(second.plan.install).toEqual([]); // CU3
+    expect(snapshot(parent)).toEqual(after);
+  });
+
+  it('report_framework_bug_saves_inside_the_project_with_the_reason_when_gh_fails_and_never_outside_one (CU7)', async () => {
+    // Harm prevented: a report lost silently (no path/reason), or written outside the project when none is resolved.
+    const ghMissing = () => ({ status: 1, stdout: '', stderr: 'gh: command not found' });
+    const fields = { title: 'T', observed: 'o', expected: 'e', steps: 's', environment: 'env', severity: 'low' };
+    const confirmFlow = async (c) => {
+      const pv = JSON.parse(body(await call(c, 'report_framework_bug', fields)));
+      return call(c, 'report_framework_bug', { ...fields, confirm: true, preview_id: pv.preview_id });
+    };
+    const dir = mkdtempSync(join(tmpdir(), 'halphy-bug-'));
+    const saved = JSON.parse(body(await confirmFlow(await connect(dir, ghMissing))));
+    expect(saved.destination).toBe('local');
+    expect(saved.reason).toBe('gh CLI not found');
+    expect(saved.path.startsWith(join(dir, '.claude', 'framework-bug-reports'))).toBe(true);
+    expect(readFileSync(saved.path, 'utf8')).toContain('# T');
+
+    const cwdBefore = readdirSync(process.cwd()).sort();
+    const noProject = await confirmFlow(await connect(null, ghMissing));
+    expect(noProject.isError).toBe(true);
+    expect(body(noProject)).toMatch(/nothing was written/i);
+    expect(readdirSync(process.cwd()).sort()).toEqual(cwdBefore);
+  });
+});

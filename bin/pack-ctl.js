@@ -729,9 +729,10 @@ async function main() {
 }
 
 // Only run when invoked as the entry script (not on import from tests).
-const __isEntry = import.meta.url
+// TASK-264: skipped when bundled into dist/halphy-mcp.cjs (see src/embedded-flag.js).
+const __isEntry = !globalThis.__HALPHY_EMBEDDED__ && (import.meta.url
   ? Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href
-  : (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module);
+  : (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module));
 
 if (__isEntry) {
   main().catch((err) => {

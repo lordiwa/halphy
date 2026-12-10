@@ -7,6 +7,17 @@
   "bin": {
     "halphy-mcp": "dist/halphy-mcp.cjs"
   },
+  "files": [
+    "dist/halphy-mcp.cjs",
+    ".claude-plugin/plugin.json",
+    "skills/",
+    "agents/",
+    "commands/",
+    "workflows/",
+    "assimilated-skills/",
+    "context-monitor/",
+    "!context-monitor/settings-migrate.mjs"
+  ],
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",

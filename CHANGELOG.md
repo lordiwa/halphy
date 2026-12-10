@@ -8,6 +8,34 @@ The single source of version truth is `.claude-plugin/plugin.json`. Because the
 plugin installs from this repository's `main` branch via the marketplace, a
 release is the `main` HEAD at the tagged version.
 
+## [Unreleased]
+
+Halphy can now be used from any MCP client (Claude Desktop, Cursor, ...), not only
+as a Claude Code plugin (TASK-263, TASK-264). The Claude Code plugin is unchanged.
+
+### Added
+- **Portable MCP server `halphy-mcp`** (TASK-263): `npx -y -p github:lordiwa/halphy halphy-mcp`.
+  It carries the task tools and adds `init_project`, `get_mode` / `set_mode`,
+  `list_skills` / `load_skill`, `list_roles` / `load_role`, `halphy://skills/...`
+  resources and the Halphy commands as prompts. The project folder comes from
+  `HALPHY_PROJECT_DIR`, else the client's first MCP root; the working directory is never
+  used. See `docs/MCP-PORTABLE.md`.
+- **`pack_plan` / `pack_apply`** (TASK-264): the design pack from an MCP client. The plan is
+  read-only; apply installs the same plan under `<project>/.claude/skills/` and writes
+  `integrations.lock.json`, and a second run changes nothing. Both need an initialized
+  project and say so when there is none. Assimilating third-party skills is not available there.
+- **`report_framework_bug`** (TASK-264): two steps. Without `confirm` it returns the
+  secret-scrubbed issue (title and body) and a `preview_id`; nothing is sent. With
+  `confirm: true` and that id it files on `lordiwa/halphy` through `gh` and returns the issue
+  URL, or saves it under `<project>/.claude/framework-bug-reports/` and says why `gh` was
+  not used. A confirm whose content differs from the preview is rejected.
+
+### Changed
+- `npx` now downloads about 0.9 MB (104 files) instead of 4.7 MB (1104 files): `package.json`
+  has a `files` list limited to what `halphy-mcp` reads at runtime (TASK-264).
+- The portable server no longer exposes `mcp_build_status`, which only makes sense for the
+  plugin bundle (TASK-264). The plugin server's tool list is unchanged.
+
 ## [0.24.0] — 2026-12-10
 
 Wrecker becomes the default wargaming engine, the close guard stops accepting

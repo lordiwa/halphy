@@ -10441,7 +10441,7 @@ async function main() {
     process.exit(1);
   }
 }
-var __isEntry = import_meta.url ? Boolean(process.argv[1]) && import_meta.url === (0, import_node_url.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module;
+var __isEntry = !globalThis.__HALPHY_EMBEDDED__ && (import_meta.url ? Boolean(process.argv[1]) && import_meta.url === (0, import_node_url.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module);
 if (__isEntry) {
   main().catch((err) => {
     const payload = { ok: false, code: err.code || "E_ARGS", message: err.message };

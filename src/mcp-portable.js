@@ -5,7 +5,7 @@
 //
 // It REUSES createServer (src/mcp-server.js: task tools, kb_lookup, ...) and adds,
 // on top, what Claude Code gets from commands/, skills/, agents/ and Bash:
-//   - tools: init_project, get_mode, set_mode (the CLIs the commands run via Bash),
+//   - tools: init_project, get_mode, set_mode, pack_plan, pack_apply, report_framework_bug (the CLIs the commands run via Bash),
 //   - tools list_skills / load_skill, list_roles / load_role (many clients are tools-only),
 //   - resources halphy://skills/<name>[/<reference>],
 //   - prompts: the commands/*.md, rewritten to point at the tools above.
@@ -16,6 +16,10 @@
 // clear error and writes nothing. Resolution is lazy (roots exist only after the client
 // initialized) and cached once it succeeds.
 //
+// PACKS + BUG REPORTS (TASK-264): pack_plan / pack_apply drive bin/pack-ctl.js#run in-process
+// (reconcile-plan / reconcile-apply; assimilate is out of scope), and report_framework_bug drives
+// src/framework-bug-report.js behind a two-step preview/confirm gate (see its handler).
+//
 // PLUGIN ASSETS (skills/agents/commands) resolve relative to this file's package root,
 // never the user's project; names are validated against the real listing before any read.
 //
@@ -23,6 +27,7 @@
 
 import './embedded-flag.js';
 
+import { createHash } from 'node:crypto';
 import { existsSync, statSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, dirname, isAbsolute } from 'node:path';
@@ -35,6 +40,10 @@ import { z } from 'zod';
 import { createServer } from './mcp-server.js';
 import { getMode, setMode, OPERATING_MODES } from './operating-mode.js';
 import { runInit } from '../bin/init.js';
+import { run as packRun } from '../bin/pack-ctl.js';
+import {
+  scrubSecrets, collectContext, buildIssueBody, fileFrameworkBug, DEFAULT_REPO,
+} from './framework-bug-report.js';
 
 const __selfDir = import.meta.url
   ? dirname(fileURLToPath(import.meta.url))
@@ -115,6 +124,16 @@ const PORTABLE_NOTES = {
     'Portable mode: skip Steps 2-3 (writing a temp JSON file and running `init.cjs` through Bash). Once the user has approved the playback, '
     + 'call the MCP tool `init_project` with `{ answers: <the flat answers object of Step 2>, claude_md_consent: <true|false from Step 1b> }`. '
     + 'The PLANTILLA-PEDIDO.md template is not shipped here: collect the seven pedido blocks (objective, actor, problem, paths, definition of done, constraints, out of scope) conversationally.',
+  'design-pack':
+    'Portable mode: use the MCP tools instead of the pack-ctl shell commands. `pack_plan` replaces Steps 2-3 (read-only: it returns the plan; there is no separate resolve tool), '
+    + 'and `pack_apply` replaces Step 4 (it applies the same plan and is idempotent). Both need an initialized project (init_project first). '
+    + 'Steps 1 and 5 work from the tool results. Not available here: the assimilate-current-project skill (so a skill listed as needing adoption cannot be vendored from this server) '
+    + 'and the Step 6 offer to run external installers (Bash is unavailable): only print those commands for the user to run themselves.',
+  'report-framework-bug':
+    'Portable mode: use the MCP tool `report_framework_bug` instead of the report-framework-bug.cjs shell command (Step 2). It has two steps and never files by itself: '
+    + 'first call it with the fields and WITHOUT confirm, show the user the returned scrubbed title and body, and only after the user explicitly approves that exact text '
+    + 'call it again with the same fields plus `confirm: true` and the returned `preview_id`. If the content changed in between it is rejected and you must preview again. '
+    + 'The outcome is the issue URL, or the local file path under <project>/.claude/framework-bug-reports/ plus the actual reason gh was not used.',
   mode: 'Portable mode: use the MCP tools `get_mode` and `set_mode` (argument `mode`: "harness" | "loop") instead of the loop-ctl commands below. To toggle, call get_mode and set the opposite.',
 };
 const UNSUPPORTED_NOTE =
@@ -145,10 +164,14 @@ function frontmatterDescription(raw, fallback) {
  * @param {() => Promise<string>} opts.resolveProject  lazy project resolver (throws a clear error)
  * @param {string} [opts.assetRoot]  package root holding skills/, agents/, commands/
  * @param {object} [opts.buildStamp]
+ * @param {function} [opts.ghRunner]  spawnSync-compatible stub for `gh` (tests ONLY; default = the real gh)
  */
-export function createPortableServer({ resolveProject, assetRoot = DEFAULT_ASSET_ROOT, buildStamp = null }) {
+export function createPortableServer({
+  resolveProject, assetRoot = DEFAULT_ASSET_ROOT, buildStamp = null, ghRunner = undefined,
+}) {
   const server = createServer({
     repoRoot: undefined, resolveRepoRoot: resolveProject, serverName: 'halphy', buildStamp,
+    omitTools: ['mcp_build_status'],
   });
   const skillsDir = join(assetRoot, 'skills');
   const agentsDir = join(assetRoot, 'agents');
@@ -249,6 +272,127 @@ export function createPortableServer({ resolveProject, assetRoot = DEFAULT_ASSET
     async ({ mode }) => {
       await setMode({ repoRoot: await resolveProject(), mode });
       return text({ ok: true, mode });
+    },
+  );
+
+  // --- addon packs (TASK-264): pack-ctl reconcile-plan / reconcile-apply, in-process ----
+  // Needs an initialized project (PROJECT.md holds the design profile the plan is computed
+  // from). Without one: a clear error, nothing read beyond the existence check, nothing written.
+  async function packProject() {
+    const repoRoot = await resolveProject();
+    if (!existsSync(join(repoRoot, 'PROJECT.md'))) {
+      return { error: fail(`No PROJECT.md in ${repoRoot}: this folder is not an initialized Halphy project. Run the init_project tool first (see the init-project prompt), then retry. Nothing was written.`) };
+    }
+    return { repoRoot };
+  }
+  server.registerTool(
+    'pack_plan',
+    {
+      description: 'Preview the addon-pack install for the project (same as `pack-ctl reconcile-plan`): which skills would be installed, removed or replaced, '
+        + 'plus the MCP/plugin resources the reconciler leaves to you. Read-only: writes nothing. Needs an initialized project (init_project first).',
+      inputSchema: {},
+    },
+    async () => {
+      const { repoRoot, error } = await packProject();
+      if (error) return error;
+      return text({ ok: true, projectDir: repoRoot, ...(await packRun('reconcile-plan', { repoRoot })) });
+    },
+  );
+  server.registerTool(
+    'pack_apply',
+    {
+      description: 'Install the addon-pack skills into the project (same as `pack-ctl reconcile-apply`): writes <project>/.claude/skills/<skill>/ and <project>/integrations.lock.json only. '
+        + 'Show the user pack_plan first. Idempotent: a second run changes nothing. On failure returns isError with code/message. Needs an initialized project (init_project first).',
+      inputSchema: {},
+    },
+    async () => {
+      const { repoRoot, error } = await packProject();
+      if (error) return error;
+      const result = await packRun('reconcile-apply', { repoRoot });
+      const payload = { projectDir: repoRoot, ...result };
+      return result.ok === false ? fail(JSON.stringify(payload)) : text(payload);
+    },
+  );
+
+  // --- framework bug report (TASK-264): preview first, file only on a matching confirm ----
+  // Both steps recompute the SCRUBBED title+body from the same input; preview_id is the
+  // sha256 of exactly that content, so a confirm can only publish what was previewed.
+  const filedByPreview = new Map(); // preview_id -> GitHub outcome: a repeated confirm never opens a second issue
+  function composeReport(f, projectDir) {
+    const title = scrubSecrets(f.title).replace(/\s*[\r\n]+\s*/g, ' ').trim();
+    // projectDir null (no project resolved): collectContext degrades to "unknown"
+    // inside its own try blocks and never falls back to the working directory.
+    const context = collectContext({ pluginRoot: assetRoot, projectDir });
+    const body = buildIssueBody({ ...f, title, context });
+    const previewId = createHash('sha256').update(JSON.stringify([title, body])).digest('hex');
+    return { title, body, previewId };
+  }
+  const reportField = (what) => z.string().min(1).describe(what);
+  server.registerTool(
+    'report_framework_bug',
+    {
+      description: 'Report a bug in Halphy itself to github.com/' + DEFAULT_REPO + ' (not a project ticket). TWO STEPS. '
+        + '(1) Call with the report fields and WITHOUT confirm: returns the secret-scrubbed issue title+body and a preview_id; nothing leaves the machine, nothing is written. '
+        + 'Show the preview to the user. (2) Only after the user explicitly agrees to publish exactly that text, call again with the SAME fields plus confirm: true and that preview_id: '
+        + 'if the content changed the call is rejected and you must preview again; otherwise it files the issue with the gh CLI and returns its URL, or, if gh is missing/unauthenticated/fails, '
+        + 'saves it to <project>/.claude/framework-bug-reports/ and says where and why. Never confirm on your own.',
+      inputSchema: {
+        title: reportField('One-line summary of the defect'),
+        observed: reportField('What actually happened'),
+        expected: reportField('What should have happened'),
+        steps: reportField('Numbered reproduction steps'),
+        environment: reportField('OS / Halphy version / client / command'),
+        severity: z.enum(['critical', 'high', 'medium', 'low']),
+        evidence: z.string().optional().describe('Optional verbatim error text or log snippet'),
+        confirm: z.boolean().optional().describe('true ONLY after the user approved the previewed text'),
+        preview_id: z.string().optional().describe('The preview_id returned by the preview call; required with confirm'),
+      },
+    },
+    async ({ confirm, preview_id, ...fields }) => {
+      let projectDir = null;
+      try { projectDir = await resolveProject(); } catch { projectDir = null; }
+      const { title, body, previewId } = composeReport(fields, projectDir);
+      if (!title) return fail('The title is empty after cleaning; give the bug a one-line title. Nothing was filed or written.');
+
+      if (confirm !== true) {
+        return text({
+          mode: 'preview', filed: false, repo: DEFAULT_REPO, preview_id: previewId, title, body,
+          next: 'Nothing was sent or written. Show this to the user; only if they approve publishing exactly this text, call report_framework_bug again with the same fields, confirm: true and this preview_id.',
+        });
+      }
+      if (!preview_id) return fail('confirm requires the preview_id from a preview call (call without confirm first). Nothing was filed or written.');
+      if (preview_id !== previewId) {
+        return fail('Rejected: the report content differs from the one that was previewed (fields or context changed). Nothing was filed or written. Call report_framework_bug again WITHOUT confirm to get a new preview and ask the user to approve it.');
+      }
+      if (filedByPreview.has(previewId)) return text({ ...filedByPreview.get(previewId), already_filed: true });
+
+      let result;
+      try {
+        result = await fileFrameworkBug({
+          title, body, pluginRoot: assetRoot, repo: DEFAULT_REPO,
+          projectDir: projectDir ?? '<no-project>',
+          runner: ghRunner,
+          // With no project the report must not land anywhere: the writer is a no-op and handled below.
+          ...(projectDir ? {} : { fallbackWriter: () => {} }),
+        });
+      } catch (err) {
+        return fail(`Could not file or save the report: ${scrubSecrets(String(err?.message ?? err))}. Nothing was published.`);
+      }
+      if (result.filed === 'github') {
+        const out = { mode: 'filed', filed: true, destination: 'github', url: result.url, repo: DEFAULT_REPO };
+        filedByPreview.set(previewId, out);
+        return text(out);
+      }
+      const reason = scrubSecrets(String(result.reason ?? 'unknown'));
+      if (!projectDir) {
+        return fail(`Could not file on GitHub (${reason}) and there is no resolved project to save the report in, so nothing was written. `
+          + `Set HALPHY_PROJECT_DIR or fix gh (\`gh auth login\`) and retry. The report, to file by hand: title: ${title}\n\n${body}`);
+      }
+      const out = {
+        mode: 'saved_locally', filed: false, destination: 'local', path: result.path, reason,
+        next: `To file it manually: gh issue create --repo ${DEFAULT_REPO} --title "<title>" --body-file "${result.path}"`,
+      };
+      return text(out);
     },
   );
 

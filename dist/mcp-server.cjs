@@ -28196,22 +28196,31 @@ function createServer({
   // SDK turns into { isError: true } before any handler touches disk). The
   // plugin server never passes it, so its behavior is unchanged.
   resolveRepoRoot = null,
-  serverName = "halphy-tasks"
+  serverName = "halphy-tasks",
+  // TASK-264 — tool names NOT to register (the portable server drops
+  // mcp_build_status: it diffs the plugin bundle against <repo>/dist, which has no
+  // meaning for an npx-installed server). The plugin server passes nothing.
+  omitTools = []
 }) {
   const server = new McpServer({
     name: serverName,
     version: "0.1.0"
   });
   const registerEager = server.registerTool.bind(server);
-  if (resolveRepoRoot) {
-    server.registerTool = (name, config2, handler) => registerEager(
-      name,
-      config2,
-      async (...args) => {
-        repoRoot = await resolveRepoRoot();
-        return handler(...args);
-      }
-    );
+  const omit2 = new Set(omitTools);
+  if (resolveRepoRoot || omit2.size > 0) {
+    server.registerTool = (name, config2, handler) => {
+      if (omit2.has(name)) return void 0;
+      if (!resolveRepoRoot) return registerEager(name, config2, handler);
+      return registerEager(
+        name,
+        config2,
+        async (...args) => {
+          repoRoot = await resolveRepoRoot();
+          return handler(...args);
+        }
+      );
+    };
   }
   server.registerTool(
     "list_todos",

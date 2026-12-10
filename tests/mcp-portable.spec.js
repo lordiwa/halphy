@@ -1,5 +1,6 @@
 // tests/mcp-portable.spec.js
 // TASK-263 — portable MCP server (src/mcp-portable.js). Locks CU1/CU3, CU5/CU6, CU7 (+CU8 isolation).
+// TASK-264 — report_framework_bug preview/confirm gate (CU5, CU6, CU8, CU9). gh is ALWAYS a stub here: no real issue is ever created.
 import { describe, it, expect } from 'vitest';
 import { readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,8 +13,8 @@ import { createPortableServer, makeProjectResolver, registerCommandPrompts } fro
 import { createServer } from '../src/mcp-server.js';
 import { REPO_ROOT } from './helpers/repoRoot.js';
 
-async function connect(resolveProject, { prompts = false } = {}) {
-  const { server, commandsDir } = createPortableServer({ resolveProject, assetRoot: REPO_ROOT });
+async function connect(resolveProject, { prompts = false, ghRunner } = {}) {
+  const { server, commandsDir } = createPortableServer({ resolveProject, assetRoot: REPO_ROOT, ghRunner });
   if (prompts) await registerCommandPrompts(server, commandsDir);
   const [ct, st] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 't', version: '0' }, { capabilities: {} });
@@ -67,5 +68,44 @@ describe('TASK-263 portable MCP server', () => {
     const pc = new Client({ name: 't', version: '0' }, { capabilities: {} });
     await Promise.all([plugin.connect(pst), pc.connect(pct)]);
     expect(pc.getServerCapabilities().prompts).toBeUndefined();
+  });
+  it('report_framework_bug_previews_scrubbed_then_files_only_the_previewed_text (TASK-264 CU5, CU6, CU8, CU9)', async () => {
+    // Harm prevented: a secret, or text the user never saw, leaving the machine for a public GitHub issue.
+    const calls = [];
+    const ghRunner = (cmd, args) => {
+      calls.push([cmd, ...args]);
+      if (args[0] === 'issue') return { status: 0, stdout: 'https://github.com/lordiwa/halphy/issues/999\n', stderr: '' };
+      return { status: 0, stdout: 'gh version 2.0.0', stderr: '' };
+    };
+    const c = await connect(makeProjectResolver({ env: {}, getRoots: async () => [] }), { ghRunner });
+    expect((await c.listTools()).tools.map((t) => t.name)).not.toContain('mcp_build_status');
+    const SECRET = 'ghp_' + 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8';
+    const fields = {
+      title: 'Crash with token ' + SECRET, observed: 'boom, env GITHUB_TOKEN=hunter2secret', expected: 'no crash',
+      steps: '1. run', environment: 'win', severity: 'high', evidence: 'key sk-ant-' + 'abcdefghij0123456789',
+    };
+    const preview = await call(c, 'report_framework_bug', fields);
+    const pv = JSON.parse(body(preview));
+    expect(pv.mode).toBe('preview');
+    expect(calls).toEqual([]); // CU5: no gh at all, not even detection
+    const shown = pv.title + pv.body;
+    for (const leak of [SECRET, 'hunter2secret', 'sk-ant-abcdefghij']) expect(shown).not.toContain(leak); // CU9
+    expect(shown).toContain('[REDACTED');
+    // CU8: any change to the content rejects the confirm, with no gh call.
+    const tampered = await call(c, 'report_framework_bug', { ...fields, observed: 'something else', confirm: true, preview_id: pv.preview_id });
+    expect(tampered.isError).toBe(true);
+    expect(body(tampered)).toMatch(/preview/i);
+    const noId = await call(c, 'report_framework_bug', { ...fields, confirm: true });
+    expect(noId.isError).toBe(true);
+    expect(calls).toEqual([]);
+    // CU6: the matching confirm files once; a repeated confirm does not open a second issue.
+    const filed = JSON.parse(body(await call(c, 'report_framework_bug', { ...fields, confirm: true, preview_id: pv.preview_id })));
+    expect(filed.url).toBe('https://github.com/lordiwa/halphy/issues/999');
+    const create = calls.filter((a) => a[1] === 'issue');
+    expect(create).toHaveLength(1);
+    expect(create[0].join(' ')).toContain('--repo lordiwa/halphy');
+    expect(create[0].join(' ')).not.toContain(SECRET); // CU9: what is filed is scrubbed
+    await call(c, 'report_framework_bug', { ...fields, confirm: true, preview_id: pv.preview_id });
+    expect(calls.filter((a) => a[1] === 'issue')).toHaveLength(1);
   });
 });

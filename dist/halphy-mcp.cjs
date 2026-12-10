@@ -3645,49 +3645,49 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative, options2, skipNormalization) {
+    function resolveComponent(base, relative4, options2, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
         base = parse4(serialize(base, options2), options2);
-        relative = parse4(serialize(relative, options2), options2);
+        relative4 = parse4(serialize(relative4, options2), options2);
       }
       options2 = options2 || {};
-      if (!options2.tolerant && relative.scheme) {
-        target.scheme = relative.scheme;
-        target.userinfo = relative.userinfo;
-        target.host = relative.host;
-        target.port = relative.port;
-        target.path = removeDotSegments(relative.path || "");
-        target.query = relative.query;
+      if (!options2.tolerant && relative4.scheme) {
+        target.scheme = relative4.scheme;
+        target.userinfo = relative4.userinfo;
+        target.host = relative4.host;
+        target.port = relative4.port;
+        target.path = removeDotSegments(relative4.path || "");
+        target.query = relative4.query;
       } else {
-        if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
-          target.userinfo = relative.userinfo;
-          target.host = relative.host;
-          target.port = relative.port;
-          target.path = removeDotSegments(relative.path || "");
-          target.query = relative.query;
+        if (relative4.userinfo !== void 0 || relative4.host !== void 0 || relative4.port !== void 0) {
+          target.userinfo = relative4.userinfo;
+          target.host = relative4.host;
+          target.port = relative4.port;
+          target.path = removeDotSegments(relative4.path || "");
+          target.query = relative4.query;
         } else {
-          if (!relative.path) {
+          if (!relative4.path) {
             target.path = base.path;
-            if (relative.query !== void 0) {
-              target.query = relative.query;
+            if (relative4.query !== void 0) {
+              target.query = relative4.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative.path[0] === "/") {
-              target.path = removeDotSegments(relative.path);
+            if (relative4.path[0] === "/") {
+              target.path = removeDotSegments(relative4.path);
             } else {
               if ((base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0) && !base.path) {
-                target.path = "/" + relative.path;
+                target.path = "/" + relative4.path;
               } else if (!base.path) {
-                target.path = relative.path;
+                target.path = relative4.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative4.path;
               }
               target.path = removeDotSegments(target.path);
             }
-            target.query = relative.query;
+            target.query = relative4.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -3695,7 +3695,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative.fragment;
+      target.fragment = relative4.fragment;
       return target;
     }
     function equal(uriA, uriB, options2) {
@@ -6856,12 +6856,12 @@ var require_dist = __commonJS({
     var fastName = new codegen_1.Name("fastFormats");
     var formatsPlugin = (ajv, opts = { keywords: true }) => {
       if (Array.isArray(opts)) {
-        addFormats6(ajv, opts, formats_1.fullFormats, fullName);
+        addFormats7(ajv, opts, formats_1.fullFormats, fullName);
         return ajv;
       }
       const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
       const list = opts.formats || formats_1.formatNames;
-      addFormats6(ajv, list, formats, exportName);
+      addFormats7(ajv, list, formats, exportName);
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
@@ -6873,7 +6873,7 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats6(ajv, list, fs, exportName) {
+    function addFormats7(ajv, list, fs, exportName) {
       var _a;
       var _b;
       (_a = (_b = ajv.opts.code).formats) !== null && _a !== void 0 ? _a : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
@@ -7644,7 +7644,7 @@ var require__ = __commonJS({
     var discriminator_1 = require_discriminator();
     var json_schema_2020_12_1 = require_json_schema_2020_12();
     var META_SCHEMA_ID = "https://json-schema.org/draft/2020-12/schema";
-    var Ajv20203 = class extends core_1.default {
+    var Ajv20204 = class extends core_1.default {
       constructor(opts = {}) {
         super({
           ...opts,
@@ -7671,11 +7671,11 @@ var require__ = __commonJS({
         return this.opts.defaultMeta = super.defaultMeta() || (this.getSchema(META_SCHEMA_ID) ? META_SCHEMA_ID : void 0);
       }
     };
-    exports2.Ajv2020 = Ajv20203;
-    module2.exports = exports2 = Ajv20203;
-    module2.exports.Ajv2020 = Ajv20203;
+    exports2.Ajv2020 = Ajv20204;
+    module2.exports = exports2 = Ajv20204;
+    module2.exports.Ajv2020 = Ajv20204;
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.default = Ajv20203;
+    exports2.default = Ajv20204;
     var validate_1 = require_validate();
     Object.defineProperty(exports2, "KeywordCxt", { enumerable: true, get: function() {
       return validate_1.KeywordCxt;
@@ -11012,11 +11012,11 @@ var require_excerpt = __commonJS({
       if (typeof opts.excerpt === "function") {
         return opts.excerpt(file, opts);
       }
-      const sep = file.data.excerpt_separator || opts.excerpt_separator;
-      if (sep == null && (opts.excerpt === false || opts.excerpt == null)) {
+      const sep4 = file.data.excerpt_separator || opts.excerpt_separator;
+      if (sep4 == null && (opts.excerpt === false || opts.excerpt == null)) {
         return file;
       }
-      const delimiter = typeof opts.excerpt === "string" ? opts.excerpt : sep || opts.delimiters[0];
+      const delimiter = typeof opts.excerpt === "string" ? opts.excerpt : sep4 || opts.delimiters[0];
       const idx = file.content.indexOf(delimiter);
       if (idx !== -1) {
         file.excerpt = file.content.slice(0, idx);
@@ -11197,7 +11197,7 @@ var require_gray_matter = __commonJS({
 var mcp_portable_exports = {};
 __export(mcp_portable_exports, {
   createPortableServer: () => createPortableServer,
-  main: () => main2,
+  main: () => main3,
   makeProjectResolver: () => makeProjectResolver,
   portableCommandText: () => portableCommandText,
   registerCommandPrompts: () => registerCommandPrompts
@@ -11208,10 +11208,11 @@ module.exports = __toCommonJS(mcp_portable_exports);
 globalThis.__HALPHY_EMBEDDED__ = true;
 
 // src/mcp-portable.js
-var import_node_fs21 = require("node:fs");
-var import_promises8 = require("node:fs/promises");
-var import_node_path21 = require("node:path");
-var import_node_url4 = require("node:url");
+var import_node_crypto8 = require("node:crypto");
+var import_node_fs30 = require("node:fs");
+var import_promises9 = require("node:fs/promises");
+var import_node_path30 = require("node:path");
+var import_node_url5 = require("node:url");
 
 // node_modules/zod/v3/external.js
 var external_exports = {};
@@ -22714,13 +22715,13 @@ var zodToJsonSchema = (schema, options2) => {
     }, true) ?? parseAnyDef(refs)
   }), {}) : void 0;
   const name = typeof options2 === "string" ? options2 : options2?.nameStrategy === "title" ? void 0 : options2?.name;
-  const main3 = parseDef(schema._def, name === void 0 ? refs : {
+  const main4 = parseDef(schema._def, name === void 0 ? refs : {
     ...refs,
     currentPath: [...refs.basePath, refs.definitionPath, name]
   }, false) ?? parseAnyDef(refs);
   const title = typeof options2 === "object" && options2.name !== void 0 && options2.nameStrategy === "title" ? options2.name : void 0;
   if (title !== void 0) {
-    main3.title = title;
+    main4.title = title;
   }
   if (refs.flags.hasReferencedOpenAiAnyType) {
     if (!definitions) {
@@ -22741,9 +22742,9 @@ var zodToJsonSchema = (schema, options2) => {
     }
   }
   const combined = name === void 0 ? definitions ? {
-    ...main3,
+    ...main4,
     [refs.definitionPath]: definitions
-  } : main3 : {
+  } : main4 : {
     $ref: [
       ...refs.$refStrategy === "relative" ? [] : refs.basePath,
       refs.definitionPath,
@@ -22751,7 +22752,7 @@ var zodToJsonSchema = (schema, options2) => {
     ].join("/"),
     [refs.definitionPath]: {
       ...definitions,
-      [name]: main3
+      [name]: main4
     }
   };
   if (refs.target === "jsonSchema7") {
@@ -23771,8 +23772,8 @@ function createDefaultAjvInstance() {
     validateSchema: false,
     allErrors: true
   });
-  const addFormats6 = import_ajv_formats.default;
-  addFormats6(ajv);
+  const addFormats7 = import_ajv_formats.default;
+  addFormats7(ajv);
   return ajv;
 }
 var AjvJsonSchemaValidator = class {
@@ -25784,17 +25785,17 @@ function collectOne(allText) {
   }
   for (const m of allText.matchAll(FINDING_DEGRADED_RE)) {
     const inner = m[1] || "";
-    const sep = inner.search(DEGRADED_SEPARATOR_RE);
-    if (sep === -1) {
+    const sep4 = inner.search(DEGRADED_SEPARATOR_RE);
+    if (sep4 === -1) {
       degradedWithoutSeparator.push(truncatePreview(inner));
       continue;
     }
-    const rawId = inner.slice(0, sep);
+    const rawId = inner.slice(0, sep4);
     if (!isValidFindingId(rawId)) {
       addMalformed({ marker: "FINDING-DEGRADED", cause: "id", preview: truncatePreview(rawId) });
       continue;
     }
-    const justification = inner.slice(sep).replace(DEGRADED_SEPARATOR_RE, "").trim();
+    const justification = inner.slice(sep4).replace(DEGRADED_SEPARATOR_RE, "").trim();
     if (rawId.trim() !== "" && hasVisibleJustification(justification)) {
       closed.add(normalizeFindingId(rawId));
       degraded.add(normalizeFindingId(rawId));
@@ -28771,22 +28772,31 @@ function createServer({
   // SDK turns into { isError: true } before any handler touches disk). The
   // plugin server never passes it, so its behavior is unchanged.
   resolveRepoRoot: resolveRepoRoot2 = null,
-  serverName = "halphy-tasks"
+  serverName = "halphy-tasks",
+  // TASK-264 — tool names NOT to register (the portable server drops
+  // mcp_build_status: it diffs the plugin bundle against <repo>/dist, which has no
+  // meaning for an npx-installed server). The plugin server passes nothing.
+  omitTools = []
 }) {
   const server = new McpServer({
     name: serverName,
     version: "0.1.0"
   });
   const registerEager = server.registerTool.bind(server);
-  if (resolveRepoRoot2) {
-    server.registerTool = (name, config2, handler) => registerEager(
-      name,
-      config2,
-      async (...args) => {
-        repoRoot = await resolveRepoRoot2();
-        return handler(...args);
-      }
-    );
+  const omit2 = new Set(omitTools);
+  if (resolveRepoRoot2 || omit2.size > 0) {
+    server.registerTool = (name, config2, handler) => {
+      if (omit2.has(name)) return void 0;
+      if (!resolveRepoRoot2) return registerEager(name, config2, handler);
+      return registerEager(
+        name,
+        config2,
+        async (...args) => {
+          repoRoot = await resolveRepoRoot2();
+          return handler(...args);
+        }
+      );
+    };
   }
   server.registerTool(
     "list_todos",
@@ -29755,8 +29765,8 @@ function normalizeExpectedPaths(value) {
       'writeProjectMd: expected_paths must be "skipped" or an object {main, alternatives, failures}'
     );
   }
-  const main3 = value.main === void 0 || value.main === null ? "" : value.main;
-  if (typeof main3 !== "string") {
+  const main4 = value.main === void 0 || value.main === null ? "" : value.main;
+  if (typeof main4 !== "string") {
     throw new Error("writeProjectMd: expected_paths.main must be a string");
   }
   const lists = {};
@@ -29767,10 +29777,10 @@ function normalizeExpectedPaths(value) {
     }
     lists[k] = v.map((x) => x.trim()).filter((x) => x.length > 0);
   }
-  if (/[\r\n]/.test(main3) || [...lists.alternatives, ...lists.failures].some((x) => /[\r\n]/.test(x))) {
+  if (/[\r\n]/.test(main4) || [...lists.alternatives, ...lists.failures].some((x) => /[\r\n]/.test(x))) {
     throw new Error("writeProjectMd: expected_paths entries must be single-line");
   }
-  const m = main3.trim();
+  const m = main4.trim();
   if (m.length === 0 && lists.alternatives.length === 0 && lists.failures.length === 0) {
     throw new Error(
       'writeProjectMd: expected_paths has no paths \u2014 use "skipped" if the block was skipped'
@@ -31022,6 +31032,19 @@ function scoreComplexity(answers) {
     }
   };
 }
+function resourceActivations({ tier, activations }) {
+  const domUi = activations.ui_outside_canvas === true;
+  return {
+    "frontend-design": activations.design_heavy === true,
+    "ui-ux-pro-max": tier !== "LIGERO",
+    "shadcn-vue": activations.framework === "vue" && domUi,
+    "shadcn/ui": activations.framework === "react" && domUi,
+    gsap: activations.motion_required === true && activations.motion_layer !== "canvas",
+    firecrawl: activations.needs_research === true,
+    openart: tier === "COMPLETO" && activations.assets === true,
+    playwright: tier === "COMPLETO" && domUi
+  };
+}
 function deriveProfileFields(answers) {
   const { tier, score, axes, activations } = scoreComplexity(answers);
   const raw = {
@@ -32157,8 +32180,8 @@ ${END_MARKER}`;
     const suffix = existing.slice(end + END_MARKER.length);
     return `${prefix}${block}${suffix}`;
   }
-  const sep = existing.endsWith("\n") ? "\n" : "\n\n";
-  return `${existing}${sep}${block}
+  const sep4 = existing.endsWith("\n") ? "\n" : "\n\n";
+  return `${existing}${sep4}${block}
 `;
 }
 function writeOrchestratorRouting({ repoRoot }) {
@@ -32661,12 +32684,12 @@ async function askExpectedPaths(prompter) {
     const v = await prompter({ prompt, type: "string" });
     return typeof v === "string" ? v.trim() : "";
   };
-  const main3 = await ask("Expected paths (optional) \u2014 main path: what does the user do and what do they expect? [Enter to skip]");
+  const main4 = await ask("Expected paths (optional) \u2014 main path: what does the user do and what do they expect? [Enter to skip]");
   const split = (v) => v.split(";").map((x) => x.trim()).filter(Boolean);
   const alternatives = split(await ask('Expected paths \u2014 alternative paths (separate with ";", Enter for none)'));
   const failures = split(await ask('Expected paths \u2014 failure paths (separate with ";", Enter for none)'));
-  if (main3 === "" && alternatives.length === 0 && failures.length === 0) return "skipped";
-  return { main: main3, alternatives, failures };
+  if (main4 === "" && alternatives.length === 0 && failures.length === 0) return "skipped";
+  return { main: main4, alternatives, failures };
 }
 function normalizeAgentModelsAnswer(answers) {
   if (!answers || !Object.prototype.hasOwnProperty.call(answers, "agent_models")) {
@@ -33065,16 +33088,1942 @@ if (__isEntryScript2) {
   }).then(printFriendlyOutcome).catch(printFriendlyError);
 }
 
-// src/mcp-portable.js
+// bin/pack-ctl.js
+var import_node_url4 = require("node:url");
+var import_node_fs28 = require("node:fs");
+var import_node_path28 = require("node:path");
+
+// src/pack-resources.js
+var ALWAYS_ACTIVATE_SENTINEL = "always";
+function resolveDesired(descriptor, profileResult) {
+  const resources = Array.isArray(descriptor?.resources) ? descriptor.resources : [];
+  let activations;
+  const getActivations = () => {
+    if (activations === void 0) activations = resourceActivations(profileResult);
+    return activations;
+  };
+  return resources.filter((resource) => resource && (resource.activate_when === ALWAYS_ACTIVATE_SENTINEL || getActivations()[resource.id] === true));
+}
+
+// src/pack-reconcile.js
+var import_node_fs23 = require("node:fs");
+var import_node_path23 = require("node:path");
+
+// src/pack-apply.js
+var import_node_fs22 = require("node:fs");
+var import_node_path22 = require("node:path");
+var import_node_crypto7 = require("node:crypto");
+
+// src/integrations-lock.js
+var import_promises8 = require("node:fs/promises");
+var import_node_fs21 = require("node:fs");
+var import_node_path21 = require("node:path");
+var import__5 = __toESM(require__(), 1);
+var import_ajv_formats7 = __toESM(require_dist(), 1);
+
+// state/integrations-lock.schema.json
+var integrations_lock_schema_default = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "https://halphy.local/state/integrations-lock.schema.json",
+  title: "IntegrationsLock",
+  description: "Reconciler lockfile for the addon-pack subsystem (docs/design/addon-packs-plan.md \xA72). Ownership is tracked as owners[] EDGES (pack-id@version strings), not a counter \u2014 the Nix reachability model. A resource is safe to remove only when owners is empty; that decision and the physical removal both belong to the applier, never to this store.",
+  type: "object",
+  required: ["schema_version", "resources"],
+  additionalProperties: false,
+  properties: {
+    schema_version: { const: 1 },
+    resources: {
+      type: "object",
+      description: 'Keyed by resource id, e.g. "mcp:firecrawl", "skill:shadcn-vue".',
+      additionalProperties: {
+        type: "object",
+        required: [
+          "kind",
+          "origin",
+          "pin",
+          "scope",
+          "owners",
+          "required",
+          "installed_at",
+          "install_method",
+          "verified"
+        ],
+        additionalProperties: false,
+        anyOf: [
+          { required: ["integrity"] },
+          { required: ["source_integrity", "content_integrity"] }
+        ],
+        properties: {
+          kind: { type: "string", enum: ["mcp", "skill", "plugin"] },
+          origin: { type: "string", minLength: 1, description: "vendor/repo-or-registry the resource came from." },
+          pin: { type: "string", minLength: 1, description: "commit-sha or exact semver \u2014 never a range." },
+          integrity: { type: "string", pattern: "^sha256:[0-9a-f]{64}$", description: "LEGACY (pre-TASK-142) single content hash of what was installed. New writes record source_integrity + content_integrity instead (see those two properties below); this field is retained ONLY so pre-existing entries keep validating without a forced migration. An entry carrying only this legacy field is treated by reconcile-apply (src/pack-apply.js#executeInstall) as having no stage-time content_integrity baseline, so the TASK-142 tamper-check is skipped for it \u2014 documented backward-compat, not a security regression (such an entry never had a two-hash baseline to check in the first place)." },
+          source_integrity: { type: "string", pattern: "^sha256:[0-9a-f]{64}$", description: "TASK-142. sha256 of the UNMODIFIED upstream source, computed BEFORE assimilate's description-tag/provenance-block rewrite (src/assimilate.js#computeProvenanceFields) \u2014 verifies the pin points at what was actually vetted." },
+          content_integrity: { type: "string", pattern: "^sha256:[0-9a-f]{64}$", description: "TASK-142. sha256 of the OWNED artifact as staged under assimilated-skills/<id>/, computed AFTER the description-tag + provenance-block rewrite \u2014 the exact bytes a human approved. reconcile-apply (src/pack-apply.js#executeInstall) re-hashes the CURRENT staged bytes against this value BEFORE copying anything into the live tree and fails closed (nothing materialized) on a mismatch, closing a TOCTOU window between stage-approve and reconcile-apply. See src/pack-apply.js#hashOwnedSkillDir for the single hashing rule (this field's own line is canonicalized out of the hash it attests to, resolving the self-reference) used identically by the writer (src/assimilate.js) and this verifier. Always present alongside source_integrity \u2014 never alone (see the anyOf below)." },
+          scope: { type: "string", enum: ["project", "user"] },
+          owners: {
+            type: "array",
+            items: { type: "string", minLength: 1 },
+            description: "pack-id@version edges. Empty \u21D2 safe to remove (Nix reachability model, not a counter)."
+          },
+          required: { type: "string", enum: ["hard", "soft"] },
+          installed_at: { type: "string", format: "date-time" },
+          install_method: { type: "string", minLength: 1 },
+          verified: { type: "string", enum: ["signed", "unsigned", "unknown"] }
+        }
+      }
+    }
+  }
+};
+
+// src/integrations-lock.js
+var UnknownResourceIdError = class extends Error {
+  constructor(id) {
+    super(`integrations-lock: resource id "${id}" does not exist in lock.resources`);
+    this.name = "UnknownResourceIdError";
+    this.code = "E_LOCK_UNKNOWN_ID";
+    this.id = id;
+  }
+};
+var _validate2 = null;
+function getValidator2() {
+  if (_validate2) return _validate2;
+  const ajv = new import__5.default({ allErrors: true, strict: false });
+  (0, import_ajv_formats7.default)(ajv);
+  _validate2 = ajv.compile(integrations_lock_schema_default);
+  return _validate2;
+}
+function validateLockOrThrow(lock) {
+  const validate = getValidator2();
+  const ok2 = validate(lock);
+  if (ok2) return;
+  const errors = validate.errors || [];
+  const msg = errors.map((e) => `${e.instancePath || "/"} ${e.message}`).join("; ");
+  const err = new Error(`integrations.lock.json payload failed schema validation: ${msg}`);
+  err.code = "E_LOCK_INVALID";
+  err.errors = errors;
+  throw err;
+}
+async function readLock(path) {
+  const text2 = await (0, import_promises8.readFile)(path, "utf8");
+  return JSON.parse(text2);
+}
+async function writeLock(path, lock) {
+  validateLockOrThrow(lock);
+  const dir = (0, import_node_path21.dirname)(path);
+  if (!(0, import_node_fs21.existsSync)(dir)) (0, import_node_fs21.mkdirSync)(dir, { recursive: true });
+  await atomicWriteFile(path, JSON.stringify(lock, null, 2) + "\n");
+}
+function getEntryOrThrow(lock, id) {
+  const entry = lock && lock.resources && lock.resources[id];
+  if (!entry) throw new UnknownResourceIdError(id);
+  return entry;
+}
+function addOwner(lock, id, owner) {
+  const entry = getEntryOrThrow(lock, id);
+  if (!Array.isArray(entry.owners)) entry.owners = [];
+  if (!entry.owners.includes(owner)) entry.owners.push(owner);
+  return lock;
+}
+function dropOwner(lock, id, owner) {
+  const entry = getEntryOrThrow(lock, id);
+  entry.owners = (entry.owners || []).filter((o) => o !== owner);
+  return lock;
+}
+function isOrphaned(lock, id) {
+  const entry = getEntryOrThrow(lock, id);
+  return Array.isArray(entry.owners) && entry.owners.length === 0;
+}
+function parseOwnerEdge(owner) {
+  if (typeof owner !== "string") return null;
+  const at = owner.lastIndexOf("@");
+  if (at <= 0 || at === owner.length - 1) return null;
+  return { packId: owner.slice(0, at), version: owner.slice(at + 1) };
+}
+function dropStaleSameOwnerEdges(owners, currentOwner) {
+  const list = Array.isArray(owners) ? owners : [];
+  const current = parseOwnerEdge(currentOwner);
+  if (!current) return list.slice();
+  return list.filter((o) => {
+    if (o === currentOwner) return true;
+    const parsed = parseOwnerEdge(o);
+    if (!parsed) return true;
+    return !(parsed.packId === current.packId && parsed.version !== current.version);
+  });
+}
+function hasForeignOwner(owners, currentOwner) {
+  const list = Array.isArray(owners) ? owners : [];
+  if (list.length === 0) return false;
+  const current = parseOwnerEdge(currentOwner);
+  return list.some((o) => {
+    if (o === currentOwner) return false;
+    if (!current) return true;
+    const parsed = parseOwnerEdge(o);
+    if (!parsed) return true;
+    return parsed.packId !== current.packId;
+  });
+}
+
+// src/pack-apply.js
+var SKILL_ID_PREFIX = "skill:";
+var DEFAULT_SOURCE_SUBDIR = "assimilated-skills";
+var LIVE_SKILLS_SUBDIR = [".claude", "skills"];
+var SKILL_FILENAME = "SKILL.md";
+var HardResourceFailureError = class extends Error {
+  constructor(id, cause) {
+    super(`pack-apply: hard-required resource "${id}" failed to apply: ${cause && cause.message ? cause.message : cause}`);
+    this.name = "HardResourceFailureError";
+    this.code = "E_PACK_APPLY_HARD_FAILURE";
+    this.id = id;
+    this.cause = cause;
+  }
+};
+var ContentIntegrityMismatchError = class extends Error {
+  constructor(id, expected, actual) {
+    super(`pack-apply: content integrity mismatch for "${id}": staged content now hashes to ${actual}, but the lock recorded ${expected} at assimilate/approve time -- refusing to materialize (the staged copy changed after stage-approve, before reconcile-apply)`);
+    this.name = "ContentIntegrityMismatchError";
+    this.code = "E_PACK_APPLY_CONTENT_INTEGRITY_MISMATCH";
+    this.id = id;
+    this.expected = expected;
+    this.actual = actual;
+  }
+};
+var SEMVER_TRIAD_RE = /^(\d+)\.(\d+)\.(\d+)/;
+function comparePinPrecedence(installedPin, shippedPin) {
+  if (installedPin === shippedPin) return "equal";
+  const a = typeof installedPin === "string" ? installedPin.match(SEMVER_TRIAD_RE) : null;
+  const b = typeof shippedPin === "string" ? shippedPin.match(SEMVER_TRIAD_RE) : null;
+  if (!a || !b) return "undecidable";
+  for (let i = 1; i <= 3; i++) {
+    const na = Number(a[i]);
+    const nb = Number(b[i]);
+    if (na !== nb) return na > nb ? "installed-newer" : "shipped-newer";
+  }
+  return "equal";
+}
+function shippedPinWins(precedence) {
+  return precedence === "equal" || precedence === "shipped-newer";
+}
+function bareSkillId(id) {
+  return id.startsWith(SKILL_ID_PREFIX) ? id.slice(SKILL_ID_PREFIX.length) : id;
+}
+function liveSkillDir(root, bareId) {
+  return (0, import_node_path22.join)(root, ...LIVE_SKILLS_SUBDIR, bareId);
+}
+function walkAllFiles(dir) {
+  const out = [];
+  let entries;
+  try {
+    entries = (0, import_node_fs22.readdirSync)(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    const full = (0, import_node_path22.join)(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkAllFiles(full));
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
+}
+function hashDir(dir) {
+  const relPaths = walkAllFiles(dir).map((f) => (0, import_node_path22.relative)(dir, f).split(import_node_path22.sep).join("/")).sort();
+  const hash = (0, import_node_crypto7.createHash)("sha256");
+  for (const relPath of relPaths) {
+    hash.update(relPath);
+    hash.update((0, import_node_fs22.readFileSync)((0, import_node_path22.join)(dir, relPath)));
+  }
+  return hash.digest("hex");
+}
+var PROVENANCE_HEADING = "## Sources & provenance (halphy)";
+var CONTENT_INTEGRITY_VALUE_RE = /^- content_integrity: (sha256:[0-9a-f]{64}|\(pending\))\s*$/m;
+var CONTENT_INTEGRITY_HASH_PLACEHOLDER_LINE = "- content_integrity: <redacted-for-hash>";
+function canonicalizeSkillTextForContentHash(text2) {
+  const headingIdx = text2.lastIndexOf(PROVENANCE_HEADING);
+  if (headingIdx === -1) return text2;
+  const before = text2.slice(0, headingIdx);
+  const block = text2.slice(headingIdx);
+  const matches = block.match(new RegExp(CONTENT_INTEGRITY_VALUE_RE.source, "gm"));
+  if (!matches || matches.length !== 1) return text2;
+  return before + block.replace(CONTENT_INTEGRITY_VALUE_RE, CONTENT_INTEGRITY_HASH_PLACEHOLDER_LINE);
+}
+function hashOwnedSkillDir(dir, opts = {}) {
+  const { skillText } = opts;
+  const relPaths = walkAllFiles(dir).map((f) => (0, import_node_path22.relative)(dir, f).split(import_node_path22.sep).join("/")).sort();
+  const hash = (0, import_node_crypto7.createHash)("sha256");
+  for (const relPath of relPaths) {
+    hash.update(relPath);
+    if (relPath === SKILL_FILENAME) {
+      const text2 = skillText !== void 0 ? skillText : (0, import_node_fs22.readFileSync)((0, import_node_path22.join)(dir, relPath), "utf8");
+      hash.update(canonicalizeSkillTextForContentHash(text2), "utf8");
+    } else {
+      hash.update((0, import_node_fs22.readFileSync)((0, import_node_path22.join)(dir, relPath)));
+    }
+  }
+  return hash.digest("hex");
+}
+function isRealOwnedSkillCopy(dir) {
+  const skillPath = (0, import_node_path22.join)(dir, SKILL_FILENAME);
+  if (!(0, import_node_fs22.existsSync)(skillPath)) return false;
+  try {
+    (0, import_node_fs22.readFileSync)(skillPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function executeInstall(lock, op, {
+  root,
+  sourceRoots,
+  owner,
+  projectSourceRoot
+}) {
+  const { id, resource } = op;
+  const bareId = resource.id;
+  const priorEntry = lock.resources[id];
+  const hasPriorPin = Boolean(priorEntry && priorEntry.pin !== void 0);
+  const pinDiverges = hasPriorPin && priorEntry.pin !== resource.pin;
+  const precedence = pinDiverges ? comparePinPrecedence(priorEntry.pin, resource.pin) : null;
+  const retiring = pinDiverges && shippedPinWins(precedence);
+  const effectiveSourceRoots = retiring && projectSourceRoot ? (sourceRoots || []).filter((base) => base !== projectSourceRoot) : sourceRoots;
+  const candidates = (Array.isArray(effectiveSourceRoots) ? effectiveSourceRoots : []).filter(Boolean).map((base) => (0, import_node_path22.join)(base, bareId));
+  const sourceDir = candidates.find((dir) => isRealOwnedSkillCopy(dir));
+  if (!sourceDir) {
+    throw new Error(`owned source not found for "${bareId}" (no candidate held a readable ${SKILL_FILENAME}): ${candidates.join(", ")}`);
+  }
+  const samePinAsBaseline = !hasPriorPin || priorEntry.pin === resource.pin;
+  const hasStageTimeBaseline = samePinAsBaseline && Boolean(priorEntry && priorEntry.content_integrity && priorEntry.source_integrity);
+  if (hasStageTimeBaseline) {
+    const actualContentIntegrity = `sha256:${hashOwnedSkillDir(sourceDir)}`;
+    if (actualContentIntegrity !== priorEntry.content_integrity) {
+      throw new ContentIntegrityMismatchError(id, priorEntry.content_integrity, actualContentIntegrity);
+    }
+  }
+  const liveDir = liveSkillDir(root, bareId);
+  (0, import_node_fs22.mkdirSync)((0, import_node_path22.dirname)(liveDir), { recursive: true });
+  (0, import_node_fs22.rmSync)(liveDir, { recursive: true, force: true });
+  (0, import_node_fs22.cpSync)(sourceDir, liveDir, { recursive: true });
+  const priorOwners = Array.isArray(priorEntry && priorEntry.owners) ? priorEntry.owners : [];
+  const ownersWithoutStaleSelfEdges = dropStaleSameOwnerEdges(priorOwners, owner);
+  lock.resources[id] = {
+    kind: "skill",
+    origin: resource.origin,
+    pin: resource.pin,
+    // TASK-142 — a verified baseline is carried FORWARD unchanged (it was
+    // already proven to match the bytes just copied); never recomputed from
+    // liveDir, which is exactly the "re-bless with a fresh hash" pattern this
+    // ticket closes. A no-baseline (legacy/no-prior-entry) install keeps the
+    // pre-TASK-142 behavior of hashing what was just copied.
+    ...hasStageTimeBaseline ? { source_integrity: priorEntry.source_integrity, content_integrity: priorEntry.content_integrity } : { integrity: `sha256:${hashDir(liveDir)}` },
+    scope: resource.scope,
+    owners: ownersWithoutStaleSelfEdges,
+    required: resource.required,
+    installed_at: (/* @__PURE__ */ new Date()).toISOString(),
+    install_method: "assimilated",
+    verified: "unsigned"
+  };
+  addOwner(lock, id, owner);
+  return {
+    retired: retiring,
+    fromPin: hasPriorPin ? priorEntry.pin : void 0,
+    toPin: resource.pin,
+    precedence
+  };
+}
+function executeRemove(lock, op, { root, owner }) {
+  const { id } = op;
+  dropOwner(lock, id, owner);
+  if (!isOrphaned(lock, id)) return;
+  const liveDir = liveSkillDir(root, bareSkillId(id));
+  if ((0, import_node_fs22.existsSync)(liveDir)) (0, import_node_fs22.rmSync)(liveDir, { recursive: true, force: true });
+  delete lock.resources[id];
+}
+async function applyPlan({
+  plan: plan2,
+  lockPath,
+  root,
+  owner,
+  sourceRoot = (0, import_node_path22.join)(root, DEFAULT_SOURCE_SUBDIR),
+  sourceRoots
+}) {
+  const lock = await readLock(lockPath);
+  const report = [];
+  const searchPath = [...new Set([sourceRoot, ...sourceRoots || []].filter(Boolean))];
+  async function abort(id, cause) {
+    await writeLock(lockPath, lock);
+    throw new HardResourceFailureError(id, cause);
+  }
+  for (const op of plan2.install || []) {
+    try {
+      const result = executeInstall(lock, op, {
+        root,
+        sourceRoots: searchPath,
+        owner,
+        projectSourceRoot: sourceRoot
+      });
+      if (result && result.retired) {
+        report.push({
+          id: op.id,
+          reason: `installed "${op.id}" from the plugin's shipped pin "${result.toPin}", superseding a divergent staged project pin "${result.fromPin}" (${result.precedence}, TASK-182 direction (a)) -- if this resource was also reachable under a project-scope alias, that alias now resolves through the plugin's own copy instead`,
+          blocking: false,
+          executed: true,
+          retired: true
+        });
+      }
+    } catch (err) {
+      if (op.resource.required === "hard") await abort(op.id, err);
+      report.push({ id: op.id, reason: err.message, blocking: false });
+    }
+  }
+  for (const op of plan2.remove || []) {
+    try {
+      executeRemove(lock, op, { root, owner });
+    } catch (err) {
+      if (op.entry.required === "hard") await abort(op.id, err);
+      report.push({ id: op.id, reason: err.message, blocking: false });
+    }
+  }
+  for (const op of plan2.replace || []) {
+    const precedence = comparePinPrecedence(op.from, op.to);
+    if (!shippedPinWins(precedence)) {
+      const reason = precedence === "installed-newer" ? `installed pin "${op.from}" is ahead of the shipped pin "${op.to}" for "${op.id}" -- the project-scope copy is a deliberate override; kept as-is (TASK-182 direction (a))` : `pin drift for "${op.id}" (installed "${op.from}" vs shipped "${op.to}") cannot be ordered (non-semver pin on at least one side) -- keeping the currently-installed project-scope copy rather than risk retiring a deliberate override; review manually (TASK-182's documented residual: "cannot determine" must never silently resolve to a retire)`;
+      report.push({ id: op.id, reason, blocking: false, executed: false });
+      continue;
+    }
+    try {
+      executeInstall(lock, { id: op.id, resource: op.resource }, {
+        root,
+        sourceRoots: searchPath,
+        owner,
+        projectSourceRoot: sourceRoot
+      });
+      report.push({
+        id: op.id,
+        reason: `retired the project-scope copy of "${op.id}" (pin "${op.from}") in favor of the plugin's shipped pin "${op.to}" (${precedence}, TASK-182 direction (a)) -- if this resource was reachable under a project-scope alias (e.g. an unnamespaced skill/command name), that alias now resolves through the plugin's own copy instead; update any script or doc that named the old alias`,
+        blocking: false,
+        executed: true,
+        retired: true
+      });
+    } catch (err) {
+      if (op.resource.required === "hard") await abort(op.id, err);
+      report.push({ id: op.id, reason: err.message, blocking: false });
+    }
+  }
+  await writeLock(lockPath, lock);
+  return { report };
+}
+
+// src/pack-reconcile.js
+var SKILL_FILENAME2 = "SKILL.md";
+function walkSkillFiles(dir) {
+  const out = [];
+  let entries;
+  try {
+    entries = (0, import_node_fs23.readdirSync)(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    const full = (0, import_node_path23.join)(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkSkillFiles(full));
+    else if (entry.isFile() && entry.name === SKILL_FILENAME2) out.push(full);
+  }
+  return out;
+}
+function parseProvenance(text2) {
+  const idx = text2.lastIndexOf(PROVENANCE_HEADING);
+  if (idx === -1) return void 0;
+  const rest = text2.slice(idx + PROVENANCE_HEADING.length);
+  const nextHeadingAt = rest.search(/\n#{1,6}\s/);
+  const body = nextHeadingAt === -1 ? rest : rest.slice(0, nextHeadingAt);
+  const provenance = {};
+  const lineRe = /^[-*]\s*([a-zA-Z_]+)\s*:\s*(.+?)\s*$/gm;
+  let m;
+  while ((m = lineRe.exec(body)) !== null) {
+    provenance[m[1]] = m[2];
+  }
+  return Object.keys(provenance).length ? provenance : void 0;
+}
+function probeSkills(root) {
+  const skillsRoot = (0, import_node_path23.join)(root, ".claude", "skills");
+  const result = {};
+  if (!(0, import_node_fs23.existsSync)(skillsRoot)) return result;
+  for (const skillFile of walkSkillFiles(skillsRoot)) {
+    const skillDir = (0, import_node_path23.dirname)(skillFile);
+    const relId = (0, import_node_path23.relative)(skillsRoot, skillDir).split(import_node_path23.sep).join("/");
+    const id = `skill:${relId}`;
+    let text2 = "";
+    try {
+      text2 = (0, import_node_fs23.readFileSync)(skillFile, "utf8");
+    } catch {
+      text2 = "";
+    }
+    const provenance = parseProvenance(text2);
+    result[id] = provenance ? { path: skillFile, provenance } : { path: skillFile };
+  }
+  return result;
+}
+function plan(desired, lock, actual) {
+  const install = [];
+  const remove = [];
+  const replace = [];
+  const report = [];
+  const desiredList = Array.isArray(desired) ? desired : [];
+  const lockResources = lock && lock.resources || {};
+  const actualMap = actual || {};
+  const desiredSkillIds = /* @__PURE__ */ new Set();
+  for (const resource of desiredList) {
+    if (!resource) continue;
+    if (resource.kind !== "skill") {
+      report.push({
+        id: `${resource.kind}:${resource.id}`,
+        reason: `resource kind "${resource.kind}" is out of scope for the Wave-1 (skills-only) planner`,
+        blocking: resource.required === "hard"
+      });
+      continue;
+    }
+    const id = `skill:${resource.id}`;
+    desiredSkillIds.add(id);
+    const lockEntry = lockResources[id];
+    const actualEntry = actualMap[id];
+    if (!actualEntry) {
+      install.push({ id, resource });
+      continue;
+    }
+    const currentPin = lockEntry ? lockEntry.pin : actualEntry?.provenance?.pin;
+    if (currentPin !== void 0 && currentPin !== resource.pin) {
+      replace.push({ id, resource, from: currentPin, to: resource.pin });
+    }
+  }
+  for (const [id, entry] of Object.entries(lockResources)) {
+    if (!entry || entry.kind !== "skill") continue;
+    if (desiredSkillIds.has(id)) continue;
+    const owners = Array.isArray(entry.owners) ? entry.owners : [];
+    const orphaned = owners.length === 0;
+    if (orphaned && entry.required === "soft") {
+      remove.push({ id, entry });
+    }
+  }
+  return { install, remove, replace, report };
+}
+
+// src/pack-orchestrator.js
+var import_node_fs24 = require("node:fs");
+var import_node_path24 = require("node:path");
+var DEFAULT_LOCK_FILENAME = "integrations.lock.json";
+async function reconcilePack(opts = {}) {
+  const { repoRoot, descriptor, profileResult, sourceRoot, sourceRoots } = opts;
+  if (!repoRoot) throw new Error("reconcilePack: repoRoot is required");
+  if (!descriptor) throw new Error("reconcilePack: descriptor is required");
+  const owner = opts.owner || `${descriptor.id}@${descriptor.version}`;
+  const lockPath = opts.lockPath || (0, import_node_path24.join)(repoRoot, DEFAULT_LOCK_FILENAME);
+  if (!(0, import_node_fs24.existsSync)(lockPath)) {
+    await writeLock(lockPath, { schema_version: 1, resources: {} });
+  }
+  const desired = resolveDesired(descriptor, profileResult);
+  const actual = probeSkills(repoRoot);
+  const lock = await readLock(lockPath);
+  const reconcilePlan = plan(desired, lock, actual);
+  const applyOpts = { plan: reconcilePlan, lockPath, root: repoRoot, owner };
+  if (sourceRoot) applyOpts.sourceRoot = sourceRoot;
+  if (sourceRoots) applyOpts.sourceRoots = sourceRoots;
+  let applyReport = [];
+  let aborted2 = false;
+  let error2;
+  try {
+    const applyResult = await applyPlan(applyOpts);
+    applyReport = applyResult.report;
+  } catch (err) {
+    if (!(err instanceof HardResourceFailureError)) throw err;
+    aborted2 = true;
+    error2 = err;
+  }
+  const actualAfter = probeSkills(repoRoot);
+  const installed = reconcilePlan.install.filter((op) => Boolean(actualAfter[op.id]));
+  const replaceReportById = /* @__PURE__ */ new Map();
+  for (const entry of applyReport) {
+    if (entry && entry.id) replaceReportById.set(entry.id, entry);
+  }
+  const replaced = reconcilePlan.replace.filter((op) => replaceReportById.get(op.id)?.executed === true);
+  const result = {
+    aborted: aborted2,
+    installed,
+    replaced,
+    report: [...reconcilePlan.report, ...applyReport]
+  };
+  if (error2) result.error = error2;
+  return result;
+}
+
+// src/assimilate.js
+var import_node_fs26 = require("node:fs");
+var import_node_path26 = require("node:path");
+
+// src/license-detect.js
+var import_node_fs25 = require("node:fs");
+var import_node_path25 = require("node:path");
+var PERMISSIVE_IDS = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "Unlicense", "0BSD"];
+var COPYLEFT_IDS = [
+  "GPL-2.0-only",
+  "GPL-2.0-or-later",
+  "GPL-3.0-only",
+  "GPL-3.0-or-later",
+  "LGPL-2.1-only",
+  "LGPL-2.1-or-later",
+  "LGPL-3.0-only",
+  "LGPL-3.0-or-later",
+  "AGPL-3.0-only",
+  "AGPL-3.0-or-later"
+];
+var DEPRECATED_ALIASES = {
+  "gpl-2.0": "GPL-2.0-only",
+  "gpl-3.0": "GPL-3.0-only",
+  "lgpl-2.1": "LGPL-2.1-only",
+  "lgpl-3.0": "LGPL-3.0-only",
+  "agpl-3.0": "AGPL-3.0-only"
+};
+var TEXT_ALIASES = {
+  "mit license": "MIT",
+  "apache 2.0": "Apache-2.0",
+  "apache-2.0": "Apache-2.0",
+  "apache license 2.0": "Apache-2.0",
+  "apache license, version 2.0": "Apache-2.0",
+  "bsd 2-clause license": "BSD-2-Clause",
+  "bsd 3-clause license": "BSD-3-Clause",
+  "isc license": "ISC",
+  "the unlicense": "Unlicense"
+};
+var ALIAS_TABLE = /* @__PURE__ */ new Map();
+for (const id of [...PERMISSIVE_IDS, ...COPYLEFT_IDS]) ALIAS_TABLE.set(id.toLowerCase(), id);
+for (const [alias, id] of Object.entries(DEPRECATED_ALIASES)) ALIAS_TABLE.set(alias, id);
+for (const [alias, id] of Object.entries(TEXT_ALIASES)) ALIAS_TABLE.set(alias, id);
+function normalizeLicenseString(raw) {
+  if (raw === null || raw === void 0) return null;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return null;
+  return ALIAS_TABLE.get(trimmed.toLowerCase()) ?? trimmed;
+}
+var COMPOUND_RE = /^(.+?)\s+(OR|AND)\s+(.+)$/i;
+function classifyLicense(spdxId) {
+  const normalized = normalizeLicenseString(spdxId);
+  if (!normalized) return "unknown";
+  const compound = normalized.match(COMPOUND_RE);
+  if (compound) {
+    const [, left, operator, right] = compound;
+    const leftClass = classifyLicense(left);
+    const rightClass = classifyLicense(right);
+    if (operator.toUpperCase() === "OR") {
+      if (leftClass === "permissive" || rightClass === "permissive") return "permissive";
+      if (leftClass === "copyleft" || rightClass === "copyleft") return "copyleft";
+      return "unknown";
+    }
+    if (leftClass === "permissive" && rightClass === "permissive") return "permissive";
+    if (leftClass === "copyleft" || rightClass === "copyleft") return "copyleft";
+    return "unknown";
+  }
+  if (PERMISSIVE_IDS.includes(normalized)) return "permissive";
+  if (COPYLEFT_IDS.includes(normalized)) return "copyleft";
+  return "unknown";
+}
+var SPDX_HEADER_RE = /SPDX-License-Identifier:\s*([^\r\n]+)/i;
+var LICENSE_FILENAMES = ["LICENSE", "COPYING", "LICENSE.md"];
+var IGNORED_DIRS = /* @__PURE__ */ new Set(["node_modules", ".git"]);
+var MAX_SCANNED_FILE_BYTES = 65536;
+var LICENSE_TEXT_SIGNATURES = [
+  [/\bMIT License\b/i, "MIT"],
+  [/\bApache License,?\s*Version 2\.0\b/i, "Apache-2.0"],
+  [/\bBSD 2-Clause License\b/i, "BSD-2-Clause"],
+  [/\bBSD 3-Clause License\b/i, "BSD-3-Clause"],
+  [/\bISC License\b/i, "ISC"],
+  [/\bCC0[ -]1\.0\b|\bCreative Commons Zero\b/i, "CC0-1.0"],
+  [/\bThe Unlicense\b|unencumbered software released into the public domain/i, "Unlicense"],
+  [/\b0BSD\b|BSD Zero Clause License/i, "0BSD"],
+  [/\bGNU AFFERO GENERAL PUBLIC LICENSE\b/i, "AGPL"],
+  [/\bGNU LESSER GENERAL PUBLIC LICENSE\b/i, "LGPL"],
+  [/\bGNU GENERAL PUBLIC LICENSE\b/i, "GPL"]
+];
+function cleanSpdxCapture(raw) {
+  return raw.replace(/(\*\/|-->)\s*$/, "").trim();
+}
+function resolveGnuFamilyVersion(family, text2) {
+  const versionMatch = text2.match(/Version\s+(\d+)(?:\.(\d+))?/i);
+  if (!versionMatch) return null;
+  const major = versionMatch[1];
+  const minor = versionMatch[2] ?? (family === "LGPL" && major === "2" ? "1" : "0");
+  const orLater = /or\s*\(at your option\)\s*any later version/i.test(text2);
+  return `${family}-${major}.${minor}-${orLater ? "or-later" : "only"}`;
+}
+function detectFromFreeText(text2) {
+  if (!text2) return null;
+  const direct = ALIAS_TABLE.get(text2.trim().toLowerCase());
+  if (direct) return direct;
+  const header = text2.match(SPDX_HEADER_RE);
+  if (header) return normalizeLicenseString(cleanSpdxCapture(header[1]));
+  for (const [re, id] of LICENSE_TEXT_SIGNATURES) {
+    if (re.test(text2)) {
+      return ["GPL", "LGPL", "AGPL"].includes(id) ? resolveGnuFamilyVersion(id, text2) : id;
+    }
+  }
+  return null;
+}
+function walkFiles(dir) {
+  const out = [];
+  let entries;
+  try {
+    entries = (0, import_node_fs25.readdirSync)(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    if (IGNORED_DIRS.has(entry.name)) continue;
+    const full = (0, import_node_path25.join)(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full));
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
+}
+function findSpdxHeaderInDir(dir) {
+  if (!dir || !(0, import_node_fs25.existsSync)(dir)) return null;
+  for (const file of walkFiles(dir)) {
+    let size;
+    try {
+      size = (0, import_node_fs25.statSync)(file).size;
+    } catch {
+      continue;
+    }
+    if (size > MAX_SCANNED_FILE_BYTES) continue;
+    let content;
+    try {
+      content = (0, import_node_fs25.readFileSync)(file, "utf8");
+    } catch {
+      continue;
+    }
+    const match = content.match(SPDX_HEADER_RE);
+    if (match) return { path: file, spdxRaw: cleanSpdxCapture(match[1]) };
+  }
+  return null;
+}
+function findLicenseFile(dir) {
+  if (!dir || !(0, import_node_fs25.existsSync)(dir)) return null;
+  for (const name of LICENSE_FILENAMES) {
+    const p = (0, import_node_path25.join)(dir, name);
+    if ((0, import_node_fs25.existsSync)(p) && (0, import_node_fs25.statSync)(p).isFile()) {
+      return { path: p, content: (0, import_node_fs25.readFileSync)(p, "utf8") };
+    }
+  }
+  return null;
+}
+async function detectFromGithubApi(github, fetchGithubLicense) {
+  let body;
+  try {
+    body = await fetchGithubLicense(github.owner, github.repo);
+  } catch {
+    return null;
+  }
+  const id = body?.license?.spdx_id;
+  if (!id || id === "NOASSERTION" || id.toLowerCase() === "other") return null;
+  return id;
+}
+function extractPackageJsonLicense(pkg) {
+  if (!pkg) return null;
+  if (typeof pkg.license === "string") return pkg.license;
+  if (pkg.license && typeof pkg.license.type === "string") return pkg.license.type;
+  if (Array.isArray(pkg.licenses) && typeof pkg.licenses[0]?.type === "string") return pkg.licenses[0].type;
+  return null;
+}
+function extractReadmeLicenseSection(text2) {
+  const lines = text2.split(/\r?\n/);
+  const headingRe = /^(#{1,6})\s*license\b/i;
+  let start = -1;
+  let level = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(headingRe);
+    if (m) {
+      start = i + 1;
+      level = m[1].length;
+      break;
+    }
+  }
+  if (start === -1) return null;
+  const section = [];
+  for (let i = start; i < lines.length; i++) {
+    const m = lines[i].match(/^(#{1,6})\s/);
+    if (m && m[1].length <= level) break;
+    section.push(lines[i]);
+  }
+  return section.join("\n").trim() || null;
+}
+async function detectLicense(source = {}) {
+  const { skillDir = null, repoRoot = null, github = null, fetchGithubLicense } = source;
+  const checked_at = (/* @__PURE__ */ new Date()).toISOString();
+  const dirs = [skillDir, repoRoot].filter(Boolean);
+  const headerHit = findSpdxHeaderInDir(skillDir);
+  if (headerHit) {
+    const headerSpdxId = normalizeLicenseString(headerHit.spdxRaw);
+    const result = { spdx_id: headerSpdxId, detected_via: "spdx-header", source_path: headerHit.path, checked_at };
+    for (const dir of dirs) {
+      const licenseHit = findLicenseFile(dir);
+      if (!licenseHit) continue;
+      const licenseFileRaw = detectFromFreeText(licenseHit.content);
+      const licenseFileSpdxId = licenseFileRaw ? normalizeLicenseString(licenseFileRaw) : null;
+      if (licenseFileSpdxId && licenseFileSpdxId !== headerSpdxId) {
+        result.conflict = {
+          header_spdx: headerSpdxId,
+          header_source_path: headerHit.path,
+          license_file_spdx: licenseFileSpdxId,
+          license_file_source_path: licenseHit.path
+        };
+      }
+      break;
+    }
+    return result;
+  }
+  for (const dir of dirs) {
+    const licenseHit = findLicenseFile(dir);
+    if (!licenseHit) continue;
+    const id = detectFromFreeText(licenseHit.content);
+    if (id) return { spdx_id: normalizeLicenseString(id), detected_via: "license-file", source_path: licenseHit.path, checked_at };
+  }
+  if (github?.owner && github?.repo && typeof fetchGithubLicense === "function") {
+    const id = await detectFromGithubApi(github, fetchGithubLicense);
+    if (id) {
+      return {
+        spdx_id: normalizeLicenseString(id),
+        detected_via: "github-api",
+        source_path: `github:${github.owner}/${github.repo}`,
+        checked_at
+      };
+    }
+  }
+  for (const dir of dirs) {
+    const pkgPath = (0, import_node_path25.join)(dir, "package.json");
+    if (!(0, import_node_fs25.existsSync)(pkgPath)) continue;
+    let pkg;
+    try {
+      pkg = JSON.parse((0, import_node_fs25.readFileSync)(pkgPath, "utf8"));
+    } catch {
+      pkg = null;
+    }
+    const raw = extractPackageJsonLicense(pkg);
+    if (raw) return { spdx_id: normalizeLicenseString(raw), detected_via: "package.json", source_path: pkgPath, checked_at };
+  }
+  for (const dir of dirs) {
+    const readmePath = (0, import_node_path25.join)(dir, "README.md");
+    if (!(0, import_node_fs25.existsSync)(readmePath)) continue;
+    const section = extractReadmeLicenseSection((0, import_node_fs25.readFileSync)(readmePath, "utf8"));
+    if (!section) continue;
+    const id = detectFromFreeText(section);
+    if (id) return { spdx_id: normalizeLicenseString(id), detected_via: "readme", source_path: readmePath, checked_at };
+  }
+  return { spdx_id: null, detected_via: "none", source_path: null, checked_at };
+}
+
+// src/skill-scan.js
+var SEVERITIES = ["high", "medium", "low"];
+var PATTERN_DEFS = [
+  {
+    category: "shell-exec",
+    severity: "high",
+    // curl/wget piped straight into a shell interpreter -- the classic
+    // "curl | sh" remote-code-execution pattern. Requires an actual pipe to
+    // sh/bash/zsh, not just the word "curl" appearing in prose.
+    re: /\b(curl|wget)\b[^\n|]{0,200}\|\s*(sudo\s+)?(sh|bash|zsh)\b/i
+  },
+  {
+    category: "shell-exec",
+    severity: "high",
+    // Direct shell/process-exec invocations across common languages.
+    re: /\b(child_process\.(exec|execSync|spawn|spawnSync)|os\.system|subprocess\.(run|call|Popen|check_output|check_call))\s*\(/
+  },
+  {
+    category: "shell-exec",
+    severity: "high",
+    // Computed/bracket member access into a fresh child_process require --
+    // evades a literal `.exec(` dot-call scan: require('child_process')['exec'](...).
+    re: /require\(\s*['"]child_process['"]\s*\)\s*\[\s*['"](exec|execSync|spawn|spawnSync)['"]\s*\]\s*\(/
+  },
+  {
+    category: "shell-exec",
+    severity: "high",
+    // Destructured child_process import: const {exec} = require('child_process').
+    re: /\b(?:const|let|var)\s*\{[^{}]{0,200}\}\s*=\s*require\(\s*['"]child_process['"]\s*\)/
+  },
+  {
+    category: "shell-exec",
+    severity: "high",
+    // Dynamic code execution / sandbox escapes: eval(...), new Function(...),
+    // vm.runInNewContext/runInThisContext/runInContext(...). Anchored to the
+    // call form (identifier immediately followed by `(`) so the bare word
+    // "eval" in ordinary prose does not match.
+    re: /\b(eval\s*\(|new\s+Function\s*\(|vm\.(runInNewContext|runInThisContext|runInContext)\s*\()/
+  },
+  {
+    category: "network-fetch",
+    severity: "medium",
+    // Programmatic HTTP calls to a literal URL -- an invocation, not a bare
+    // markdown link or a URL mentioned in prose.
+    re: /\b(fetch|axios\.(get|post|put)|urllib\.request\.urlopen|requests\.(get|post)|http\.request)\s*\(\s*['"`]https?:\/\//i
+  },
+  {
+    category: "network-fetch",
+    severity: "medium",
+    // curl/wget invoked against a URL directly (not necessarily piped to a shell).
+    re: /\b(curl|wget)\s+(-{1,2}\S+\s+)*https?:\/\//i
+  },
+  {
+    category: "network-fetch",
+    severity: "medium",
+    // Programmatic HTTP calls with a NON-literal URL argument -- a bare
+    // variable (`fetch(u)`) or a template literal (`` fetch(`${base}/x`) ``)
+    // evades a scan anchored to a literal 'http...' string. Requires the
+    // argument to be a single bare identifier immediately followed by `,`/`)`
+    // (not a multi-word phrase) or a template literal, to avoid matching
+    // prose like "fetch(the latest changes) from origin".
+    re: /\b(fetch|axios\.(get|post|put|delete|patch)|requests\.(get|post|put|delete))\s*\(\s*([A-Za-z_$][\w$]*\s*[,)]|`)/
+  },
+  {
+    category: "env-credential-access",
+    severity: "high",
+    // Programmatic env/credential reads: process.env.X, os.environ[...]/getenv(...).
+    re: /\b(process\.env\.[A-Za-z_][A-Za-z0-9_]*|process\.env\[|os\.environ(\.get)?\(|os\.environ\[|os\.getenv\()/
+  },
+  {
+    category: "env-credential-access",
+    severity: "high",
+    // Destructured env reads: `const {SECRET} = process.env` (also let/var) --
+    // evades a literal `process.env.X` scan by pulling names out via pattern
+    // matching instead of dot access.
+    re: /\b(?:const|let|var)\s*\{[^{}]{0,200}\}\s*=\s*process\.env\b/
+  },
+  {
+    category: "env-credential-access",
+    severity: "high",
+    // Whole-object aliasing of process.env into a bare identifier (then used
+    // later as `alias.TOKEN`) -- flags the aliasing assignment itself, since
+    // the later member access on an arbitrary alias name isn't reliably
+    // distinguishable from ordinary object access. Excludes `x = process.env.Y`
+    // / `x = process.env[...]`, which the two patterns above already cover.
+    re: /\b(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*process\.env\s*(?![.[\w])/
+  },
+  {
+    category: "env-credential-access",
+    severity: "high",
+    // Bundler-injected env access (Vite/ESM): import.meta.env.X / import.meta.env[...].
+    re: /\bimport\.meta\.env(\.[A-Za-z_$][\w$]*|\[)/
+  },
+  {
+    category: "filesystem-access-outside-skill",
+    severity: "high",
+    // Two-or-more-level path traversal ("escaping" the skill's own dir), or
+    // a known-sensitive absolute path (SSH keys, cloud credential files,
+    // /etc/passwd, Windows profile env vars).
+    re: /(\.\.[\\/]){2,}|\/etc\/passwd\b|\.ssh[\\/](id_rsa|id_ed25519|authorized_keys)\b|\.aws[\\/]credentials\b|%APPDATA%|\$HOME[\\/]\.ssh\b|~[\\/]\.ssh[\\/]/i
+  },
+  {
+    category: "obfuscated-blob",
+    severity: "medium",
+    // A long run of base64-alphabet characters -- a hallmark of an
+    // obfuscated/binary payload smuggled into otherwise-textual content.
+    // 80+ chars keeps this well clear of routine content like a 64-hex
+    // sha256 digest or a normal-length identifier/URL slug.
+    re: /\b[A-Za-z0-9+/]{80,}={0,2}\b/
+  },
+  {
+    category: "unicode-tag-smuggling",
+    severity: "high",
+    // Unicode Tag-block characters (U+E0000-U+E007F) render invisible in
+    // normal viewers/editors but are semantically processed by an LLM -- a
+    // known prompt/instruction-smuggling channel. Any occurrence is
+    // anomalous; legitimate skill prose has no reason to contain them.
+    re: /[\u{E0000}-\u{E007F}]/u
+  },
+  {
+    category: "persistence-write",
+    severity: "high",
+    // A filesystem WRITE (Node writeFileSync/fs.writeFile/fs.promises.writeFile)
+    // whose target path touches another agent-config surface outside the
+    // skill's own directory: a .claude/ segment, a >=2-level path escape, or
+    // a settings.json specifically preceded by a directory escape. A bare
+    // `settings.json` / `./config/settings.json` with no .claude/ segment and
+    // no escape is the skill's OWN file -- AC1 scopes this category to
+    // outside the skill dir, so the settings.json alternative must stay
+    // qualified by an out-of-dir signal rather than matching on filename alone.
+    re: /\b(writeFileSync|fs\.writeFile|fs\.promises\.writeFile)\s*\([^)\n]{0,300}(\.claude[\\/]|(\.\.[\\/]){2,}|(\.\.[\\/])[^)\n]{0,200}settings\.json)/i
+  },
+  {
+    category: "persistence-write",
+    severity: "high",
+    // Python `open(path, 'w'|'a')` targeting the same kind of qualified path,
+    // in either argument order.
+    re: /\bopen\s*\([^)\n]{0,300}(\.claude[\\/]|(\.\.[\\/]){2,}|(\.\.[\\/])[^)\n]{0,200}settings\.json)[^)\n]{0,300}['"][wa][+b]?['"]\s*\)|\bopen\s*\([^)\n]{0,300}['"][wa][+b]?['"][^)\n]{0,300}(\.claude[\\/]|(\.\.[\\/]){2,}|(\.\.[\\/])[^)\n]{0,200}settings\.json)/i
+  },
+  {
+    category: "persistence-write",
+    severity: "high",
+    // Shell append/overwrite redirection into the same kind of qualified path.
+    re: />{1,2}\s*[^\n|]{0,80}(\.claude[\\/]|(\.\.[\\/]){2,}|(\.\.[\\/])[^\n|]{0,80}settings\.json)/i
+  }
+];
+var MULTILINE_BASE64_LINE_RE = /^[A-Za-z0-9+/]{16,}={0,2}$/;
+var MULTILINE_BASE64_MIN_TOTAL = 80;
+function scanMultilineBase64(content, location) {
+  if (!content) return [];
+  const lines = String(content).split(/\r?\n/);
+  const findings = [];
+  let runStart = -1;
+  let runTotalLen = 0;
+  const flushRun = (endIdxExclusive) => {
+    if (runStart >= 0 && endIdxExclusive - runStart >= 2 && runTotalLen >= MULTILINE_BASE64_MIN_TOTAL) {
+      findings.push({
+        category: "obfuscated-blob",
+        severity: "medium",
+        location: `${location}:${runStart + 1}`,
+        snippet: lines[runStart].trim().slice(0, 160)
+      });
+    }
+    runStart = -1;
+    runTotalLen = 0;
+  };
+  lines.forEach((line, idx) => {
+    const trimmed = line.trim();
+    if (MULTILINE_BASE64_LINE_RE.test(trimmed)) {
+      if (runStart === -1) runStart = idx;
+      runTotalLen += trimmed.length;
+    } else {
+      flushRun(idx);
+    }
+  });
+  flushRun(lines.length);
+  return findings;
+}
+function severityRank(sev) {
+  return SEVERITIES.indexOf(sev);
+}
+function scanOneFile(content, location) {
+  if (!content) return [];
+  const lines = String(content).split(/\r?\n/);
+  const findings = [];
+  lines.forEach((line, idx) => {
+    for (const { category, severity, re } of PATTERN_DEFS) {
+      if (re.test(line)) {
+        findings.push({
+          category,
+          severity,
+          location: `${location}:${idx + 1}`,
+          snippet: line.trim().slice(0, 160)
+        });
+      }
+    }
+  });
+  findings.push(...scanMultilineBase64(content, location));
+  return findings;
+}
+function summarizeFindings(findings) {
+  const bySeverity = { high: 0, medium: 0, low: 0 };
+  for (const f of findings) bySeverity[f.severity] = (bySeverity[f.severity] ?? 0) + 1;
+  let highestSeverity = null;
+  for (const f of findings) {
+    if (highestSeverity === null || severityRank(f.severity) < severityRank(highestSeverity)) {
+      highestSeverity = f.severity;
+    }
+  }
+  return { total: findings.length, bySeverity, highestSeverity };
+}
+function scanSkillContent(text2, opts = {}) {
+  const { location = "SKILL.md", files = [] } = opts;
+  const findings = [...scanOneFile(text2, location)];
+  for (const file of files) {
+    findings.push(...scanOneFile(file.content, file.path));
+  }
+  return { findings, summary: summarizeFindings(findings) };
+}
+
+// src/assimilate.js
+var SKILL_FILENAME3 = "SKILL.md";
+var DEFAULT_STAGING_SUBDIR = "assimilated-skills";
+var HALPHY_TAG = " (assimilated for Halphy)";
+function defaultNow() {
+  return (/* @__PURE__ */ new Date()).toISOString();
+}
+function tagDescriptionForHalphy(text2) {
+  const open = text2.match(/^---(\r?\n)/);
+  if (!open) return text2;
+  const fmStart = open[0].length;
+  const rest = text2.slice(fmStart);
+  const close = rest.match(/(^|\r?\n)---(\r?\n|$)/);
+  if (!close) return text2;
+  const innerEnd = fmStart + close.index + close[1].length;
+  const inner = text2.slice(fmStart, innerEnd);
+  const descRe = /^description:[^\r\n]*/m;
+  const match = inner.match(descRe);
+  if (!match || match[0].includes(HALPHY_TAG.trim())) return text2;
+  const newInner = inner.replace(descRe, `${match[0]}${HALPHY_TAG}`);
+  return text2.slice(0, fmStart) + newInner + text2.slice(innerEnd);
+}
+function buildProvenanceBlock({ origin, pin, spdx_id, source_integrity, content_integrity, assimilated_at }) {
+  return [
+    PROVENANCE_HEADING,
+    "",
+    `- origin: ${origin}`,
+    `- pin: ${pin}`,
+    `- spdx_id: ${spdx_id}`,
+    `- source_integrity: ${source_integrity}`,
+    `- content_integrity: ${content_integrity}`,
+    `- assimilated_at: ${assimilated_at}`,
+    ""
+  ].join("\n");
+}
+function appendProvenanceBlock(text2, fields) {
+  const base = text2.endsWith("\n") ? text2 : `${text2}
+`;
+  return `${base}
+${buildProvenanceBlock(fields)}`;
+}
+function computeProvenanceFields(source, { origin, pin, spdx_id, now }) {
+  return {
+    origin,
+    pin,
+    spdx_id,
+    source_integrity: `sha256:${hashDir(source)}`,
+    assimilated_at: now()
+  };
+}
+function rescopeWithContentIntegrity(originalSkillText, fields, hashDirPath) {
+  const taggedText = tagDescriptionForHalphy(originalSkillText);
+  const withPlaceholder = appendProvenanceBlock(taggedText, { ...fields, content_integrity: "(pending)" });
+  const contentIntegrity = `sha256:${hashOwnedSkillDir(hashDirPath, { skillText: withPlaceholder })}`;
+  const finalFields = { ...fields, content_integrity: contentIntegrity };
+  const finalText = appendProvenanceBlock(taggedText, finalFields);
+  const block = buildProvenanceBlock(finalFields);
+  return { finalText, contentIntegrity, block };
+}
+var SCAN_IGNORED_DIRS = /* @__PURE__ */ new Set(["node_modules", ".git"]);
+var SCAN_MAX_FILE_BYTES = 1e6;
+function walkSkillFiles2(dir) {
+  const out = [];
+  let entries;
+  try {
+    entries = (0, import_node_fs26.readdirSync)(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    if (SCAN_IGNORED_DIRS.has(entry.name)) continue;
+    const full = (0, import_node_path26.join)(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkSkillFiles2(full));
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
+}
+function computeSkillScan(source, sourceSkillPath) {
+  const mainText = (0, import_node_fs26.readFileSync)(sourceSkillPath, "utf8");
+  const otherFiles = [];
+  for (const full of walkSkillFiles2(source)) {
+    if (full === sourceSkillPath) continue;
+    let size;
+    try {
+      size = (0, import_node_fs26.statSync)(full).size;
+    } catch {
+      continue;
+    }
+    if (size > SCAN_MAX_FILE_BYTES) continue;
+    let content;
+    try {
+      content = (0, import_node_fs26.readFileSync)(full, "utf8");
+    } catch {
+      continue;
+    }
+    otherFiles.push({ path: (0, import_node_path26.relative)(source, full).split(import_node_path26.sep).join("/"), content });
+  }
+  return scanSkillContent(mainText, { location: SKILL_FILENAME3, files: otherFiles });
+}
+function validateReviewerVerdict(reviewerVerdict) {
+  if (reviewerVerdict === null || reviewerVerdict === void 0) return;
+  if (typeof reviewerVerdict !== "object" || Array.isArray(reviewerVerdict)) {
+    throw new Error(
+      `assimilateSkill: reviewerVerdict must be an object shaped { verdict: 'safe'|'suspicious', reasoning: string }, got ${JSON.stringify(reviewerVerdict)}`
+    );
+  }
+  const REQUIRED_KEYS = ["verdict", "reasoning"];
+  const keys = Object.keys(reviewerVerdict);
+  const missing = REQUIRED_KEYS.filter((k) => !keys.includes(k));
+  const extra = keys.filter((k) => !REQUIRED_KEYS.includes(k));
+  if (missing.length > 0 || extra.length > 0) {
+    throw new Error(
+      `assimilateSkill: reviewerVerdict has an off-shape key set (expected exactly ["verdict","reasoning"]; missing: ${JSON.stringify(missing)}, extra: ${JSON.stringify(extra)})`
+    );
+  }
+  if (typeof reviewerVerdict.verdict !== "string") {
+    throw new Error(
+      `assimilateSkill: reviewerVerdict.verdict must be a string, got ${JSON.stringify(reviewerVerdict.verdict)} (${typeof reviewerVerdict.verdict})`
+    );
+  }
+  if (typeof reviewerVerdict.reasoning !== "string") {
+    throw new Error(
+      `assimilateSkill: reviewerVerdict.reasoning must be a string, got ${JSON.stringify(reviewerVerdict.reasoning)} (${typeof reviewerVerdict.reasoning})`
+    );
+  }
+}
+async function assimilateSkill(opts) {
+  const {
+    source,
+    resourceId,
+    pack,
+    origin,
+    pin,
+    repoRoot,
+    decision,
+    github,
+    fetch: fetchGithubLicense,
+    now = defaultNow,
+    root = process.cwd(),
+    lockPath = (0, import_node_path26.join)(root, "integrations.lock.json"),
+    required: required2 = "soft",
+    reviewerVerdict = null,
+    securityOverride = false
+  } = opts;
+  validateReviewerVerdict(reviewerVerdict);
+  const sourceSkillPath = (0, import_node_path26.join)(source, SKILL_FILENAME3);
+  if (!(0, import_node_fs26.existsSync)(sourceSkillPath)) {
+    throw new Error(`assimilateSkill: no ${SKILL_FILENAME3} found at "${source}"`);
+  }
+  const sourceSkillText = (0, import_node_fs26.readFileSync)(sourceSkillPath, "utf8");
+  if (sourceSkillText.includes(PROVENANCE_HEADING)) {
+    return {
+      id: resourceId,
+      status: "blocked_provenance",
+      reason: `source SKILL.md at "${source}" already contains a "${PROVENANCE_HEADING}" heading -- a third-party skill must not arrive carrying a halphy-authored provenance block; refusing to assimilate`
+    };
+  }
+  const license = await detectLicense({ skillDir: source, repoRoot, github, fetchGithubLicense });
+  const classification = classifyLicense(license.spdx_id);
+  const base = {
+    id: resourceId,
+    spdx_id: license.spdx_id,
+    classification,
+    detected_via: license.detected_via,
+    source_path: license.source_path,
+    // TASK-150 -- threaded through additively (only present when detectLicense
+    // found a conflict) so every status this function can return (declined,
+    // pending_approval, blocked_security, assimilated) carries it; the human
+    // reviewing pending_approval is the actual consumer, but there's no reason
+    // to hide it on the other statuses. Does NOT gate anything -- license is
+    // never a safety gate (see the TASK-140 header comment above).
+    ...license.conflict ? { conflict: license.conflict } : {}
+  };
+  if (decision !== "approve") {
+    if (decision === "decline") {
+      return { ...base, status: "declined" };
+    }
+    const fields2 = computeProvenanceFields(source, { origin, pin, spdx_id: license.spdx_id, now });
+    const scan2 = computeSkillScan(source, sourceSkillPath);
+    const { contentIntegrity: contentIntegrity2, block } = rescopeWithContentIntegrity(sourceSkillText, fields2, source);
+    return {
+      ...base,
+      status: "pending_approval",
+      origin: fields2.origin,
+      pin: fields2.pin,
+      source_integrity: fields2.source_integrity,
+      content_integrity: contentIntegrity2,
+      assimilated_at: fields2.assimilated_at,
+      provenance_preview: block,
+      scan: scan2,
+      reviewer: reviewerVerdict
+    };
+  }
+  const scan = computeSkillScan(source, sourceSkillPath);
+  if (reviewerVerdict?.verdict !== "safe" && securityOverride !== true) {
+    return {
+      ...base,
+      status: "blocked_security",
+      scan,
+      reviewer: reviewerVerdict,
+      reason: `security-reviewer verdict is ${JSON.stringify(reviewerVerdict?.verdict ?? null)}, not "safe" (default-deny); an explicit securityOverride is required to proceed`
+    };
+  }
+  const fields = computeProvenanceFields(source, { origin, pin, spdx_id: license.spdx_id, now });
+  const id = `skill:${resourceId}`;
+  let lock;
+  try {
+    lock = await readLock(lockPath);
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+    lock = { schema_version: 1, resources: {} };
+  }
+  const priorEntry = lock.resources[id];
+  const priorOwners = Array.isArray(priorEntry && priorEntry.owners) ? priorEntry.owners : [];
+  const ownersWithoutStaleSelfEdges = dropStaleSameOwnerEdges(priorOwners, pack);
+  const foreignCollision = Boolean(priorEntry) && hasForeignOwner(priorOwners, pack);
+  const requiredValue = priorEntry && priorEntry.required === "hard" ? "hard" : required2;
+  const ownedDir = (0, import_node_path26.join)(root, DEFAULT_STAGING_SUBDIR, resourceId);
+  let contentIntegrity;
+  if (!foreignCollision) {
+    (0, import_node_fs26.mkdirSync)((0, import_node_path26.dirname)(ownedDir), { recursive: true });
+    (0, import_node_fs26.rmSync)(ownedDir, { recursive: true, force: true });
+    (0, import_node_fs26.cpSync)(source, ownedDir, { recursive: true });
+    const ownedSkillPath = (0, import_node_path26.join)(ownedDir, SKILL_FILENAME3);
+    const original = (0, import_node_fs26.readFileSync)(ownedSkillPath, "utf8");
+    const rescoped = rescopeWithContentIntegrity(original, fields, ownedDir);
+    (0, import_node_fs26.writeFileSync)(ownedSkillPath, rescoped.finalText, "utf8");
+    contentIntegrity = rescoped.contentIntegrity;
+  }
+  lock.resources[id] = foreignCollision ? {
+    // AC6 -- the shared staging/materialize dir (assimilated-skills/<id>/
+    // is BOTH this module's DEFAULT_STAGING_SUBDIR and
+    // src/pack-apply.js's DEFAULT_SOURCE_SUBDIR) was never touched above,
+    // so every OTHER field of the prior entry (kind, scope, installed_at,
+    // install_method, verified, ...) is carried forward unchanged too --
+    // only owners[] and required (never-loosen) are allowed to move.
+    ...priorEntry,
+    owners: ownersWithoutStaleSelfEdges,
+    required: requiredValue
+  } : {
+    kind: "skill",
+    origin: fields.origin,
+    pin: fields.pin,
+    source_integrity: fields.source_integrity,
+    content_integrity: contentIntegrity,
+    scope: "project",
+    owners: ownersWithoutStaleSelfEdges,
+    required: requiredValue,
+    installed_at: fields.assimilated_at,
+    install_method: "assimilated",
+    verified: "unsigned"
+  };
+  addOwner(lock, id, pack);
+  await writeLock(lockPath, lock);
+  const recordedEntry = lock.resources[id];
+  return {
+    ...base,
+    status: "assimilated",
+    // TASK-207 review: `path` is always the shared assimilated-skills/<id>/
+    // location even on a foreign collision, where THIS call wrote nothing
+    // there -- deliberate, not an oversight. It is still where the
+    // resource's (prior owner's) content actually lives, and
+    // `ownership_joined_existing`/`reason` below are the discriminator a
+    // caller needs to know this call itself didn't write it. Likewise
+    // `source_integrity`/`content_integrity` can be `undefined` here for a
+    // pre-TASK-142 (`integrity`-only) prior entry -- carried through
+    // unchanged from `recordedEntry`, never backfilled with a
+    // freshly-computed hash the collision guard exists to avoid computing.
+    path: ownedDir,
+    origin: recordedEntry.origin,
+    pin: recordedEntry.pin,
+    source_integrity: recordedEntry.source_integrity,
+    content_integrity: recordedEntry.content_integrity,
+    assimilated_at: recordedEntry.installed_at,
+    owners: recordedEntry.owners,
+    scan,
+    reviewer: reviewerVerdict,
+    ...foreignCollision ? {
+      ownership_joined_existing: true,
+      reason: `resourceId "${resourceId}" is already owned by a different pack; joined as an additional owner without altering its existing provenance (origin/pin/required) or staged content (assimilated-skills/${resourceId}/ left untouched)`
+    } : {}
+  };
+}
+
+// src/plugin-root.js
+var import_node_fs27 = require("node:fs");
+var import_node_path27 = require("node:path");
+var OWNED_SOURCE_SUBDIR = "assimilated-skills";
+var MAX_ANCESTOR_LEVELS = 12;
+function ancestorsOf(dir) {
+  const out = [];
+  let current = dir;
+  for (let i = 0; i < MAX_ANCESTOR_LEVELS; i++) {
+    out.push(current);
+    const parent = (0, import_node_path27.dirname)(current);
+    if (!parent || parent === current) break;
+    current = parent;
+  }
+  return out;
+}
+function resolveOwnedSourceRoot({
+  env = process.env,
+  selfDir,
+  repoRoot,
+  exists = import_node_fs27.existsSync
+} = {}) {
+  if (env && env.HALPHY_OWNED_SOURCE_ROOT) return env.HALPHY_OWNED_SOURCE_ROOT;
+  const bases = [];
+  if (env && env.CLAUDE_PLUGIN_ROOT) bases.push(env.CLAUDE_PLUGIN_ROOT);
+  if (selfDir) bases.push(...ancestorsOf(selfDir));
+  if (repoRoot) bases.push(repoRoot);
+  for (const base of bases) {
+    const candidate = (0, import_node_path27.join)(base, OWNED_SOURCE_SUBDIR);
+    if (exists(candidate)) return candidate;
+  }
+  return void 0;
+}
+
+// bin/pack-ctl.js
 var import_meta4 = {};
-var __selfDir = import_meta4.url ? (0, import_node_path21.dirname)((0, import_node_url4.fileURLToPath)(import_meta4.url)) : typeof __dirname !== "undefined" ? __dirname : null;
-var DEFAULT_ASSET_ROOT = __selfDir ? (0, import_node_path21.join)(__selfDir, "..") : null;
+var LOCK_FILENAME = "integrations.lock.json";
+var SKILL_FILENAME4 = "SKILL.md";
+var SELF_DIR = typeof __dirname !== "undefined" ? __dirname : (0, import_node_path28.dirname)((0, import_node_url4.fileURLToPath)(import_meta4.url));
+var SUBCOMMANDS = /* @__PURE__ */ new Set(["resolve", "reconcile-plan", "reconcile-apply", "assimilate"]);
+var FLAG_SPEC = {
+  resolve: ["--repo-root"],
+  "reconcile-plan": ["--repo-root"],
+  "reconcile-apply": ["--repo-root"]
+};
+var ASSIMILATE_ACTIONS = /* @__PURE__ */ new Set(["scan", "classify", "stage"]);
+var ASSIMILATE_FLAG_SPEC = {
+  scan: ["--path"],
+  classify: ["--path"],
+  stage: [
+    "--source",
+    "--resource-id",
+    "--pack",
+    "--origin",
+    "--pin",
+    "--repo-root",
+    "--decision",
+    "--security-verdict",
+    "--security-reasoning",
+    "--security-override"
+  ]
+};
+function kebabToCamel(flag) {
+  return flag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+}
+function parseFlags(subcommand, argv) {
+  const known = new Set(FLAG_SPEC[subcommand] || []);
+  const out = {};
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i];
+    if (!known.has(flag)) throw new Error(`unknown flag for ${subcommand}: ${flag}`);
+    const value = argv[++i];
+    if (value === void 0) throw new Error(`flag ${flag} requires a value`);
+    out[kebabToCamel(flag)] = value;
+  }
+  return out;
+}
+function parseAssimilateArgs(argv) {
+  const [action, ...rest] = argv;
+  if (!action || !ASSIMILATE_ACTIONS.has(action)) {
+    throw new Error(`unknown assimilate action: ${action ?? "(none)"} \u2014 expected one of ${[...ASSIMILATE_ACTIONS].join("|")}`);
+  }
+  const known = new Set(ASSIMILATE_FLAG_SPEC[action]);
+  const flags = {};
+  for (let i = 0; i < rest.length; i++) {
+    const flag = rest[i];
+    if (!known.has(flag)) throw new Error(`unknown flag for assimilate ${action}: ${flag}`);
+    const value = rest[++i];
+    if (value === void 0) throw new Error(`flag ${flag} requires a value`);
+    flags[kebabToCamel(flag)] = value;
+  }
+  return { action, flags };
+}
+function profileResultFromFrontmatter(answers) {
+  const { tier, perfil_proyecto: p } = answers || {};
+  if (tier === void 0 || !p || Object.keys(p).length === 0) {
+    return scoreComplexity({});
+  }
+  const toBool = (v) => v === "true";
+  return {
+    tier,
+    score: Number(p.score) || 0,
+    axes: {
+      functionality: Number(p.functionality) || 0,
+      beauty: Number(p.beauty) || 0
+    },
+    activations: {
+      design_heavy: toBool(p.design_heavy),
+      framework: p.framework ?? null,
+      is_canvas: toBool(p.is_canvas),
+      ui_outside_canvas: toBool(p.ui_outside_canvas),
+      motion_required: toBool(p.motion_required),
+      motion_layer: p.motion_layer ?? null,
+      needs_research: toBool(p.needs_research),
+      assets: toBool(p.assets),
+      assets_list: p.assets_list ? p.assets_list.split("+") : []
+    }
+  };
+}
+function aggregateDesired(activePacks, profileResult) {
+  const out = [];
+  for (const { descriptor } of activePacks) {
+    out.push(...resolveDesired(descriptor, profileResult));
+  }
+  return out;
+}
+async function loadProfile(repoRoot) {
+  const { answers } = await readProjectMd({ repoRoot });
+  const profileResult = profileResultFromFrontmatter(answers);
+  const { activePacks } = loadActivePacks({
+    descriptors: BUILTIN_PACK_DESCRIPTORS,
+    moduleRegistry: BUILTIN_PACK_MODULES
+  });
+  return { profileResult, activePacks };
+}
+async function readLockTolerant(lockPath) {
+  if (!(0, import_node_fs28.existsSync)(lockPath)) return { schema_version: 1, resources: {} };
+  return readLock(lockPath);
+}
+async function runAssimilateScan(flags) {
+  if (!flags.path) throw new Error("--path is required");
+  const sourceSkillPath = (0, import_node_path28.join)(flags.path, SKILL_FILENAME4);
+  if (!(0, import_node_fs28.existsSync)(sourceSkillPath)) {
+    throw new Error(`assimilate scan: no ${SKILL_FILENAME4} found at "${flags.path}"`);
+  }
+  return { scan: computeSkillScan(flags.path, sourceSkillPath) };
+}
+async function runAssimilateClassify(flags) {
+  if (!flags.path) throw new Error("--path is required");
+  const sourceSkillPath = (0, import_node_path28.join)(flags.path, SKILL_FILENAME4);
+  if (!(0, import_node_fs28.existsSync)(sourceSkillPath)) {
+    throw new Error(`assimilate classify: no ${SKILL_FILENAME4} found at "${flags.path}"`);
+  }
+  const license = await detectLicense({ skillDir: flags.path });
+  return {
+    license: {
+      spdx_id: license.spdx_id,
+      classification: classifyLicense(license.spdx_id),
+      detected_via: license.detected_via,
+      source_path: license.source_path
+    }
+  };
+}
+var BLOCKED_STATUS_MAP = { pending_approval: "blocked_pending_approval", declined: "blocked_declined" };
+var BLOCKED_REASON_MAP = {
+  pending_approval: "no --decision was given; nothing is written until an explicit --decision approve",
+  declined: "human decision was --decision decline; a terminal no, nothing is written"
+};
+async function runAssimilateStage(flags) {
+  if (!flags.source) throw new Error("--source is required");
+  if (!flags.resourceId) throw new Error("--resource-id is required");
+  if (!flags.pack) throw new Error("--pack is required");
+  if (!flags.repoRoot) throw new Error("--repo-root is required");
+  if (flags.decision !== void 0 && flags.decision !== "approve" && flags.decision !== "decline") {
+    throw new Error(`--decision must be "approve" or "decline" (got "${flags.decision}")`);
+  }
+  if (flags.securityVerdict !== void 0 && flags.securityVerdict !== "safe" && flags.securityVerdict !== "suspicious") {
+    throw new Error(`--security-verdict must be "safe" or "suspicious" (got "${flags.securityVerdict}")`);
+  }
+  const reviewerVerdict = flags.securityVerdict ? { verdict: flags.securityVerdict, reasoning: flags.securityReasoning || "" } : null;
+  const securityOverride = flags.securityOverride === "true";
+  const result = await assimilateSkill({
+    source: flags.source,
+    resourceId: flags.resourceId,
+    pack: flags.pack,
+    origin: flags.origin,
+    pin: flags.pin,
+    decision: flags.decision,
+    root: flags.repoRoot,
+    reviewerVerdict,
+    securityOverride
+  });
+  if (result.status === "assimilated") return { assimilate: result };
+  const status = BLOCKED_STATUS_MAP[result.status] || result.status;
+  const reason = result.reason || BLOCKED_REASON_MAP[result.status] || "nothing was written";
+  return { assimilate: { ...result, status, reason } };
+}
+async function runAssimilate(flags) {
+  switch (flags.action) {
+    case "scan":
+      return runAssimilateScan(flags);
+    case "classify":
+      return runAssimilateClassify(flags);
+    case "stage":
+      return runAssimilateStage(flags);
+    default:
+      throw new Error(`unknown assimilate action: ${flags.action}`);
+  }
+}
+function formatMissingIds(ids) {
+  if (ids.length === 0) return "none";
+  return ids.map((id) => typeof id === "string" ? id : "(missing id)").join(", ");
+}
+function computeApplyOutcome({ computedPlan, packs }) {
+  const plannedInstallCount = computedPlan.install.length;
+  const installedCount = packs.reduce((n, p) => n + p.installed.length, 0);
+  const plannedReplaceOps = computedPlan.replace.filter((op) => shippedPinWins(comparePinPrecedence(op.from, op.to)));
+  const plannedReplaceCount = plannedReplaceOps.length;
+  const replacedCount = packs.reduce((n, p) => n + p.replaced.length, 0);
+  const plannedInstallIds = new Set(computedPlan.install.map((op) => op.id));
+  const landedInstallIds = new Set(packs.flatMap((p) => p.installed).filter((id) => typeof id === "string"));
+  const missingInstallIds = [...plannedInstallIds].filter((id) => typeof id !== "string" || !landedInstallIds.has(id));
+  const plannedReplaceIds = new Set(plannedReplaceOps.map((op) => op.id));
+  const landedReplaceIds = new Set(packs.flatMap((p) => p.replaced).filter((id) => typeof id === "string"));
+  const missingReplaceIds = [...plannedReplaceIds].filter((id) => typeof id !== "string" || !landedReplaceIds.has(id));
+  const anyAborted = packs.some((p) => p.aborted);
+  const plannedIdentityTotal = plannedInstallIds.size + plannedReplaceIds.size;
+  const matchedIdentityTotal = plannedIdentityTotal - missingInstallIds.length - missingReplaceIds.length;
+  const failureKind = anyAborted ? "aborted" : plannedIdentityTotal > 0 && matchedIdentityTotal === 0 ? "total" : matchedIdentityTotal < plannedIdentityTotal ? "partial" : null;
+  return {
+    ok: failureKind === null,
+    failureKind,
+    plannedInstallCount,
+    installedCount,
+    plannedReplaceCount,
+    replacedCount,
+    anyAborted,
+    missingInstallIds,
+    missingReplaceIds
+  };
+}
+async function run(subcommand, flags) {
+  if (subcommand === "assimilate") return runAssimilate(flags);
+  if (!flags.repoRoot) throw new Error("--repo-root is required");
+  const repoRoot = flags.repoRoot;
+  switch (subcommand) {
+    case "resolve": {
+      const { profileResult, activePacks } = await loadProfile(repoRoot);
+      return { desired: aggregateDesired(activePacks, profileResult) };
+    }
+    case "reconcile-plan": {
+      const { profileResult, activePacks } = await loadProfile(repoRoot);
+      const desired = aggregateDesired(activePacks, profileResult);
+      const actual = probeSkills(repoRoot);
+      const lock = await readLockTolerant((0, import_node_path28.join)(repoRoot, LOCK_FILENAME));
+      return { plan: plan(desired, lock, actual) };
+    }
+    case "reconcile-apply": {
+      const { profileResult, activePacks } = await loadProfile(repoRoot);
+      const desired = aggregateDesired(activePacks, profileResult);
+      const actual = probeSkills(repoRoot);
+      const lock = await readLockTolerant((0, import_node_path28.join)(repoRoot, LOCK_FILENAME));
+      const computedPlan = plan(desired, lock, actual);
+      const sourceRoot = resolveOwnedSourceRoot({ selfDir: SELF_DIR, repoRoot });
+      const packs = [];
+      for (const { descriptor } of activePacks) {
+        const owner = `${descriptor.id}@${descriptor.version}`;
+        const packOpts = { repoRoot, descriptor, profileResult, owner };
+        if (sourceRoot) packOpts.sourceRoots = [sourceRoot];
+        const result = await reconcilePack(packOpts);
+        packs.push({
+          id: descriptor.id,
+          owner,
+          aborted: result.aborted,
+          installed: result.installed.map((op) => op.id),
+          // TASK-199 — the replace-bucket analogue of `installed`, from
+          // reconcilePack's own `replaced` (executed:true report entries
+          // only — see that function's header for why a post-probe can't be
+          // used here the way it is for `installed`).
+          replaced: result.replaced.map((op) => op.id),
+          report: result.report
+        });
+      }
+      const {
+        ok: ok2,
+        failureKind,
+        plannedInstallCount,
+        installedCount,
+        plannedReplaceCount,
+        replacedCount,
+        anyAborted,
+        missingInstallIds,
+        missingReplaceIds
+      } = computeApplyOutcome({ computedPlan, packs });
+      return {
+        ok: ok2,
+        // TASK-183 AC6 — the CLI's documented output contract (this module's
+        // header, `{ok:false, code, message}` + non-zero exit + stderr) now
+        // actually holds for a materialize failure, not just an argument
+        // error: main() below checks `payload.ok` and exits 1 with this
+        // message on stderr.
+        //
+        // TASK-205 — the message now names the specific missing planned ids
+        // rather than only a raw "X of Y" count: a per-pack plan divergence
+        // can land a surplus (an id never in `plan`) alongside a real
+        // shortfall, which would make "installed X of Y planned" read as
+        // coincidentally reassuring (X could equal Y) even on a failing run.
+        // The raw installed/replaced counts are kept in the message too, but
+        // clearly labeled "total" (across ALL packs, planned or not) so they
+        // are never mistaken for a per-id match count.
+        ...ok2 ? {} : {
+          code: `E_PACK_APPLY_${failureKind.toUpperCase()}_FAILURE`,
+          message: `pack-ctl reconcile-apply: ${failureKind} materialize failure -- missing planned installs: [${formatMissingIds(missingInstallIds)}] (installed ${installedCount} total across all packs), missing planned replaces: [${formatMissingIds(missingReplaceIds)}] (replaced ${replacedCount} total across all packs)${anyAborted ? " (a hard-required resource aborted the run)" : ""}`
+        },
+        planned_install_count: plannedInstallCount,
+        installed_count: installedCount,
+        // TASK-199 — always present (like the install counts above), never
+        // conditional on plannedReplaceCount > 0: a caller must be able to
+        // tell "no replaces were planned" (0/0) from "replaces were planned
+        // and did not land" (planned > landed) without reading packs[].report.
+        planned_replace_count: plannedReplaceCount,
+        replaced_count: replacedCount,
+        source_root: sourceRoot ?? null,
+        plan: computedPlan,
+        packs
+      };
+    }
+    default:
+      throw new Error(`unknown subcommand: ${subcommand}`);
+  }
+}
+async function main2() {
+  const [subcommand, ...rest] = process.argv.slice(2);
+  if (!subcommand || !SUBCOMMANDS.has(subcommand)) {
+    throw new Error(`usage: pack-ctl <${[...SUBCOMMANDS].join("|")}> [--flags]`);
+  }
+  let flags;
+  if (subcommand === "assimilate") {
+    const { action, flags: assimilateFlags } = parseAssimilateArgs(rest);
+    flags = { action, ...assimilateFlags };
+  } else {
+    flags = parseFlags(subcommand, rest);
+  }
+  const result = await run(subcommand, flags);
+  const payload = { ok: true, ...result };
+  console.log(JSON.stringify(payload));
+  if (payload.ok === false) {
+    if (payload.message) {
+      console.error(payload.message);
+    }
+    process.exit(1);
+  }
+}
+var __isEntry = !globalThis.__HALPHY_EMBEDDED__ && (import_meta4.url ? Boolean(process.argv[1]) && import_meta4.url === (0, import_node_url4.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module);
+if (__isEntry) {
+  main2().catch((err) => {
+    const payload = { ok: false, code: err.code || "E_ARGS", message: err.message };
+    console.log(JSON.stringify(payload));
+    console.error(err.message);
+    process.exit(1);
+  });
+}
+
+// src/framework-bug-report.js
+var import_node_child_process3 = require("node:child_process");
+var import_node_fs29 = require("node:fs");
+var import_node_path29 = require("node:path");
+var import_node_os3 = require("node:os");
+var REDACT_PREFIX = "[REDACTED";
+var SECRET_PATTERNS = [
+  // GitHub fine-grained PAT (longer prefix — must come before classic ghp_)
+  // Loosened lower bound: `github_pat_` prefix alone is a strong signal; 20+ suffix chars
+  { re: /github_pat_[A-Za-z0-9_]{20,}/g, label: "github_pat" },
+  // GitHub classic tokens
+  { re: /ghp_[A-Za-z0-9]{36,}/g, label: "ghp_token" },
+  { re: /gho_[A-Za-z0-9]{36,}/g, label: "gho_token" },
+  { re: /ghs_[A-Za-z0-9]{36,}/g, label: "ghs_token" },
+  { re: /ghu_[A-Za-z0-9]{36,}/g, label: "ghu_token" },
+  { re: /ghr_[A-Za-z0-9]{36,}/g, label: "ghr_token" },
+  // Anthropic API keys (must come before generic sk-)
+  { re: /sk-ant-[A-Za-z0-9\-_]{10,}/g, label: "sk_ant_key" },
+  // Modern OpenAI keys: sk-proj-..., sk-svcacct-..., sk-admin-..., and legacy sk-<chars>
+  // Placed AFTER sk-ant- so Anthropic keys match their specific pattern first.
+  // Allows hyphens and underscores in the body (segmented key format).
+  // \b anchor prevents matching the "sk" tail of ordinary words like task-, risk-, disk-, ask-, desk-.
+  { re: /\bsk-(?:proj|svcacct|admin)?-?[A-Za-z0-9_-]{20,}/g, label: "sk_key" },
+  // AWS access key IDs (AKIA* and ASIA*)
+  { re: /(?:AKIA|ASIA)[A-Z0-9]{16}/g, label: "aws_akid" },
+  // Slack tokens: xoxb- (bot), xoxa- (app), xoxp- (user), xoxr- (refresh), xoxs- (socket)
+  // \b anchor prevents matching if "xox" is a suffix of a longer word (e.g. myxoxb-...).
+  { re: /\bxox[baprs]-[A-Za-z0-9_-]{10,}/g, label: "slack_token" },
+  // Google API keys (AIza prefix + 35 chars)
+  { re: /AIza[0-9A-Za-z_-]{35}/g, label: "google_api_key" },
+  // PEM private key blocks — redact the entire block (non-greedy, bounded by END marker).
+  // (?:[A-Z]+ )* matches the optional type word(s) (e.g. "RSA ", "ENCRYPTED ") before
+  // "PRIVATE KEY", including the empty-string case (plain PKCS#8 "PRIVATE KEY").
+  { re: /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z]+ )*PRIVATE KEY-----/g, label: "pem_private_key" },
+  // URI-userinfo credentials: scheme://user:pass@host — e.g. a connection
+  // string like bolt://neo4j:hunter2@db:7687. The username is `*` (not `+`)
+  // because RFC 3986 userinfo allows an empty username, e.g. the common
+  // redis://:password@host form. Only the credential portion (between
+  // "://" and "@") is replaced; the captured scheme ($1) is kept so scheme
+  // and host both stay legible for triage.
+  {
+    re: /(\w+:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
+    label: "uri_userinfo",
+    replace: (_match, scheme) => `${scheme}${REDACT_PREFIX}:uri_userinfo]@`
+  },
+  // Bearer / Authorization header values — redact the token value that follows.
+  // Matches: "Authorization: Bearer <token>", "Authorization: <token>",
+  // or standalone "Bearer <token>" lines.
+  { re: /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, label: "bearer_token" },
+  // Env-var assignment patterns: FOO_TOKEN=value, BAR_SECRET="value",
+  // FOO_AUTH=value, bare PASSWORD=value, etc.
+  // The whole match is replaced unconditionally; no capture group is needed.
+  {
+    re: /\b(?:\w+_TOKEN|\w+_SECRET|\w+_KEY|\w+_PASSWORD|\w+_CREDENTIAL|\w*_AUTH|PASSWORD)\s*=\s*["']?[^\s"']{1,}["']?/gi,
+    label: "env_secret"
+  }
+];
+function scrubSecrets(text2) {
+  let out = text2;
+  for (const { re, label, replace } of SECRET_PATTERNS) {
+    out = out.replace(re, replace ?? `${REDACT_PREFIX}:${label}]`);
+  }
+  return out;
+}
+function collectContext({
+  pluginRoot,
+  projectDir,
+  readFile: readFile8 = (p) => (0, import_node_fs29.readFileSync)(p, "utf8"),
+  exists = (p) => (0, import_node_fs29.existsSync)(p)
+}) {
+  let pluginVersion = "unknown";
+  try {
+    const pluginJsonPath = (0, import_node_path29.join)(pluginRoot, ".claude-plugin", "plugin.json");
+    if (exists(pluginJsonPath)) {
+      const manifest = JSON.parse(readFile8(pluginJsonPath));
+      pluginVersion = manifest.version ?? "unknown";
+    }
+  } catch {
+  }
+  let projectName = "unknown";
+  try {
+    const projectMdPath = (0, import_node_path29.join)(projectDir, "PROJECT.md");
+    if (exists(projectMdPath)) {
+      const raw = readFile8(projectMdPath);
+      const m = raw.match(/^---[\s\S]*?project_name:\s*(.+?)[\s\S]*?---/m);
+      if (m) projectName = m[1].trim();
+    }
+  } catch {
+  }
+  let activeSession = "none";
+  let activeTask = "none";
+  try {
+    const sessionPtrPath = (0, import_node_path29.join)(projectDir, "state", "session.json");
+    if (exists(sessionPtrPath)) {
+      const ptr = JSON.parse(readFile8(sessionPtrPath));
+      if (ptr.active_session_id) {
+        activeSession = ptr.active_session_id;
+        const bundlePath = (0, import_node_path29.join)(
+          projectDir,
+          "state",
+          "sessions",
+          ptr.active_session_id,
+          "session.json"
+        );
+        if (exists(bundlePath)) {
+          const bundle = JSON.parse(readFile8(bundlePath));
+          activeTask = bundle.active_task ?? "none";
+        }
+      }
+    }
+  } catch {
+  }
+  return [
+    "```",
+    `plugin_version: ${pluginVersion}`,
+    `os: ${(0, import_node_os3.platform)()} ${(0, import_node_os3.release)()}`,
+    `project: ${projectName}`,
+    `active_session: ${activeSession}`,
+    `active_task: ${activeTask}`,
+    "```"
+  ].join("\n");
+}
+function buildIssueBody({
+  title,
+  observed,
+  expected,
+  steps,
+  environment,
+  severity,
+  evidence,
+  context
+}) {
+  const parts = [
+    `## What happened
+${observed}`,
+    `## What was expected
+${expected}`,
+    `## Steps to reproduce
+${steps}`,
+    `## Environment
+${environment}`,
+    `## Severity
+${severity}`
+  ];
+  if (evidence) {
+    parts.push(`## Evidence
+\`\`\`
+${evidence}
+\`\`\``);
+  }
+  parts.push(`## Auto-collected context
+${context}`);
+  const raw = parts.join("\n\n");
+  return scrubSecrets(raw);
+}
+function defaultRunner(cmd, args) {
+  return (0, import_node_child_process3.spawnSync)(cmd, args, { encoding: "utf8", timeout: 8e3 });
+}
+function detectGh(runner = defaultRunner) {
+  const ver = runner("gh", ["--version"]);
+  if (ver.status !== 0) return { available: false, authenticated: false };
+  const auth = runner("gh", ["auth", "status"]);
+  const authenticated = auth.status === 0 && !auth.stderr.includes("not logged into any GitHub hosts");
+  return { available: true, authenticated };
+}
+function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
+  const result = runner("gh", [
+    "issue",
+    "create",
+    "--repo",
+    repo,
+    "--title",
+    title,
+    "--body",
+    body
+  ]);
+  if (result.status !== 0) {
+    throw new Error(
+      `gh issue create failed (exit ${result.status}): ${result.stderr}`
+    );
+  }
+  const url = result.stdout.trim().split("\n").filter(Boolean).at(-1);
+  if (!url || !url.startsWith("https://")) {
+    throw new Error(`gh issue create returned unexpected output: ${result.stdout}`);
+  }
+  return { url };
+}
+var DEFAULT_REPO = "lordiwa/halphy";
+async function fileFrameworkBug({
+  title,
+  body,
+  pluginRoot,
+  projectDir,
+  repo = DEFAULT_REPO,
+  runner = defaultRunner,
+  fallbackWriter
+}) {
+  let reason;
+  try {
+    const { available, authenticated } = detectGh(runner);
+    if (!available) {
+      reason = "gh CLI not found";
+    } else if (!authenticated) {
+      reason = "gh not authenticated";
+    } else {
+      try {
+        const { url } = ghIssueCreate({ title, body, repo }, runner);
+        return { filed: "github", url };
+      } catch (err) {
+        reason = err.message;
+      }
+    }
+  } catch (err) {
+    reason = err?.message ?? "gh detection failed unexpectedly";
+  }
+  const ts = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+  const fallbackDir = (0, import_node_path29.join)(projectDir, ".claude", "framework-bug-reports");
+  const filePath = (0, import_node_path29.join)(fallbackDir, `bug-report-${ts}.md`);
+  const content = `# ${title}
+
+${body}
+`;
+  const writer = fallbackWriter ?? ((p, c) => {
+    (0, import_node_fs29.mkdirSync)((0, import_node_path29.dirname)(p), { recursive: true });
+    (0, import_node_fs29.writeFileSync)(p, c, "utf8");
+  });
+  writer(filePath, content);
+  return { filed: "local", path: filePath, reason };
+}
+
+// src/mcp-portable.js
+var import_meta5 = {};
+var __selfDir = import_meta5.url ? (0, import_node_path30.dirname)((0, import_node_url5.fileURLToPath)(import_meta5.url)) : typeof __dirname !== "undefined" ? __dirname : null;
+var DEFAULT_ASSET_ROOT = __selfDir ? (0, import_node_path30.join)(__selfDir, "..") : null;
 var text = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }] });
 var fail = (message) => ({ isError: true, content: [{ type: "text", text: message }] });
 var NO_PROJECT_HELP = 'No Halphy project directory is configured, so nothing was read or written. Set the HALPHY_PROJECT_DIR environment variable to the absolute path of your project in the MCP server config ("env": { "HALPHY_PROJECT_DIR": "/path/to/project" }), or use a client that reports MCP roots (open a folder/workspace). The current working directory is never used.';
 function isDir(p) {
   try {
-    return (0, import_node_fs21.statSync)(p).isDirectory();
+    return (0, import_node_fs30.statSync)(p).isDirectory();
   } catch {
     return false;
   }
@@ -33085,7 +35034,7 @@ function makeProjectResolver({ env = process.env, getRoots }) {
     if (resolved) return resolved;
     const fromEnv = typeof env.HALPHY_PROJECT_DIR === "string" ? env.HALPHY_PROJECT_DIR.trim() : "";
     if (fromEnv) {
-      if (!(0, import_node_path21.isAbsolute)(fromEnv)) {
+      if (!(0, import_node_path30.isAbsolute)(fromEnv)) {
         throw new Error(`HALPHY_PROJECT_DIR must be an absolute path (got "${fromEnv}"). Nothing was created.`);
       }
       if (!isDir(fromEnv)) {
@@ -33104,7 +35053,7 @@ function makeProjectResolver({ env = process.env, getRoots }) {
       const uri = roots[0];
       let path = null;
       try {
-        if (uri.startsWith("file:")) path = (0, import_node_url4.fileURLToPath)(uri);
+        if (uri.startsWith("file:")) path = (0, import_node_url5.fileURLToPath)(uri);
       } catch {
         path = null;
       }
@@ -33117,11 +35066,11 @@ function makeProjectResolver({ env = process.env, getRoots }) {
   };
 }
 async function listDirs(dir, requireFile) {
-  const entries = await (0, import_promises8.readdir)(dir, { withFileTypes: true }).catch(() => []);
-  return entries.filter((e) => e.isDirectory() && (!requireFile || (0, import_node_fs21.existsSync)((0, import_node_path21.join)(dir, e.name, requireFile)))).map((e) => e.name).sort();
+  const entries = await (0, import_promises9.readdir)(dir, { withFileTypes: true }).catch(() => []);
+  return entries.filter((e) => e.isDirectory() && (!requireFile || (0, import_node_fs30.existsSync)((0, import_node_path30.join)(dir, e.name, requireFile)))).map((e) => e.name).sort();
 }
 async function listMd(dir) {
-  const entries = await (0, import_promises8.readdir)(dir, { withFileTypes: true }).catch(() => []);
+  const entries = await (0, import_promises9.readdir)(dir, { withFileTypes: true }).catch(() => []);
   return entries.filter((e) => e.isFile() && e.name.endsWith(".md")).map((e) => e.name.slice(0, -3)).sort();
 }
 function unknownName(kind, name, valid) {
@@ -33129,6 +35078,8 @@ function unknownName(kind, name, valid) {
 }
 var PORTABLE_NOTES = {
   "init-project": "Portable mode: skip Steps 2-3 (writing a temp JSON file and running `init.cjs` through Bash). Once the user has approved the playback, call the MCP tool `init_project` with `{ answers: <the flat answers object of Step 2>, claude_md_consent: <true|false from Step 1b> }`. The PLANTILLA-PEDIDO.md template is not shipped here: collect the seven pedido blocks (objective, actor, problem, paths, definition of done, constraints, out of scope) conversationally.",
+  "design-pack": "Portable mode: use the MCP tools instead of the pack-ctl shell commands. `pack_plan` replaces Steps 2-3 (read-only: it returns the plan; there is no separate resolve tool), and `pack_apply` replaces Step 4 (it applies the same plan and is idempotent). Both need an initialized project (init_project first). Steps 1 and 5 work from the tool results. Not available here: the assimilate-current-project skill (so a skill listed as needing adoption cannot be vendored from this server) and the Step 6 offer to run external installers (Bash is unavailable): only print those commands for the user to run themselves.",
+  "report-framework-bug": "Portable mode: use the MCP tool `report_framework_bug` instead of the report-framework-bug.cjs shell command (Step 2). It has two steps and never files by itself: first call it with the fields and WITHOUT confirm, show the user the returned scrubbed title and body, and only after the user explicitly approves that exact text call it again with the same fields plus `confirm: true` and the returned `preview_id`. If the content changed in between it is rejected and you must preview again. The outcome is the issue URL, or the local file path under <project>/.claude/framework-bug-reports/ plus the actual reason gh was not used.",
   mode: 'Portable mode: use the MCP tools `get_mode` and `set_mode` (argument `mode`: "harness" | "loop") instead of the loop-ctl commands below. To toggle, call get_mode and set the opposite.'
 };
 var UNSUPPORTED_NOTE = "Portable mode: this command depends on Claude Code facilities (Bash, hooks, subagents, the plugin root) that are not available in this MCP server. Treat the text below as reference only; the parts that run shell commands cannot be executed from here.";
@@ -33148,23 +35099,29 @@ function frontmatterDescription(raw, fallback) {
   const d = m && /^description:\s*(.+)$/m.exec(m[1]);
   return d ? d[1].trim() : fallback;
 }
-function createPortableServer({ resolveProject, assetRoot = DEFAULT_ASSET_ROOT, buildStamp = null }) {
+function createPortableServer({
+  resolveProject,
+  assetRoot = DEFAULT_ASSET_ROOT,
+  buildStamp = null,
+  ghRunner = void 0
+}) {
   const server = createServer({
     repoRoot: void 0,
     resolveRepoRoot: resolveProject,
     serverName: "halphy",
-    buildStamp
+    buildStamp,
+    omitTools: ["mcp_build_status"]
   });
-  const skillsDir = (0, import_node_path21.join)(assetRoot, "skills");
-  const agentsDir = (0, import_node_path21.join)(assetRoot, "agents");
-  const commandsDir = (0, import_node_path21.join)(assetRoot, "commands");
+  const skillsDir = (0, import_node_path30.join)(assetRoot, "skills");
+  const agentsDir = (0, import_node_path30.join)(assetRoot, "agents");
+  const commandsDir = (0, import_node_path30.join)(assetRoot, "commands");
   const skillNames = () => listDirs(skillsDir, "SKILL.md");
-  const skillRefs = async (name) => await listMd((0, import_node_path21.join)(skillsDir, name, "references"));
+  const skillRefs = async (name) => await listMd((0, import_node_path30.join)(skillsDir, name, "references"));
   async function readSkill(name, reference) {
     const names = await skillNames();
     if (typeof name !== "string" || !names.includes(name)) return fail(unknownName("skill", name, names));
     if (reference === void 0) {
-      const body = await (0, import_promises8.readFile)((0, import_node_path21.join)(skillsDir, name, "SKILL.md"), "utf8");
+      const body = await (0, import_promises9.readFile)((0, import_node_path30.join)(skillsDir, name, "SKILL.md"), "utf8");
       const refs2 = await skillRefs(name);
       const footer = refs2.length ? `
 
@@ -33176,7 +35133,7 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
     if (typeof reference !== "string" || !refs.includes(reference)) {
       return fail(unknownName(`reference of skill ${name}`, reference, refs));
     }
-    return text(await (0, import_promises8.readFile)((0, import_node_path21.join)(skillsDir, name, "references", `${reference}.md`), "utf8"));
+    return text(await (0, import_promises9.readFile)((0, import_node_path30.join)(skillsDir, name, "references", `${reference}.md`), "utf8"));
   }
   server.registerTool(
     "list_skills",
@@ -33209,7 +35166,7 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
     async ({ name }) => {
       const names = await roleNames();
       if (typeof name !== "string" || !names.includes(name)) return fail(unknownName("role", name, names));
-      return text(await (0, import_promises8.readFile)((0, import_node_path21.join)(agentsDir, `${name}.md`), "utf8"));
+      return text(await (0, import_promises9.readFile)((0, import_node_path30.join)(agentsDir, `${name}.md`), "utf8"));
     }
   );
   server.registerTool(
@@ -33249,6 +35206,127 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
       return text({ ok: true, mode });
     }
   );
+  async function packProject() {
+    const repoRoot = await resolveProject();
+    if (!(0, import_node_fs30.existsSync)((0, import_node_path30.join)(repoRoot, "PROJECT.md"))) {
+      return { error: fail(`No PROJECT.md in ${repoRoot}: this folder is not an initialized Halphy project. Run the init_project tool first (see the init-project prompt), then retry. Nothing was written.`) };
+    }
+    return { repoRoot };
+  }
+  server.registerTool(
+    "pack_plan",
+    {
+      description: "Preview the addon-pack install for the project (same as `pack-ctl reconcile-plan`): which skills would be installed, removed or replaced, plus the MCP/plugin resources the reconciler leaves to you. Read-only: writes nothing. Needs an initialized project (init_project first).",
+      inputSchema: {}
+    },
+    async () => {
+      const { repoRoot, error: error2 } = await packProject();
+      if (error2) return error2;
+      return text({ ok: true, projectDir: repoRoot, ...await run("reconcile-plan", { repoRoot }) });
+    }
+  );
+  server.registerTool(
+    "pack_apply",
+    {
+      description: "Install the addon-pack skills into the project (same as `pack-ctl reconcile-apply`): writes <project>/.claude/skills/<skill>/ and <project>/integrations.lock.json only. Show the user pack_plan first. Idempotent: a second run changes nothing. On failure returns isError with code/message. Needs an initialized project (init_project first).",
+      inputSchema: {}
+    },
+    async () => {
+      const { repoRoot, error: error2 } = await packProject();
+      if (error2) return error2;
+      const result = await run("reconcile-apply", { repoRoot });
+      const payload = { projectDir: repoRoot, ...result };
+      return result.ok === false ? fail(JSON.stringify(payload)) : text(payload);
+    }
+  );
+  const filedByPreview = /* @__PURE__ */ new Map();
+  function composeReport(f, projectDir) {
+    const title = scrubSecrets(f.title).replace(/\s*[\r\n]+\s*/g, " ").trim();
+    const context = collectContext({ pluginRoot: assetRoot, projectDir });
+    const body = buildIssueBody({ ...f, title, context });
+    const previewId = (0, import_node_crypto8.createHash)("sha256").update(JSON.stringify([title, body])).digest("hex");
+    return { title, body, previewId };
+  }
+  const reportField = (what) => external_exports.string().min(1).describe(what);
+  server.registerTool(
+    "report_framework_bug",
+    {
+      description: "Report a bug in Halphy itself to github.com/" + DEFAULT_REPO + " (not a project ticket). TWO STEPS. (1) Call with the report fields and WITHOUT confirm: returns the secret-scrubbed issue title+body and a preview_id; nothing leaves the machine, nothing is written. Show the preview to the user. (2) Only after the user explicitly agrees to publish exactly that text, call again with the SAME fields plus confirm: true and that preview_id: if the content changed the call is rejected and you must preview again; otherwise it files the issue with the gh CLI and returns its URL, or, if gh is missing/unauthenticated/fails, saves it to <project>/.claude/framework-bug-reports/ and says where and why. Never confirm on your own.",
+      inputSchema: {
+        title: reportField("One-line summary of the defect"),
+        observed: reportField("What actually happened"),
+        expected: reportField("What should have happened"),
+        steps: reportField("Numbered reproduction steps"),
+        environment: reportField("OS / Halphy version / client / command"),
+        severity: external_exports.enum(["critical", "high", "medium", "low"]),
+        evidence: external_exports.string().optional().describe("Optional verbatim error text or log snippet"),
+        confirm: external_exports.boolean().optional().describe("true ONLY after the user approved the previewed text"),
+        preview_id: external_exports.string().optional().describe("The preview_id returned by the preview call; required with confirm")
+      }
+    },
+    async ({ confirm, preview_id, ...fields }) => {
+      let projectDir = null;
+      try {
+        projectDir = await resolveProject();
+      } catch {
+        projectDir = null;
+      }
+      const { title, body, previewId } = composeReport(fields, projectDir);
+      if (!title) return fail("The title is empty after cleaning; give the bug a one-line title. Nothing was filed or written.");
+      if (confirm !== true) {
+        return text({
+          mode: "preview",
+          filed: false,
+          repo: DEFAULT_REPO,
+          preview_id: previewId,
+          title,
+          body,
+          next: "Nothing was sent or written. Show this to the user; only if they approve publishing exactly this text, call report_framework_bug again with the same fields, confirm: true and this preview_id."
+        });
+      }
+      if (!preview_id) return fail("confirm requires the preview_id from a preview call (call without confirm first). Nothing was filed or written.");
+      if (preview_id !== previewId) {
+        return fail("Rejected: the report content differs from the one that was previewed (fields or context changed). Nothing was filed or written. Call report_framework_bug again WITHOUT confirm to get a new preview and ask the user to approve it.");
+      }
+      if (filedByPreview.has(previewId)) return text({ ...filedByPreview.get(previewId), already_filed: true });
+      let result;
+      try {
+        result = await fileFrameworkBug({
+          title,
+          body,
+          pluginRoot: assetRoot,
+          repo: DEFAULT_REPO,
+          projectDir: projectDir ?? "<no-project>",
+          runner: ghRunner,
+          // With no project the report must not land anywhere: the writer is a no-op and handled below.
+          ...projectDir ? {} : { fallbackWriter: () => {
+          } }
+        });
+      } catch (err) {
+        return fail(`Could not file or save the report: ${scrubSecrets(String(err?.message ?? err))}. Nothing was published.`);
+      }
+      if (result.filed === "github") {
+        const out2 = { mode: "filed", filed: true, destination: "github", url: result.url, repo: DEFAULT_REPO };
+        filedByPreview.set(previewId, out2);
+        return text(out2);
+      }
+      const reason = scrubSecrets(String(result.reason ?? "unknown"));
+      if (!projectDir) {
+        return fail(`Could not file on GitHub (${reason}) and there is no resolved project to save the report in, so nothing was written. Set HALPHY_PROJECT_DIR or fix gh (\`gh auth login\`) and retry. The report, to file by hand: title: ${title}
+
+${body}`);
+      }
+      const out = {
+        mode: "saved_locally",
+        filed: false,
+        destination: "local",
+        path: result.path,
+        reason,
+        next: `To file it manually: gh issue create --repo ${DEFAULT_REPO} --title "<title>" --body-file "${result.path}"`
+      };
+      return text(out);
+    }
+  );
   const asResource = async (uri, result) => {
     if (result.isError) throw new Error(result.content[0].text);
     return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: result.content[0].text }] };
@@ -33274,7 +35352,7 @@ References available via load_skill({ name: "${name}", reference }): ${refs2.joi
 async function registerCommandPrompts(server, commandsDir) {
   const names = await listMd(commandsDir);
   for (const name of names) {
-    const raw = await (0, import_promises8.readFile)((0, import_node_path21.join)(commandsDir, `${name}.md`), "utf8");
+    const raw = await (0, import_promises9.readFile)((0, import_node_path30.join)(commandsDir, `${name}.md`), "utf8");
     server.registerPrompt(
       name,
       { description: frontmatterDescription(raw, `Halphy command ${name}`) },
@@ -33283,7 +35361,7 @@ async function registerCommandPrompts(server, commandsDir) {
   }
   return names;
 }
-async function main2() {
+async function main3() {
   console.log = (...args) => console.error(...args);
   const holder = { server: null };
   const resolveProject = makeProjectResolver({
@@ -33300,9 +35378,9 @@ async function main2() {
   await server.connect(new StdioServerTransport());
   console.error("halphy portable MCP server on stdio (project: HALPHY_PROJECT_DIR, else client roots)");
 }
-var __isEntryScript3 = import_meta4.url ? Boolean(process.argv[1]) && import_meta4.url === (0, import_node_url4.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module;
+var __isEntryScript3 = import_meta5.url ? Boolean(process.argv[1]) && import_meta5.url === (0, import_node_url5.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module;
 if (__isEntryScript3) {
-  main2().catch((err) => {
+  main3().catch((err) => {
     console.error(err);
     process.exit(1);
   });

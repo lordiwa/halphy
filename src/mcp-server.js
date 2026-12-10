@@ -529,21 +529,30 @@ export function createServer({
   // plugin server never passes it, so its behavior is unchanged.
   resolveRepoRoot = null,
   serverName = 'halphy-tasks',
+  // TASK-264 — tool names NOT to register (the portable server drops
+  // mcp_build_status: it diffs the plugin bundle against <repo>/dist, which has no
+  // meaning for an npx-installed server). The plugin server passes nothing.
+  omitTools = [],
 }) {
   const server = new McpServer({
     name: serverName,
     version: '0.1.0',
   });
   const registerEager = server.registerTool.bind(server);
-  if (resolveRepoRoot) {
-    server.registerTool = (name, config, handler) => registerEager(
-      name,
-      config,
-      async (...args) => {
-        repoRoot = await resolveRepoRoot();
-        return handler(...args);
-      },
-    );
+  const omit = new Set(omitTools);
+  if (resolveRepoRoot || omit.size > 0) {
+    server.registerTool = (name, config, handler) => {
+      if (omit.has(name)) return undefined;
+      if (!resolveRepoRoot) return registerEager(name, config, handler);
+      return registerEager(
+        name,
+        config,
+        async (...args) => {
+          repoRoot = await resolveRepoRoot();
+          return handler(...args);
+        },
+      );
+    };
   }
 
   server.registerTool(
