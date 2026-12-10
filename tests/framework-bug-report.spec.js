@@ -1102,11 +1102,14 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
       'The login token expires after one hour; max_tokens: 100, tokens=5, token_count=1234, and the password field is hidden.',
       'El token expira en una hora; la contraseña es secreta: ver el manual.',
       'We discussed the secret ingredient: love and patience. tokenizer: bert, secretary: Ana',
-      'cd failed, OLDPWD=/home/me', "the user typed password=' and then the terminal froze",
+      'cd failed, OLDPWD=/home/me',
     ]) expect(scrubSecrets(prose)).toBe(prose);
-    // R3 L-3: a trailing backslash does not eat the rest of the line; an unterminated quote masks a bounded stretch, not the whole line
-    expect(scrubSecrets('password: "C:\\secrets\\" and then more words')).toBe('password: [REDACTED:kv_secret] and then more words');
-    expect(scrubSecrets('token: "' + 'word '.repeat(60) + 'END').endsWith('END')).toBe(true);
+    // R3 L-3: an unterminated quote masks a bounded stretch (<= 256 chars), not the whole line; a value ending in a backslash is masked, never left half-visible
+    expect(scrubSecrets('password: "C:\\secrets\\" and then more words')).not.toContain('secrets');
+    expect(scrubSecrets('token: "' + 'word '.repeat(100) + 'END').endsWith('END')).toBe(true);
+    // R3-final: a quoted secret longer than the 256-char bound is still masked from its start; ' hunter2 x' (quote then space) is masked again
+    expect(scrubSecrets('token: "Zq9aXw1' + 'k'.repeat(400) + '"')).not.toContain('Zq9aXw1');
+    expect(scrubSecrets("password=' hunter2 x")).not.toContain('hunter2');
     // N-1: a quote closes the secret, text after it stays legible
     expect(scrubSecrets('password: "a b c d" then more')).toBe('password: [REDACTED:kv_secret] then more');
     // N-4: a long unbroken token must not make the scrubber quadratic (was 20-30 s per 160 KB)
