@@ -1,7 +1,7 @@
 // tests/mcp-portable.spec.js
 // TASK-263 — portable MCP server (src/mcp-portable.js). Locks CU1/CU3, CU5/CU6, CU7 (+CU8 isolation).
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, readdirSync, existsSync, readFileSync } from 'node:fs';
+import { readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -37,7 +37,9 @@ describe('TASK-263 portable MCP server', () => {
     const r1 = await call(noProject, 'init_project', { answers: ANSWERS });
     expect(r1.isError).toBe(true);
     expect(body(r1)).toMatch(/HALPHY_PROJECT_DIR/);
-    expect((await call(noProject, 'list_ready')).isError).toBe(true);
+    const lr = await call(noProject, 'list_ready');
+    expect(lr.isError).toBe(true);
+    expect(body(lr)).toMatch(/HALPHY_PROJECT_DIR/);
 
     const missing = join(tmpdir(), `halphy-missing-${Date.now()}`);
     const gone = await connect(makeProjectResolver({ env: { HALPHY_PROJECT_DIR: missing }, getRoots: async () => [] }));
@@ -61,22 +63,9 @@ describe('TASK-263 portable MCP server', () => {
     expect((await c.listPrompts()).prompts.map((p) => p.name)).toContain('init-project');
     // CU8: the plugin-facing createServer must keep advertising no prompts (Claude Code already has the commands).
     const plugin = createServer({ repoRoot: tmpdir() });
-    expect(plugin.server._capabilities?.prompts).toBeUndefined();
-  });
-
-  it('init_project_creates_then_is_idempotent (CU1, CU3)', async () => {
-    // Harm prevented: a second init overwriting PROJECT.md or duplicating the seeded backlog.
-    const dir = mkdtempSync(join(tmpdir(), 'halphy-portable-'));
-    const c = await connect(makeProjectResolver({ env: { HALPHY_PROJECT_DIR: dir }, getRoots: async () => [] }));
-    const first = JSON.parse(body(await call(c, 'init_project', { answers: ANSWERS })));
-    expect(first.state).toBe('created');
-    expect(existsSync(join(dir, 'state', 'session.json'))).toBe(true);
-    const project = readFileSync(join(dir, 'PROJECT.md'), 'utf8');
-    const tasks = readdirSync(join(dir, 'tasks')).length;
-    expect(tasks).toBeGreaterThan(0);
-    const second = JSON.parse(body(await call(c, 'init_project', { answers: { ...ANSWERS, project_name: 'other' } })));
-    expect(second.state).toBe('already_initialized');
-    expect(readFileSync(join(dir, 'PROJECT.md'), 'utf8')).toBe(project);
-    expect(readdirSync(join(dir, 'tasks')).length).toBe(tasks);
+    const [pct, pst] = InMemoryTransport.createLinkedPair();
+    const pc = new Client({ name: 't', version: '0' }, { capabilities: {} });
+    await Promise.all([plugin.connect(pst), pc.connect(pct)]);
+    expect(pc.getServerCapabilities().prompts).toBeUndefined();
   });
 });

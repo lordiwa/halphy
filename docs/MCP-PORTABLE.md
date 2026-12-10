@@ -5,7 +5,7 @@ The Claude Code plugin is unchanged and does not load any of this.
 
 ## Install
 
-Add it to your client's MCP configuration. Requires Node 20 or newer; nothing else to install.
+Add it to your client's MCP configuration. Requires Node 20 or newer; with a `github:` spec, `npx` also needs `git` on your PATH.
 
 **Claude Desktop** (`claude_desktop_config.json`):
 
@@ -31,6 +31,7 @@ On Windows use `"command": "npx.cmd"` if your client cannot start `npx` directly
 1. `HALPHY_PROJECT_DIR` (absolute path to an existing folder), else
 2. the first MCP root the client reports (the folder you opened), else
 3. **no project**: every tool that touches the project returns an error explaining this and writes nothing.
+   The folder is resolved once per server process and then kept: to change project or roots, restart the server.
    The current working directory is never used. A `HALPHY_PROJECT_DIR` that does not exist is an error; nothing is created.
 
 ## What you get
