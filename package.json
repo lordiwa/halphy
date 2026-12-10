@@ -26,6 +26,7 @@
     "test:use-cases": "vitest run --config vitest.config.all.js tests/use-cases tests/use-case-policy.spec.js --passWithNoTests",
     "build:plugin": "node scripts/build-plugin.mjs",
     "check:calibration": "node bin/check-calibration.js",
+    "check:context-budget": "node scripts/check-context-budget.mjs",
     "check:manifests": "node scripts/verify-manifests.mjs",
     "audit:uat": "node bin/audit-uat.js",
     "audit:reviewer-verdict": "node bin/audit-reviewer-verdict.js",
