@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T15:53:31.775Z",
+  "generated_at": "2026-12-10T18:19:27.206Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1541,6 +1541,18 @@
       "key": "TASK-262",
       "title": "Bajo contención, appendComment concurrente falla con EPERM en vez del error tipado E_TASK_MUTATION_LOCK_TIMEOUT (Windows)",
       "status": "done",
+      "priority": "medium"
+    },
+    {
+      "key": "TASK-263",
+      "title": "MCP portable: usar Halphy desde cualquier cliente MCP (Claude Desktop, Cursor), conviviendo con el plugin",
+      "status": "done",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-264",
+      "title": "MCP portable: exponer pack-ctl y report-framework-bug como tools de halphy-mcp",
+      "status": "todo",
       "priority": "medium"
     }
   ]

@@ -1,0 +1,93 @@
+{
+  "key": "TASK-263",
+  "title": "MCP portable: usar Halphy desde cualquier cliente MCP (Claude Desktop, Cursor), conviviendo con el plugin",
+  "description": "Pedido del humano (2026-12-10): convertir Halphy en un servidor MCP usable desde otros clientes MCP además de Claude Code, sin romper el plugin. Nuevo entrypoint dist/halphy-mcp.cjs que extiende el servidor halphy-tasks existente (createServer): CLIs (init, loop-ctl/mode, pack-ctl, report-framework-bug) como tools; los 10 commands como prompts MCP; los skills como resources halphy://skills/... más tools list_skills/load_skill; los 4 agentes como tool load_role (roles en secuencia en el mismo chat; se pierde el aislamiento del reviewer, documentado). Proyecto resuelto por HALPHY_PROJECT_DIR, si no por roots MCP del cliente; sin ninguno, error explícito (nunca cwd). Distribución: npx -y github:lordiwa/halphy (campo bin) y README con snippets para Claude Desktop y Cursor. Fuera de alcance v1: workflows multi-agente, hooks, brain, watch, task-board web, MCP remoto HTTP.",
+  "acceptance_criteria": [
+    "CU1: Principal — en Claude Desktop con HALPHY_PROJECT_DIR configurado, el usuario usa el prompt init-project, responde y confirma; el modelo llama la tool init_project y se crean PROJECT.md, el backlog semilla y el bundle de sesión en esa carpeta.",
+    "CU2: Alternativo — en un cliente que solo soporta tools (Cursor), el usuario pide las tareas listas y cargar el rol orchestrator; obtiene list_ready y el texto del skill vía load_skill/load_role.",
+    "CU3: Alternativo — init_project sobre un proyecto ya inicializado devuelve un resumen sin pisar PROJECT.md ni duplicar el backlog.",
+    "CU4: Alternativo — sin HALPHY_PROJECT_DIR pero con roots MCP informados por el cliente, se usa el primer root como carpeta del proyecto.",
+    "CU5: Fallo — sin HALPHY_PROJECT_DIR ni roots, cualquier tool que toque el proyecto devuelve un error claro con instrucciones de configuración y no escribe nada.",
+    "CU6: Fallo — HALPHY_PROJECT_DIR apunta a una carpeta inexistente: error, no se crea nada.",
+    "CU7: Fallo — load_skill con un nombre inexistente o con traversal (../../secrets) devuelve error con la lista de nombres válidos y no lee nada fuera del directorio de skills.",
+    "CU8: Negativo — el plugin de Claude Code sigue funcionando igual (halphy-tasks sin cambios de comportamiento) y en Claude Code no aparecen prompts duplicados."
+  ],
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "mcp",
+    "distribution",
+    "portable"
+  ],
+  "assignee": null,
+  "depends_on": [],
+  "linked_commits": [
+    "756a40e",
+    "92e2455",
+    "8c59876"
+  ],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T16:31:04.362Z",
+      "body": "PEDIDO (completado contra docs/PLANTILLA-PEDIDO.md, confirmado por el humano el 2026-12-10).\n1. Objetivo: que Halphy se pueda usar desde cualquier cliente MCP, no solo como plugin de Claude Code.\n2. Actor: un desarrollador que usa Claude Desktop, Cursor u otro cliente MCP, sin Claude Code.\n3. Problema: Halphy depende de piezas exclusivas de Claude Code (comandos /halphy:*, subagentes, hooks, Bash para correr node dist/*.cjs); en otros clientes no hay shell ni subagentes y no se puede ni inicializar un proyecto.\n4. Caminos: ver CU1..CU8.\n5. Hecho: \"Agrego Halphy a la config de Claude Desktop, abro un chat, inicializo un proyecto y trabajo el backlog sin tocar una terminal.\"\n6. Restricciones: el plugin sigue igual y sin prompts duplicados en Claude Code; nada se escribe fuera de la carpeta del proyecto; se reusa createServer/init/task-store.\n7. Fuera de alcance v1: workflows multi-agente (deep-research/deep-review), hooks, brain, watch, task-board web, MCP remoto HTTP."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T16:31:04.521Z",
+      "body": "CASOS DE USO APROBADOS por el humano el 2026-12-10 (\"aprobado\"), tal como están en acceptance_criteria: CU1 (principal: init desde Claude Desktop), CU2 (cliente solo-tools: list_ready + load_skill/load_role), CU3 (init idempotente), CU4 (roots MCP como fallback), CU5 (sin proyecto configurado: error, nada escrito), CU6 (carpeta inexistente: error), CU7 (load_skill inexistente/traversal: error, nada leído fuera de skills), CU8 (negativo: plugin sin cambios, sin prompts duplicados). verification_tier tests-after; requires_uat true."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-10T16:50:57.725Z",
+      "body": "Review of 756a40e (main..feat/task-263-portable-mcp): PASS, no HIGH. CU1-CU8 met (live against npm-pack isolated install; plugin server identical to main: halphy-tasks, {tools} only, same 10 tools, prompts/list Method not found; traversal rejected across ../, backslashes, absolute, %2F/%5C/%2e%2e, reference arg, load_role; roots file:///C:/ and file:///c%3A/ resolve; cwd never written).\nMEDIUM M-1 src/mcp-server.js:536-547: lazy-binding wrapper has no failing test (disabled it, 3/3 still green). M-2: pack-ctl/report-framework-bug tools and README snippets from the description not delivered (CUs unaffected) — human to confirm cut. M-3 tests/mcp-portable.spec.js:69-81 real disk I/O in fast tier. M-4 dev hand-off not supplied to reviewer.\nLOW L-1 private _capabilities read; L-2 resolved project cached, roots/list_changed ignored, undocumented in docs/MCP-PORTABLE.md; L-3 global embedded flag; L-4 registerTool monkey-patch fragile; L-5 mcp_build_status meaningless in portable; L-6 8/10 prompts reference-only; L-7 no package.json files field (18.5 MB install); L-8 docs say nothing else to install but npx github: needs git; L-9 no CHANGELOG.\nnpm test 1450 pass / 1 fail (baseline live-state); test:since 2624 pass / same 1 fail; mcp-portable 3/3; dist-parity+mcp-server+init e2e 24/24."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T17:14:08.214Z",
+      "body": "Ronda de arreglos 92e2455 (solo tests y docs, sin cambios en src/ ni dist/): M-1 resuelto (list_ready tras init, error /HALPHY_PROJECT_DIR/, caso roots con getRoots); mutación wrapper-deshabilitado verificada por el Orchestrator: 2 de 3 tests en rojo, restaurado verde. M-3 resuelto (test con I/O movido a tests/e2e/mcp-portable-init.spec.js; total de tests nuevos sigue en 3). L-1 resuelto (cliente conectado, getServerCapabilities().prompts undefined). L-2 y L-8 documentados en docs/MCP-PORTABLE.md. M-4: el hand-off del Developer existe (reportado al Orchestrator), no se le pasó al Reviewer.\nDECISIONES DEL HUMANO 2026-12-10: M-2 -> pack-ctl y report-framework-bug como tools van a un ticket aparte (TASK-263 se cierra con CU1-CU8). README: la guía queda en docs/MCP-PORTABLE.md con link desde el README (no se sube el tope de 200 líneas).\nLOWs aceptados sin cambio en este ticket: L-3, L-4, L-5, L-6, L-7, L-9."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T17:16:43.313Z",
+      "body": "[WARGAMING] engine: wrecker (mode full, seed 7, version 0.2.1).\nAttacked (case + path): CU1 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU1-v1, sha256 c215387c461b3d1b4a1c6686fb54ec06bbdf5473d1ebb73d6dee9271e3d3bc6c); coverage 4/4 steps (100%); no session cut shown in not_running; 5 gap; spec design/wargame/TASK-263/CU1.md; session S-CU1-7-r17 | CU2 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU2-v1, sha256 9f2299223aa1712f8047e13b4b773b960ccea6dc6abaaaba2a16a9b0e96ae63a); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-263/CU2.md; session S-CU2-7-r16 | CU3 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU3-v1, sha256 9d3e24d6ed40fb9eafa6b5a45a758c01acac8ac2156207a0f43dfba46c20128b); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-263/CU3.md; session S-CU3-7-r16 | CU4 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU4-v1, sha256 ced464c342f364f35b9376be69f7197a16d6d1f9e89e49e182f701bb267b361f); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-263/CU4.md; session S-CU4-7-r15 | CU5 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU5-v1, sha256 e4b12a67ef5e70799f8cb4bce4c96455d08c62ffa9a3cfc547d2a2febb872f2e); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-263/CU5.md; session S-CU5-7-r10 | CU6 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU6-v1, sha256 3c57321ae9dfe3b4b39aef118230ab6b409a9971634f6af3d8e544c2449f92c4); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-263/CU6.md; session S-CU6-7-r8 | CU7 path main/1a: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU7-v1, sha256 e20e378e7e2ac6e7c78f8a0a2ff4d87b7b750749fff7bf071e56c7190f2f6e72); coverage 3/3 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-263/CU7.md; session S-CU7-7-r5 | CU8 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU8-v1, sha256 c53654c2d18d7f3251b7223623fe9421a553dbaa0f256a60a77f55bba154bfed); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-263/CU8.md; session S-CU8-7-r5.\nAtacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main), CU5 (main), CU6 (main), CU7 (main/1a), CU8 (main)\nNot attacked (every CU1..CU8): naive red player (stage B), per-profile planner (stage C), rung-2 classifier (stage B), referee rung 3 (stage C), analyst (stage E), live anchor (stage D: dry run always runs on the text anchor), model session skipped: the dry run covered every transition. Full list in design/wargame/TASK-263/record.json.\nHIGH candidates opened: 0 (each is a separate marker comment; they block the close until triaged). Non-blocking questions for the spec owner: 5.\nQuestion for the spec owner (does not block): CU1 gap at step 2 (folded 1: W-CU1-6683f31f0d0b): At step 2 (answer_and_confirm) the spec does not say what happens to 3 actions done out of order: use_init_project_prompt, model_calls_init_project, artifacts_created.\nQuestion for the spec owner (does not block): CU1 gap at step 3 (folded 1: W-CU1-4cc38a448d84): At step 3 (model_calls_init_project) the spec does not say what happens to 1 action done out of order: artifacts_created.\nQuestion for the spec owner (does not block): CU1 gap at step 4 (folded 1: W-CU1-809186de7197): At step 4 (artifacts_created) the spec does not say what happens to 1 action done out of order: model_calls_init_project.\nQuestion for the spec owner (does not block): CU1 gap at step end_success (folded 1: W-CU1-826649149cbe): After the play had already ended at end_success the spec does not say what happens to 1 action tried after the end: artifacts_created.\nQuestion for the spec owner (does not block): CU1 gap at step 1 (folded 1: W-CU1-c30f0d2d771b): At step 1 (use_init_project_prompt) the spec does not say what happens to 3 actions done out of order: answer_and_confirm, model_calls_init_project, artifacts_created.\nZero counterexamples proves nothing by itself: read the coverage above.\nE2E afectados corridos después del wargaming: mcp-portable-init, mcp-portable, dist-parity, plugin-deps, init, mcp-server, mcp-build-status, mcp-tool-doc-lock, mcp-config: 9 archivos, 88 pass, 1 skip, 0 fail."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-10T18:19:10.926Z",
+      "body": "1. CU1: init-project prompt presente y apunta a init_project; init_project con HALPHY_PROJECT_DIR crea PROJECT.md, tasks/ (TASK-001..004 + index) y state/ (session.json + sessions) en esa carpeta. Verified by Orchestrator at the human's request (human approved conditional on all functionality working, 2026-12-10). Verdict: PASS\n2. CU2: list_ready devuelve las 4 tareas sembradas; load_skill('orchestrator-routing') y load_role('reviewer') devuelven su texto. Verified by Orchestrator at the human's request. Verdict: PASS\n3. CU3: segundo init_project devuelve already_initialized; PROJECT.md byte-idéntico y tasks/ sin cambios. Verified by Orchestrator at the human's request. Verdict: PASS\n4. CU4: sin HALPHY_PROJECT_DIR y con un root MCP, init_project inicializa el root; cwd del servidor vacío. Verified by Orchestrator at the human's request. Verdict: PASS\n5. CU5: sin env ni roots, list_ready, init_project y create_task devuelven error que menciona HALPHY_PROJECT_DIR; cwd vacío. Verified by Orchestrator at the human's request. Verdict: PASS\n6. CU6: HALPHY_PROJECT_DIR inexistente da error y la carpeta no se crea; cwd vacío. Verified by Orchestrator at the human's request. Verdict: PASS\n7. CU7: load_skill con ../../secrets, nope, C:/Windows/win.ini y ..\\..\\package.json da error con la lista de skills válidos y sin contenido filtrado. Verified by Orchestrator at the human's request. Verdict: PASS\n8. CU8: dist/mcp-server.cjs de la rama vs el de main: mismo nombre halphy-tasks, capabilities {tools}, 10 tools idénticas (nombre, descripción, schema), prompts/list Method not found en ambos, list_ready igual; plugin.json sin cambios. test:all 2624 pass, 1 fail (baseline live-state, preexistente). Verified by Orchestrator at the human's request. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T18:19:27.206Z",
+      "body": "1. CASOS DE USO APROBADOS\nCU1-CU8 tal como están en acceptance_criteria (aprobados por el humano el 2026-12-10).\nCU1 cumplido: init-project + init_project con HALPHY_PROJECT_DIR crea PROJECT.md, backlog semilla y bundle de sesión.\nCU2 cumplido: list_ready, load_skill y load_role funcionan desde un cliente solo-tools.\nCU3 cumplido: segundo init_project devuelve already_initialized sin tocar PROJECT.md ni duplicar el backlog.\nCU4 cumplido: sin env, el primer root MCP es la carpeta del proyecto.\nCU5 cumplido: sin env ni roots, error con instrucciones y nada escrito.\nCU6 cumplido: carpeta inexistente da error y no se crea.\nCU7 cumplido: nombres inexistentes o con traversal dan error con la lista válida y no se lee nada fuera de skills/agents.\nCU8 cumplido: el servidor del plugin es idéntico al de main (mismas 10 tools, sin prompts), plugin.json sin cambios.\n\n2. RESULTADO\nHalphy se puede usar desde Claude Desktop, Cursor u otro cliente MCP con el servidor portable dist/halphy-mcp.cjs (npx -y -p github:lordiwa/halphy halphy-mcp; guía en docs/MCP-PORTABLE.md). Expone 17 tools (las del task-store más init_project, get_mode/set_mode, list_skills/load_skill, list_roles/load_role), los 10 comandos como prompts y los skills como resources. Commits 756a40e (implementación + dist), 92e2455 (locks de regresión y docs), 8c59876 (specs de wargaming).\nFuera a propósito (decisión del humano): tools pack-ctl y report-framework-bug van a TASK-264; la guía queda en docs/ con link desde el README. LOWs de revisión aceptados: L-3..L-7, L-9 (L-5, L-7 y L-9 anotados en TASK-264).\n\n3. WARGAMING\nWrecker 0.2.1, mode full, seed 7: 8 specs con lint limpio, 100% de pasos y transiciones en cada uno, 0 contraejemplos, 0 HIGH; 5 preguntas (gaps) sobre orden de pasos en CU1, no bloqueantes. Wrecker ataca los specs, no el código: la verificación del comportamiento real es la corrida de UAT contra el bundle y los e2e.\nAtacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main), CU5 (main), CU6 (main), CU7 (main/1a), CU8 (main)\ne2e corridos y verdes: mcp-portable-init, mcp-portable, dist-parity, plugin-deps, init, mcp-server, mcp-build-status, mcp-tool-doc-lock, mcp-config (88 pass, 1 skip).\n\n4. UAT\nUAT PASS 8/8, verificada por el Orchestrator a pedido del humano (aprobación condicionada a que toda la funcionalidad siga correcta): bundle real conducido por un cliente MCP para CU1-CU7, comparación del servidor del plugin contra main para CU8, test:all 2624 pass con 1 falla preexistente (tests/live-state.spec.js, ajena a este ticket)."
+    }
+  ],
+  "created_at": "2026-12-10T16:30:56.515Z",
+  "updated_at": "2026-12-10T18:19:27.206Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "source_tier": "T1",
+  "closed_at": "2026-12-10T18:19:27.206Z",
+  "linked_commits_verification": {
+    "at": "2026-12-10T18:19:27.206Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "756a40e",
+        "state": "verified"
+      },
+      {
+        "sha": "92e2455",
+        "state": "verified"
+      },
+      {
+        "sha": "8c59876",
+        "state": "verified"
+      }
+    ]
+  }
+}
