@@ -1,18 +1,18 @@
 // src/framework-context.js
 // TASK-152 — isFrameworkRepo({ repoRoot }) detector.
 //
-// The framework had no primitive answering "is the current repo the hivemind
+// The framework had no primitive answering "is the current repo the halphy
 // framework itself, or a project built with it?" This is the seam that the
 // framework-vs-consumer skill guards (sibling scoping tickets) depend on.
 //
-// TRUE iff repoRoot is the hivemind framework repo:
+// TRUE iff repoRoot is the halphy framework repo:
 //   - <repoRoot>/.claude-plugin/plugin.json exists AND parses as JSON AND
-//     its `name` field === 'hivemind'
+//     its `name` field === 'halphy'
 //   - <repoRoot>/src is a directory
 //   - <repoRoot>/bin/init.js exists
 //
 // FALSE (never throws) for every other case: missing/malformed plugin.json,
-// a plugin.json whose name !== 'hivemind' (a consumer project that installed
+// a plugin.json whose name !== 'halphy' (a consumer project that installed
 // the plugin and set its own name), or a partial checkout missing src/ or
 // bin/init.js even when the name matches.
 //
@@ -27,7 +27,7 @@ import { isAbsolute, join } from 'node:path';
 
 /**
  * @param {{ repoRoot: string }} args
- * @returns {boolean} true iff repoRoot is the hivemind framework repo itself.
+ * @returns {boolean} true iff repoRoot is the halphy framework repo itself.
  */
 export function isFrameworkRepo({ repoRoot }) {
   // Guard first: an empty/non-string repoRoot would make path.join() produce
@@ -45,7 +45,7 @@ export function isFrameworkRepo({ repoRoot }) {
     const pluginJsonPath = join(repoRoot, '.claude-plugin', 'plugin.json');
     const raw = readFileSync(pluginJsonPath, 'utf8');
     const manifest = JSON.parse(raw);
-    if (!manifest || manifest.name !== 'hivemind') return false;
+    if (!manifest || manifest.name !== 'halphy') return false;
 
     const srcPath = join(repoRoot, 'src');
     if (!statSync(srcPath).isDirectory()) return false;

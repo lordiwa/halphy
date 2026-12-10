@@ -721,7 +721,7 @@ describe('FOURTH FIX ROUND — a comment with no parseable `at` never excludes a
 // ---------------------------------------------------------------------------
 describe('TASK-241 — record present but empty, namespaced reviewer', () => {
   const task = () => reviewerTask([{ author: 'reviewer', body: '## Verdict\nPASS', at: '2026-12-09T12:00:00Z' }]);
-  const rec = (extra) => ({ agent_type: 'hivemind:reviewer', ticket: 'TASK-999', captured_at: '2026-12-09T11:00:00Z', ...extra });
+  const rec = (extra) => ({ agent_type: 'halphy:reviewer', ticket: 'TASK-999', captured_at: '2026-12-09T11:00:00Z', ...extra });
 
   // Harm: an empty record reported as "no record" (or as a mismatch) accuses the orchestrator of fabricating a verdict that was merely unrecoverable (CU5).
   it('CU5: empty or unrecoverable record is unverifiable/record-present-but-empty; a recovered hand-off corroborates', () => {
@@ -731,13 +731,13 @@ describe('TASK-241 — record present but empty, namespaced reviewer', () => {
     expect(recovered.status).toBe(PROVENANCE_STATUS.CORROBORATED);
   });
 
-  // Harm: ignoring "hivemind:reviewer" makes every real reviewer record invisible, so every verdict reads as uncheckable (CU6); a non-subagent record must never stand in for one (CU4).
-  it('CU6: hivemind:reviewer counts as reviewer; kind non-subagent does not', () => {
+  // Harm: ignoring "halphy:reviewer" makes every real reviewer record invisible, so every verdict reads as uncheckable (CU6); a non-subagent record must never stand in for one (CU4).
+  it('CU6: halphy:reviewer counts as reviewer; kind non-subagent does not', () => {
     const ns = auditReviewerVerdictProvenance({ task: task(), log: { exists: true, records: [rec({ last_assistant_message: '## Verdict\nBLOCK' })] } });
     expect(ns).toMatchObject({ status: PROVENANCE_STATUS.NOT_CORROBORATED, reason: 'verdict-mismatch' });
     const non = auditReviewerVerdictProvenance({ task: task(), log: { exists: true, records: [rec({ kind: 'non-subagent', last_assistant_message: '## Verdict\nPASS' })] } });
     expect(non.reason).toBe('no-reviewer-records');
-    // M-1: only 'reviewer' / 'hivemind:reviewer'; any other namespace is not the reviewer.
+    // M-1: only 'reviewer' / 'halphy:reviewer'; any other namespace is not the reviewer.
     const evil = auditReviewerVerdictProvenance({ task: task(), log: { exists: true, records: [rec({ agent_type: 'evil:reviewer', last_assistant_message: '## Verdict\nPASS' })] } });
     expect(evil.reason).toBe('no-reviewer-records');
   });

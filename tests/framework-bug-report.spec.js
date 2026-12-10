@@ -106,7 +106,7 @@ describe('AC2 — detectGh with authenticated mock runner', () => {
 
 describe('AC2 — ghIssueCreate parses the URL from last non-empty stdout line', () => {
   it('returns the URL from the last non-empty stdout line on success', () => {
-    const mockUrl = 'https://github.com/HexingBot/hivemind/issues/42';
+    const mockUrl = 'https://github.com/lordiwa/halphy/issues/42';
     const runner = vi.fn(() => ({
       status: 0,
       stdout: `Creating issue...\n\n${mockUrl}\n`,
@@ -114,7 +114,7 @@ describe('AC2 — ghIssueCreate parses the URL from last non-empty stdout line',
     }));
 
     const result = ghIssueCreate(
-      { title: 'Test bug', body: 'Some body', repo: 'HexingBot/hivemind' },
+      { title: 'Test bug', body: 'Some body', repo: 'lordiwa/halphy' },
       runner,
     );
     expect(result.url).toBe(mockUrl);
@@ -132,7 +132,7 @@ describe('AC2 — ghIssueCreate parses the URL from last non-empty stdout line',
 
     expect(() =>
       ghIssueCreate(
-        { title: 'Test bug', body: 'body', repo: 'HexingBot/hivemind' },
+        { title: 'Test bug', body: 'body', repo: 'lordiwa/halphy' },
         runner,
       ),
     ).toThrow(/exit 1/);
@@ -141,7 +141,7 @@ describe('AC2 — ghIssueCreate parses the URL from last non-empty stdout line',
 
 describe('AC2 — fileFrameworkBug returns {filed:"github", url} when gh is authed', () => {
   it('files via github and returns the issue URL', async () => {
-    const issueUrl = 'https://github.com/HexingBot/hivemind/issues/99';
+    const issueUrl = 'https://github.com/lordiwa/halphy/issues/99';
     const runner = vi.fn((cmd, args) => {
       if (args.includes('--version')) {
         return { status: 0, stdout: 'gh version 2.50.0\n', stderr: '' };
@@ -783,7 +783,7 @@ describe('AC4 — collectContext never reads .claude/settings.json', () => {
 
 describe('AC5 — gh success vs gh-missing are distinguishable results', () => {
   it('gh-success result has url and not path', async () => {
-    const url = 'https://github.com/HexingBot/hivemind/issues/1';
+    const url = 'https://github.com/lordiwa/halphy/issues/1';
     const runner = vi.fn((cmd, args) => {
       if (args.includes('--version')) return { status: 0, stdout: 'gh version 2.50.0\n', stderr: '' };
       if (args.includes('auth') && args.includes('status')) return { status: 0, stdout: '', stderr: 'Logged in\n' };
@@ -816,7 +816,7 @@ describe('AC5 — gh success vs gh-missing are distinguishable results', () => {
   });
 
   it('gh-success does not call fallbackWriter; gh-missing does call it', async () => {
-    const successUrl = 'https://github.com/HexingBot/hivemind/issues/5';
+    const successUrl = 'https://github.com/lordiwa/halphy/issues/5';
     const authRunner = vi.fn((cmd, args) => {
       if (args.includes('--version')) return { status: 0, stdout: 'gh version 2.50.0\n', stderr: '' };
       if (args.includes('auth') && args.includes('status')) return { status: 0, stdout: '', stderr: 'Logged in\n' };
@@ -843,7 +843,7 @@ describe('AC5 — gh success vs gh-missing are distinguishable results', () => {
 
 describe('TASK-101 AC1 — DEFAULT_REPO points at this product, not the pre-rebrand upstream', () => {
   it('exports DEFAULT_REPO as the single shared constant', () => {
-    expect(DEFAULT_REPO).toBe('HexingBot/hivemind');
+    expect(DEFAULT_REPO).toBe('lordiwa/halphy');
   });
 
   it('fileFrameworkBug uses DEFAULT_REPO when no repo is supplied', async () => {
@@ -860,7 +860,7 @@ describe('TASK-101 AC1 — DEFAULT_REPO points at this product, not the pre-rebr
       if (args.includes('issue') && args.includes('create')) {
         const repoIdx = args.indexOf('--repo');
         capturedRepo = args[repoIdx + 1];
-        return { status: 0, stdout: '\nhttps://github.com/HexingBot/hivemind/issues/1\n', stderr: '' };
+        return { status: 0, stdout: '\nhttps://github.com/lordiwa/halphy/issues/1\n', stderr: '' };
       }
       return { status: 1, stdout: '', stderr: '' };
     });
@@ -872,19 +872,19 @@ describe('TASK-101 AC1 — DEFAULT_REPO points at this product, not the pre-rebr
 
     // Guards against a swallowed failure silently surfacing as a fallback.
     expect(result.filed).toBe('github');
-    expect(capturedRepo).toBe('HexingBot/hivemind');
+    expect(capturedRepo).toBe('lordiwa/halphy');
   });
 
-  it('README.md install example points at HexingBot/hivemind, not the pre-rebrand upstream', () => {
+  it('README.md install example points at lordiwa/halphy, not the pre-rebrand upstream', () => {
     const raw = readFileSync(join(REPO_ROOT, 'README.md'), 'utf8');
     expect(raw).not.toMatch(/lordiwa\/agent-framework/);
-    expect(raw).toMatch(/HexingBot\/hivemind/);
+    expect(raw).toMatch(/lordiwa\/halphy/);
   });
 
-  it('commands/report-framework-bug.md references HexingBot/hivemind, not the pre-rebrand upstream', () => {
+  it('commands/report-framework-bug.md references lordiwa/halphy, not the pre-rebrand upstream', () => {
     const raw = readFileSync(join(REPO_ROOT, 'commands', 'report-framework-bug.md'), 'utf8');
     expect(raw).not.toMatch(/lordiwa\/agent-framework/);
-    expect(raw).toMatch(/HexingBot\/hivemind/);
+    expect(raw).toMatch(/lordiwa\/halphy/);
   });
 });
 
@@ -907,7 +907,7 @@ describe('TASK-101 AC2 — URI-userinfo credential scrub (regression: R12 live r
   });
 
   it('does not touch a plain URL with no userinfo', () => {
-    const input = 'see https://github.com/HexingBot/hivemind/issues/1';
+    const input = 'see https://github.com/lordiwa/halphy/issues/1';
     expect(scrubSecrets(input)).toBe(input);
   });
 

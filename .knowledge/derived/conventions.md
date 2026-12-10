@@ -7,7 +7,7 @@ files: []
 ---
 
 ## Purpose
-Coding standards and patterns for hivemind. These rules apply to all source files and are
+Coding standards and patterns for halphy. These rules apply to all source files and are
 non-negotiable. The Body source is present; Spine standards are vendored from
 `implementation-engine/.claude/shared/` and the Brain is reached over MCP (see [[architecture]],
 [[brain-contract]]).
@@ -25,24 +25,24 @@ non-negotiable. The Body source is present; Spine standards are vendored from
 Target stack: **OpenTelemetry → SigNoz**. The binding standard already exists at
 `implementation-engine/.claude/shared/OBSERVABILITY.md` (every functionality emits a span +
 structured log; metric on key paths; **reviewer BLOCKER** if missing) and is **vendored into
-hivemind with the Spine** (Phase 4). [INFERRED:strong]
+halphy with the Spine** (Phase 4). [INFERRED:strong]
 
 **Config lives in three distinct places** (resolves the PLAN.md open question):
-1. **hivemind's own observability** (plugin startup, agent-loop iterations, MCP calls to the brain,
+1. **halphy's own observability** (plugin startup, agent-loop iterations, MCP calls to the brain,
    tier gates) — config in the plugin; follows the vendored Spine standard, **does not invent a new
    convention**. Spans around each loop iteration / brain call / gate; structured JSON logs that
    record **brain-hit vs grep-KB fallback**; levels: `error` failed gate, `warn` fallback
    activation, `info` phase/consolidation transitions. [INFERRED:strong]
 2. **Generated projects' observability** — governed by the same `OBSERVABILITY.md`, **injected into
    the developer + reviewer prompts and manifests** (BLOCK_TASKS ACs name the span); the config
-   lives in the **generated project**, not in hivemind. Phase 4. [INFERRED:strong]
+   lives in the **generated project**, not in halphy. Phase 4. [INFERRED:strong]
 3. **The Brain (wisearcher)** — owns its own observability: `wisearcher/obs.py` uses `structlog`
    JSON + metric-as-event helpers (`counter/histogram/gauge`); OTel **tracing is deliberately
    deferred** there ("not required at current scale"). [INFERRED:strong] (signal:
-   `wisearcher/wisearcher/obs.py:9`) hivemind consumes its structured logs over the seam; it does
+   `wisearcher/wisearcher/obs.py:9`) halphy consumes its structured logs over the seam; it does
    **not** impose OTel tracing on the brain.
 
-**Metrics** hivemind emits: tickets-by-tier, brain-hit vs fallback, gate blocks (assumption
+**Metrics** halphy emits: tickets-by-tier, brain-hit vs fallback, gate blocks (assumption
 laundering), research rounds-until-dry. [INFERRED:weak]
 **Deployment**: no SigNoz / OTel collector is in any `docker-compose` yet (greenfield); when added,
 extend the brain stack's compose file (Phase 6 packaging). [INFERRED:strong] (signal:
@@ -89,7 +89,7 @@ extend the brain stack's compose file (Phase 6 packaging). [INFERRED:strong] (si
   `implementation-engine/.claude/shared/MINIMALISM.md`; reviewer flags gold-plating as a
   first-class blocker. [INFERRED:strong]
 - **Graceful degradation**: every brain-dependent feature has a defined offline path; the brain has
-  no internal fallback, so hivemind owns it (see [[brain-contract]] § fallback). [INFERRED:strong]
+  no internal fallback, so halphy owns it (see [[brain-contract]] § fallback). [INFERRED:strong]
 - **Error handling**: fail gates loudly (block the ticket), fail the brain seam softly (fall back).
 
 ## Decisions

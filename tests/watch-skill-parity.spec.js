@@ -74,7 +74,7 @@ describe('TASK-180 — watch ships out of the box and never drifts from the pinn
     // install has no watch skill until pack-ctl reconcile-apply is run by hand.
     expect(
       existsSync(join(SHIPPED_DIR, 'SKILL.md')),
-      'skills/watch/SKILL.md must exist — it is what makes /hivemind:watch load on install',
+      'skills/watch/SKILL.md must exist — it is what makes /halphy:watch load on install',
     ).toBe(true);
   });
 

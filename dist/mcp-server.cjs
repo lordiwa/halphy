@@ -25832,7 +25832,7 @@ var import_ajv_formats3 = __toESM(require_dist(), 1);
 // tasks/schema.json
 var schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/tasks/schema.json",
+  $id: "https://halphy.local/tasks/schema.json",
   title: "Task",
   description: "A single unit of work for the agentic team. Field names mirror Jira issue fields so the same task can later be created in Jira without lossy translation.",
   type: "object",
@@ -27756,7 +27756,7 @@ var import__2 = __toESM(require__(), 1);
 var import_ajv_formats5 = __toESM(require_dist(), 1);
 var GRAPH_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind/knowledge/graph/schema.json",
+  $id: "https://halphy/knowledge/graph/schema.json",
   title: "Knowledge Graph",
   description: "Typed graph over knowledge entries, tasks, decisions and skills under knowledge/graph/graph.json.",
   type: "object",
@@ -28062,7 +28062,7 @@ async function recordTaskGraphNode({
         ref: `tasks/${key}.json`,
         label: task?.title ?? key
       },
-      topic: "hivemind-tasks"
+      topic: "halphy-tasks"
     });
     return "created";
   } catch (err) {
@@ -28191,7 +28191,7 @@ function createServer({
   buildStamp = null
 }) {
   const server = new McpServer({
-    name: "hivemind-tasks",
+    name: "halphy-tasks",
     version: "0.1.0"
   });
   server.registerTool(
@@ -28457,9 +28457,9 @@ async function main() {
   const server = createServer({ repoRoot, buildStamp });
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error(`hivemind-tasks MCP server on stdio (repoRoot=${repoRoot})`);
+  console.error(`halphy-tasks MCP server on stdio (repoRoot=${repoRoot})`);
   if (buildStamp) {
-    console.error(`hivemind-tasks MCP server loaded bundle sha256=${buildStamp.sha256} (${buildStamp.path})`);
+    console.error(`halphy-tasks MCP server loaded bundle sha256=${buildStamp.sha256} (${buildStamp.path})`);
   }
 }
 var __isEntryScript = import_meta.url ? Boolean(process.argv[1]) && import_meta.url === (0, import_node_url.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module;

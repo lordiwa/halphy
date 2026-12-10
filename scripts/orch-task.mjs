@@ -4,7 +4,7 @@
  *
  * Same validated code path the MCP task-store server wraps (ajv validation +
  * every mutation-seam guard + tasks/index.json regen) — NOT the degraded raw
- * `Edit` fallback. Exists because the hivemind-tasks MCP server is not
+ * `Edit` fallback. Exists because the halphy-tasks MCP server is not
  * reachable in this session.
  *
  *   node scripts/orch-task.mjs transition <KEY> <status>

@@ -37,7 +37,7 @@ tags:
   - filesystem
   - node
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-05-25T00:00:00Z'
 last_seen_at: '2026-07-08T15:49:39.547Z'
 source_urls:

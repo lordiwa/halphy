@@ -4,7 +4,7 @@ id: CU4
 name: primary_use_cases and the seeded backlog do not change
 actor: Person
 level: user_goal
-scope: hivemind project intake (bin/init.js) with the new expected-paths field
+scope: halphy project intake (bin/init.js) with the new expected-paths field
 spec_version: CU4-v1
 trigger: "The person runs the project intake, which now also handles the expected-paths field"
 preconditions:

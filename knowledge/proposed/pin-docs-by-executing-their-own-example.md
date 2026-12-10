@@ -102,7 +102,7 @@ tags:
   - non-vacuity
   - error-messages
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-08-04T06:11:03.304Z'
 last_seen_at: '2026-08-04T06:11:03.304Z'
 source_tier: T1

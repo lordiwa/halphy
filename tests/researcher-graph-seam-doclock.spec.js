@@ -8,7 +8,7 @@
 // TASK-170 (KB-GRAPH-2) supersedes that design: TASK-168/172 shipped
 // kb_graph_query, a real MCP execution seam wrapping neighbors()/
 // nodesByType() with deterministic output. The Researcher's tool grant now
-// includes mcp__plugin_hivemind_hivemind-tasks__kb_graph_query, so the
+// includes mcp__plugin_halphy_halphy-tasks__kb_graph_query, so the
 // hand-read fallback is no longer honest-by-necessity — it is a graph query
 // via the tool, never a hand read. This doc-lock is updated (not retired) to
 // assert the NEW contract: the tool call replaces the direct file read, and
@@ -51,12 +51,12 @@ describe('TASK-170 — researcher.md graph-lookup step calls kb_graph_query, nev
 
   it('instructs calling the kb_graph_query MCP tool as the graph query surface', () => {
     const text = load();
-    expect(text).toMatch(/mcp__plugin_hivemind_hivemind-tasks__kb_graph_query/);
+    expect(text).toMatch(/mcp__plugin_halphy_halphy-tasks__kb_graph_query/);
     expect(text).toMatch(/never hand-read `knowledge\/graph\/graph\.json`/);
   });
 
   it('the tool grant in frontmatter includes kb_graph_query', () => {
     const text = load();
-    expect(text).toMatch(/tools:.*mcp__plugin_hivemind_hivemind-tasks__kb_graph_query/);
+    expect(text).toMatch(/tools:.*mcp__plugin_halphy_halphy-tasks__kb_graph_query/);
   });
 });

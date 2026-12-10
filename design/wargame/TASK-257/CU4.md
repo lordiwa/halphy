@@ -5,7 +5,7 @@ id: CU4
 name: An MCP client whose comment is rejected receives the E_MALFORMED_FINDING_MARKER code
 actor: MCP client
 level: user_goal
-scope: hivemind MCP server (append_comment)
+scope: halphy MCP server (append_comment)
 spec_version: CU4-v1
 trigger: "An MCP client calls append_comment with a comment that is rejected"
 preconditions:

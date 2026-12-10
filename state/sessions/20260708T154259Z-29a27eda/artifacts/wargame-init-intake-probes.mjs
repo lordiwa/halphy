@@ -4,7 +4,7 @@
 import { mkdtempSync, readFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runInit } from 'file:///D:/hivemind/bin/init.js';
+import { runInit } from 'file:///D:/halphy/bin/init.js';
 
 const NOW = () => '2026-07-12T00:00:00.000Z';
 
@@ -133,7 +133,7 @@ for (const [id, answers] of Object.entries(probes)) {
     // Re-read via readProjectMd to see if it round-trips or throws
     if (pmd) {
       try {
-        const { readProjectMd } = await import('file:///D:/hivemind/src/project-md.js');
+        const { readProjectMd } = await import('file:///D:/halphy/src/project-md.js');
         const parsed = await readProjectMd({ repoRoot: dir });
         console.log('readProjectMd OK; frontmatter keys:', Object.keys(parsed.frontmatter).join(', '));
         if (parsed.frontmatter.agent_models) console.log('  !! agent_models =', JSON.stringify(parsed.frontmatter.agent_models));

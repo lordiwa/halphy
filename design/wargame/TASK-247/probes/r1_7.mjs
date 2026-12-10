@@ -1,10 +1,10 @@
 import { pathToFileURL } from 'node:url';
 import { readdirSync, readFileSync } from 'node:fs';
-const imp = (p) => import(pathToFileURL('H:/hivemind/' + p).href);
+const imp = (p) => import(pathToFileURL('H:/halphy/' + p).href);
 const { computeUatGateReport, needsUat } = await imp('src/uat-gate.js');
 const { computeUatAuditReport } = await imp('src/uat-audit.js');
 const ts = await imp('src/task-store.js');
-const tasks = readdirSync('H:/hivemind/tasks').filter(f => ts.TASK_FILENAME_RE.test(f)).map(f => JSON.parse(readFileSync('H:/hivemind/tasks/' + f, 'utf8')));
+const tasks = readdirSync('H:/halphy/tasks').filter(f => ts.TASK_FILENAME_RE.test(f)).map(f => JSON.parse(readFileSync('H:/halphy/tasks/' + f, 'utf8')));
 // R1 CU1
 const g = computeUatGateReport({ tasks });
 console.log('R1 gate actionable', g.actionable.tickets.map(t=>t.key), 'postcut', g.post_cutoff_done_count, 'examined', g.examined_done_count);

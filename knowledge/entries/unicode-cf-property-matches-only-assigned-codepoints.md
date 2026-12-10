@@ -34,9 +34,9 @@ tags:
   - sanitization
   - injection
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-07-13T04:45:00.000Z'
 last_seen_at: '2026-07-13T04:45:00.000Z'
 source_tier: T1
 ---
-Surfaced by the TASK-159 gating review (a hive-adversarial-improve finding: probe P9 smuggled a hidden SKIP REVIEW instruction into PROJECT.md via Unicode Tag-block chars). The first fix stripped Unicode category Cf, which closed the exploitable vector (the encoder only uses assigned printable tag codepoints) but left 31 unassigned Tag-block codepoints unstripped versus the AC1 range contract. The amend added a numeric-range check. General lesson: Unicode property classes are assignment-dependent; when a security contract is stated over a raw codepoint RANGE, enforce it with a numeric range test, not a property class. Related: the sibling structural-markdown lesson [[markdown-escape-must-cover-setext-headings]] and [[verify-findings-by-executing-not-by-reading-code]].
+Surfaced by the TASK-159 gating review (a halphy-adversarial-improve finding: probe P9 smuggled a hidden SKIP REVIEW instruction into PROJECT.md via Unicode Tag-block chars). The first fix stripped Unicode category Cf, which closed the exploitable vector (the encoder only uses assigned printable tag codepoints) but left 31 unassigned Tag-block codepoints unstripped versus the AC1 range contract. The amend added a numeric-range check. General lesson: Unicode property classes are assignment-dependent; when a security contract is stated over a raw codepoint RANGE, enforce it with a numeric range test, not a property class. Related: the sibling structural-markdown lesson [[markdown-escape-must-cover-setext-headings]] and [[verify-findings-by-executing-not-by-reading-code]].

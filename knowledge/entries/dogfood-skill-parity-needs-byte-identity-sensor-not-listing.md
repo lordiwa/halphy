@@ -27,7 +27,7 @@ solution: >-
   added sensor is an acceptance-criterion requirement, not test accretion, so it
   stays within the uat-only new-test budget. Red-green plant it (corrupt one
   copy by a byte -> fails; restore -> green). Caught at review on TASK-136
-  (hivemind-assimilate-skill: the parity copy existed but no sensor read it).
+  (halphy-assimilate-skill: the parity copy existed but no sensor read it).
 tags:
   - testing
   - parity-sensor
@@ -37,7 +37,7 @@ tags:
   - byte-identity
   - addon-surface
 projects:
-  - hivemind
+  - halphy
 source_tier: T2
 created_at: '2026-07-09T04:59:09.560Z'
 last_seen_at: '2026-07-09T04:59:09.560Z'

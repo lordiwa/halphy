@@ -1,6 +1,6 @@
 // tests/provenance-heading-parity.spec.js
 // TASK-149 — fast-follow from the TASK-142 fix-round review: PROVENANCE_HEADING
-// ('## Sources & provenance (hivemind)') used to exist as three INDEPENDENT
+// ('## Sources & provenance (halphy)') used to exist as three INDEPENDENT
 // string-literal copies across src/pack-apply.js (also the hashing anchor for
 // canonicalizeSkillTextForContentHash's content_integrity exclusion),
 // src/assimilate.js, and src/pack-reconcile.js. If those copies ever drifted,
@@ -41,7 +41,7 @@ describe('TASK-149 — PROVENANCE_HEADING single-source-of-truth guard', () => {
   it('the exported runtime value is still the exact, unchanged heading string', () => {
     // Value must never change (would break existing on-disk provenance
     // blocks and the content_integrity hashing anchor).
-    expect(PROVENANCE_HEADING).toBe('## Sources & provenance (hivemind)');
+    expect(PROVENANCE_HEADING).toBe('## Sources & provenance (halphy)');
   });
 
   it('src/pack-apply.js is the sole declaring owner', () => {

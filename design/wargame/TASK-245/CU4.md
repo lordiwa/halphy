@@ -5,7 +5,7 @@ id: CU4
 name: The other reviewer checks are unchanged and the agent file copies stay identical
 actor: Reviewer
 level: user_goal
-scope: hivemind reviewer instructions (agents/reviewer.md, .claude/agents/reviewer.md, reviews/REVIEWER-CHECKLIST.md)
+scope: halphy reviewer instructions (agents/reviewer.md, .claude/agents/reviewer.md, reviews/REVIEWER-CHECKLIST.md)
 spec_version: CU4-v1
 trigger: "Someone compares the reviewer files after the change with the files before it"
 preconditions:

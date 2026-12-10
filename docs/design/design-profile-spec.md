@@ -345,7 +345,7 @@ Playwright" when `ui_outside_canvas == false`) is honored directly by the shared
 3. **`estimated_screens` bucket thresholds (`≤2 / ≤7 / ≤20 / >20`) and the "high" cutoff (`≥2`
    on a 0–3 scale) are judgment calls**, not derived from a cited benchmark — general
    design-intake practice treats screen/page count as a standard scoping signal, but the exact
-   bucket boundaries would benefit from calibration against a few real Hivemind-adjacent projects
+   bucket boundaries would benefit from calibration against a few real Halphy-adjacent projects
    once this ships.
 4. **Canvas-only motion has no resource.** `gsap` is DOM-only per the descriptor; when
    `motion_layer === 'canvas'`, `motion_required` still turns the `motion` step ON but no §8
@@ -366,7 +366,7 @@ Playwright" when `ui_outside_canvas == false`) is honored directly by the shared
    pattern per `addon-packs-plan.md` §3) — not specified further here, since it's out of this
    deliverable's scope, but flagged so Phase E tickets don't silently re-invent it.
 8. **No golden/reference "worked example" set exists yet** in the repo to validate this scoring
-   function against real prior Hivemind design decisions — the six examples in §4 are self-authored
+   function against real prior Halphy design decisions — the six examples in §4 are self-authored
    for coverage, not backtested against a known-good corpus.
 
 ---

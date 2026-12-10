@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-const { checkAtacadoLine } = await import(pathToFileURL('H:/hivemind/src/finding-markers.js').href);
+const { checkAtacadoLine } = await import(pathToFileURL('H:/halphy/src/finding-markers.js').href);
 const cases = {
   // --- bypass attempts: "nothing attacked" should be rejected
   'fullwidth colon ninguno': 'Atacado： ninguno',
@@ -38,7 +38,7 @@ const cases = {
   'CU 1 space': 'Atacado: CU 1 (principal)',
   'CU10': 'Atacado: CU10 (principal)',
   'trailing ws': 'Atacado: CU1 (principal)   ',
-  'CRLF': 'engine: hivemind.\r\nAtacado: CU1 (principal, fallo)\r\nSobrevivio: todo',
+  'CRLF': 'engine: halphy.\r\nAtacado: CU1 (principal, fallo)\r\nSobrevivio: todo',
   'bold label': '**Atacado:** CU1 (principal)',
   'bold label2': '**Atacado**: CU1 (principal)',
   'bullet bold': '- **Atacado:** CU1 (principal), CU2 (fallo)',

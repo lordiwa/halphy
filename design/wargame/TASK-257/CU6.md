@@ -5,7 +5,7 @@ id: CU6
 name: The TASK-250 test gap is closed
 actor: Reviewer
 level: user_goal
-scope: hivemind finding-marker tests
+scope: halphy finding-marker tests
 spec_version: CU6-v1
 trigger: "The Reviewer inspects the finding-marker test table"
 preconditions:

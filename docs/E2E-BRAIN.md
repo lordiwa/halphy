@@ -36,7 +36,7 @@ If you skip this, the smoke shows `spawn wisearcher-mcp ENOENT` and the brain fa
 ## Run
 
 ```bash
-cd <path>/wisengine/hivemind
+cd <path>/wisengine/halphy
 npm run e2e:brain            # = bash scripts/brain-smoke.sh
 #   --skip-docker            # DBs already up
 #   --teardown               # docker compose down at the end
@@ -69,7 +69,7 @@ Citations:
 ```
 
 What each step proves: **2** the brain is up and the launcher can exec the MCP; **3** the Phase 1
-done-when (cited graph populated + consumed); **4** the hivemind brain-client gets a live `source=brain`
+done-when (cited graph populated + consumed); **4** the halphy brain-client gets a live `source=brain`
 hit over MCP, *and* an offline read degrades to `source=grep`.
 
 ## Troubleshooting

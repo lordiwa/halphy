@@ -25,7 +25,7 @@ describe('buildSubagentRecord (AC2/AC7 — the record must never be lost)', () =
       agent_type: 'developer',
       last_assistant_message: 'multi\nline\nresult with "quotes" and unicode: café',
       agent_transcript_path: 'C:\\some\\path\\agent-adev-1-abc.jsonl',
-      cwd: 'D:\\hivemind',
+      cwd: 'D:\\halphy',
       hook_event_name: 'SubagentStop',
     };
     const record = buildSubagentRecord(payload, { activeTicket: 'TASK-219' });

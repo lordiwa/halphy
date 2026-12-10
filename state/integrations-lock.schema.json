@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hivemind.local/state/integrations-lock.schema.json",
+  "$id": "https://halphy.local/state/integrations-lock.schema.json",
   "title": "IntegrationsLock",
   "description": "Reconciler lockfile for the addon-pack subsystem (docs/design/addon-packs-plan.md §2). Ownership is tracked as owners[] EDGES (pack-id@version strings), not a counter — the Nix reachability model. A resource is safe to remove only when owners is empty; that decision and the physical removal both belong to the applier, never to this store.",
   "type": "object",

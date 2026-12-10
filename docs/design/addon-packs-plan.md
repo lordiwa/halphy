@@ -2,7 +2,7 @@
 
 **Status:** Strategy / proposed ticket breakdown — awaiting go-ahead.
 **Date:** 2026-07-08
-**Companion to:** `docs/design/addon-packs.md` (architecture). This doc turns that into a phased, grounded build plan backed by three research sweeps (Claude Code mechanics, Hivemind extension points, reconciler patterns).
+**Companion to:** `docs/design/addon-packs.md` (architecture). This doc turns that into a phased, grounded build plan backed by three research sweeps (Claude Code mechanics, Halphy extension points, reconciler patterns).
 
 ---
 
@@ -45,7 +45,7 @@ Supply-chain v1: integrity hash verified before install, origin allowlist for pa
 
 ---
 
-## 3. Grounded insertion points (Hivemind repo)
+## 3. Grounded insertion points (Halphy repo)
 
 | Concern | Where | Template to copy |
 |---|---|---|
@@ -54,7 +54,7 @@ Supply-chain v1: integrity hash verified before install, origin allowlist for pa
 | Surgical file patching | `bin/init.js:702` `--apply-*` branch | `patchAgentModelContent` (`src/agent-generator.js:363-398`) |
 | New `loop_auth` scope (`pack_install`) | `src/loop-auth.js:22` `LOOP_AUTH_SWITCHES` + `state/bundle.schema.json:93` | existing switches + `UNATTENDED_PRESET` |
 | Install/close gating | guard modeled on `src/close-guard.js:103-133` | `loopModeCloseGuard` |
-| Reconciler as MCP tool (optional) | `src/mcp-server.js` factory + `scripts/build-plugin.mjs:74/:49` + plugin.json `mcpServers` | `hivemind-tasks` server |
+| Reconciler as MCP tool (optional) | `src/mcp-server.js` factory + `scripts/build-plugin.mjs:74/:49` + plugin.json `mcpServers` | `halphy-tasks` server |
 | Ticket shape | `tasks/schema.json` (`verification_tier`, `depends_on`, falsifiable `acceptance_criteria`) | — |
 | Atomic writes for lockfile | `src/atomic-write.js:33` `atomicWriteFile` | — |
 
@@ -107,11 +107,11 @@ Phases C–G become subsequent waves once the core is green.
 
 ## 7. Evolution: assimilation over runtime third-party install
 
-**Key strategy change (2026-07-08).** Skills are just files, so there is no reason to *runtime-install* third-party skills and inherit their supply-chain and availability risk. Instead we **assimilate** them: a `hivemind-assimilate-skill` workflow that, at author/vet time (human-gated):
+**Key strategy change (2026-07-08).** Skills are just files, so there is no reason to *runtime-install* third-party skills and inherit their supply-chain and availability risk. Instead we **assimilate** them: a `halphy-assimilate-skill` workflow that, at author/vet time (human-gated):
 
 1. Fetches an external skill (repo/URL/path) and **shows the human its source** for review.
 2. **Vets** it: origin against the allowlist, a scan for risky patterns, and — new — **license detection** (see below).
-3. Writes the owned copy to the staging dir `assimilated-skills/<resource-id>/` (dir name == the bare resource id), **re-scoping the frontmatter** (description tagged for Hivemind) and appending a **`## Sources & provenance (hivemind)`** section: source origin, pinned commit SHA, SPDX license, `sha256` integrity, `assimilated_at`. The reconcile **applier** later materializes this owned copy into the live `.claude/skills/<resource-id>/` (two-stage model: assimilate = own+vet; applier = activate). *(Implemented this way in TASK-119/120; the earlier single-stage wording was corrected after the TASK-120 review.)*
+3. Writes the owned copy to the staging dir `assimilated-skills/<resource-id>/` (dir name == the bare resource id), **re-scoping the frontmatter** (description tagged for Halphy) and appending a **`## Sources & provenance (halphy)`** section: source origin, pinned commit SHA, SPDX license, `sha256` integrity, `assimilated_at`. The reconcile **applier** later materializes this owned copy into the live `.claude/skills/<resource-id>/` (two-stage model: assimilate = own+vet; applier = activate). *(Implemented this way in TASK-119/120; the earlier single-stage wording was corrected after the TASK-120 review.)*
 4. Records it in `integrations.lock.json` with an `owners` edge and `verified` tier.
 
 This is exactly the pattern the existing **vendored Spine skills** (`skills/impl-*/SKILL.md`) already follow by hand — assimilation just makes it a repeatable, provenance-recording workflow.
@@ -137,7 +137,7 @@ Principle: **a soft failure never halts the pipeline; it records a gap the final
 
 - `claude mcp list` has **no `--json`** (v2.1.204); output is health-check text. → The probe reads **config files directly**: `.mcp.json` (project) and `~/.claude.json` (user + per-project local) — deterministic JSON — for authoritative *registered* state. `claude mcp list` text is parsed only as a **soft liveness** signal, never as source of truth.
 - Skills probe = glob `**/SKILL.md` (assimilated copies live under `.claude/skills/`).
-- Observed precedence artifact: the repo's own (pre-TASK-258) root `.mcp.json` `hivemind-tasks` entry fails env-var expansion while the plugin-provided copy connects — confirms multi-scope precedence and that config-file parsing (not CLI text) is the reliable probe.
+- Observed precedence artifact: the repo's own (pre-TASK-258) root `.mcp.json` `halphy-tasks` entry fails env-var expansion while the plugin-provided copy connects — confirms multi-scope precedence and that config-file parsing (not CLI text) is the reliable probe.
 
 ## 10. Risk register (living)
 
@@ -155,7 +155,7 @@ Principle: **a soft failure never halts the pipeline; it records a gap the final
 
 Foundations unchanged (descriptor schema, lockfile+ownership, planner). Changes:
 
-- **Replace** the synthetic `hello-pack` (old #6) with **`hivemind-assimilate-skill`** — assimilate one real permissive-licensed skill end-to-end (fetch → vet+license → scope+provenance → lockfile), then reconcile it in and cleanly remove it. This proves the slice on the *actual* v1 primitive.
+- **Replace** the synthetic `hello-pack` (old #6) with **`halphy-assimilate-skill`** — assimilate one real permissive-licensed skill end-to-end (fetch → vet+license → scope+provenance → lockfile), then reconcile it in and cleanly remove it. This proves the slice on the *actual* v1 primitive.
 - **Add** license-detection to the assimilate ticket's acceptance criteria.
 - **Defer** any MCP *applier* work until the two open MCP risks (restart handoff, integrity/pinning) are closed — so the first wave is **skills/assimilation-only**, which is fully de-risked.
 
@@ -192,6 +192,6 @@ Blocked-until-closed (do not schedule yet): MCP applier, plugin path, marketplac
 - **verifying:** config-file read = source of truth; `claude mcp list` text = soft liveness (no `--json` in v2.1.204). Clear `pending_human_confirmation` only when *all* resources `verified`. Under loop mode, entering restart/approval writes a stop-reason, flips to `harness`, releases the lock (a loop can't span a CLI restart by construction).
 - **Prefer HTTP transport**; choose stdio only when no HTTP endpoint exists.
 
-**Pinning/integrity v1 (combine two cheap signals):** (1) exact version pin in descriptor+lock (never a range/dist-tag); (2) after first successful spawn, hash the resolved entry file into the lock's `integrity` (`sha256:…`), `verified:"unsigned"`; re-hash every reconcile — mismatch = **hard stop** via the same `pending_human_confirmation`/`blockers` channel. Reserve npm `package-lock` full-graph integrity for the case Hivemind *bundles the MCP first-party* (the `hivemind-tasks` pattern). No vendoring in v1. **Honest limits:** hashing proves "same bytes as approved," not "safe"; transitive deps stay unpinned; `unsigned` is a label, not a guarantee — trust still lives at pin/vet time.
+**Pinning/integrity v1 (combine two cheap signals):** (1) exact version pin in descriptor+lock (never a range/dist-tag); (2) after first successful spawn, hash the resolved entry file into the lock's `integrity` (`sha256:…`), `verified:"unsigned"`; re-hash every reconcile — mismatch = **hard stop** via the same `pending_human_confirmation`/`blockers` channel. Reserve npm `package-lock` full-graph integrity for the case Halphy *bundles the MCP first-party* (the `halphy-tasks` pattern). No vendoring in v1. **Honest limits:** hashing proves "same bytes as approved," not "safe"; transitive deps stay unpinned; `unsigned` is a label, not a guarantee — trust still lives at pin/vet time.
 
 **Open (non-blocking, pre-Wave-2 spot-checks):** does `claude mcp add` stdout distinguish "added" vs "added+pending"? Is there any scriptable "approve pending server" signal that could later reduce the approval gate to a documented recipe?

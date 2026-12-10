@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // bin/assimilate-skill.js
-// TASK-120 — thin invocation path for the hivemind-assimilate-skill UAT: git
+// TASK-120 — thin invocation path for the halphy-assimilate-skill UAT: git
 // clones a real skill repo (network — NOT exercised by any automated test;
 // assimilateSkill()'s own unit/e2e coverage in tests/e2e/assimilate.spec.js
 // uses local fixture dirs only) into a tmp dir, then drives the exact same
@@ -101,7 +101,7 @@ function fetchGithubLicense(owner, repo) {
         hostname: 'api.github.com',
         path: `/repos/${owner}/${repo}/license`,
         method: 'GET',
-        headers: { 'User-Agent': 'hivemind-assimilate-skill', Accept: 'application/vnd.github+json' },
+        headers: { 'User-Agent': 'halphy-assimilate-skill', Accept: 'application/vnd.github+json' },
       },
       (res) => {
         if (res.statusCode !== 200) {

@@ -5,7 +5,7 @@ id: CU2
 name: A latest record without a valid captured_at leaves the ticket unverifiable; an earlier record does not decide
 actor: Human running the audit
 level: user_goal
-scope: hivemind bin/audit-reviewer-verdict.js / src/reviewer-verdict-provenance.js
+scope: halphy bin/audit-reviewer-verdict.js / src/reviewer-verdict-provenance.js
 spec_version: CU2-v1
 trigger: "The human runs audit-reviewer-verdict on a ticket whose latest reviewer record has no valid captured_at"
 preconditions:

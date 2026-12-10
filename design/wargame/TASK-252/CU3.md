@@ -5,7 +5,7 @@ id: CU3
 name: The release gate npm run test:all passes except for the recorded known failures
 actor: Orchestrator
 level: user_goal
-scope: hivemind release gate (npm run test:all)
+scope: halphy release gate (npm run test:all)
 spec_version: CU3-v1
 trigger: "The version bump is committed and the release gate runs"
 preconditions:

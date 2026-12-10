@@ -1,28 +1,28 @@
 ---
-name: hivemind-assimilate-skill
-description: Load when adopting, vendoring, or "assimilating" a third-party Agent Skill (or a design-pack skill resource) into the hivemind FRAMEWORK repo itself — orchestrates the full human-gated adoption protocol (fetch+pin, license classify, risky-pattern scan, a security-reviewer subagent verdict over the skill's actual instruction text, an approval package, explicit human sign-off, then stage + reconcile). FRAMEWORK-REPO ONLY — for a downstream consumer project use assimilate-current-project instead. Triggers on "assimilate a skill into the framework", "vendor this skill into hivemind", pack-ctl assimilate, integrations.lock.json, or assimilated-skills/.
+name: halphy-assimilate-skill
+description: Load when adopting, vendoring, or "assimilating" a third-party Agent Skill (or a design-pack skill resource) into the halphy FRAMEWORK repo itself — orchestrates the full human-gated adoption protocol (fetch+pin, license classify, risky-pattern scan, a security-reviewer subagent verdict over the skill's actual instruction text, an approval package, explicit human sign-off, then stage + reconcile). FRAMEWORK-REPO ONLY — for a downstream consumer project use assimilate-current-project instead. Triggers on "assimilate a skill into the framework", "vendor this skill into halphy", pack-ctl assimilate, integrations.lock.json, or assimilated-skills/.
 ---
 
-# hivemind-assimilate-skill
+# halphy-assimilate-skill
 
-This is the orchestrator-facing skill for **assimilation**: the only supported way a hivemind
+This is the orchestrator-facing skill for **assimilation**: the only supported way a halphy
 project ever adopts a third-party Agent Skill (docs/design/addon-packs.md §4/§7,
 docs/design/addon-packs-plan.md §7/§12). Skills are just files, so instead of runtime-installing
-someone else's skill (and inheriting its supply-chain risk forever), hivemind **owns a vetted
+someone else's skill (and inheriting its supply-chain risk forever), halphy **owns a vetted
 copy**: fetch it, judge it once at author/vet time with a human in the loop, then materialize the
 owned copy into the live `.claude/skills/` tree. An upstream repo going away, changing, or turning
 malicious after assimilation has **zero runtime effect** — you're running your own copy.
 
 **Context guard — framework repo only (TASK-154).** This skill vendors a third-party skill INTO
-the hivemind **framework's own** `.claude/skills/` tree (the `bin/*.js` dev-repo invocation path in
-step 1 below) — never into a downstream consumer project built with hivemind. Before proceeding,
+the halphy **framework's own** `.claude/skills/` tree (the `bin/*.js` dev-repo invocation path in
+step 1 below) — never into a downstream consumer project built with halphy. Before proceeding,
 confirm you are in the framework repo: call `isFrameworkRepo({ repoRoot })` from
 `src/framework-context.js` against the current working repo root. If it returns **false** (a
 consumer project), **STOP** — do not proceed with this skill — and direct the user to the
 `assimilate-current-project` variant instead, which runs the same protocol against the consumer's
 own project via `${CLAUDE_PLUGIN_ROOT}/dist/pack-ctl.cjs`. If `src/framework-context.js` cannot be
 imported (e.g. a stripped checkout), fall back to the equivalent check by hand: the repo root has a
-`.claude-plugin/plugin.json` whose `name` field is `hivemind`, AND a `src/` directory, AND a
+`.claude-plugin/plugin.json` whose `name` field is `halphy`, AND a `src/` directory, AND a
 `bin/init.js` file. All three must hold for this skill to apply; if any is missing, STOP and route
 to the `assimilate-current-project` variant. This skill is FRAMEWORK-ONLY — it lives in
 `.claude/skills/` only and is deliberately absent from the plugin-root `skills/` shipped to

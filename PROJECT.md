@@ -1,5 +1,5 @@
 ---
-name: hivemind
+name: halphy
 type: other
 created_at: 2026-06-15T18:30:00.000Z
 schema_version: 1
@@ -7,7 +7,7 @@ agent_models: {reviewer: fable}
 wargame_engine: wrecker
 ---
 
-# hivemind
+# halphy
 
 ## Description
 A multi-agent software-development framework: the main Claude Code thread acts as an Orchestrator that delegates to developer/reviewer/researcher subagents, with a tiered verification policy, portable session state, and a local Jira-shaped task store. Distributed as a self-bootstrapping Claude Code plugin whose marketplace is this repo itself.
@@ -52,7 +52,7 @@ Solo developers and small teams using LLM coding agents get inconsistent, unveri
 
 ## Preview
 
-<!-- Preview panel configuration for /hivemind:preview.
+<!-- Preview panel configuration for /halphy:preview.
      This repo is a framework (type: other) with no long-running dev server, so
      no real preview_command is configured here.  When working on a project that
      HAS a dev server, add the relevant fields to your own PROJECT.md frontmatter

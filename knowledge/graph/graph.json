@@ -35,7 +35,7 @@
       "id": "decision-20260616-beta-test-goal-goal-mode-switch",
       "type": "decision",
       "ref": "state/sessions/20260524T000000Z-65fa92c6/session.json",
-      "label": "BETA-TEST GOAL goal-mode-switch minted (operating-mode harness|loop, dogfood-driven via /hivemind-beta:loop)"
+      "label": "BETA-TEST GOAL goal-mode-switch minted (operating-mode harness|loop, dogfood-driven via /halphy-beta:loop)"
     },
     {
       "id": "decision-20260616-os-ergonomics",
@@ -155,7 +155,7 @@
       "id": "decision-20260709-phase-g-addon-surface",
       "type": "decision",
       "ref": "state/sessions/20260708T154259Z-29a27eda/session.json",
-      "label": "Phase G (addon surface): ship pack-ctl CLI wrapper + hivemind-assimilate-skill + design-power install flow + orchestrator-routing pointer — the wired surface over the FP machinery, blessed loop-ctl dist-wrapper pattern"
+      "label": "Phase G (addon surface): ship pack-ctl CLI wrapper + halphy-assimilate-skill + design-power install flow + orchestrator-routing pointer — the wired surface over the FP machinery, blessed loop-ctl dist-wrapper pattern"
     },
     {
       "id": "decision-20260712-simplify-tdd-single-commit",
@@ -338,10 +338,10 @@
       "label": "graphify skill"
     },
     {
-      "id": "skill-hivemind-assimilate",
+      "id": "skill-halphy-assimilate",
       "type": "skill",
-      "ref": "skills/hivemind-assimilate-skill/SKILL.md",
-      "label": "hivemind-assimilate-skill: human-gated third-party skill adoption workflow"
+      "ref": "skills/halphy-assimilate-skill/SKILL.md",
+      "label": "halphy-assimilate-skill: human-gated third-party skill adoption workflow"
     },
     {
       "id": "skill-orchestrator-routing",
@@ -677,19 +677,19 @@
       "id": "task-058",
       "type": "task",
       "ref": "tasks/TASK-058.json",
-      "label": "/hivemind:update command"
+      "label": "/halphy:update command"
     },
     {
       "id": "task-059",
       "type": "task",
       "ref": "tasks/TASK-059.json",
-      "label": "graphify skill + /hivemind:graph command"
+      "label": "graphify skill + /halphy:graph command"
     },
     {
       "id": "task-060",
       "type": "task",
       "ref": "tasks/TASK-060.json",
-      "label": "Beta channel scaffold — hivemind-beta plugin identity"
+      "label": "Beta channel scaffold — halphy-beta plugin identity"
     },
     {
       "id": "task-061",
@@ -743,7 +743,7 @@
       "id": "task-069",
       "type": "task",
       "ref": "tasks/TASK-069.json",
-      "label": "/hivemind-beta:preview command + orchestrator-routing preview docs"
+      "label": "/halphy-beta:preview command + orchestrator-routing preview docs"
     },
     {
       "id": "task-070",
@@ -1013,7 +1013,7 @@
       "id": "task-114",
       "type": "task",
       "ref": "tasks/TASK-114.json",
-      "label": "Release hivemind v0.11.0 - version bump + tag + publish"
+      "label": "Release halphy v0.11.0 - version bump + tag + publish"
     },
     {
       "id": "task-115",
@@ -1049,7 +1049,7 @@
       "id": "task-120",
       "type": "task",
       "ref": "tasks/TASK-120.json",
-      "label": "hivemind-assimilate-skill workflow + end-to-end proof"
+      "label": "halphy-assimilate-skill workflow + end-to-end proof"
     },
     {
       "id": "task-121",
@@ -1145,7 +1145,7 @@
       "id": "task-136",
       "type": "task",
       "ref": "tasks/TASK-136.json",
-      "label": "Wire the assimilate workflow as a shipped skill: hivemind-assimilate-skill"
+      "label": "Wire the assimilate workflow as a shipped skill: halphy-assimilate-skill"
     },
     {
       "id": "task-137",
@@ -1163,7 +1163,7 @@
       "id": "task-139",
       "type": "task",
       "ref": "tasks/TASK-139.json",
-      "label": "design-pack usability: surface skills-needing-assimilation + route to hivemind-assimilate-skill"
+      "label": "design-pack usability: surface skills-needing-assimilation + route to halphy-assimilate-skill"
     },
     {
       "id": "task-140",
@@ -1235,13 +1235,13 @@
       "id": "task-153",
       "type": "task",
       "ref": "tasks/TASK-153.json",
-      "label": "Split hive-self-improve & hive-adversarial-improve into framework + -current-project variants by delivery channel"
+      "label": "Split halphy-self-improve & halphy-adversarial-improve into framework + -current-project variants by delivery channel"
     },
     {
       "id": "task-154",
       "type": "task",
       "ref": "tasks/TASK-154.json",
-      "label": "Add assimilate-current-project consumer variant; scope hivemind-assimilate-skill to framework without breaking design-pack"
+      "label": "Add assimilate-current-project consumer variant; scope halphy-assimilate-skill to framework without breaking design-pack"
     },
     {
       "id": "task-155",
@@ -1391,7 +1391,7 @@
       "id": "task-179",
       "type": "task",
       "ref": "tasks/TASK-179.json",
-      "label": "Offer 1-click consented install of tracked external design tools in /hivemind:design-pack (super-design out-of-box)"
+      "label": "Offer 1-click consented install of tracked external design tools in /halphy:design-pack (super-design out-of-box)"
     },
     {
       "id": "task-180",
@@ -1757,7 +1757,7 @@
       "id": "task-240",
       "type": "task",
       "ref": "tasks/TASK-240.json",
-      "label": "Wargaming engine per project: Wrecker (/wrecker:wargame) or hivemind default"
+      "label": "Wargaming engine per project: Wrecker (/wrecker:wargame) or halphy default"
     },
     {
       "id": "task-241",
@@ -1865,7 +1865,7 @@
       "id": "task-258",
       "type": "task",
       "ref": "tasks/TASK-258.json",
-      "label": "Duplicate hivemind-tasks MCP server in the framework repo: the plugin's root .mcp.json is also read as a project config that cannot start"
+      "label": "Duplicate halphy-tasks MCP server in the framework repo: the plugin's root .mcp.json is also read as a project config that cannot start"
     },
     {
       "id": "task-259",
@@ -1919,7 +1919,7 @@
       "relation": "learned-in"
     },
     {
-      "from": "skill-hivemind-assimilate",
+      "from": "skill-halphy-assimilate",
       "to": "task-136",
       "relation": "produced-by"
     },

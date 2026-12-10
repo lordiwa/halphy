@@ -1,7 +1,7 @@
 ---
 name: watch
 version: "0.2.0"
-description: Watch a video (URL or local path). Downloads with yt-dlp, extracts auto-scaled frames with ffmpeg, pulls the transcript from captions (or Whisper API fallback), and hands the result to Claude so it can answer questions about what's in the video. (assimilated for Hivemind)
+description: Watch a video (URL or local path). Downloads with yt-dlp, extracts auto-scaled frames with ffmpeg, pulls the transcript from captions (or Whisper API fallback), and hands the result to Claude so it can answer questions about what's in the video. (assimilated for Halphy)
 argument-hint: "<video-url-or-path> [question]"
 allowed-tools: Bash, Read, AskUserQuestion
 homepage: https://github.com/bradautomates/claude-video
@@ -267,7 +267,7 @@ If you already watched a video this session and the user asks a follow-up, do **
 
 Review scripts before first use to verify behavior.
 
-## Sources & provenance (hivemind)
+## Sources & provenance (halphy)
 
 - origin: github.com/bradautomates/claude-video
 - pin: 83da59fa78c3eee9e20f515fe75c438bb5166efd

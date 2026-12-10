@@ -13,7 +13,7 @@
   "priority": "medium",
   "labels": [
     "security",
-    "hive-adversarial-improve",
+    "halphy-adversarial-improve",
     "init",
     "parsing"
   ],

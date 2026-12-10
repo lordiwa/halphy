@@ -112,7 +112,7 @@ describe('AC1 (TASK-099) — SKILL.md: Ticket source / Tools / Workflow step 6 n
     const section = sliceSection(text, '## Tools the Orchestrator uses');
     expect(section, 'SKILL.md must contain a "## Tools the Orchestrator uses" section').not.toBeNull();
     expect(
-      /mcp__plugin_hivemind_hivemind-tasks__|MCP task-store tools/.test(section),
+      /mcp__plugin_halphy_halphy-tasks__|MCP task-store tools/.test(section),
       'Tools section must list the MCP task-store tools',
     ).toBe(true);
     expect(

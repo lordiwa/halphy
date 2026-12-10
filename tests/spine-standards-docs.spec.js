@@ -31,7 +31,7 @@ describe('P4.1 — vendored Spine standards', () => {
     const md = readFileSync(p, 'utf8');
     expect(md).toMatch(/## Scope/);
     expect(md).toMatch(/generates for target projects/i);
-    expect(md).toMatch(/does not.{0,20}govern the hivemind framework's own repo|does \*\*not\*\* govern/i);
+    expect(md).toMatch(/does not.{0,20}govern the halphy framework's own repo|does \*\*not\*\* govern/i);
     expect(md).toMatch(/structured JSON result envelopes \+ typed errors with codes/i);
   });
 

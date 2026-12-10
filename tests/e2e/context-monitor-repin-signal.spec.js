@@ -58,7 +58,7 @@ const ACTUAL_CM_DIR = join(REPO_ROOT, 'context-monitor');
 // no longer exists" scenario from the ticket, not a placeholder string.
 const REMOVED_VERSION_DIR = join(
   tmpdir(),
-  `hivemind-removed-plugin-v0.18.0-${Date.now()}`,
+  `halphy-removed-plugin-v0.18.0-${Date.now()}`,
   'context-monitor',
 );
 

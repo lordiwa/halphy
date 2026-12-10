@@ -5,7 +5,7 @@ id: CU1
 name: No wargame_engine line reports wrecker as the default and the Orchestrator does not ask
 actor: Orchestrator
 level: user_goal
-scope: hivemind bin/init.js --get-wargame-engine, Orchestrator wargaming step
+scope: halphy bin/init.js --get-wargame-engine, Orchestrator wargaming step
 spec_version: CU1-v1
 trigger: "The Orchestrator reaches the wargaming step and runs --get-wargame-engine"
 preconditions:

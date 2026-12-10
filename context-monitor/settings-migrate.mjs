@@ -189,7 +189,7 @@ export function migrateSettingsFile({
 export function buildMigrateReportMessage(migratedCount) {
   const label = migratedCount === 1 ? 'entry' : 'entries';
   return (
-    `hivemind: migrated ${migratedCount} context-monitor hook ${label} in ` +
+    `halphy: migrated ${migratedCount} context-monitor hook ${label} in ` +
     '.claude/settings.json to the schema-valid nested shape (TASK-210). They were ' +
     'written before this fix and had never fired — they now do. No action needed.'
   );
@@ -210,14 +210,14 @@ export function buildMigrateReportMessage(migratedCount) {
 export function buildMigrateWarningMessage(outcome) {
   if (outcome === 'malformed') {
     return (
-      'hivemind: could not migrate context-monitor hook entries in ' +
+      'halphy: could not migrate context-monitor hook entries in ' +
       '.claude/settings.json — the file is not valid JSON. The context-monitor ' +
       'Stop/SessionStart hooks may not be firing until this file is fixed by hand.'
     );
   }
   if (outcome === 'write-failed') {
     return (
-      'hivemind: found context-monitor hook entries in .claude/settings.json ' +
+      'halphy: found context-monitor hook entries in .claude/settings.json ' +
       'that need migrating to the schema-valid nested shape, but the write failed ' +
       '(permissions, read-only directory, or disk full). The context-monitor ' +
       'Stop/SessionStart hooks are still not firing — check .claude/settings.json ' +

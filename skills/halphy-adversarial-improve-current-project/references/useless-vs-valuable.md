@@ -21,9 +21,9 @@ review can be run and still produce zero durable value.
 - **Findings are not converted to replayable regression artifacts.** A gap that lives only in a
   chat transcript or a verbal summary evaporates the moment the session ends — see the skill's
   rule 2.
-- **The target is the hivemind framework's own internals, not this project.** If the component under
-  test is `src/framework-context.js`, `bin/init.js`, or another file that ships with the hivemind
-  plugin itself, this run belongs to `hive-adversarial-improve` (framework repo only), not here.
+- **The target is the halphy framework's own internals, not this project.** If the component under
+  test is `src/framework-context.js`, `bin/init.js`, or another file that ships with the halphy
+  plugin itself, this run belongs to `halphy-adversarial-improve` (framework repo only), not here.
 
 ## VALUABLE when
 
@@ -47,6 +47,6 @@ review can be run and still produce zero durable value.
 ## Severity
 
 Severity for adjudicated findings reuses this project's reviewer HIGH / MEDIUM / LOW convention (the
-`reviewer` agent shipped with the hivemind plugin) rather than a numeric rubric — the security-testing
+`reviewer` agent shipped with the halphy plugin) rather than a numeric rubric — the security-testing
 literature this catalog draws from is qualitative, and there is no established cross-project numeric
 scale worth importing in its place.

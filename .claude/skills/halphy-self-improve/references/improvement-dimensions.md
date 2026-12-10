@@ -1,6 +1,6 @@
 # Improvement-dimension catalog (constructive quality)
 
-Seed step 1 of the hive-self-improve protocol from this list. Each dimension below is a concrete,
+Seed step 1 of the halphy-self-improve protocol from this list. Each dimension below is a concrete,
 groundable class of quality improvement — not a vibe. For each, a finding is only valid when it
 carries the evidence named under "how to find it," produced by running or reading the real code this
 session (skill rule 1). Pick the dimensions that fit the component; say which you are skipping.
@@ -52,7 +52,7 @@ turns into churn and risk.
 
 ## Not in scope (route elsewhere)
 
-- **Trust-boundary / security hardening** → `hive-adversarial-improve` (protocol step 5 handoff).
+- **Trust-boundary / security hardening** → `halphy-adversarial-improve` (protocol step 5 handoff).
   Untrusted-input handling, auth/validation seams, and scanner/gate robustness are dual-use-sensitive
   and belong in the adversarial skill, not here.
 - **Unfamiliar-stack research** → the `researcher` agent.

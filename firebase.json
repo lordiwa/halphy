@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "hivemind-ef84a",
+    "site": "halphy-ef84a",
     "public": "docs",
     "ignore": [
       "firebase.json",

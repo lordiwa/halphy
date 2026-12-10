@@ -1,11 +1,11 @@
-# hivemind — PLAN
+# halphy — PLAN
 
 > Design-of-record for merging three tools into one agentic development framework.
 > **Status: planning. No implementation has started — this document precedes code.**
 > Build base: a full clone of `lordiwa/agent-framework` (MIT). Working branch: `feat/agentic`.
-> Remotes: `origin` → `wisemancer/hivemind` (private), `upstream` → `lordiwa/agent-framework`.
+> Remotes: `origin` → `wisemancer/halphy` (private), `upstream` → `lordiwa/agent-framework`.
 
-## What hivemind is
+## What halphy is
 
 One Claude Code plugin that **researches, specs, builds, verifies, and teaches** — fusing:
 
@@ -21,7 +21,7 @@ One Claude Code plugin that **researches, specs, builds, verifies, and teaches**
 ```
    proposal-engine ──(optional input: proposal KBs)──┐
    (standalone)                                       ▼
-┌───────────────────────── hivemind (plugin) ─────────────────────────┐
+┌───────────────────────── halphy (plugin) ─────────────────────────┐
 │  BODY  : orchestrator · subagents · sessions · tasks+kanban · loop   │
 │  SPINE : markers+tiers · manifests (optional) · validators ·         │
 │          OTel→SigNoz · minimalism                                    │
@@ -30,14 +30,14 @@ One Claude Code plugin that **researches, specs, builds, verifies, and teaches**
                 │ MCP (managed · graceful fallback)
                 ▼
    wisearcher (BRAIN): research → CANONICAL Neo4j+Qdrant graph
-   (hivemind reads AND writes via MCP, from session start) → skills + lessons
+   (halphy reads AND writes via MCP, from session start) → skills + lessons
 ```
 
 ## Locked decisions
 
 1. **Brain seam** = MCP service (out-of-process Python).
-2. **Source of truth** = wisearcher's Neo4j+Qdrant graph; wired into hivemind via MCP from
-   session start. hivemind's task/decision/skill nodes are written into that same graph;
+2. **Source of truth** = wisearcher's Neo4j+Qdrant graph; wired into halphy via MCP from
+   session start. halphy's task/decision/skill nodes are written into that same graph;
    agent-framework's local `knowledge-graph.js` demotes to a thin cache/projection.
 3. **Rigor** = flow-ordered, **not** tier-gated — **TDD eliminated** (2026-09-16 human decision,
    Mato; supersedes the original "tier-gated, reusing the `tdd`/`tests-after`/`uat-only` tiers").
@@ -49,13 +49,13 @@ One Claude Code plugin that **researches, specs, builds, verifies, and teaches**
    only after wargaming. See `CLAUDE.md` § Workflow "Verification flow".
 4. **Claude auth** = subscription CLI (`claude -p`, `ANTHROPIC_API_KEY` stripped). Both base
    and brain already do this — they converge for free.
-5. **Spine** = vendored into hivemind (implementation-engine logic, engine-tools validators,
+5. **Spine** = vendored into halphy (implementation-engine logic, engine-tools validators,
    wisengine standards). **`proposal-engine` excepted — stays standalone.**
-6. **Brain runtime** = hivemind manages wisearcher (`docker compose up` + spawn MCP) with
+6. **Brain runtime** = halphy manages wisearcher (`docker compose up` + spawn MCP) with
    **graceful fallback** to a lightweight grep KB when Docker/Voyage/wisearcher are absent.
-7. **Repo strategy** = hivemind plugin is the front door; the rest are vendored libraries or
+7. **Repo strategy** = halphy plugin is the front door; the rest are vendored libraries or
    called services.
-8. **Name** = `hivemind`; repo `wisemancer/hivemind` (private), derived from MIT base.
+8. **Name** = `halphy`; repo `wisemancer/halphy` (private), derived from MIT base.
 
 ## Mapping: diagram steps → where each part comes from
 
@@ -75,19 +75,19 @@ One Claude Code plugin that **researches, specs, builds, verifies, and teaches**
 ## Phased build
 
 ### Phase 0 — Identity & foundation
-- Rebrand base: `agentic-framework` → `hivemind` (plugin.json, package.json, command
-  namespace `/agentic-framework:` → `/hivemind:`, README).
+- Rebrand base: `agentic-framework` → `halphy` (plugin.json, package.json, command
+  namespace `/agentic-framework:` → `/halphy:`, README).
 - LICENSE + NOTICE in place (done). Baseline `vitest` suite green on `feat/agentic`.
-- **Done when:** plugin installs as `hivemind`; existing tests pass; no behavior change yet.
+- **Done when:** plugin installs as `halphy`; existing tests pass; no behavior change yet.
 
 ### Phase 1 — Brain seam (the headline) ▶ first build slice
 - Give wisearcher an **MCP server** exposing query + ingest tools (e.g. `kb_search`,
   `kb_neighbors`, `kb_get`, `kb_ingest`, `research`).
-- hivemind **manages lifecycle** (`docker compose up`, spawn the MCP) with **graceful
+- halphy **manages lifecycle** (`docker compose up`, spawn the MCP) with **graceful
   fallback** to the existing grep KB when the brain is unavailable (clear, logged message).
 - Rewire the `researcher` subagent to call the brain; its `proposed_kb_entry` flows into the
   canonical graph instead of flat markdown.
-- Write hivemind's task/decision/skill nodes into the canonical graph; make `knowledge-graph.js`
+- Write halphy's task/decision/skill nodes into the canonical graph; make `knowledge-graph.js`
   a projection.
 - **Done when:** a research question populates the cited graph and a ticket consumes it
   end-to-end; pulling the brain offline degrades gracefully.
@@ -95,7 +95,7 @@ One Claude Code plugin that **researches, specs, builds, verifies, and teaches**
 #### Phase 1 — build breakdown (active)
 Architecture is settled in `.knowledge/derived/brain-contract.md`: **one** wisearcher MCP server
 (single backend), consumed two ways — the `researcher` subagent calls its tools directly (via
-`.mcp.json`); hivemind's own Node code calls it through a JS client that wraps every call with
+`.mcp.json`); halphy's own Node code calls it through a JS client that wraps every call with
 graceful grep-fallback. Sub-slices, in dependency order (each lands behind tests):
 
 - **P1.1 — wisearcher MCP server** (in `wisearcher/`, Python). `wisearcher/mcp_server.py`: a
@@ -104,7 +104,7 @@ graceful grep-fallback. Sub-slices, in dependency order (each lands behind tests
   wrapping the library; a thin stdio MCP shell over the `mcp` SDK; a `wisearcher-mcp` entrypoint.
   Tool logic lives in plain injectable functions → unit-tested with `tests/fakes.py` (no
   Docker/Voyage). Adds the `mcp` dependency.
-- **P1.2 — hivemind brain-client** (`src/brain-client.js`): connects to the wisearcher MCP via
+- **P1.2 — halphy brain-client** (`src/brain-client.js`): connects to the wisearcher MCP via
   `@modelcontextprotocol/sdk` Client + a stdio transport (injectable for tests); probes
   `kb_health`; wraps every call so a brain error/absence **falls back to the grep KB**
   (`lookupKnowledge`/`recordKbReuse` in `src/knowledge.js`); emits `brain-query|brain-hit|
@@ -113,7 +113,7 @@ graceful grep-fallback. Sub-slices, in dependency order (each lands behind tests
 - **P1.3 — lifecycle/launcher** ✓: `bin/brain-launch.js` (zero-dep) resolves the wisearcher repo
   at runtime (`WISEARCHER_PATH` or sibling discovery), `docker compose up -d`s the brain stack
   (best-effort), then execs `wisearcher-mcp` over stdio — or prints `kb_health` JSON with
-  `--health`. `ANTHROPIC_API_KEY` is stripped from the child env. `/hivemind:brain` command
+  `--health`. `ANTHROPIC_API_KEY` is stripped from the child env. `/halphy:brain` command
   brings it up + reports brain-on vs grep-fallback. **Deferred to P1.4:** whether to *also*
   register the brain as a second managed server in committed `.mcp.json` — the wisearcher path
   can't be a committed `${CLAUDE_PLUGIN_ROOT}` constant and it would break the deliberate
@@ -126,7 +126,7 @@ graceful grep-fallback. Sub-slices, in dependency order (each lands behind tests
   (`kb_ingest`/`kb_assert`) when the brain is up, else flat markdown. **Registration decision
   (resolved):** the brain is NOT statically registered in committed `.mcp.json` — it is optional,
   heavy (Docker + Voyage), and degrades gracefully, so an always-on second server would spawn and
-  noisily fail on every session. It stays opt-in (`/hivemind:brain` + brain-client launcher); the
+  noisily fail on every session. It stays opt-in (`/halphy:brain` + brain-client launcher); the
   researcher uses brain tools only when a human has registered them. Revisit for Phase 6
   distribution if a packaged always-on brain is wanted.
 - **P1.5 — nodes into the graph** ✓: `src/graph-sync.js` is the seam — `recordNode()` writes the
@@ -137,14 +137,14 @@ graceful grep-fallback. Sub-slices, in dependency order (each lands behind tests
   wiring is prompt-driven via the graphify skill (no single code call-site exists today).
 
 **Phase 1 status: all five sub-slices complete and unit-verified with fakes** (wisearcher suite
-83 passed; hivemind 539 default / 1132 full). The Done-when end-to-end check — a research question
+83 passed; halphy 539 default / 1132 full). The Done-when end-to-end check — a research question
 populating the cited graph + a ticket consuming it, with offline degradation — needs a live run
 (Docker Neo4j+Qdrant + `VOYAGE_API_KEY`); the graceful-fallback half is already proven in unit tests.
 
 ### Phase 2 — Spine: truth on tasks
 - Extend `tasks/schema.json` with `marker` + `source_tier` + `confidence` (components, not a
   scalar), populated from the brain's confidence model.
-- Port `validate_markers` / `validate_tiers` (from `engine-tools-mcp`) into hivemind gates; the
+- Port `validate_markers` / `validate_tiers` (from `engine-tools-mcp`) into halphy gates; the
   reviewer **blocks assumption laundering**.
 - **Done when:** a ticket AC carries calibration and the reviewer blocks a laundered claim.
 
@@ -188,7 +188,7 @@ reviewer runs the gate and blocks laundering + tier-ceiling. Unit + e2e verified
 > `manifest-policy.js`.
 
 - Vendor implementation-engine's language-agnostic manifest skills (SCREEN_SPECS, API_CONTRACTS,
-  STATE_SCHEMAS, COMPONENT_CATALOG, PROJECT_STRUCTURE, BLOCK_TASKS) as hivemind skills.
+  STATE_SCHEMAS, COMPONENT_CATALOG, PROJECT_STRUCTURE, BLOCK_TASKS) as halphy skills.
 - Gate by `verification_tier`: core/`tdd` tickets generate/update the relevant manifest before
   code; `uat-only` glue skips it. Add the independent **verifier** role + coverage matrix.
 - **Done when:** a core ticket emits a manifest before code; a glue ticket skips it.
@@ -196,14 +196,14 @@ reviewer runs the gate and blocks laundering + tier-ceiling. Unit + e2e verified
 #### Phase 3 — build breakdown
 The manifest skills are self-contained prompt commands in `implementation-engine/.claude/commands/
 impl-*.md`; the verifier is `manifest-verifier` + `scripts/verify_manifests.mjs` (zero-dep, 6
-invariants → coverage matrix). impl-engine gates by Category(A/B/C); hivemind gates by its own
+invariants → coverage matrix). impl-engine gates by Category(A/B/C); halphy gates by its own
 `verification_tier` instead. Sub-slices:
 
 - **P3.1 — tier-gate policy** ▶ *first slice*: `src/manifest-policy.js` — the catalog of the six
   manifests + `requiresManifest(verification_tier)` (tdd/tests-after require a manifest before
   code; `uat-only` glue skips) + `gateForTicket()`. The orchestrator/reviewer consult it. Unit-tested.
 - **P3.2 — vendor the six manifest skills**: copy `impl-screen-specs|api-contracts|state-schemas|
-  component-catalog|project-structure|block-tasks` into hivemind skills (`skills/` + `.claude/skills/`
+  component-catalog|project-structure|block-tasks` into halphy skills (`skills/` + `.claude/skills/`
   byte-identical mirrors), adding `name`/`description` frontmatter and repointing `context/`→the
   project's KB paths. Per-skill parity locks.
 - **P3.3 — verifier + coverage matrix**: port `verify_manifests.mjs` into `scripts/` + a testable JS
@@ -229,7 +229,7 @@ post-degate count).
 #### Phase 4 — build breakdown
 - **P4.1 — vendor the standards**: copy `.claude/shared/OBSERVABILITY.md` (OTel→SigNoz; span +
   correlated structured log on every functionality, metric on key paths only) and `MINIMALISM.md`
-  (Ponytail 6-rung ladder + "no invented detail") from implementation-engine into hivemind
+  (Ponytail 6-rung ladder + "no invented detail") from implementation-engine into halphy
   `.claude/shared/`. Doc-existence + content locks.
 - **P4.2 — inject into the agents**: `agents/developer.md` (both mirrors) gains an "Observability &
   minimalism" step — instrument each functionality with a span + correlated structured log (metric
@@ -262,15 +262,15 @@ neighbourhood (its claims + neighbours), which is enough for the Done-when.
   mission)` (mission-grounded body + deterministic discriminating quiz + Sources). `complete` and
   `graph` injectable → unit-tested with fakes.
 - **P5.2 — expose + consume**: add `kb_generate_skill` / `kb_generate_lesson` to the wisearcher MCP;
-  hivemind writes the generated `SKILL.md` into `.claude/skills/<name>/` and the lesson into a
+  halphy writes the generated `SKILL.md` into `.claude/skills/<name>/` and the lesson into a
   lessons dir, via the brain-client (with graceful fallback).
 - **Done when:** a cluster yields a `SKILL.md` (with a cited "when NOT to use") and a lesson.
 
 **Phase 5 status: complete (built from scratch).** wisearcher gained `wisdom.py` (build_cluster +
-generate_skill/lesson) + MCP tools `kb_generate_skill`/`kb_generate_lesson`; hivemind's brain-client
+generate_skill/lesson) + MCP tools `kb_generate_skill`/`kb_generate_lesson`; halphy's brain-client
 gained `generateSkill`/`generateLesson` and `src/wisdom-sink.js` `persistWisdom` writes the
 generated `SKILL.md` into `.claude/skills/<slug>/` and the lesson into `knowledge/lessons/`, skipping
-gracefully when the brain is down. Unit-verified both sides (wisearcher 91; hivemind test:all 1208).
+gracefully when the brain is down. Unit-verified both sides (wisearcher 91; halphy test:all 1208).
 Live end-to-end needs Docker + Voyage + `claude` CLI.
 
 ### Phase 6 — Autonomy & distribution polish
@@ -300,13 +300,13 @@ loop-until-dry exist yet.
 **Phase 6 status: complete.** P6.1 `consolidationGate` + `loopUntilDry` (autonomy hard-stops); P6.2
 ships `dist/brain-launch.cjs` as a bundled entrypoint (`npm run bootstrap:brain`; dist-parity +
 `claude plugin validate` green) and adds `src/upstream-classify.js` + `bin/upstream-pr.js` (engine
-vs hivemind classifier + dry-run contribution plan to `lordiwa/agent-framework`). test:all 1221.
+vs halphy classifier + dry-run contribution plan to `lordiwa/agent-framework`). test:all 1221.
 
 ---
 
 ## Build complete — Phases 0–6 all shipped
 Identity (0) · brain seam (1) · calibration (2) · spec layer (3) · observable/lean (4) · wisdom
-output (5) · autonomy & distribution (6). hivemind on `feat/agentic`; wisearcher MCP + wisdom on
+output (5) · autonomy & distribution (6). halphy on `feat/agentic`; wisearcher MCP + wisdom on
 `feat/mcp-brain-seam`. Live end-to-end (the brain path) still needs Docker + Voyage + the `claude`
 CLI; everything is unit/CLI-verified with fakes. Remaining: live E2E validation, then merge the
 feature branches.
@@ -322,13 +322,13 @@ feature branches.
   server *inside wisearcher* exposing `kb_search`, `kb_answer`, `kb_neighbors`, `kb_get`,
   `kb_ingest`, `research`, `kb_assert`, `kb_health`, each wrapping a real wisearcher function.
   wisearcher has no MCP server and no internal fallback today — Phase 1 builds the server;
-  hivemind owns the grep fallback at the client boundary (probe `kb_health` at session start).
+  halphy owns the grep fallback at the client boundary (probe `kb_health` at session start).
 - **proposal-engine KB import** — pinned in `.knowledge/derived/proposal-import.md`: a
   *deterministic* markdown→graph importer (NOT LLM re-extraction, to preserve markers) takes the
   `project_knowledge_base/` directory and maps files→Source, marked statements→Claim, embedded
   IDs→Entity, traceability rows→RELATION; marker×tier → wisearcher's decomposed confidence.
 - **OTel/SigNoz config location** — pinned in `.knowledge/derived/conventions.md` § Observability:
-  three places — (1) hivemind's own obs in the plugin, (2) generated-project obs injected into
+  three places — (1) halphy's own obs in the plugin, (2) generated-project obs injected into
   developer/reviewer prompts + manifests (lives in the generated project), (3) the brain owns its
   own (`obs.py` structlog; OTel deferred there). Standard vendored from
   `implementation-engine/.claude/shared/OBSERVABILITY.md`. No SigNoz in any compose yet (Phase 6).

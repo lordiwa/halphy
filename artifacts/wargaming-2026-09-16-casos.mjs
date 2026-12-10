@@ -5,7 +5,7 @@
 // Todo por appendComment(), o sea por los mismos guards que el MCP.
 import { appendComment } from '../src/task-store.js';
 
-const repoRoot = '/opt/data/home/hivemind';
+const repoRoot = '/opt/data/home/halphy';
 
 const APROBACION =
   'CONSTANCIA DE APROBACION HUMANA DE LOS CASOS DE USO (CLAUDE.md Workflow step 2, hard stop del 2026-09-16).\n\n' +
@@ -13,7 +13,7 @@ const APROBACION =
   'Cita verbatim de la autorizacion:\n' +
   '  "actualiza lo que tengas que actualizar y vamos a arreglar ese bug. Una vez el bug este\n' +
   '   arreglado, una vez todos los tickets o cosas que salieron de este wargaming esten\n' +
-  '   arreglados, me avisas. Hacemos un bump a la version, actualizamos Hivemind, y hacemos el\n' +
+  '   arreglados, me avisas. Hacemos un bump a la version, actualizamos Halphy, y hacemos el\n' +
   '   ejercicio de nuevo. Actualizamos en todos los proyectos."\n' +
   '  Mas, en el mismo despacho: "Mato autorizo arreglar todo."\n\n' +
   'ALCANCE EXACTO DE LO QUE ESTA APROBACION ES Y LO QUE NO ES, dicho para que no se lea despues\n' +
@@ -21,7 +21,7 @@ const APROBACION =
   '  - LO QUE ES: una autorizacion en bloque y explicita para arreglar las 23 roturas del wargaming\n' +
   '    del 2026-09-16, sobre un triaje que Mato leyo. Los casos de uso de abajo NO son requisitos\n' +
   '    que yo invente: cada uno es un CAMINO YA REPRODUCIDO por el ataque, con su evidencia en\n' +
-  '    ~/qa-agents/wargames/hivemind/2026-09-16/. El "espera Y" de cada caso es la conducta que el\n' +
+  '    ~/qa-agents/wargames/halphy/2026-09-16/. El "espera Y" de cada caso es la conducta que el\n' +
   '    SUT promete y hoy incumple, no una funcionalidad nueva.\n' +
   '  - LO QUE NO ES: una aprobacion caso por caso de esta lista concreta. Mato no vio esta\n' +
   '    numeracion antes de que existiera. Se registra asi, y no como "Mato aprobo estos 6 casos",\n' +
@@ -126,7 +126,7 @@ const items = [
       '1. OBJETIVO: que el task-store no pierda mutaciones en silencio cuando escribe el segundo\n' +
       'escritor que el propio framework entrega, y que la premisa escrita en su codigo deje de\n' +
       'declarar seguro lo que no lo es.\n\n' +
-      '2. ACTOR: cualquier usuario que levante el kanban con /hivemind:task-status y lo deje abierto\n' +
+      '2. ACTOR: cualquier usuario que levante el kanban con /halphy:task-status y lo deje abierto\n' +
       'mientras el Orquestador trabaja. Es el flujo que el producto documenta, no un caso forzado.\n\n' +
       '3. PROBLEMA: src/task-store.js:16-23 declara "the framework currently runs exactly one\n' +
       'orchestrator per repo". Es falso en el producto entregado: bin/task-board.js es un proceso\n' +

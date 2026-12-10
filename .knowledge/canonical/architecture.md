@@ -7,7 +7,7 @@ files: [src/drive-loop.js, src/mcp-server.js, src/knowledge-graph.js, src/task-s
 ---
 
 ## Purpose
-hivemind is one Claude Code plugin that **researches, specs, builds, verifies, and teaches** —
+halphy is one Claude Code plugin that **researches, specs, builds, verifies, and teaches** —
 a single agentic development framework fusing three tools into a Body / Spine / Brain whole.
 It exists to collapse the proposal→implementation→knowledge loop into one front door that
 orders rigor by flow — use cases → implement → tests-after → wargaming → UAT if needed — and
@@ -34,7 +34,7 @@ The eight locked decisions (signal: PLAN.md § "Locked decisions"):
   already ships a Node stdio MCP server at `src/mcp-server.js` [EXPLICIT]; the brain MCP is a
   **separate Python server that does not yet exist** — wisearcher is a library + CLI today
   [INFERRED:strong] (signal: `wisearcher/wisearcher/cli.py`) — so Phase 1 builds it. See [[brain-contract]].
-- **Source of truth = wisearcher's Neo4j+Qdrant graph**, wired in from session start; hivemind's
+- **Source of truth = wisearcher's Neo4j+Qdrant graph**, wired in from session start; halphy's
   task/decision/skill nodes are written into that same graph, and the base's
   `src/knowledge-graph.js` demotes to a thin cache/projection. [INFERRED:strong]
 - **Rigor is flow-ordered, NOT tier-gated — TDD is eliminated** (2026-09-16 human decision, Mato;
@@ -69,15 +69,15 @@ The eight locked decisions (signal: PLAN.md § "Locked decisions"):
   (signal: `CLAUDE.md` § Workflow "Entrada y salida del flujo" y "Movimiento libre en el desarrollo")
 - **Claude auth = subscription CLI** (`claude -p`, `ANTHROPIC_API_KEY` stripped). Both base and
   wisearcher already shell out to the local `claude` CLI rather than an SDK. [INFERRED:strong]
-- **Spine is vendored** into hivemind; **`proposal-engine` is excepted — stays a standalone app**
+- **Spine is vendored** into halphy; **`proposal-engine` is excepted — stays a standalone app**
   (optional upstream producer of proposal KBs, imported per [[proposal-import]]). [INFERRED:strong]
-- **Brain runtime is managed by hivemind** (`docker compose up` + spawn MCP) with **graceful
+- **Brain runtime is managed by halphy** (`docker compose up` + spawn MCP) with **graceful
   fallback** to a lightweight grep KB. This matters because wisearcher has **no internal
   fallback** — Voyage/Neo4j/Qdrant are hard deps that raise on absence [INFERRED:strong] (signal:
-  `wisearcher/wisearcher/embed.py`, `store/qdrant_store.py`); the fallback is entirely hivemind's
+  `wisearcher/wisearcher/embed.py`, `store/qdrant_store.py`); the fallback is entirely halphy's
   responsibility at the MCP-client boundary. [INFERRED:strong]
-- **Repo strategy**: the hivemind plugin is the front door; everything else is a vendored library
-  or a called service. Repo `wisemancer/hivemind` (private), `upstream` = lordiwa/agent-framework.
+- **Repo strategy**: the halphy plugin is the front door; everything else is a vendored library
+  or a called service. Repo `wisemancer/halphy` (private), `upstream` = lordiwa/agent-framework.
   [INFERRED:strong] (signal: `git remote -v`)
 
 ## Patterns
@@ -86,7 +86,7 @@ Primary data flow (signal: PLAN.md diagram + verified component presence):
 ```
 proposal-engine ──(optional input: proposal KBs, see proposal-import)──┐
 (standalone)                                                           ▼
-┌───────────────────── hivemind (plugin, this repo) ───────────────────┐
+┌───────────────────── halphy (plugin, this repo) ───────────────────┐
 │ BODY  : orchestrator · subagents · sessions · tasks+kanban · loop    │ ← src/* present
 │ SPINE : markers+tiers · manifests (use-case defs) · validators ·     │ ← to vendor
 │         OTel→SigNoz · minimalism                                     │
@@ -106,7 +106,7 @@ cited graph and a ticket consumes it end-to-end; pulling the brain offline degra
 - **Never set `ANTHROPIC_API_KEY` in spawned envs** — subscription CLI auth everywhere. [INFERRED:strong]
 - **Polyglot coupling is MCP-only**: JS/TS plugin ↔ Python brain communicate solely over MCP. [INFERRED:strong]
 - **Every brain-dependent feature must define an offline behavior** — the brain has no internal
-  fallback, so hivemind must probe health and degrade, logged at `warn`. [INFERRED:strong]
+  fallback, so halphy must probe health and degrade, logged at `warn`. [INFERRED:strong]
 - **`proposal-engine` must not be vendored** — it remains a separate standalone app. [INFERRED:strong]
 - **Never overwrite the canonical graph from a projection** — `src/knowledge-graph.js` is a cache. [INFERRED:weak]
 
@@ -117,7 +117,7 @@ cited graph and a ticket consumes it end-to-end; pulling the brain offline degra
   [INFERRED:strong] (signal: `wisearcher/pyproject.toml`)
 - **Neo4j + Qdrant** — the canonical knowledge graph; defined in wisearcher's `docker-compose.yml`. [INFERRED:strong]
 - **Voyage embeddings (`voyage-3`)** — brain embedding provider; absence raises, triggering the
-  hivemind-side grep fallback. [INFERRED:strong] (signal: `wisearcher/wisearcher/embed.py`)
+  halphy-side grep fallback. [INFERRED:strong] (signal: `wisearcher/wisearcher/embed.py`)
 - **OTel → SigNoz** — observability target; standard already written at
   `implementation-engine/.claude/shared/OBSERVABILITY.md` (to vendor). See [[conventions]] § Observability. [INFERRED:strong]
 - **MCP (stdio)** — the only seam between plugin and brain; base MCP server uses

@@ -38,7 +38,7 @@ tags:
   - sonda
   - metodologia
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-08-15T18:30:00.000Z'
 last_seen_at: '2026-08-15T18:30:00.000Z'
 ---

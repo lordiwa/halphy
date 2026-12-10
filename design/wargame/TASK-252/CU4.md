@@ -5,7 +5,7 @@ id: CU4
 name: New test:all failures block publishing and are escalated to the human
 actor: Orchestrator
 level: user_goal
-scope: hivemind release gate decision (publish or escalate)
+scope: halphy release gate decision (publish or escalate)
 spec_version: CU4-v1
 trigger: "npm run test:all has finished on the release commit"
 preconditions:

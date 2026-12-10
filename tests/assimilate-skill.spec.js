@@ -1,24 +1,24 @@
 // tests/assimilate-skill.spec.js
-// TASK-136 — originally: the `hivemind-assimilate-skill` skill shipped in BOTH
+// TASK-136 — originally: the `halphy-assimilate-skill` skill shipped in BOTH
 // locations, byte-identical (the established skills-parity mirror pattern).
 //
-// TASK-154 — RESCOPED: hivemind-assimilate-skill is now FRAMEWORK-ONLY (same
-// two-channel split TASK-153 introduced for hive-self-improve /
-// hive-adversarial-improve). It documents the `bin/*.js` vendoring path for
-// bringing a skill INTO the hivemind framework itself, which is meaningless in
+// TASK-154 — RESCOPED: halphy-assimilate-skill is now FRAMEWORK-ONLY (same
+// two-channel split TASK-153 introduced for halphy-self-improve /
+// halphy-adversarial-improve). It documents the `bin/*.js` vendoring path for
+// bringing a skill INTO the halphy framework itself, which is meaningless in
 // a downstream consumer project — so it now lives in .claude/skills/ ONLY,
 // deliberately ABSENT from plugin-root skills/. The byte-identity dogfood
 // assumption this file encoded no longer holds; this spec is RELAXED to a
 // framework-only existence check, mirroring how TASK-153 relaxed the same
-// assumption for hive-adversarial-improve / hive-self-improve (see
+// assumption for halphy-adversarial-improve / halphy-self-improve (see
 // tests/plugin-scaffold.spec.js's FRAMEWORK_ONLY_SKILLS channel).
 //
 // Its consumer-facing counterpart, `assimilate-current-project`, ships in
 // plugin-root skills/ ONLY (not dogfooded into .claude/skills/ — same
-// -current-project pattern as hive-self-improve-current-project /
-// hive-adversarial-improve-current-project). This file also carries a
+// -current-project pattern as halphy-self-improve-current-project /
+// halphy-adversarial-improve-current-project). This file also carries a
 // dedicated frontmatter/content sensor for that new skill, mirroring the
-// depth of coverage this file already gave hivemind-assimilate-skill.
+// depth of coverage this file already gave halphy-assimilate-skill.
 //
 // It PASSES NOW: both skills exist on disk in their (post-TASK-154) single
 // locations. It is a REGRESSION LOCK — it fails if a future change relocates
@@ -30,7 +30,7 @@ import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
 
-const ASSIMILATE_SKILL_REL = join('hivemind-assimilate-skill', 'SKILL.md');
+const ASSIMILATE_SKILL_REL = join('halphy-assimilate-skill', 'SKILL.md');
 const PLUGIN_ASSIMILATE_SKILL = join(REPO_ROOT, 'skills', ASSIMILATE_SKILL_REL);
 const DEV_ASSIMILATE_SKILL = join(REPO_ROOT, '.claude', 'skills', ASSIMILATE_SKILL_REL);
 
@@ -44,17 +44,17 @@ function frontmatterOf(mdText) {
   return m ? m[1] : '';
 }
 
-describe('TASK-154 — hivemind-assimilate-skill is FRAMEWORK-ONLY (.claude/skills/ only)', () => {
+describe('TASK-154 — halphy-assimilate-skill is FRAMEWORK-ONLY (.claude/skills/ only)', () => {
   it('dev_copy_exists_with_required_frontmatter', () => {
     expect(
       existsSync(DEV_ASSIMILATE_SKILL),
-      '.claude/skills/hivemind-assimilate-skill/SKILL.md must exist (framework-only home)',
+      '.claude/skills/halphy-assimilate-skill/SKILL.md must exist (framework-only home)',
     ).toBe(true);
     const fm = frontmatterOf(readFileSync(DEV_ASSIMILATE_SKILL, 'utf8'));
     expect(fm.length, 'skill must open with a --- frontmatter block').toBeGreaterThan(0);
     expect(
-      /^name:\s*hivemind-assimilate-skill\b/m.test(fm),
-      'frontmatter name: must be hivemind-assimilate-skill',
+      /^name:\s*halphy-assimilate-skill\b/m.test(fm),
+      'frontmatter name: must be halphy-assimilate-skill',
     ).toBe(true);
     expect(
       /^description:\s*\S+/m.test(fm),
@@ -65,7 +65,7 @@ describe('TASK-154 — hivemind-assimilate-skill is FRAMEWORK-ONLY (.claude/skil
   it('plugin_root_copy_does_NOT_exist_not_shipped_to_consumers', () => {
     expect(
       existsSync(PLUGIN_ASSIMILATE_SKILL),
-      'skills/hivemind-assimilate-skill/SKILL.md must NOT exist (framework-only, never shipped)',
+      'skills/halphy-assimilate-skill/SKILL.md must NOT exist (framework-only, never shipped)',
     ).toBe(false);
   });
 
@@ -73,11 +73,11 @@ describe('TASK-154 — hivemind-assimilate-skill is FRAMEWORK-ONLY (.claude/skil
     const body = readFileSync(DEV_ASSIMILATE_SKILL, 'utf8');
     expect(
       /assimilate-current-project/.test(body),
-      'hivemind-assimilate-skill must reference assimilate-current-project as the consumer-project entry point',
+      'halphy-assimilate-skill must reference assimilate-current-project as the consumer-project entry point',
     ).toBe(true);
     expect(
       /isFrameworkRepo/.test(body),
-      'hivemind-assimilate-skill must gate on isFrameworkRepo (TASK-152)',
+      'halphy-assimilate-skill must gate on isFrameworkRepo (TASK-152)',
     ).toBe(true);
   });
 });
@@ -107,15 +107,15 @@ describe('TASK-154 — assimilate-current-project ships at plugin-root skills/ (
     ).toBe(false);
   });
 
-  it('body_guard_stops_and_points_to_hivemind_assimilate_skill_when_isFrameworkRepo_is_true', () => {
+  it('body_guard_stops_and_points_to_halphy_assimilate_skill_when_isFrameworkRepo_is_true', () => {
     const body = readFileSync(PLUGIN_CURRENT_PROJECT_SKILL, 'utf8');
     expect(
       /isFrameworkRepo/.test(body),
       'assimilate-current-project must gate on isFrameworkRepo (TASK-152)',
     ).toBe(true);
     expect(
-      /hivemind-assimilate-skill/.test(body),
-      'assimilate-current-project must point to hivemind-assimilate-skill when run in the framework repo',
+      /halphy-assimilate-skill/.test(body),
+      'assimilate-current-project must point to halphy-assimilate-skill when run in the framework repo',
     ).toBe(true);
   });
 
@@ -181,8 +181,8 @@ describe("TASK-154 — commands/design-pack.md's consumer-facing assimilate step
       'design-pack.md must instruct the human to run assimilate-current-project (the shipped, consumer-facing skill)',
     ).toBe(true);
     expect(
-      /hivemind-assimilate-skill/.test(body),
-      'design-pack.md must no longer reference the now framework-only hivemind-assimilate-skill',
+      /halphy-assimilate-skill/.test(body),
+      'design-pack.md must no longer reference the now framework-only halphy-assimilate-skill',
     ).toBe(false);
   });
 

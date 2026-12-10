@@ -5,7 +5,7 @@ id: CU1
 name: A valid HIGH and its valid DEGRADED are accepted and counted closed
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment / close guard)
+scope: halphy task store (append_comment / close guard)
 spec_version: CU1-v1
 trigger: "The Orchestrator records a HIGH finding and later downgrades it with append_comment"
 preconditions:

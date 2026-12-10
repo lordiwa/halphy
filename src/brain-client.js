@@ -1,4 +1,4 @@
-// brain-client — hivemind's seam to the wisearcher MCP "brain". Every call is wrapped so a
+// brain-client — halphy's seam to the wisearcher MCP "brain". Every call is wrapped so a
 // brain error/absence degrades GRACEFULLY to the local grep KB (src/knowledge.js): reads fall
 // back to lookupKnowledge; writes (assert) queue and no-op. The degradation is logged ONCE at
 // warn and surfaced as events, never silent. See .knowledge/derived/brain-contract.md.
@@ -105,7 +105,7 @@ export function createBrainClient({
     return { source: 'grep', hits: res.kb_hits };
   }
 
-  // Write a hivemind node (task/decision/skill) into the canonical graph. When the brain is
+  // Write a halphy node (task/decision/skill) into the canonical graph. When the brain is
   // down the node is queued (never lost) and the caller is told it was not yet persisted.
   async function assert(node) {
     emit({ type: 'brain-query', op: 'assert', at: now() });
@@ -227,7 +227,7 @@ export function createStdioConnect({ command, args = [], env, cwd } = {}) {
     const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
     const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
     const transport = new StdioClientTransport({ command, args, env, cwd });
-    const client = new Client({ name: 'hivemind', version: '0' }, { capabilities: {} });
+    const client = new Client({ name: 'halphy', version: '0' }, { capabilities: {} });
     await client.connect(transport);
     return client;
   };

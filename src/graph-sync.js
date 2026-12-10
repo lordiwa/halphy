@@ -2,7 +2,7 @@
 // src/knowledge-graph.js a read-through PROJECTION/cache. A node write goes to BOTH: the local
 // graph (always, cheap, offline-safe) AND the canonical brain graph via kb_assert (best-effort;
 // queued when the brain is down — never lost). Reads can prefer the canonical graph and fall
-// back to the local projection. See .knowledge/derived/brain-contract.md (§ "Writing hivemind's
+// back to the local projection. See .knowledge/derived/brain-contract.md (§ "Writing halphy's
 // own nodes") and PLAN.md P1.5.
 
 import { addNode as _addNode, neighbors as _neighbors, UnknownNodeIdError } from './knowledge-graph.js';
@@ -16,7 +16,7 @@ function makeErr(code, message) {
 // local node.type -> canonical Entity type
 const TYPE_MAP = { knowledge_entry: 'Knowledge', task: 'Task', decision: 'Decision', skill: 'Skill' };
 
-// default marker/tier per node kind — hivemind's own artifacts are explicit project facts;
+// default marker/tier per node kind — halphy's own artifacts are explicit project facts;
 // a knowledge_entry is a distilled lesson (strong inference). Callers may override.
 const DEFAULTS = {
   decision: { marker: 'EXPLICIT', source_tier: 'T2' },

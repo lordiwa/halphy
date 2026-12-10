@@ -1,4 +1,4 @@
-# hivemind
+# halphy
 
 ## Workflow Rule
 **Never write code without a plan.** Before any implementation:

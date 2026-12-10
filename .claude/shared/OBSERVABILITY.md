@@ -4,7 +4,7 @@
 
 This standard governs **code the framework generates for target projects** — the manifest
 and code-writer flow described under "Enforcement" below (`SCREEN_SPECS.md`, `BLOCK_TASKS.md`,
-`code-writer`, `code-reviewer`). It does **not** govern the hivemind framework's own repo:
+`code-writer`, `code-reviewer`). It does **not** govern the halphy framework's own repo:
 this repo carries zero OpenTelemetry dependencies or instrumentation, and its own observability
 convention is **structured JSON result envelopes + typed errors with codes** (e.g. `{ ok: false,
 error }` returns and `Error` subclasses that set `this.code`, as used throughout `src/`). A

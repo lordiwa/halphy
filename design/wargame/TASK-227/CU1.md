@@ -5,7 +5,7 @@ id: CU1
 name: The e2e suite time is first measured and split into process startup, test-file loading and real execution
 actor: Orchestrator
 level: user_goal
-scope: hivemind e2e test suite timing on this machine
+scope: halphy e2e test suite timing on this machine
 spec_version: CU1-v1
 trigger: "Before choosing how to speed up the e2e suite, its time is measured"
 preconditions:

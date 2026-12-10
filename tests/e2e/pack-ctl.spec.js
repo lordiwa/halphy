@@ -268,7 +268,7 @@ describe('AC3 — reconcile-apply materializes skills and writes integrations.lo
     // genuinely unreachable source rather than relying on the fixture's silence.
     const root = await makeProject();
     const result = runCli(['reconcile-apply', '--repo-root', root], {
-      env: { HIVEMIND_OWNED_SOURCE_ROOT: join(root, 'no-such-owned-root') },
+      env: { HALPHY_OWNED_SOURCE_ROOT: join(root, 'no-such-owned-root') },
     });
 
     const designPowerPack = result.json.packs.find((p) => p.id === 'design-power');
@@ -436,7 +436,7 @@ describe('AC3 — assimilate stage writes the owned copy + provenance only on ap
 
     const ownedSkillPath = join(root, 'assimilated-skills', 'permissive-skill', 'SKILL.md');
     expect(existsSync(ownedSkillPath)).toBe(true);
-    expect(readFileSync(ownedSkillPath, 'utf8')).toContain('## Sources & provenance (hivemind)');
+    expect(readFileSync(ownedSkillPath, 'utf8')).toContain('## Sources & provenance (halphy)');
 
     const lock = JSON.parse(readFileSync(join(root, 'integrations.lock.json'), 'utf8'));
     expect(lock.resources['skill:permissive-skill'].owners).toEqual([ASSIMILATE_PACK]);

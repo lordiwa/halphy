@@ -5,7 +5,7 @@ id: CU1
 name: A look-alike marker word is rejected at write and malformed at close
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment / close guard)
+scope: halphy task store (append_comment / close guard)
 spec_version: CU1-v1
 trigger: "The Orchestrator writes a comment whose marker word is a look-alike variant of the real marker"
 preconditions:

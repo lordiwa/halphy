@@ -108,7 +108,7 @@ export async function buildTo(outDir) {
       // before computing the source-path comments it embeds in the bundle
       // (e.g. `// node_modules/ajv/...`) — and the real path lives in a
       // SIBLING directory tree (the primary checkout), not nested under the
-      // worktree, so the computed comment becomes `// ../hivemind/
+      // worktree, so the computed comment becomes `// ../halphy/
       // node_modules/ajv/...` instead of `// node_modules/ajv/...`. That is
       // the exact dist-parity false-positive TASK-198 was filed over: a build
       // run inside a correctly-linked worktree still emitted different bytes

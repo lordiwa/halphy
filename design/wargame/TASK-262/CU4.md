@@ -5,7 +5,7 @@ id: CU4
 name: After the fix the concurrency spec moves to the parallel lane and is measured, or stays serial with the reason written
 actor: Developer
 level: user_goal
-scope: hivemind test lanes (parallel vs serial) for the concurrency spec
+scope: halphy test lanes (parallel vs serial) for the concurrency spec
 spec_version: CU4-v1
 trigger: "The fix has landed and the concurrency spec's lane is decided"
 preconditions:

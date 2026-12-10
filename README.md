@@ -1,6 +1,6 @@
-# Hivemind
+# Halphy
 
-**🐝 Live showcase — <https://hivemind-ef84a.web.app>**
+**🐝 Live showcase — <https://halphy-ef84a.web.app>**
 
 A multi-agent software development team that lives inside your repository. You
 clone it, answer a short intake, and from then on you describe what you want
@@ -45,24 +45,24 @@ saved chat memory, and an orchestrator you talk to in plain English.
 The quickest way in — you never clone anything. You only need **Claude Code**
 and Node.js 20+ (see *Prerequisites*). Replace `<this-repo-url>` with this
 repository's web address (e.g.
-`https://github.com/HexingBot/hivemind.git`) or its folder on your machine.
+`https://github.com/lordiwa/halphy.git`) or its folder on your machine.
 
 ```bash
 # 1. Register the marketplace (once per machine)
 claude plugin marketplace add <this-repo-url>
 
 # 2. Install the team — orchestrator + helpers, available in every chat
-claude plugin install hivemind@hivemind-marketplace
+claude plugin install halphy@halphy-marketplace
 
 # 3. Confirm it registered (command, skills, agents, MCP server)
-claude plugin details hivemind
+claude plugin details halphy
 ```
 
 Then go to the folder where you want to build something (an empty folder is
 perfect), start Claude Code there, and run the bootstrap command in the chat:
 
 ```text
-/hivemind:init-project
+/halphy:init-project
 ```
 
 It asks a few questions — name, kind of project, who it is for, the main things
@@ -83,7 +83,7 @@ tests or validation per the tiered policy, implementation, review, then closing
 the ticket. Every later chat works the same way, or say "run the loop" to have
 it work through several tickets unattended (see *Run the loop* below). To
 update or remove the plugin later, use `claude plugin update`, `claude plugin
-uninstall`, or `claude plugin marketplace remove hivemind-marketplace`.
+uninstall`, or `claude plugin marketplace remove halphy-marketplace`.
 
 ## Prerequisites
 
@@ -122,7 +122,7 @@ intake from scratch, and `--no-archive` skips the history-archive question.
 
 ## What the wizard produces
 
-Whether you ran `/hivemind:init-project` or `node bin/init.js`, the wizard
+Whether you ran `/halphy:init-project` or `node bin/init.js`, the wizard
 writes the same things into your project: a `PROJECT.md` summary (name, type,
 use cases, target users, stack), a helper briefing under `.claude/agents/` you
 never need to read yourself, and a small starter backlog under `tasks/` — a
@@ -141,7 +141,7 @@ orchestrator to work through several tickets toward a goal without repeating
 instructions, tell it to run the loop:
 
 ```text
-/hivemind:loop
+/halphy:loop
 ```
 
 Give it a **goal** — `label:<name>` (every ticket carrying that label) or
@@ -166,7 +166,7 @@ A few things you will want to know as you go:
   handoff note so the next chat resumes cleanly.
 - **Read the long-form rules**: `CLAUDE.md` at the repo root captures the
   team-wide operating principles.
-- **Design-heavy project?** Run `/hivemind:design-pack` to pull in the
+- **Design-heavy project?** Run `/halphy:design-pack` to pull in the
   matching design skills; it lists anything it could not install with the
   command to run yourself. Ask the chat to "assimilate" any other outside
   skill you want — it fetches, checks, and only adds it once you say yes.
@@ -187,7 +187,7 @@ reusable parts (helper definitions and the `knowledge/` library). Whoever
 clones the result must run `npm install` before `node bin/init.js` — same
 dependency as above.
 
-The framework also ships a **kanban task board** — a browser tab showing all tickets in five status columns with drag-and-drop transitions and a new-ticket form. From Claude Code: `/hivemind:task-status`. Local-only (`127.0.0.1`).
+The framework also ships a **kanban task board** — a browser tab showing all tickets in five status columns with drag-and-drop transitions and a new-ticket form. From Claude Code: `/halphy:task-status`. Local-only (`127.0.0.1`).
 
 ## Getting help
 

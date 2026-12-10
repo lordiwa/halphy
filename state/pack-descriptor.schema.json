@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hivemind.local/state/pack-descriptor.schema.json",
+  "$id": "https://halphy.local/state/pack-descriptor.schema.json",
   "title": "PackDescriptor",
-  "description": "Declarative shape of a Hivemind addon pack (docs/design/addon-packs.md §8). A pack is data: an intake trigger, an optional profiling interview, the resources (skills/mcp/plugins) it wires up with ownership metadata, the loop_auth gate scopes it introduces, and the pipeline steps it injects via the core registration hook. Wave-1 scope is descriptor validation only — the reconciler that acts on this data is a separate ticket.",
+  "description": "Declarative shape of a Halphy addon pack (docs/design/addon-packs.md §8). A pack is data: an intake trigger, an optional profiling interview, the resources (skills/mcp/plugins) it wires up with ownership metadata, the loop_auth gate scopes it introduces, and the pipeline steps it injects via the core registration hook. Wave-1 scope is descriptor validation only — the reconciler that acts on this data is a separate ticket.",
   "type": "object",
   "additionalProperties": false,
   "required": [

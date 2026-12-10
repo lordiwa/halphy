@@ -5,7 +5,7 @@ id: CU1
 name: new-task with --source-tier T1 creates the ticket with that tier and passes check:calibration
 actor: Ticket author
 level: user_goal
-scope: hivemind CLI bin/new-task.js and npm run check:calibration
+scope: halphy CLI bin/new-task.js and npm run check:calibration
 spec_version: CU1-v1
 trigger: "The ticket author runs node bin/new-task.js with --source-tier T1"
 

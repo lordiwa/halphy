@@ -100,7 +100,7 @@ tool name `SubagentHandback` are Claude Code internals, and whether the
 transcript is complete when `SubagentStop` fires is only verified on a sample
 (19/19). The audit (`bin/audit-reviewer-verdict.js`) reports a reviewer record
 with no text as `record-present-but-empty` (unverifiable), distinct from no
-record; agent types namespaced like `hivemind:reviewer` count as reviewer.
+record; agent types namespaced like `halphy:reviewer` count as reviewer.
 
 **Granularity: one record per TURN, not one per subagent (TASK-219,
 structural finding — held across every probe round regardless of sample

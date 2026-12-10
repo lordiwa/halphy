@@ -10,8 +10,8 @@
 // PINNED MECHANISM (testable, no disk I/O for the unit layer):
 //   src/claude-md.js exports
 //     • BEGIN_MARKER / END_MARKER — the EXACT delimiter lines:
-//         <!-- BEGIN hivemind routing -->
-//         <!-- END hivemind routing -->
+//         <!-- BEGIN halphy routing -->
+//         <!-- END halphy routing -->
 //     • mergeRoutingBlock(existingContent | null, routingBlockContent) -> string
 //         a PURE function: given the current file text (or null when absent) and
 //         the inner routing content, return the new full file text. Exactly ONE
@@ -30,8 +30,8 @@ import { describe, it, expect } from 'vitest';
 
 import { PROD } from './helpers/fixtures.js';
 
-const BEGIN = '<!-- BEGIN hivemind routing -->';
-const END = '<!-- END hivemind routing -->';
+const BEGIN = '<!-- BEGIN halphy routing -->';
+const END = '<!-- END halphy routing -->';
 
 // A stand-in inner routing content for the pure-function cases. The merge logic
 // must be agnostic to the exact body; routingBlockContent()'s wording is
@@ -199,11 +199,11 @@ describe('AC1 — routingBlockContent carries the v2 canonical activation', () =
 // ---------------------------------------------------------------------------
 // TASK-102 (R14, F36+F24) — regression lock: the generated routing block a
 // user project's CLAUDE.md receives must reflect the tier policy (not an
-// unconditional "Tests first"), point at /hivemind:loop, and must not dangle
+// unconditional "Tests first"), point at /halphy:loop, and must not dangle
 // a reference to state/README.md — bin/init.js never materializes that file
 // into a user project, so a generated pointer to it would be dead on arrival.
 // ---------------------------------------------------------------------------
-describe('AC4 (TASK-102) — routingBlockContent reflects the tier policy, mentions /hivemind:loop, drops the dead state/README.md pointer', () => {
+describe('AC4 (TASK-102) — routingBlockContent reflects the tier policy, mentions /halphy:loop, drops the dead state/README.md pointer', () => {
   it('workflow_step_is_tier_aware_not_an_unconditional_tests_first_mandate', async () => {
     const { routingBlockContent } = await import(PROD.claudeMd);
     const body = routingBlockContent();
@@ -227,10 +227,10 @@ describe('AC4 (TASK-102) — routingBlockContent reflects the tier policy, menti
     ).toBe(false);
   });
 
-  it('mentions_the_hivemind_loop_command', async () => {
+  it('mentions_the_halphy_loop_command', async () => {
     const { routingBlockContent } = await import(PROD.claudeMd);
     const body = routingBlockContent();
-    expect(body.includes('/hivemind:loop')).toBe(true);
+    expect(body.includes('/halphy:loop')).toBe(true);
   });
 
   it('drops_the_dangling_state_readme_reference', async () => {

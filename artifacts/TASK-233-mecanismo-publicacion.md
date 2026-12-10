@@ -6,11 +6,11 @@ lo digo explicitamente en vez de inventarlo.
 
 ## 1. Marketplace y cache por version
 
-- Marketplace registrado: `hivemind-marketplace`, fuente git
-  `https://github.com/HexingBot/hivemind.git`.
-- El marketplace en si se clona en `~/.claude/plugins/marketplaces/hivemind-marketplace`.
-- Cada version instalada del plugin `hivemind` queda cacheada en un directorio propio:
-  `~/.claude/plugins/cache/hivemind-marketplace/hivemind/<version>` — no se pisa la version
+- Marketplace registrado: `halphy-marketplace`, fuente git
+  `https://github.com/lordiwa/halphy.git`.
+- El marketplace en si se clona en `~/.claude/plugins/marketplaces/halphy-marketplace`.
+- Cada version instalada del plugin `halphy` queda cacheada en un directorio propio:
+  `~/.claude/plugins/cache/halphy-marketplace/halphy/<version>` — no se pisa la version
   anterior, cada `<version>` es un checkout completo independiente.
 - Instalacion actual medida (`~/.claude/plugins/installed_plugins.json`):
 
@@ -18,10 +18,10 @@ lo digo explicitamente en vez de inventarlo.
   {
     "version": 2,
     "plugins": {
-      "hivemind@hivemind-marketplace": [
+      "halphy@halphy-marketplace": [
         {
           "scope": "user",
-          "installPath": "/opt/data/home/.claude/plugins/cache/hivemind-marketplace/hivemind/0.22.0",
+          "installPath": "/opt/data/home/.claude/plugins/cache/halphy-marketplace/halphy/0.22.0",
           "version": "0.22.0",
           "installedAt": "2026-08-26T19:01:44.360Z",
           "lastUpdated": "2026-08-26T19:01:44.360Z",
@@ -32,7 +32,7 @@ lo digo explicitamente en vez de inventarlo.
   }
   ```
 
-  Esto confirma tres cosas a la vez: (a) el cache-por-version (`.../hivemind/0.22.0`), (b) el
+  Esto confirma tres cosas a la vez: (a) el cache-por-version (`.../halphy/0.22.0`), (b) el
   scope `"user"` (no hay entrada por proyecto — una sola instalacion sirve a TODA la maquina), y
   (c) el pin por `gitCommitSha` (`468f5a2...`), que es lo que ancla exactamente que commit del
   repo quedo empaquetado en esa version.
@@ -45,7 +45,7 @@ Verificado, no asumido: de los proyectos con `PROJECT.md` en esta maquina —
 $ find / -maxdepth 5 -iname "PROJECT.md" 2>/dev/null | grep -v node_modules | grep -v /.claude/plugins/cache
 ```
 
-hay **11 proyectos consumidores** reales bajo `/opt/data/home/` (fuera del propio repo `hivemind`):
+hay **11 proyectos consumidores** reales bajo `/opt/data/home/` (fuera del propio repo `halphy`):
 `western-defense`, `gmatovelle-website`, `blog-component`, `sincero`, `meta-harvester`,
 `cris-hidalgo`, `medicos-quito`, `cranialTrading`, `qa-agents`, `iwa-wallet`, `agent-framework`.
 

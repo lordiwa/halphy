@@ -20,7 +20,7 @@ the **lowest-authority** source that materially contributes.
 | TX | Dead / rejected code | recorded here, never the basis of a claim |
 
 ## Design-of-record exception (pre-implementation)
-hivemind currently has **no executable source** — the KB describes design intent ahead of code.
+halphy currently has **no executable source** — the KB describes design intent ahead of code.
 While in this state:
 - The **design-of-record** (an accepted `PLAN.md` and the locked decisions it ratifies) acts as a
   **T2-equivalent** ceiling: claims may reach **[INFERRED:strong]** when they cite a specific PLAN
@@ -38,9 +38,9 @@ While in this state:
 
 ## TX (rejected) material
 - **proposal-engine bundling** — rejected. It stays a separate standalone app (optional upstream
-  producer of proposal KBs), never vendored into hivemind. (PLAN.md decision 5)
+  producer of proposal KBs), never vendored into halphy. (PLAN.md decision 5)
 - **`git merge upstream/main` for template sync** — rejected pattern inherited from the wisengine
   workspace: unrelated histories cause duplicates + template-only leakage. Not a basis for any
-  hivemind claim.
+  halphy claim.
 - **Local `knowledge-graph.js` as source of truth** — demoted, not deleted: it becomes a thin
   cache/projection over wisearcher's canonical Neo4j+Qdrant graph. (PLAN.md decision 2)

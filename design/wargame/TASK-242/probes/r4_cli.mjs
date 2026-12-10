@@ -10,7 +10,7 @@ async function e2e(label, input, ac = ['CU1: principal', 'CU2: fallo']) {
   const dir = store(task(K, [review], { acceptance_criteria: ac }));
   const f = join(dir, 'in.json'); writeFileSync(f, JSON.stringify(input));
   let out;
-  try { out = JSON.parse(execFileSync('node', ['H:/hivemind/bin/init.js', '--wrecker-record', f, '--ticket', K], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim().split('\n').pop()); }
+  try { out = JSON.parse(execFileSync('node', ['H:/halphy/bin/init.js', '--wrecker-record', f, '--ticket', K], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim().split('\n').pop()); }
   catch (e) { console.log('CLI-FAIL', label, String(e.stderr || e.message).split('\n').find((l) => /Error/.test(l))?.slice(0, 200)); return; }
   console.log('ATACADO', label, JSON.stringify(out.wargaming.split('\n').find((l) => /^Atacado:/.test(l))));
   await TS.appendComment({ repoRoot: dir, key: K, author: 'orchestrator', body: out.wargaming });

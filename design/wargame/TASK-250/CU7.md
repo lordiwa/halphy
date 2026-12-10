@@ -5,7 +5,7 @@ id: CU7
 name: The write-time detector reuses the close parser and agrees with it on CU2-CU4
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment detector / close guard)
+scope: halphy task store (append_comment detector / close guard)
 spec_version: CU7-v1
 trigger: "A CU2, CU3 or CU4 comment is judged at write and the same comment is judged at close"
 preconditions:

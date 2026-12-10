@@ -327,7 +327,7 @@
     },
     {
       "key": "TASK-058",
-      "title": "/hivemind:update command to update the plugin from a project",
+      "title": "/halphy:update command to update the plugin from a project",
       "status": "done",
       "priority": "medium"
     },
@@ -339,7 +339,7 @@
     },
     {
       "key": "TASK-060",
-      "title": "Beta channel scaffold — hivemind-beta plugin identity",
+      "title": "Beta channel scaffold — halphy-beta plugin identity",
       "status": "done",
       "priority": "high"
     },
@@ -393,7 +393,7 @@
     },
     {
       "key": "TASK-069",
-      "title": "/hivemind-beta:preview command + orchestrator-routing preview docs",
+      "title": "/halphy-beta:preview command + orchestrator-routing preview docs",
       "status": "done",
       "priority": "medium"
     },
@@ -585,7 +585,7 @@
     },
     {
       "key": "TASK-101",
-      "title": "bug reporter + repo identity: DEFAULT_REPO/README → HexingBot/hivemind, URI-userinfo + _AUTH scrub patterns, confirm gate on the agent filing path (R12)",
+      "title": "bug reporter + repo identity: DEFAULT_REPO/README → lordiwa/halphy, URI-userinfo + _AUTH scrub patterns, confirm gate on the agent filing path (R12)",
       "status": "done",
       "priority": "medium"
     },
@@ -663,7 +663,7 @@
     },
     {
       "key": "TASK-114",
-      "title": "Release hivemind v0.11.0 — version bump + tag + publish (cuts the goal-sweep2 drive)",
+      "title": "Release halphy v0.11.0 — version bump + tag + publish (cuts the goal-sweep2 drive)",
       "status": "done",
       "priority": "high"
     },
@@ -699,7 +699,7 @@
     },
     {
       "key": "TASK-120",
-      "title": "hivemind-assimilate-skill workflow + end-to-end proof",
+      "title": "halphy-assimilate-skill workflow + end-to-end proof",
       "status": "done",
       "priority": "high"
     },
@@ -795,7 +795,7 @@
     },
     {
       "key": "TASK-136",
-      "title": "Wire the assimilate workflow as a shipped skill: skills/hivemind-assimilate-skill",
+      "title": "Wire the assimilate workflow as a shipped skill: skills/halphy-assimilate-skill",
       "status": "done",
       "priority": "high"
     },
@@ -813,7 +813,7 @@
     },
     {
       "key": "TASK-139",
-      "title": "design-pack usability: surface skills-needing-assimilation + route to hivemind-assimilate-skill",
+      "title": "design-pack usability: surface skills-needing-assimilation + route to halphy-assimilate-skill",
       "status": "done",
       "priority": "high"
     },
@@ -885,13 +885,13 @@
     },
     {
       "key": "TASK-153",
-      "title": "Split hive-self-improve & hive-adversarial-improve into framework + -current-project variants by delivery channel",
+      "title": "Split halphy-self-improve & halphy-adversarial-improve into framework + -current-project variants by delivery channel",
       "status": "done",
       "priority": "medium"
     },
     {
       "key": "TASK-154",
-      "title": "Add assimilate-current-project consumer variant; scope hivemind-assimilate-skill to framework without breaking design-pack",
+      "title": "Add assimilate-current-project consumer variant; scope halphy-assimilate-skill to framework without breaking design-pack",
       "status": "done",
       "priority": "medium"
     },
@@ -1041,7 +1041,7 @@
     },
     {
       "key": "TASK-179",
-      "title": "Offer 1-click consented install of tracked external design tools in /hivemind:design-pack (super-design out-of-box)",
+      "title": "Offer 1-click consented install of tracked external design tools in /halphy:design-pack (super-design out-of-box)",
       "status": "done",
       "priority": "high"
     },
@@ -1407,7 +1407,7 @@
     },
     {
       "key": "TASK-240",
-      "title": "Wargaming engine per project: Wrecker (/wrecker:wargame) or hivemind default",
+      "title": "Wargaming engine per project: Wrecker (/wrecker:wargame) or halphy default",
       "status": "done",
       "priority": "medium"
     },
@@ -1515,7 +1515,7 @@
     },
     {
       "key": "TASK-258",
-      "title": "Duplicate hivemind-tasks MCP server in the framework repo: the plugin's root .mcp.json is also read as a project config that cannot start",
+      "title": "Duplicate halphy-tasks MCP server in the framework repo: the plugin's root .mcp.json is also read as a project config that cannot start",
       "status": "done",
       "priority": "medium"
     },

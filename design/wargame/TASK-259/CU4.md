@@ -5,7 +5,7 @@ id: CU4
 name: New-project intake writes wargame_engine wrecker into PROJECT.md
 actor: Human
 level: user_goal
-scope: hivemind bin/init.js intake wizard / init-project command
+scope: halphy bin/init.js intake wizard / init-project command
 spec_version: CU4-v1
 trigger: "The human runs the intake (bin/init.js or init-project) on a new project"
 preconditions:

@@ -16,7 +16,7 @@
 // (src/claude-settings.js#33 CLAUDE_PLUGIN_ROOT-first, bin/brain-launch.js#26's
 // candidate chain) rather than inventing a new mechanism:
 //
-//   0. HIVEMIND_OWNED_SOURCE_ROOT — explicit operator/test override, returned
+//   0. HALPHY_OWNED_SOURCE_ROOT — explicit operator/test override, returned
 //      VERBATIM and deliberately NOT existence-checked (see below).
 //   1. CLAUDE_PLUGIN_ROOT — set by Claude Code for a plugin-installed run.
 //   2. Ancestors of the running file — covers both launch modes without any
@@ -111,7 +111,7 @@ export function resolveOwnedSourceRoot({
   repoRoot,
   exists = existsSync,
 } = {}) {
-  if (env && env.HIVEMIND_OWNED_SOURCE_ROOT) return env.HIVEMIND_OWNED_SOURCE_ROOT;
+  if (env && env.HALPHY_OWNED_SOURCE_ROOT) return env.HALPHY_OWNED_SOURCE_ROOT;
 
   const bases = [];
   if (env && env.CLAUDE_PLUGIN_ROOT) bases.push(env.CLAUDE_PLUGIN_ROOT);

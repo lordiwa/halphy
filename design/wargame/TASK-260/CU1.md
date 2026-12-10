@@ -5,7 +5,7 @@ id: CU1
 name: What Wrecker verifies and does not verify is written with evidence from real WARGAMING records
 actor: Developer
 level: user_goal
-scope: hivemind testing policy docs (CLAUDE.md and related)
+scope: halphy testing policy docs (CLAUDE.md and related)
 spec_version: CU1-v1
 trigger: "The ticket asks to document what Wrecker verifies in this repo"
 preconditions:

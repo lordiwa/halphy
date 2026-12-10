@@ -16,7 +16,7 @@ description: >
 ## When to Use This Skill
 
 Use when building or extending the context-autoflush feature shipped by the
-hivemind plugin (`context-monitor/` scripts), or any feature that reads
+halphy plugin (`context-monitor/` scripts), or any feature that reads
 live context-window usage, detects a threshold, or orchestrates a
 snapshot-clear-resume cycle inside Claude Code.
 
@@ -110,7 +110,7 @@ this codebase, not that it lacks one:
 | **PreCompact**      | **before compaction**           | **Yes (exit 2)**| **No**         | Yes — `"auto"` / `"manual"` |
 | **PostCompact**     | **after compaction**            | **No**     | **No**              | Unverified |
 | SubagentStart       | subagent's turn begins (per-TURN, not per-lifetime — a long-lived subagent re-fires this on every continuation message it receives, TASK-219 empirical) | No | No | Unverified |
-| SubagentStop        | subagent's turn ends (per-TURN, not per-lifetime — same subagent, same `agent_id`, can accumulate many `SubagentStop` events across its life, TASK-219 empirical; see `state/README.md`'s "Granularity" note) | **Yes — deliberately NOT used** (TASK-219: exiting 2 keeps the subagent running instead of finishing, which cannot create the missing record and only makes the underlying problem worse; see `hooks/persist-subagent.mjs`, always exits 0) | No | Yes — matches against `agent_type` (TASK-219 empirical verification), but **fails open when `agent_type` is empty**: a matcher deliberately crafted to match nothing still fired for a payload where `agent_type` was `""` — a matcher is unreliable in both directions (misses agents spawned with a custom `name`, over-fires when `agent_type` is absent), reinforcing rather than weakening the decision not to use one here; the hivemind hook is registered with no matcher so it fires unconditionally |
+| SubagentStop        | subagent's turn ends (per-TURN, not per-lifetime — same subagent, same `agent_id`, can accumulate many `SubagentStop` events across its life, TASK-219 empirical; see `state/README.md`'s "Granularity" note) | **Yes — deliberately NOT used** (TASK-219: exiting 2 keeps the subagent running instead of finishing, which cannot create the missing record and only makes the underlying problem worse; see `hooks/persist-subagent.mjs`, always exits 0) | No | Yes — matches against `agent_type` (TASK-219 empirical verification), but **fails open when `agent_type` is empty**: a matcher deliberately crafted to match nothing still fired for a payload where `agent_type` was `""` — a matcher is unreliable in both directions (misses agents spawned with a custom `name`, over-fires when `agent_type` is absent), reinforcing rather than weakening the decision not to use one here; the halphy hook is registered with no matcher so it fires unconditionally |
 | TaskCreated/Completed| task lifecycle                 | Yes        | No                  | Unverified |
 | TeammateIdle        | team agent idle                 | Yes        | No                  | Unverified |
 | InstructionsLoaded  | CLAUDE.md loaded                | No         | No                  | Unverified |

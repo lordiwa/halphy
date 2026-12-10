@@ -5,7 +5,7 @@ id: CU2
 name: A valid latest WARGAMING record still gives verified
 actor: Human running the audit
 level: user_goal
-scope: hivemind audit-close-verification (src/close-verification.js)
+scope: halphy audit-close-verification (src/close-verification.js)
 spec_version: CU2-v1
 trigger: "The human runs audit-close-verification over a done ticket whose latest [WARGAMING] record is valid"
 preconditions:

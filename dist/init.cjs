@@ -7859,7 +7859,7 @@ function hostFingerprint() {
 
 // src/schemas.js
 var bundleStateSchema = {
-  $id: "https://hivemind.local/state/sessions/bundle.schema.json",
+  $id: "https://halphy.local/state/sessions/bundle.schema.json",
   title: "BundleSession",
   description: "Per-session orchestrator state living inside a portable bundle at state/sessions/<id>/session.json. Per resolved Q #8 the version field is named schema_version (matching the pointer file). The length caps that lived on next_action and subagent_results[].summary in the v1 schema were removed: in practice the orchestrator writes multi-paragraph handoff text and 2-4 paragraph subagent summaries, and capping those at 300/1000 characters caused the live bundle to fail validation. Those free-text fields (next_action, handoff_summary, subagent_results[].summary) stay deliberately uncapped for that reason. TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle reached 83 decisions / 63 subagent_results / 260KB) with no replacing sensor after the length caps were removed, so decisions and subagent_results now carry maxItems caps \u2014 the enforced size sensor. src/bundle-compaction.js rotates entries beyond the cap into an append-only archive.jsonl inside the bundle dir (no data loss) BEFORE writeBundleSession (src/bundle.js) is called again; writeBundleSession itself validates every payload against this schema before the atomic write and throws a typed E_BUNDLE_INVALID with the ajv error paths on any violation, including these maxItems caps. subagent_results items also declare two optional fields the orchestrator uses (`task`: free-text label for the run, `agentId`: SendMessage continuation handle) \u2014 they are typed explicitly rather than waved through with additionalProperties: true, so the schema still documents the full payload shape.",
   type: "object",
@@ -8710,7 +8710,7 @@ function renderBulletLines(item) {
 // state/PROJECT.schema.json
 var PROJECT_schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/state/PROJECT.schema.json",
+  $id: "https://halphy.local/state/PROJECT.schema.json",
   title: "PROJECT.md frontmatter",
   description: "Machine-readable subset of the project-intake answers persisted in PROJECT.md frontmatter. The body of PROJECT.md is human prose and intentionally out of scope of this schema.",
   type: "object",
@@ -8787,7 +8787,7 @@ var PROJECT_schema_default = {
     },
     wargame_engine: {
       type: "string",
-      enum: ["wrecker", "hivemind"]
+      enum: ["wrecker", "halphy"]
     },
     expected_paths: {
       type: "string",
@@ -8858,7 +8858,7 @@ function normalizeExpectedPaths(value) {
 }
 var FRONTMATTER_IDS = /* @__PURE__ */ new Set(["project_name", "project_type", "tier", "wargame_engine"]);
 var SPECIAL_FRONTMATTER_IDS = /* @__PURE__ */ new Set(["agent_models", "perfil_proyecto"]);
-var WARGAME_ENGINES = Object.freeze(["wrecker", "hivemind"]);
+var WARGAME_ENGINES = Object.freeze(["wrecker", "halphy"]);
 function normalizeWargameEngine(value) {
   if (typeof value !== "string") return null;
   const v = value.trim().toLowerCase();
@@ -8887,7 +8887,7 @@ async function writeProjectMd({ repoRoot, answers, now = () => (/* @__PURE__ */ 
   const we = answers.wargame_engine;
   if (we !== void 0 && we !== null && we !== "" && normalizeWargameEngine(we) !== we) {
     throw new Error(
-      `writeProjectMd: invalid wargame_engine "${we}" \u2014 must be exactly "wrecker" or "hivemind"`
+      `writeProjectMd: invalid wargame_engine "${we}" \u2014 must be exactly "wrecker" or "halphy"`
     );
   }
   normalizeExpectedPaths(answers.expected_paths);
@@ -9631,7 +9631,7 @@ function idsOfFinding(f) {
 var FROM_SKILL = /* @__PURE__ */ new WeakMap();
 function fromSkill(out) {
   if (out.error === "WRECKER_NOT_CONNECTED") {
-    throw new Error("Wrecker is chosen but not connected (WRECKER_NOT_CONNECTED): nothing was attacked - follow the CU5 procedure (fix the connection and retry, or use the hivemind engine THIS ONCE, only if the human chooses it)");
+    throw new Error("Wrecker is chosen but not connected (WRECKER_NOT_CONNECTED): nothing was attacked - follow the CU5 procedure (fix the connection and retry, or use the halphy engine THIS ONCE, only if the human chooses it)");
   }
   if (out.error) throw new Error(`/wrecker:wargame returned error ${tok(out.error)}: nothing was attacked`);
   if (!Array.isArray(out.specs)) throw new Error('buildWreckerRecord: /wrecker:wargame output has no "specs" array');
@@ -9990,9 +9990,9 @@ var import_ajv_formats2 = __toESM(require_dist(), 1);
 // state/pack-descriptor.schema.json
 var pack_descriptor_schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/state/pack-descriptor.schema.json",
+  $id: "https://halphy.local/state/pack-descriptor.schema.json",
   title: "PackDescriptor",
-  description: "Declarative shape of a Hivemind addon pack (docs/design/addon-packs.md \xA78). A pack is data: an intake trigger, an optional profiling interview, the resources (skills/mcp/plugins) it wires up with ownership metadata, the loop_auth gate scopes it introduces, and the pipeline steps it injects via the core registration hook. Wave-1 scope is descriptor validation only \u2014 the reconciler that acts on this data is a separate ticket.",
+  description: "Declarative shape of a Halphy addon pack (docs/design/addon-packs.md \xA78). A pack is data: an intake trigger, an optional profiling interview, the resources (skills/mcp/plugins) it wires up with ownership metadata, the loop_auth gate scopes it introduces, and the pipeline steps it injects via the core registration hook. Wave-1 scope is descriptor validation only \u2014 the reconciler that acts on this data is a separate ticket.",
   type: "object",
   additionalProperties: false,
   required: [
@@ -10907,7 +10907,7 @@ var import_ajv_formats3 = __toESM(require_dist(), 1);
 // tasks/schema.json
 var schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/tasks/schema.json",
+  $id: "https://halphy.local/tasks/schema.json",
   title: "Task",
   description: "A single unit of work for the agentic team. Field names mirror Jira issue fields so the same task can later be created in Jira without lossy translation.",
   type: "object",
@@ -12060,11 +12060,11 @@ function recordSpawnTicket(repoRoot, agentId, ticket) {
 // src/claude-md.js
 var import_node_fs15 = require("node:fs");
 var import_node_path13 = require("node:path");
-var BEGIN_MARKER = "<!-- BEGIN hivemind routing -->";
-var END_MARKER = "<!-- END hivemind routing -->";
+var BEGIN_MARKER = "<!-- BEGIN halphy routing -->";
+var END_MARKER = "<!-- END halphy routing -->";
 function routingBlockContent() {
   return [
-    "## Orchestrator activation (hivemind)",
+    "## Orchestrator activation (halphy)",
     "",
     "This project is operated by a multi-agent team. The main thread is the",
     "**Orchestrator**: it plans and delegates to the `researcher`, `developer`, and",
@@ -12112,7 +12112,7 @@ function routingBlockContent() {
     "7. Update the ticket on a green review, then pause or end the session.",
     "",
     "To self-drive this loop across several tickets toward a stated goal instead",
-    "of repeating these steps by hand, use `/hivemind:loop`.",
+    "of repeating these steps by hand, use `/halphy:loop`.",
     "",
     "### Repository etiquette",
     "",
@@ -12351,7 +12351,7 @@ function parseArgs(argv) {
     if (tok2 === "--set-wargame-engine") {
       const value = argv[i + 1];
       if (value === void 0 || KNOWN_FLAGS.has(value)) {
-        throw new Error("--set-wargame-engine requires a value (wrecker|hivemind)");
+        throw new Error("--set-wargame-engine requires a value (wrecker|halphy)");
       }
       out.setWargameEngine = value;
       i += 1;
@@ -12704,7 +12704,7 @@ async function runWizardAndWriteProjectMd({
       const prevEng = await readWargameEngine({ repoRoot });
       const fallback = prevEng.status === "set" ? `keep ${prevEng.engine}` : "wrecker, the default";
       const raw = await prompter({
-        prompt: `Wargaming engine: wrecker or hivemind? [Enter = ${fallback}]`,
+        prompt: `Wargaming engine: wrecker or halphy? [Enter = ${fallback}]`,
         type: "string"
       });
       const engine = normalizeWargameEngine(raw);
@@ -12761,7 +12761,7 @@ async function runWizardAndWriteProjectMd({
     throw err;
   }
   console.log(
-    "Task board: use the /hivemind:task-status slash command in Claude Code to open the kanban board."
+    "Task board: use the /halphy:task-status slash command in Claude Code to open the kanban board."
   );
   try {
     writeClaudeSettings({ repoRoot });
@@ -12787,7 +12787,7 @@ async function maybeWriteOrchestratorRouting({ repoRoot, prompter, explicitConse
   let answer;
   try {
     answer = await prompter({
-      prompt: "Add the hivemind orchestrator routing block to this project's CLAUDE.md? It activates the RESUME-FIRST session contract. [y/N]",
+      prompt: "Add the halphy orchestrator routing block to this project's CLAUDE.md? It activates the RESUME-FIRST session contract. [y/N]",
       type: "string"
     });
   } catch {

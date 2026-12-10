@@ -5,7 +5,7 @@ id: UC-DONATE
 name: Donate a chosen amount via PayPal.me
 actor: Visitor
 level: user_goal
-scope: hivemind public site (docs/index.html)
+scope: halphy public site (docs/index.html)
 spec_version: donate-v2
 trigger: "The visitor clicks ♥ DONATE (footer or top bar)"
 preconditions:

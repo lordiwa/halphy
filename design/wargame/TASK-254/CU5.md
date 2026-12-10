@@ -5,7 +5,7 @@ id: CU5
 name: Creating a ticket from the board accepts source_tier; without it the response carries the warning and the board shows it
 actor: Board user
 level: user_goal
-scope: hivemind task board (create form and create API)
+scope: halphy task board (create form and create API)
 spec_version: CU5-v1
 trigger: "The board user opens the create form on the task board"
 

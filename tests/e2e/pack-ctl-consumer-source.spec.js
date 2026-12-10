@@ -191,7 +191,7 @@ describe('TASK-181 — a total materialize failure is distinguishable from "noth
     const root = await makeConsumerProject();
     const result = runCli(SRC_CLI, ['reconcile-apply', '--repo-root', root], {
       // Point the resolver at a root with no owned copies to force the failure.
-      env: { HIVEMIND_OWNED_SOURCE_ROOT: join(root, 'definitely-not-here') },
+      env: { HALPHY_OWNED_SOURCE_ROOT: join(root, 'definitely-not-here') },
     });
 
     expect(result.json.planned_install_count).toBeGreaterThan(0);
@@ -234,7 +234,7 @@ describe('TASK-181 — a total materialize failure is distinguishable from "noth
     cpSync(join(REPO_ROOT, 'assimilated-skills', 'watch'), join(customOwnedRoot, 'watch'), { recursive: true });
 
     const result = runCli(SRC_CLI, ['reconcile-apply', '--repo-root', root], {
-      env: { HIVEMIND_OWNED_SOURCE_ROOT: customOwnedRoot },
+      env: { HALPHY_OWNED_SOURCE_ROOT: customOwnedRoot },
     });
 
     expect(result.json.planned_install_count).toBeGreaterThan(1);

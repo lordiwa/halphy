@@ -10,7 +10,7 @@
 // .claude-plugin/plugin.json — NOT a repo-root .mcp.json. The framework repo is
 // also the plugin root, so Claude Code reads a root .mcp.json a second time as a
 // PROJECT-scope config, where ${CLAUDE_PLUGIN_ROOT} is undefined: a second,
-// permanently broken hivemind-tasks entry in /mcp. The `args` point at the
+// permanently broken halphy-tasks entry in /mcp. The `args` point at the
 // BUNDLED dist/mcp-server.cjs (NOT src/), because a git-URL plugin install runs
 // no npm install and ESM imports ignore NODE_PATH — esbuild inlines the SDK into
 // the .cjs (P3 bundling decision).
@@ -24,7 +24,7 @@ import { REPO_ROOT } from './helpers/repoRoot.js';
 const ROOT_MCP_JSON = join(REPO_ROOT, '.mcp.json');
 const PLUGIN_JSON = join(REPO_ROOT, '.claude-plugin', 'plugin.json');
 
-const SERVER_NAME = 'hivemind-tasks';
+const SERVER_NAME = 'halphy-tasks';
 
 function readJson(path) {
   expect(existsSync(path), `${path} must exist`).toBe(true);
@@ -49,7 +49,7 @@ function pluginMcpServers() {
 describe('AC2 — plugin.json registers the task-store MCP server inline', () => {
   it('no_repo_root_dot_mcp_json_exists', () => {
     // Harm prevented: a root .mcp.json is re-read as a project-scope config where
-    // plugin variables are undefined -> a second, broken hivemind-tasks in /mcp.
+    // plugin variables are undefined -> a second, broken halphy-tasks in /mcp.
     expect(
       existsSync(ROOT_MCP_JSON),
       '<REPO_ROOT>/.mcp.json must NOT exist (the plugin declares its server inline in plugin.json)',
@@ -64,7 +64,7 @@ describe('AC2 — plugin.json registers the task-store MCP server inline', () =>
 
   it('the_server_is_a_node_stdio_invocation_of_the_bundled_cjs', () => {
     const srv = pluginMcpServers()[SERVER_NAME];
-    expect(srv, 'the named server entry must exist (missing setting: mcpServers.hivemind-tasks)').toBeTruthy();
+    expect(srv, 'the named server entry must exist (missing setting: mcpServers.halphy-tasks)').toBeTruthy();
     expect(srv.command).toBe('node');
     expect(Array.isArray(srv.args), 'args must be an array').toBe(true);
     const argsBlob = srv.args.join(' ');
@@ -111,15 +111,15 @@ describe('AC2 — plugin.json registers the task-store MCP server inline', () =>
 //   node dist/mcp-server.cjs
 //
 //   # Install from the same-repo local marketplace and confirm registration:
-//   claude plugin marketplace add C:\Users\srpar\OneDrive\Documents\hivemind
-//   claude plugin install hivemind@hivemind-marketplace
-//   claude plugin details hivemind
-//     # EXPECT: "MCP servers (1)" listing hivemind-tasks, with NO
+//   claude plugin marketplace add C:\Users\srpar\OneDrive\Documents\halphy
+//   claude plugin install halphy@halphy-marketplace
+//   claude plugin details halphy
+//     # EXPECT: "MCP servers (1)" listing halphy-tasks, with NO
 //     #         startup error in the details output.
 //
 //   # Leave no residue:
-//   claude plugin uninstall hivemind
-//   claude plugin marketplace remove hivemind-marketplace
+//   claude plugin uninstall halphy
+//   claude plugin marketplace remove halphy-marketplace
 // ===========================================================================
 describe('AC2 — claude plugin details shows MCP servers (1) (MANUAL sensor)', () => {
   it.skip('install_then_details_shows_one_mcp_server_no_startup_error_run_by_hand', () => {

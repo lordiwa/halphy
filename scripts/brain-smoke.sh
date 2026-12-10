@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# brain-smoke.sh - live end-to-end smoke for the hivemind brain seam (Phase 1 "Done when":
+# brain-smoke.sh - live end-to-end smoke for the halphy brain seam (Phase 1 "Done when":
 # a research question populates the cited graph and a ticket consumes it; offline degrades
 # gracefully). This is NOT a CI test - it needs Docker + VOYAGE_API_KEY + a logged-in `claude`
 # CLI + a wisearcher venv. See docs/E2E-BRAIN.md for setup. Steps whose prerequisites are
@@ -78,7 +78,7 @@ else
   skip "needs venv + VOYAGE_API_KEY + claude login"
 fi
 
-# --- 4. hivemind brain-client over MCP + graceful fallback (always runs the fallback half) ---
+# --- 4. halphy brain-client over MCP + graceful fallback (always runs the fallback half) ---
 say "4. brain-client over MCP + graceful grep-fallback"
 CLAUDE_PROJECT_DIR="$HM_ROOT" node "$HM_ROOT/scripts/brain-smoke-client.mjs" "${TOPIC:-smoke}" \
   && ok "brain-client probe + offline fallback OK" || bad "brain-client probe failed"

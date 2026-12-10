@@ -13,7 +13,7 @@
 //   reconcile-apply's output ONLY when `ok === false` (bin/pack-ctl.js's
 //   `run()`), so a lock derived exclusively from a SUCCESSFUL fixture run can
 //   never see them, no matter how good the string-match predicate is. Fixed
-//   by adding a second fixture that forces a real failure (HIVEMIND_OWNED_
+//   by adding a second fixture that forces a real failure (HALPHY_OWNED_
 //   SOURCE_ROOT pointed at a nonexistent directory — the same override
 //   tests/e2e/pack-ctl.spec.js and tests/e2e/pack-ctl-consumer-source.spec.js
 //   already use to force the identical soft-failure path) and asserting the
@@ -54,7 +54,7 @@ import { run } from '../../bin/pack-ctl.js';
 afterAll(cleanupAll);
 
 const DOC_PATH = join(REPO_ROOT, 'commands', 'design-pack.md');
-const ENV_OVERRIDE = 'HIVEMIND_OWNED_SOURCE_ROOT';
+const ENV_OVERRIDE = 'HALPHY_OWNED_SOURCE_ROOT';
 
 async function makeFixtureProject(label) {
   const root = await makeTmpDir(label);

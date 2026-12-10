@@ -26,7 +26,7 @@ solution: >-
   historico. El schema de DATOS ALMACENADOS describe todo lo que legitimamente
   existe en disco, incluidos los valores retirados, marcados en su description
   como write-frozen y no asignables. La politica de ASIGNACION se hace cumplir
-  en las capas de ESCRITURA (en hivemind: VERIFICATION_TIERS de
+  en las capas de ESCRITURA (en halphy: VERIFICATION_TIERS de
   src/task-store.js y el z.enum de src/mcp-server.js). Regla general: un
   validador que corre en CADA escritura no puede usarse para expresar una
   politica sobre valores nuevos, porque revalida el objeto completo y castiga
@@ -43,7 +43,7 @@ tags:
   - datos-historicos
   - validacion
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-09-09T20:00:00.000Z'
 last_seen_at: '2026-09-09T20:00:00.000Z'
 ---

@@ -1,9 +1,9 @@
 import { CV } from './lib.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
-for (const f of readdirSync('H:/hivemind/tasks').filter((x) => /^TASK-\d+\.json$/.test(x))) {
-  const t = JSON.parse(readFileSync('H:/hivemind/tasks/' + f, 'utf8'));
+for (const f of readdirSync('H:/halphy/tasks').filter((x) => /^TASK-\d+\.json$/.test(x))) {
+  const t = JSON.parse(readFileSync('H:/halphy/tasks/' + f, 'utf8'));
   if (t.status !== 'done') continue;
-  const r = CV.auditCloseVerification(t, { repoRoot: 'H:/hivemind' });
+  const r = CV.auditCloseVerification(t, { repoRoot: 'H:/halphy' });
   if (r.status === 'verified') {
     const w = (t.comments || []).filter((c) => /^\s*\[WARGAMING\]/.test(c.body || ''));
     const last = w[w.length - 1];

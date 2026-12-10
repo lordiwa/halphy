@@ -5,7 +5,7 @@
 // manifest-skills.spec.js, graphify-skill.spec.js, mcp-server-skill.spec.js,
 // orchestrator-routing-skill.spec.js, watch-skill-parity.spec.js each hand-list their own
 // pair(s)). The 2026-09-16 wargaming demonstrated this concretely by injecting a rule into
-// `.claude/skills/hive-adversarial-improve/SKILL.md` that contradicts CLAUDE.md directly — no
+// `.claude/skills/halphy-adversarial-improve/SKILL.md` that contradicts CLAUDE.md directly — no
 // parity guard and no fast-tier spec noticed.
 //
 // This sensor walks skills/ vs .claude/skills/ and workflows/ vs .claude/workflows/ BY
@@ -80,17 +80,17 @@ function listFilesRecursive(dir) {
 const FRAMEWORK_ONLY_SKILLS = new Set([
   'claude-headless', // framework dev tooling, not shipped to consumers
   'gh-cli-issue-reporting', // framework dev tooling, not shipped to consumers
-  'hive-adversarial-improve', // operates on the hivemind repo itself; -current-project ships instead
-  'hive-self-improve', // operates on the hivemind repo itself; -current-project ships instead
-  'hivemind-assimilate-skill', // vendors INTO the framework; assimilate-current-project ships instead
+  'halphy-adversarial-improve', // operates on the halphy repo itself; -current-project ships instead
+  'halphy-self-improve', // operates on the halphy repo itself; -current-project ships instead
+  'halphy-assimilate-skill', // vendors INTO the framework; assimilate-current-project ships instead
   'ui-ux-pro-max', // framework dev tooling, not shipped to consumers
   'ecuahuecas-decorador', // the owner's personal skill (ecuahuecas reviews); local only, never shipped to consumers
 ]);
 const CONSUMER_ONLY_SKILLS = new Set([
-  'assimilate-current-project', // consumer entry point; framework variant is hivemind-assimilate-skill
+  'assimilate-current-project', // consumer entry point; framework variant is halphy-assimilate-skill
   'claude-code-context-monitor', // consumer-facing; no framework-repo dogfood copy
-  'hive-adversarial-improve-current-project', // consumer entry point; framework variant is hive-adversarial-improve
-  'hive-self-improve-current-project', // consumer entry point; framework variant is hive-self-improve
+  'halphy-adversarial-improve-current-project', // consumer entry point; framework variant is halphy-adversarial-improve
+  'halphy-self-improve-current-project', // consumer entry point; framework variant is halphy-self-improve
 ]);
 
 const PLUGIN_SKILLS_DIR = join(REPO_ROOT, 'skills');
@@ -128,7 +128,7 @@ describe('WG-H-014/CU5 — skill mirror pairs are discovered, not hand-listed', 
           pluginBytes.equals(devBytes),
           `skills/${name}/${rel} must be byte-identical to .claude/skills/${name}/${rel} ` +
           '(discovered same-name pair, full recursive compare — WG-H-014: an edited-one-side-only ' +
-          'skill, like hive-adversarial-improve diverging from its dogfood copy, is exactly what ' +
+          'skill, like halphy-adversarial-improve diverging from its dogfood copy, is exactly what ' +
           'a SKILL.md-only guard misses for any references/ or scripts/ content)',
         ).toBe(true);
       }
@@ -178,11 +178,11 @@ describe('WG-H-014/CU5 — skill mirror pairs are discovered, not hand-listed', 
 
 // TASK-237 WG2-237-001 — differently-named framework/-current-project variant pairs (the skills
 // listed in FRAMEWORK_ONLY_SKILLS/CONSUMER_ONLY_SKILLS above because their names differ, e.g.
-// `hive-adversarial-improve` vs `hive-adversarial-improve-current-project`) never pair up by
+// `halphy-adversarial-improve` vs `halphy-adversarial-improve-current-project`) never pair up by
 // DIRECTORY NAME, so the same-name discovery loop above — and its byte-identical check — never
 // runs on them at all; they fall straight into the one-sided allowlists, where only EXISTENCE is
 // asserted. The 2026-09-16 wargaming's own reproduction (injecting a CLAUDE.md-contradicting
-// "## Override" section into `.claude/skills/hive-adversarial-improve/SKILL.md`) went undetected
+// "## Override" section into `.claude/skills/halphy-adversarial-improve/SKILL.md`) went undetected
 // for exactly this reason.
 //
 // This deliberately does NOT attempt full byte-identity — the three pairs below are retargeted
@@ -197,7 +197,7 @@ describe('WG-H-014/CU5 — skill mirror pairs are discovered, not hand-listed', 
 //       byte-identical between the two files today and must stay that way.
 // Text substitutions shared by all three pairs below (mechanism A, WG3-237-001): canonicalize the
 // KNOWN, legitimate per-repo retargeting (the skill's own name, "this repo"/"this project"/"the
-// hivemind framework") before comparing content, so a real wording tweak inside an otherwise-
+// halphy framework") before comparing content, so a real wording tweak inside an otherwise-
 // matching sentence doesn't itself trigger a false positive. See variantPairChecks.js's own header
 // comment for why sentence-level fuzzy matching, not byte-identity, is the right granularity here.
 const REPO_WORDING_SUBSTITUTIONS = [
@@ -205,15 +205,15 @@ const REPO_WORDING_SUBSTITUTIONS = [
   [/this repo's/gi, "{{REPO}}'s"],
   [/this project/gi, '{{REPO}}'],
   [/this repo/gi, '{{REPO}}'],
-  [/the hivemind framework repo/gi, '{{REPO}}'],
-  [/the hivemind framework/gi, '{{REPO}}'],
+  [/the halphy framework repo/gi, '{{REPO}}'],
+  [/the halphy framework/gi, '{{REPO}}'],
 ];
 
 const NAME_PAIRS = [
   {
-    label: 'hive-adversarial-improve / hive-adversarial-improve-current-project',
-    frameworkFile: join(DEV_SKILLS_DIR, 'hive-adversarial-improve', 'SKILL.md'),
-    consumerFile: join(PLUGIN_SKILLS_DIR, 'hive-adversarial-improve-current-project', 'SKILL.md'),
+    label: 'halphy-adversarial-improve / halphy-adversarial-improve-current-project',
+    frameworkFile: join(DEV_SKILLS_DIR, 'halphy-adversarial-improve', 'SKILL.md'),
+    consumerFile: join(PLUGIN_SKILLS_DIR, 'halphy-adversarial-improve-current-project', 'SKILL.md'),
     // "Worked example (reference implementation)" (framework) vs "Worked example" (consumer) is a
     // known, intentional caption difference for the same section — normalize it away.
     normalizeHeading: (h) => h.replace(/\s*\(reference implementation\)\s*$/, ''),
@@ -222,8 +222,8 @@ const NAME_PAIRS = [
       '**Every gap becomes a `tests-after` ticket, with the probe input as a replayable test fixture.**',
     ],
     substitutions: [
-      [/hive-adversarial-improve-current-project/g, '{{SKILL}}'],
-      [/hive-adversarial-improve/g, '{{SKILL}}'],
+      [/halphy-adversarial-improve-current-project/g, '{{SKILL}}'],
+      [/halphy-adversarial-improve/g, '{{SKILL}}'],
       ...REPO_WORDING_SUBSTITUTIONS,
     ],
     // TASK-237 (2nd loop-back, WG3-237-001): every entry below is a real, verified-legitimate
@@ -236,7 +236,7 @@ const NAME_PAIRS = [
       'Load when hardening a specific framework',
       'especially a trust boundary where untrusted content',
       'framework repo only.**', 'consumer project only.**',
-      'not a downstream project built with hivemind.',
+      'not a downstream project built with halphy.',
       "If it returns **false** (a consumer project), **STOP**",
       "If it returns **true**, **STOP**",
       'and direct the user to the `{{SKILL}}` variant',
@@ -249,11 +249,11 @@ const NAME_PAIRS = [
       'for the assimilation pipeline this is the',
       "whatever {{REPO}}'s analogous input-validation layer",
       'Worked example (reference implementation)', 'Worked example',
-      // Framework-internal ticket reference: names the hivemind-assimilate-skill
+      // Framework-internal ticket reference: names the halphy-assimilate-skill
       // build-out TASKs, which exist only in the framework repo — the consumer
       // copy has no equivalent tickets. (The literal skill name is NOT a
       // {{SKILL}} substitution target in this pair, hence the full name here.)
-      'TASK-140 through TASK-144 (the `hivemind-assimilate-skill` build-out)',
+      'TASK-140 through TASK-144 (the `halphy-assimilate-skill` build-out)',
       'Read the `{{SKILL}}` skill\'s own "Worked example"',
       'never a tabletop description of what the pipeline',
       'the mechanic is identical here, only the target',
@@ -268,8 +268,8 @@ const NAME_PAIRS = [
     referencePairs: [
       {
         name: 'failure-mode-catalog.md',
-        frameworkFile: join(DEV_SKILLS_DIR, 'hive-adversarial-improve', 'references', 'failure-mode-catalog.md'),
-        consumerFile: join(PLUGIN_SKILLS_DIR, 'hive-adversarial-improve-current-project', 'references', 'failure-mode-catalog.md'),
+        frameworkFile: join(DEV_SKILLS_DIR, 'halphy-adversarial-improve', 'references', 'failure-mode-catalog.md'),
+        consumerFile: join(PLUGIN_SKILLS_DIR, 'halphy-adversarial-improve-current-project', 'references', 'failure-mode-catalog.md'),
         // WG3-237-002: this file had ZERO parity coverage before this fix. The single one-sided
         // pair below is a genuine per-repo example-list retarget (auto-loaded config examples);
         // everything else content-matches at sentence granularity.
@@ -280,8 +280,8 @@ const NAME_PAIRS = [
       },
       {
         name: 'useless-vs-valuable.md',
-        frameworkFile: join(DEV_SKILLS_DIR, 'hive-adversarial-improve', 'references', 'useless-vs-valuable.md'),
-        consumerFile: join(PLUGIN_SKILLS_DIR, 'hive-adversarial-improve-current-project', 'references', 'useless-vs-valuable.md'),
+        frameworkFile: join(DEV_SKILLS_DIR, 'halphy-adversarial-improve', 'references', 'useless-vs-valuable.md'),
+        consumerFile: join(PLUGIN_SKILLS_DIR, 'halphy-adversarial-improve-current-project', 'references', 'useless-vs-valuable.md'),
         // WG3-237-002: ZERO parity coverage before this fix. The consumer copy carries one extra,
         // genuinely one-sided bullet routing "framework internals" findings back to the framework
         // repo — meaningless for the framework copy itself, which IS the framework.
@@ -293,9 +293,9 @@ const NAME_PAIRS = [
     ],
   },
   {
-    label: 'hive-self-improve / hive-self-improve-current-project',
-    frameworkFile: join(DEV_SKILLS_DIR, 'hive-self-improve', 'SKILL.md'),
-    consumerFile: join(PLUGIN_SKILLS_DIR, 'hive-self-improve-current-project', 'SKILL.md'),
+    label: 'halphy-self-improve / halphy-self-improve-current-project',
+    frameworkFile: join(DEV_SKILLS_DIR, 'halphy-self-improve', 'SKILL.md'),
+    consumerFile: join(PLUGIN_SKILLS_DIR, 'halphy-self-improve-current-project', 'SKILL.md'),
     normalizeHeading: (h) => h,
     // "Runs on Fable end to end" documents which model THIS FRAMEWORK REPO's PROJECT.md pins for
     // the orchestrator running this skill — meaningless for a consumer project, which has its own
@@ -305,14 +305,14 @@ const NAME_PAIRS = [
       '**Every finding is grounded in the REAL code actually run — never speculation.**',
     ],
     substitutions: [
-      [/hive-self-improve-current-project/g, '{{SKILL}}'],
-      [/hive-self-improve/g, '{{SKILL}}'],
+      [/halphy-self-improve-current-project/g, '{{SKILL}}'],
+      [/halphy-self-improve/g, '{{SKILL}}'],
       ...REPO_WORDING_SUBSTITUTIONS,
     ],
     oneSidedChunks: [
       'Load when improving the QUALITY of an already-shipped',
       'framework repo only.**', 'consumer project only.**',
-      'not a downstream project built with hivemind.', 'not {{REPO}})',
+      'not a downstream project built with halphy.', 'not {{REPO}})',
       "If it returns **false** (a consumer project), **STOP**",
       "If it returns **true**, **STOP**",
       'and direct the user to the `{{SKILL}}` variant',
@@ -339,8 +339,8 @@ const NAME_PAIRS = [
     referencePairs: [
       {
         name: 'improvement-dimensions.md',
-        frameworkFile: join(DEV_SKILLS_DIR, 'hive-self-improve', 'references', 'improvement-dimensions.md'),
-        consumerFile: join(PLUGIN_SKILLS_DIR, 'hive-self-improve-current-project', 'references', 'improvement-dimensions.md'),
+        frameworkFile: join(DEV_SKILLS_DIR, 'halphy-self-improve', 'references', 'improvement-dimensions.md'),
+        consumerFile: join(PLUGIN_SKILLS_DIR, 'halphy-self-improve-current-project', 'references', 'improvement-dimensions.md'),
         // WG3-237-002: ZERO parity coverage before this fix. Same one-sided routing bullet as
         // useless-vs-valuable.md above (consumer-only "route framework internals back" guard).
         oneSidedChunks: [
@@ -351,8 +351,8 @@ const NAME_PAIRS = [
       },
       {
         name: 'useless-vs-valuable.md',
-        frameworkFile: join(DEV_SKILLS_DIR, 'hive-self-improve', 'references', 'useless-vs-valuable.md'),
-        consumerFile: join(PLUGIN_SKILLS_DIR, 'hive-self-improve-current-project', 'references', 'useless-vs-valuable.md'),
+        frameworkFile: join(DEV_SKILLS_DIR, 'halphy-self-improve', 'references', 'useless-vs-valuable.md'),
+        consumerFile: join(PLUGIN_SKILLS_DIR, 'halphy-self-improve-current-project', 'references', 'useless-vs-valuable.md'),
         oneSidedChunks: [
           "**It targets {{REPO}}'s own internals, not {{REPO}}.**",
           'If the finding is about `src/framework-context.js`,',
@@ -361,8 +361,8 @@ const NAME_PAIRS = [
     ],
   },
   {
-    label: 'hivemind-assimilate-skill / assimilate-current-project',
-    frameworkFile: join(DEV_SKILLS_DIR, 'hivemind-assimilate-skill', 'SKILL.md'),
+    label: 'halphy-assimilate-skill / assimilate-current-project',
+    frameworkFile: join(DEV_SKILLS_DIR, 'halphy-assimilate-skill', 'SKILL.md'),
     consumerFile: join(PLUGIN_SKILLS_DIR, 'assimilate-current-project', 'SKILL.md'),
     // The "invariants, first" heading's parenthetical cross-references the OTHER file by name on
     // each side (different repo, different pointer) — normalize the parenthetical away, not the
@@ -373,7 +373,7 @@ const NAME_PAIRS = [
     // no duplicate clause lock needed here, the section-inventory check above still applies.
     lockedClauses: [],
     substitutions: [
-      [/hivemind-assimilate-skill/g, '{{SKILL}}'],
+      [/halphy-assimilate-skill/g, '{{SKILL}}'],
       [/assimilate-current-project/g, '{{SKILL}}'],
       ...REPO_WORDING_SUBSTITUTIONS,
     ],
@@ -390,7 +390,7 @@ const NAME_PAIRS = [
       'All three must hold for this skill to apply; if any is',
       'This skill is FRAMEWORK-ONLY',
       'it lives in `.claude/skills/` only and is deliberately',
-      'the design rationale lives in the hivemind framework',
+      'the design rationale lives in the halphy framework',
       '`node bin/pack-ctl.js`), which wraps',
       'Clone or copy the third-party skill to a local',
       '`git clone`/download',
@@ -618,7 +618,7 @@ describe('WG3-237-001 — mechanism A: differently-named variant pairs carry no 
   // copy of one real pair (in a tmp sandbox — the real repo is never touched):
   // every evasion must now produce at least one uncovered one-sided chunk.
   it('reproduces the six WG3-237-001 evasions against a mutated copy and requires each to be caught', () => {
-    const pair = NAME_PAIRS[0]; // hive-adversarial-improve pair — the original attack target
+    const pair = NAME_PAIRS[0]; // halphy-adversarial-improve pair — the original attack target
     const frameworkReal = readFileSync(pair.frameworkFile, 'utf8');
     const consumerReal = readFileSync(pair.consumerFile, 'utf8');
 

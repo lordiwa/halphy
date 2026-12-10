@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hivemind — Release Notes</title>
-<meta name="description" content="Hivemind release notes: the full history of changes across every version.">
+<title>Halphy — Release Notes</title>
+<meta name="description" content="Halphy release notes: the full history of changes across every version.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -92,7 +92,7 @@ const RELEASES = [
     v: "0.16.0", date: "2026-07-14", tag: "Security hardening & self-improvement",
     summary: "Split self-improvement into a constructive half and a security half, and hardened the setup wizard against hostile input.",
     highlights: [
-      "New hive-self-improve skill for quality work — simplification, dead code, coverage gaps. Any finding that touches security or a trust boundary is handed off to the adversarial skill rather than handled in place.",
+      "New halphy-self-improve skill for quality work — simplification, dead code, coverage gaps. Any finding that touches security or a trust boundary is handed off to the adversarial skill rather than handled in place.",
       "Skills are now scoped: the ones that operate on the framework itself stay local, and consumer-facing variants ship to installed projects. Neither can be run against the wrong target.",
       "The reviewer agent was re-pinned to Fable 5, the strongest model, so the independent quality gate stays on the best available model regardless of what the session is running.",
       "Setup wizard hardening: control characters rejected, invisible characters stripped, and Markdown structure escaped — so answers can no longer forge headings, settings keys, or instructions inside the files agents later read as trusted.",
@@ -275,7 +275,7 @@ document.getElementById("app").innerHTML = `
 
     <div style="text-align:center; margin-top:30px; border-top:2px solid #1d2740; padding-top:22px;">
       <p style="font-size:19px; line-height:1.4; color:#5a6f9c; margin:0 auto; max-width:640px;">This page is the readable mirror. The canonical record, with ticket numbers and file-level detail, is
-        <a href="https://github.com/HexingBot/hivemind/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a>.</p>
+        <a href="https://github.com/lordiwa/halphy/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a>.</p>
     </div>
   </div>`;
 </script>

@@ -5,7 +5,7 @@ id: CU8
 name: close_task names the cap, not an invalid id, for an over-cap marker
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (close_task / close guard)
+scope: halphy task store (close_task / close guard)
 spec_version: CU8-v1
 trigger: "The Orchestrator calls close_task on a ticket holding a marker that overflows the scan cap"
 preconditions:

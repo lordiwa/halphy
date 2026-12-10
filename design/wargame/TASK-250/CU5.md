@@ -5,7 +5,7 @@ id: CU5
 name: Prose that quotes a marker is accepted without warning
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment)
+scope: halphy task store (append_comment)
 spec_version: CU5-v1
 trigger: "The Orchestrator writes prose that mentions a marker"
 preconditions:

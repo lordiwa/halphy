@@ -15,11 +15,11 @@
 // must remain green — this file touches no production code.
 //
 // AC map (TASK-021):
-//   AC1 — .claude-plugin/plugin.json: name `hivemind` (stable identity;
-//         beta was `hivemind-beta` for side-by-side install; now promoted).
+//   AC1 — .claude-plugin/plugin.json: name `halphy` (stable identity;
+//         beta was `halphy-beta` for side-by-side install; now promoted).
 //         (mcpServers and version: see the in-body notes — both flipped by TASK-027 P7.)
 //   AC2 — .claude-plugin/marketplace.json: source `./`, valid owner.name,
-//         lists the `hivemind` stable plugin (plugins[0]).
+//         lists the `halphy` stable plugin (plugins[0]).
 //   AC3 — plugin-root agents/ (exactly the 4) + plugin-root skills/ with the
 //         repo-local tech-training-template skill.
 //   AC4 — shipped-bin allowlist: make-template.js EXCLUDED; init.js +
@@ -43,7 +43,7 @@ const BIN_DIR = join(REPO_ROOT, 'bin');
 
 // TASK-032 — orchestrator.md removed: the Orchestrator is the main session
 // thread, not a spawnable subagent. TASK-144 added security-reviewer.md (a
-// first-class, read-only subagent for hivemind-assimilate-skill Step 4) — a
+// first-class, read-only subagent for halphy-assimilate-skill Step 4) — a
 // new agent must be COVERED by this scaffold sensor, not exempt from it.
 const AGENT_FILES = ['developer.md', 'researcher.md', 'reviewer.md', 'security-reviewer.md'];
 const REPO_LOCAL_SKILL = 'tech-training-template';
@@ -75,52 +75,52 @@ const MANIFEST_SKILLS = [
 ];
 // P3.3 — the independent manifest-verifier role (objective spec gate) ships as a skill too.
 const VERIFIER_SKILL = 'manifest-verifier';
-// TASK-136 — hivemind-assimilate-skill: the orchestrator-facing skill that
+// TASK-136 — halphy-assimilate-skill: the orchestrator-facing skill that
 // operationalizes the third-party-skill adoption protocol (addon-packs.md
 // §4/§7). Originally shipped in BOTH skills/ and .claude/skills/
 // byte-identical (dev dogfood mirror, same pattern as
 // orchestrator-routing/mcp-server/graphify).
 //
 // TASK-154 — FRAMEWORK-ONLY, not consumer-shipped: this skill's `bin/*.js`
-// invocation path and its "vendor a skill INTO the hivemind framework itself"
+// invocation path and its "vendor a skill INTO the halphy framework itself"
 // framing are meaningless in a downstream consumer project (same reasoning as
 // HARDENING_SKILL/SELF_IMPROVE_SKILL above). It now lives in .claude/skills/
 // ONLY — deliberately ABSENT from plugin-root skills/. See
 // FRAMEWORK_ONLY_SKILLS below. Its consumer-facing sibling is
 // ASSIMILATE_CURRENT_PROJECT_SKILL.
-const ASSIMILATE_SKILL = 'hivemind-assimilate-skill';
+const ASSIMILATE_SKILL = 'halphy-assimilate-skill';
 // TASK-154 — the consumer-project counterpart: adopts a third-party skill
 // into the CONSUMER'S OWN project (dist/pack-ctl.cjs path), never into the
 // framework. Ships in plugin-root skills/ ONLY, not dogfooded into
 // .claude/skills/ (same -current-project pattern as the two siblings below).
 const ASSIMILATE_CURRENT_PROJECT_SKILL = 'assimilate-current-project';
-// TASK-147 (renamed from wargame-a-component → hive-self-improve → hive-adversarial-improve): a durable
+// TASK-147 (renamed from wargame-a-component → halphy-self-improve → halphy-adversarial-improve): a durable
 // self-hardening capability skill (the 9-step component-hardening protocol that
 // stress-tests trust boundaries against hostile inputs and locks each gap as a
 // regression fixture — tests-after tier since TASK-212 retired 'tdd'). A general
 // capability skill authored by the team,
-// same pattern as graphify/mcp-server/hivemind-assimilate-skill.
+// same pattern as graphify/mcp-server/halphy-assimilate-skill.
 //
 // TASK-153 — FRAMEWORK-ONLY, not consumer-shipped: this skill targets the
-// hivemind FRAMEWORK's own components (its src/, tests/, tasks/), so it is
+// halphy FRAMEWORK's own components (its src/, tests/, tasks/), so it is
 // meaningless (and misleading) in a downstream consumer project. It now lives
 // in .claude/skills/ ONLY — deliberately ABSENT from plugin-root skills/, which
 // is what ships to consumer installs. See FRAMEWORK_ONLY_SKILLS below.
-const HARDENING_SKILL = 'hive-adversarial-improve';
-// The constructive counterpart to hive-adversarial-improve: raises everyday
+const HARDENING_SKILL = 'halphy-adversarial-improve';
+// The constructive counterpart to halphy-adversarial-improve: raises everyday
 // component QUALITY (simplification, coverage, doc drift, DX, performance) and
-// hands any trust-boundary/security finding off to hive-adversarial-improve.
+// hands any trust-boundary/security finding off to halphy-adversarial-improve.
 // TASK-153 — same framework-only reasoning as HARDENING_SKILL above: lives in
 // .claude/skills/ ONLY.
-const SELF_IMPROVE_SKILL = 'hive-self-improve';
+const SELF_IMPROVE_SKILL = 'halphy-self-improve';
 // TASK-153 — the two skills above target the FRAMEWORK's own internals. A
 // consumer project needs the same protocol/mechanic retargeted at ITS OWN
 // project code, never framework internals — hence the -current-project
 // siblings below, which ship in plugin-root skills/ (consumer-visible) and are
 // deliberately NOT dogfooded into .claude/skills/ (the framework repo must not
 // surface -current-project names — it always means the framework itself).
-const SELF_IMPROVE_CURRENT_PROJECT_SKILL = 'hive-self-improve-current-project';
-const ADVERSARIAL_IMPROVE_CURRENT_PROJECT_SKILL = 'hive-adversarial-improve-current-project';
+const SELF_IMPROVE_CURRENT_PROJECT_SKILL = 'halphy-self-improve-current-project';
+const ADVERSARIAL_IMPROVE_CURRENT_PROJECT_SKILL = 'halphy-adversarial-improve-current-project';
 // TASK-180 — the assimilated `watch` skill (third-party, pinned at
 // github.com/bradautomates/claude-video@83da59f) ships to consumers DIRECTLY at
 // plugin-root skills/, which is a deliberate departure from the assimilated-skill
@@ -148,7 +148,7 @@ const WATCH_SKILL = 'watch';
 
 // Framework-only channel: present in .claude/skills/ ONLY, absent from
 // plugin-root skills/ (never shipped to consumer installs).
-// TASK-154 — ASSIMILATE_SKILL (hivemind-assimilate-skill) joins this channel.
+// TASK-154 — ASSIMILATE_SKILL (halphy-assimilate-skill) joins this channel.
 const FRAMEWORK_ONLY_SKILLS = [HARDENING_SKILL, SELF_IMPROVE_SKILL, ASSIMILATE_SKILL].sort();
 
 // Consumer-shipped channel: present in plugin-root skills/ (what a consumer
@@ -182,20 +182,20 @@ describe('AC1 — .claude-plugin/plugin.json declares the plugin', () => {
     expect(manifest).not.toBeNull();
   });
 
-  it('plugin_name_is_hivemind', () => {
-    // Stable identity: name is hivemind (the public install handle).
+  it('plugin_name_is_halphy', () => {
+    // Stable identity: name is halphy (the public install handle).
     const manifest = readJson(PLUGIN_MANIFEST);
-    expect(manifest.name).toBe('hivemind');
+    expect(manifest.name).toBe('halphy');
   });
 
-  it('plugin_mcpServers_declares_hivemind_tasks_inline', () => {
+  it('plugin_mcpServers_declares_halphy_tasks_inline', () => {
     // TASK-258: the server is declared INLINE in plugin.json. A repo-root
     // .mcp.json (the pre-TASK-258 location) would be re-read by Claude Code as a
     // project-scope config with undefined plugin variables -> a broken duplicate.
     const manifest = readJson(PLUGIN_MANIFEST);
     expect(
-      manifest.mcpServers?.['hivemind-tasks'],
-      'plugin.json is missing mcpServers["hivemind-tasks"]',
+      manifest.mcpServers?.['halphy-tasks'],
+      'plugin.json is missing mcpServers["halphy-tasks"]',
     ).toBeTruthy();
   });
 
@@ -229,12 +229,12 @@ describe('AC2 — .claude-plugin/marketplace.json catalogs the plugin', () => {
     expect(m.owner.name.length).toBeGreaterThan(0);
   });
 
-  it('marketplace_lists_the_hivemind_plugin_with_same_repo_source', () => {
-    // Stable identity: primary marketplace entry is hivemind at source './'.
+  it('marketplace_lists_the_halphy_plugin_with_same_repo_source', () => {
+    // Stable identity: primary marketplace entry is halphy at source './'.
     const m = readJson(MARKETPLACE_MANIFEST);
     expect(Array.isArray(m.plugins), 'marketplace.plugins must be an array').toBe(true);
-    const entry = m.plugins.find((p) => p && p.name === 'hivemind');
-    expect(entry, 'marketplace must list the hivemind plugin').toBeTruthy();
+    const entry = m.plugins.find((p) => p && p.name === 'halphy');
+    expect(entry, 'marketplace must list the halphy plugin').toBeTruthy();
     // Same-repo layout: source is the relative repo root.
     expect(entry.source).toBe('./');
   });
@@ -282,7 +282,7 @@ describe('AC3 — agents/ and skills/ live at the plugin root', () => {
 // ===========================================================================
 // TASK-153 — two-channel skill delivery: framework-only vs consumer-shipped.
 // ===========================================================================
-// hive-self-improve and hive-adversarial-improve target the hivemind
+// halphy-self-improve and halphy-adversarial-improve target the halphy
 // FRAMEWORK's own internals (its src/, tests/, tasks/) and are meaningless in
 // a downstream consumer project, so they ship in .claude/skills/ ONLY. Their
 // -current-project siblings carry the same protocol retargeted at the
@@ -387,12 +387,12 @@ describe('AC4 — shipped-bin allowlist points at the committed dist bundles', (
 // the observed inventory into the ticket close, mirroring the §D.5 proof.
 //
 //   # AC1/AC2 — manifests validate (warnings OK, zero errors):
-//   claude plugin validate C:\Users\srpar\OneDrive\Documents\hivemind
+//   claude plugin validate C:\Users\srpar\OneDrive\Documents\halphy
 //
 //   # AC2/AC3 — install from the same-repo local marketplace, list components:
-//   claude plugin marketplace add C:\Users\srpar\OneDrive\Documents\hivemind
-//   claude plugin install hivemind@hivemind-marketplace
-//   claude plugin details hivemind
+//   claude plugin marketplace add C:\Users\srpar\OneDrive\Documents\halphy
+//   claude plugin install halphy@halphy-marketplace
+//   claude plugin details halphy
 //     # EXPECT (per §D.5 inventory buckets): Agents (3) =
 //     #   developer / researcher / reviewer (orchestrator removed in TASK-032),
 //     #   and the tech-training-template skill. NOTE §D.5: commands/ files may
@@ -400,10 +400,10 @@ describe('AC4 — shipped-bin allowlist points at the committed dist bundles', (
 //     #   agents (must be 3) and confirm the skill appears; zero manifest errors.
 //
 //   # AC6 — leave NO residue in the user's plugin config:
-//   claude plugin uninstall hivemind
-//   claude plugin marketplace remove hivemind-marketplace
-//   claude plugin list           # must show no hivemind
-//   claude plugin marketplace list  # must show no hivemind-marketplace
+//   claude plugin uninstall halphy
+//   claude plugin marketplace remove halphy-marketplace
+//   claude plugin list           # must show no halphy
+//   claude plugin marketplace list  # must show no halphy-marketplace
 describe('AC1/AC2/AC3/AC6 — claude CLI load proof (MANUAL sensor)', () => {
   it.skip('validate_install_details_uninstall_is_run_by_hand_see_comment_above', () => {
     // Deliberately not automated. See the command manifesto in the comment

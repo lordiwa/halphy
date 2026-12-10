@@ -34,7 +34,7 @@ tags:
   - data-loss
   - addon-packs
 projects:
-  - hivemind
+  - halphy
 source_tier: T2
 created_at: '2026-07-08T16:48:57.725Z'
 last_seen_at: '2026-07-08T16:48:57.725Z'

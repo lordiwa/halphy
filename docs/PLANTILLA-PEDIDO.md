@@ -1,6 +1,6 @@
 # Plantilla de PEDIDO — la entrada del proyecto (y del ticket)
 
-Esta es la **entrada** del flujo de hivemind. Existe por un motivo concreto: desde el
+Esta es la **entrada** del flujo de halphy. Existe por un motivo concreto: desde el
 2026-09-16 TDD esta eliminado y los gates por proceso tambien, asi que la **definicion de
 casos de uso / paths de uso** es la unica definicion de lo que el cambio tiene que hacer,
 y el wargaming del final verifica contra ella. Unos casos de uso solo pueden ser tan buenos

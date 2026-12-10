@@ -286,7 +286,7 @@ export function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
 // fileFrameworkBug
 // ---------------------------------------------------------------------------
 
-export const DEFAULT_REPO = 'HexingBot/hivemind';
+export const DEFAULT_REPO = 'lordiwa/halphy';
 
 /**
  * Top-level orchestrator: detect gh, file issue (or fall back to local file).
@@ -296,7 +296,7 @@ export const DEFAULT_REPO = 'HexingBot/hivemind';
  * @param {string} opts.body          pre-built, pre-scrubbed issue body
  * @param {string} opts.pluginRoot    CLAUDE_PLUGIN_ROOT
  * @param {string} opts.projectDir    CLAUDE_PROJECT_DIR
- * @param {string} [opts.repo]        default DEFAULT_REPO ('HexingBot/hivemind')
+ * @param {string} [opts.repo]        default DEFAULT_REPO ('lordiwa/halphy')
  * @param {function} [opts.runner]    spawnSync-compatible injectable
  * @param {function} [opts.fallbackWriter]  (path, content) => void
  * @returns {Promise<{ filed: 'github'|'local', url?: string, path?: string, reason?: string }>}

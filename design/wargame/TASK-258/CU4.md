@@ -4,11 +4,11 @@ id: CU4
 name: Broken plugin declaration fails the plugin tests before publishing
 actor: Maintainer
 level: subfunction
-scope: hivemind framework repo, plugin tests before a release
+scope: halphy framework repo, plugin tests before a release
 spec_version: CU4-v1
 trigger: "The maintainer runs the plugin tests before publishing, with a broken mcpServers declaration"
 preconditions:
-  - the hivemind-tasks declaration in .claude-plugin/plugin.json is wrong (for example the file path does not resolve)
+  - the halphy-tasks declaration in .claude-plugin/plugin.json is wrong (for example the file path does not resolve)
 
 fog:
   injects: 4

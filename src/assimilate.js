@@ -1,5 +1,5 @@
 // src/assimilate.js
-// TASK-120 — hivemind-assimilate-skill workflow (docs/design/addon-packs-plan.md
+// TASK-120 — halphy-assimilate-skill workflow (docs/design/addon-packs-plan.md
 // §7 assimilation, §12 license-detection spec). This is the actual v1
 // assimilation primitive the four prior Wave-1 modules were built to compose:
 //   - src/license-detect.js    — detectLicense / classifyLicense: decision
@@ -9,7 +9,7 @@
 //   - src/pack-reconcile.js    — probeSkills's PROVISIONAL provenance-block
 //     parser; assimilateSkill is the block's actual writer. The format below
 //     is written to match that parser exactly (flat `- key: value` bullets
-//     under the "## Sources & provenance (hivemind)" heading) — see that
+//     under the "## Sources & provenance (halphy)" heading) — see that
 //     module's PROVISIONAL comment, which this reconciles against.
 //   - src/pack-apply.js        — applyPlan materializes assimilated-skills/<id>/
 //     into the live .claude/skills/<id>/ tree; assimilateSkill only ever
@@ -62,7 +62,7 @@
 // explicit 'safe' verdict or an explicit override.
 //
 // TWO-HASH INTEGRITY (TASK-142, closes A4): the pre-TASK-142 code computed a
-// single `integrity` hash over `source` BEFORE tagDescriptionForHivemind /
+// single `integrity` hash over `source` BEFORE tagDescriptionForHalphy /
 // appendProvenanceBlock rewrote the owned copy — so the recorded hash
 // described the UPSTREAM source, and could never verify the actual staged
 // bytes under assimilated-skills/<id>/. Now TWO hashes are recorded:
@@ -177,7 +177,7 @@ const DEFAULT_STAGING_SUBDIR = 'assimilated-skills';
 // TASK-149: PROVENANCE_HEADING is now imported from src/pack-apply.js (the
 // single shared owner) rather than duplicated here -- see that module's
 // export comment for the cycle-check that makes this the safe direction.
-const HIVEMIND_TAG = ' (assimilated for Hivemind)';
+const HALPHY_TAG = ' (assimilated for Halphy)';
 
 function defaultNow() {
   return new Date().toISOString();
@@ -190,7 +190,7 @@ function defaultNow() {
 // malformed frontmatter fence is also left untouched: not every third-party
 // skill author writes machine-parseable YAML, and the provenance block below
 // is the load-bearing provenance record either way.
-function tagDescriptionForHivemind(text) {
+function tagDescriptionForHalphy(text) {
   const open = text.match(/^---(\r?\n)/);
   if (!open) return text;
   const fmStart = open[0].length;
@@ -203,9 +203,9 @@ function tagDescriptionForHivemind(text) {
 
   const descRe = /^description:[^\r\n]*/m;
   const match = inner.match(descRe);
-  if (!match || match[0].includes(HIVEMIND_TAG.trim())) return text;
+  if (!match || match[0].includes(HALPHY_TAG.trim())) return text;
 
-  const newInner = inner.replace(descRe, `${match[0]}${HIVEMIND_TAG}`);
+  const newInner = inner.replace(descRe, `${match[0]}${HALPHY_TAG}`);
   return text.slice(0, fmStart) + newInner + text.slice(innerEnd);
 }
 
@@ -280,7 +280,7 @@ function computeProvenanceFields(source, { origin, pin, spdx_id, now }) {
 // the splice, and the provenance block always attests to the value that was
 // actually hashed.
 function rescopeWithContentIntegrity(originalSkillText, fields, hashDirPath) {
-  const taggedText = tagDescriptionForHivemind(originalSkillText);
+  const taggedText = tagDescriptionForHalphy(originalSkillText);
   const withPlaceholder = appendProvenanceBlock(taggedText, { ...fields, content_integrity: '(pending)' });
   const contentIntegrity = `sha256:${hashOwnedSkillDir(hashDirPath, { skillText: withPlaceholder })}`;
   const finalFields = { ...fields, content_integrity: contentIntegrity };
@@ -344,7 +344,7 @@ export function computeSkillScan(source, sourceSkillPath) {
 
 // TASK-144 -- strict-shape validation seam for opts.reviewerVerdict. The
 // security-reviewer subagent (.claude/agents/security-reviewer.md) and
-// hivemind-assimilate-skill Step 4 both commit to a STRICT return shape,
+// halphy-assimilate-skill Step 4 both commit to a STRICT return shape,
 // { verdict: 'safe'|'suspicious', reasoning: string }, exactly two keys, no
 // more, no fewer. Without this seam, assimilateSkill's default-deny gate
 // (TASK-140) only ever inspects `reviewerVerdict?.verdict === 'safe'` --
@@ -494,8 +494,8 @@ export function validateReviewerVerdict(reviewerVerdict) {
  *   approve alone can never write without a 'safe' verdict or an explicit
  *   override. A `blocked_provenance` status (TASK-143, reachable for ANY
  *   `decision`, including no decision at all) means `source`'s own SKILL.md
- *   already contains a "## Sources & provenance (hivemind)" heading — a
- *   third-party skill must never arrive carrying a hivemind-authored
+ *   already contains a "## Sources & provenance (halphy)" heading — a
+ *   third-party skill must never arrive carrying a halphy-authored
  *   provenance block (forgeable origin/pin/integrity that could otherwise
  *   masquerade as genuine). Writes NOTHING; carries only `id`, `status`, and
  *   `reason` — checked before license detection/scanning even run, so no
@@ -548,7 +548,7 @@ export async function assimilateSkill(opts) {
   // defense-in-depth fix; the PARSER half is src/pack-reconcile.js#parseProvenance's
   // matching lastIndexOf change (that module's TASK-143 comment). A malicious
   // (or accidentally pre-seeded) third-party skill could ship its OWN
-  // "## Sources & provenance (hivemind)" heading -- forged origin/pin/spdx_id/
+  // "## Sources & provenance (halphy)" heading -- forged origin/pin/spdx_id/
   // integrity/assimilated_at -- and, pre-fix, that FIRST-in-file forged block
   // shadowed the genuine block src/assimilate.js appends at the END (reconcile's
   // old text.indexOf first-match parse). DECISION (documented, per the ticket's
@@ -569,7 +569,7 @@ export async function assimilateSkill(opts) {
     return {
       id: resourceId,
       status: 'blocked_provenance',
-      reason: `source SKILL.md at "${source}" already contains a "${PROVENANCE_HEADING}" heading -- a third-party skill must not arrive carrying a hivemind-authored provenance block; refusing to assimilate`,
+      reason: `source SKILL.md at "${source}" already contains a "${PROVENANCE_HEADING}" heading -- a third-party skill must not arrive carrying a halphy-authored provenance block; refusing to assimilate`,
     };
   }
 

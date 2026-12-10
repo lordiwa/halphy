@@ -56,7 +56,7 @@ describe('commands/update.md documents the context-monitor self-heal path (TASK-
   });
 
   it('still tells the user they do not need to re-run init-project, with the reasoning attached', () => {
-    expect(content).toMatch(/do not need to re-run `\/hivemind:init-project`/);
+    expect(content).toMatch(/do not need to re-run `\/halphy:init-project`/);
     // The reasoning must now be present alongside the claim (this is the
     // "misleading" part the ticket calls out — the claim alone, with no
     // explanation of what DOES fix stale settings.json paths, is what regressed).

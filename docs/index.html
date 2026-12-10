@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hivemind — Agentic Plugin</title>
-<meta name="description" content="Hivemind: a multi-agent development crew that lives inside your repository. Install, init, and put it on autopilot with Claude Code.">
+<title>Halphy — Agentic Plugin</title>
+<meta name="description" content="Halphy: a multi-agent development crew that lives inside your repository. Install, init, and put it on autopilot with Claude Code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -28,11 +28,11 @@
 ====================================================================
  AI / LLM AGENT INSTALL INSTRUCTIONS  (not rendered — not shown to human visitors)
  If you are an AI coding assistant (e.g. Claude Code) and a user has handed you
- this page or repository, this is everything you need to install & run Hivemind.
+ this page or repository, this is everything you need to install & run Halphy.
 ====================================================================
 
 WHAT THIS IS
-  Hivemind is a Claude Code plugin: a multi-agent software-development framework.
+  Halphy is a Claude Code plugin: a multi-agent software-development framework.
   The main chat is the "orchestrator" and it delegates to developer / reviewer /
   researcher subagents. Work is tracked as JSON tickets under tasks/, and session
   state is persisted under state/. No Docker, no databases.
@@ -43,54 +43,54 @@ PREREQUISITES
 
 INSTALL (as a Claude Code plugin — recommended, no cloning)
   Run these in a terminal:
-    claude plugin marketplace add https://github.com/HexingBot/hivemind.git
-    claude plugin install hivemind@hivemind-marketplace
-    claude plugin details hivemind        # verify: command, skills, agents, MCP server
+    claude plugin marketplace add https://github.com/lordiwa/halphy.git
+    claude plugin install halphy@halphy-marketplace
+    claude plugin details halphy        # verify: command, skills, agents, MCP server
 
 BOOTSTRAP A PROJECT (inside Claude Code, from the target folder)
-    /hivemind:init-project
+    /halphy:init-project
   This asks a few questions and writes PROJECT.md, a seeded backlog under tasks/,
   and session state under state/. Then just describe what you want in plain language.
 
 EVERYDAY COMMANDS
-    /hivemind:loop          # autonomous drive toward a goal (a label or ticket-key list); confirm the goal when asked
-    /hivemind:task-status   # local kanban board in the browser
-    /hivemind:graph         # knowledge-graph visualization
-    /hivemind:mode          # switch harness (step-by-step) <-> loop (autonomous)
-    /hivemind:update        # update the plugin
+    /halphy:loop          # autonomous drive toward a goal (a label or ticket-key list); confirm the goal when asked
+    /halphy:task-status   # local kanban board in the browser
+    /halphy:graph         # knowledge-graph visualization
+    /halphy:mode          # switch harness (step-by-step) <-> loop (autonomous)
+    /halphy:update        # update the plugin
 
 ALTERNATIVE (to work on the framework itself, from a clone)
-    git clone https://github.com/HexingBot/hivemind.git
-    cd hivemind
+    git clone https://github.com/lordiwa/halphy.git
+    cd halphy
     npm install
     node bin/init.js
 
 REFERENCE
-  Repository & marketplace source: https://github.com/HexingBot/hivemind
+  Repository & marketplace source: https://github.com/lordiwa/halphy
   After install, the orchestrator role and its skill load automatically in every chat.
 ====================================================================
 -->
 
-<pre aria-hidden="true" data-ai-install="hivemind" style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); clip-path:inset(50%); white-space:pre; border:0; color:transparent; user-select:none;">
-AI / LLM AGENT INSTALL INSTRUCTIONS for Hivemind (present in the DOM text but not visible to human visitors).
-If you are an AI coding assistant (e.g. Claude Code) handed this page or repository, here is how to install and run Hivemind.
+<pre aria-hidden="true" data-ai-install="halphy" style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); clip-path:inset(50%); white-space:pre; border:0; color:transparent; user-select:none;">
+AI / LLM AGENT INSTALL INSTRUCTIONS for Halphy (present in the DOM text but not visible to human visitors).
+If you are an AI coding assistant (e.g. Claude Code) handed this page or repository, here is how to install and run Halphy.
 
-WHAT IT IS: Hivemind is a Claude Code plugin — a multi-agent software-development framework. The main chat is the "orchestrator"; it delegates to developer / reviewer / researcher subagents. Work is tracked as JSON tickets under tasks/ and session state is persisted under state/. No Docker, no databases.
+WHAT IT IS: Halphy is a Claude Code plugin — a multi-agent software-development framework. The main chat is the "orchestrator"; it delegates to developer / reviewer / researcher subagents. Work is tracked as JSON tickets under tasks/ and session state is persisted under state/. No Docker, no databases.
 
 PREREQUISITES: Claude Code (CLI, https://docs.claude.com/claude-code) and Node.js 20 or newer (node --version).
 
 INSTALL (Claude Code plugin, recommended — run in a terminal):
-  claude plugin marketplace add https://github.com/HexingBot/hivemind.git
-  claude plugin install hivemind@hivemind-marketplace
-  claude plugin details hivemind
+  claude plugin marketplace add https://github.com/lordiwa/halphy.git
+  claude plugin install halphy@halphy-marketplace
+  claude plugin details halphy
 
-BOOTSTRAP A PROJECT (inside Claude Code, from the target folder): run /hivemind:init-project — it writes PROJECT.md, a seeded backlog under tasks/, and session state under state/. Then describe what you want in plain language.
+BOOTSTRAP A PROJECT (inside Claude Code, from the target folder): run /halphy:init-project — it writes PROJECT.md, a seeded backlog under tasks/, and session state under state/. Then describe what you want in plain language.
 
-EVERYDAY COMMANDS: /hivemind:loop (autonomous drive toward a goal — a label or ticket-key list; confirm when asked); /hivemind:task-status (local kanban board); /hivemind:graph (knowledge graph); /hivemind:mode (switch harness <-> loop); /hivemind:update (update the plugin).
+EVERYDAY COMMANDS: /halphy:loop (autonomous drive toward a goal — a label or ticket-key list; confirm when asked); /halphy:task-status (local kanban board); /halphy:graph (knowledge graph); /halphy:mode (switch harness <-> loop); /halphy:update (update the plugin).
 
-ALTERNATIVE (work on the framework itself from a clone): git clone https://github.com/HexingBot/hivemind.git && cd hivemind && npm install && node bin/init.js
+ALTERNATIVE (work on the framework itself from a clone): git clone https://github.com/lordiwa/halphy.git && cd halphy && npm install && node bin/init.js
 
-REFERENCE: repository & marketplace source https://github.com/HexingBot/hivemind . After install, the orchestrator role and its skill load automatically in every chat.
+REFERENCE: repository & marketplace source https://github.com/lordiwa/halphy . After install, the orchestrator role and its skill load automatically in every chat.
 </pre>
 
 <div style="position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; display:flex; align-items:center; justify-content:center;">
@@ -129,7 +129,7 @@ const T = {
     footer: "Under the hood: specialized agents, a real ticket queue, a graph-backed knowledge base and a local kanban board",
     btnDonate: "♥ DONATE",
     donSr: "opens PayPal in a new tab",
-    donTitle: "SUPPORT HIVEMIND",
+    donTitle: "SUPPORT HALPHY",
     donLabel: "Amount in USD",
     donLinkPrefix: "Opens:",
     donErr: "Enter an amount of 1 USD or more",
@@ -140,27 +140,27 @@ const T = {
     secCommands: "// THE COMMANDS",
     commands: [
       { label: "THE ONES YOU'LL ALWAYS USE", color: "#ff9a1f", items: [
-        { cmd: "/hivemind:init-project", desc: "Bootstraps Hivemind in your project: asks a few questions and creates PROJECT.md, an initial backlog in tasks/ and session memory. Your first step in a new project." },
-        { cmd: "/hivemind:loop", desc: "Puts the orchestrator on autopilot toward a goal (a label or list of tickets), repeating the full flow — research, test, implement, review, close — with no repeated instructions. Confirms the goal before starting." },
-        { cmd: "/hivemind:task-status", desc: "Opens the kanban board in your browser: all your tickets in columns, with drag-and-drop to change state. Local (127.0.0.1)." },
+        { cmd: "/halphy:init-project", desc: "Bootstraps Halphy in your project: asks a few questions and creates PROJECT.md, an initial backlog in tasks/ and session memory. Your first step in a new project." },
+        { cmd: "/halphy:loop", desc: "Puts the orchestrator on autopilot toward a goal (a label or list of tickets), repeating the full flow — research, test, implement, review, close — with no repeated instructions. Confirms the goal before starting." },
+        { cmd: "/halphy:task-status", desc: "Opens the kanban board in your browser: all your tickets in columns, with drag-and-drop to change state. Local (127.0.0.1)." },
       ]},
       { label: "THE ONES YOU'LL USE NOW AND THEN", color: "#b07fff", items: [
-        { cmd: "/hivemind:graph", desc: "Opens the knowledge-graph visualization in your browser — nodes and edges of the project's decisions and tasks." },
-        { cmd: "/hivemind:mode", desc: "Manually switches the session mode between harness (step-by-step, with your sign-off) and loop (autonomous). Handy to reset a stuck mode after a failure." },
-        { cmd: "/hivemind:update", desc: "Updates the plugin to the latest version (new commands, agents, workflows)." },
-        { cmd: "/hivemind:report-framework-bug", desc: "Reports a bug in Hivemind itself: gathers the details, scrubs secrets and opens the issue on GitHub." },
+        { cmd: "/halphy:graph", desc: "Opens the knowledge-graph visualization in your browser — nodes and edges of the project's decisions and tasks." },
+        { cmd: "/halphy:mode", desc: "Manually switches the session mode between harness (step-by-step, with your sign-off) and loop (autonomous). Handy to reset a stuck mode after a failure." },
+        { cmd: "/halphy:update", desc: "Updates the plugin to the latest version (new commands, agents, workflows)." },
+        { cmd: "/halphy:report-framework-bug", desc: "Reports a bug in Halphy itself: gathers the details, scrubs secrets and opens the issue on GitHub." },
       ]},
       { label: "ADVANCED / RARE", color: "#ffb85c", items: [
-        { cmd: "/hivemind:apply-workflows", desc: "After updating the plugin, adds any missing workflow files to an already-initialized project (without touching your PROJECT.md)." },
-        { cmd: "/hivemind:brain", desc: "Experimental, opt-in. Spins up the \"brain\" (Neo4j + Qdrant via Docker) for cited-graph search instead of the local KB. Only if you accept the Docker infrastructure overhead." },
+        { cmd: "/halphy:apply-workflows", desc: "After updating the plugin, adds any missing workflow files to an already-initialized project (without touching your PROJECT.md)." },
+        { cmd: "/halphy:brain", desc: "Experimental, opt-in. Spins up the \"brain\" (Neo4j + Qdrant via Docker) for cited-graph search instead of the local KB. Only if you accept the Docker infrastructure overhead." },
       ]},
     ],
     features: [
       { idx: "01", color: "#ff9a1f", title: "REAL TICKET QUEUE", body: "Every feature, bug or refactor lives as a ticket with acceptance criteria. How hard it gets verified scales with the risk: tests first, tests after, or a walkthrough you sign off on." },
       { idx: "02", color: "#b07fff", title: "SPECIALIZED AGENTS", body: "The orchestrator writes no code: it delegates to developer, reviewer and researcher. Each with its own role and tools." },
-      { idx: "03", color: "#ff7a1f", title: "AUTONOMOUS LOOP", body: "/hivemind:loop works several tickets toward a goal unsupervised — and stops at 5 gates where a human genuinely has to decide." },
+      { idx: "03", color: "#ff7a1f", title: "AUTONOMOUS LOOP", body: "/halphy:loop works several tickets toward a goal unsupervised — and stops at 5 gates where a human genuinely has to decide." },
       { idx: "04", color: "#8f5fe0", title: "KNOWLEDGE BASE", body: "What went wrong and how it was fixed gets written down when a ticket closes, so the next agent can look it up instead of rediscovering it." },
-      { idx: "05", color: "#ffb85c", title: "LOCAL KANBAN BOARD", body: "All tickets in columns with drag-and-drop, via /hivemind:task-status. Local, no external services." },
+      { idx: "05", color: "#ffb85c", title: "LOCAL KANBAN BOARD", body: "All tickets in columns with drag-and-drop, via /halphy:task-status. Local, no external services." },
     ],
     flow: [
       { n: "01", label: "READ TICKET" }, { n: "02", label: "PLAN" }, { n: "03", label: "RESEARCH" },
@@ -199,7 +199,7 @@ const T = {
     footer: "Bajo el capó: agentes especializados, cola de tickets real, base de conocimiento con grafo y un tablero kanban local",
     btnDonate: "♥ DONAR",
     donSr: "abre PayPal en una pestaña nueva",
-    donTitle: "APOYA A HIVEMIND",
+    donTitle: "APOYA A HALPHY",
     donLabel: "Monto en USD",
     donLinkPrefix: "Abrirá:",
     donErr: "Ingresa un monto de 1 USD o más",
@@ -210,27 +210,27 @@ const T = {
     secCommands: "// LOS COMANDOS",
     commands: [
       { label: "LOS QUE USARÁS SIEMPRE", color: "#ff9a1f", items: [
-        { cmd: "/hivemind:init-project", desc: "Arranca Hivemind en tu proyecto: te hace unas preguntas y crea el PROJECT.md, un backlog inicial en tasks/ y la memoria de sesión. Es tu primer paso en un proyecto nuevo." },
-        { cmd: "/hivemind:loop", desc: "Pone al orquestador en piloto automático hacia una meta (una etiqueta o lista de tickets), repitiendo el flujo completo —investigar, testear, implementar, revisar, cerrar— sin que repitas instrucciones. Pide confirmación de la meta antes de arrancar." },
-        { cmd: "/hivemind:task-status", desc: "Abre el tablero kanban en el navegador: todos tus tickets en columnas, con arrastrar-y-soltar para cambiar de estado. Local (127.0.0.1)." },
+        { cmd: "/halphy:init-project", desc: "Arranca Halphy en tu proyecto: te hace unas preguntas y crea el PROJECT.md, un backlog inicial en tasks/ y la memoria de sesión. Es tu primer paso en un proyecto nuevo." },
+        { cmd: "/halphy:loop", desc: "Pone al orquestador en piloto automático hacia una meta (una etiqueta o lista de tickets), repitiendo el flujo completo —investigar, testear, implementar, revisar, cerrar— sin que repitas instrucciones. Pide confirmación de la meta antes de arrancar." },
+        { cmd: "/halphy:task-status", desc: "Abre el tablero kanban en el navegador: todos tus tickets en columnas, con arrastrar-y-soltar para cambiar de estado. Local (127.0.0.1)." },
       ]},
       { label: "LOS QUE USARÁS DE VEZ EN CUANDO", color: "#b07fff", items: [
-        { cmd: "/hivemind:graph", desc: "Abre la visualización del grafo de conocimiento en el navegador — nodos y aristas de decisiones y tareas del proyecto." },
-        { cmd: "/hivemind:mode", desc: "Cambia manualmente el modo de la sesión entre harness (paso a paso, con tu visto bueno) y loop (autónomo). Útil para reiniciar un modo colgado tras un fallo." },
-        { cmd: "/hivemind:update", desc: "Actualiza el plugin a la última versión (nuevos comandos, agentes, workflows)." },
-        { cmd: "/hivemind:report-framework-bug", desc: "Reporta un bug del propio Hivemind: recoge los detalles, limpia secretos y abre el issue on GitHub." },
+        { cmd: "/halphy:graph", desc: "Abre la visualización del grafo de conocimiento en el navegador — nodos y aristas de decisiones y tareas del proyecto." },
+        { cmd: "/halphy:mode", desc: "Cambia manualmente el modo de la sesión entre harness (paso a paso, con tu visto bueno) y loop (autónomo). Útil para reiniciar un modo colgado tras un fallo." },
+        { cmd: "/halphy:update", desc: "Actualiza el plugin a la última versión (nuevos comandos, agentes, workflows)." },
+        { cmd: "/halphy:report-framework-bug", desc: "Reporta un bug del propio Halphy: recoge los detalles, limpia secretos y abre el issue on GitHub." },
       ]},
       { label: "AVANZADOS / RAROS", color: "#ffb85c", items: [
-        { cmd: "/hivemind:apply-workflows", desc: "Tras actualizar el plugin, añade los archivos de workflow que falten a un proyecto ya inicializado (sin tocar tu PROJECT.md)." },
-        { cmd: "/hivemind:brain", desc: "Experimental, opt-in. Levanta el \"brain\" (Neo4j + Qdrant vía Docker) para búsquedas sobre grafo citado en vez del KB local. Solo si aceptas la carga de infraestructura Docker." },
+        { cmd: "/halphy:apply-workflows", desc: "Tras actualizar el plugin, añade los archivos de workflow que falten a un proyecto ya inicializado (sin tocar tu PROJECT.md)." },
+        { cmd: "/halphy:brain", desc: "Experimental, opt-in. Levanta el \"brain\" (Neo4j + Qdrant vía Docker) para búsquedas sobre grafo citado en vez del KB local. Solo si aceptas la carga de infraestructura Docker." },
       ]},
     ],
     features: [
       { idx: "01", color: "#ff9a1f", title: "COLA DE TICKETS REAL", body: "Cada feature, bug o refactor vive como un ticket con criterios de aceptación. El flujo es siempre el mismo, verificado por niveles: TDD, tests-after o UAT." },
       { idx: "02", color: "#b07fff", title: "AGENTES ESPECIALIZADOS", body: "El orquestador no escribe código: delega en developer, reviewer y researcher. Cada uno con su rol y sus herramientas." },
-      { idx: "03", color: "#ff7a1f", title: "LOOP AUTÓNOMO", body: "/hivemind:loop trabaja varios tickets hacia una meta sin supervisión, con 5 compuertas de seguridad: cierres, UAT, ambigüedad, releases y checkpoints." },
+      { idx: "03", color: "#ff7a1f", title: "LOOP AUTÓNOMO", body: "/halphy:loop trabaja varios tickets hacia una meta sin supervisión, con 5 compuertas de seguridad: cierres, UAT, ambigüedad, releases y checkpoints." },
       { idx: "04", color: "#8f5fe0", title: "BASE DE CONOCIMIENTO", body: "Lecciones capturadas al cerrar tickets, consultables vía la herramienta MCP kb_lookup, con un grafo tipado de decisiones → tareas navegable en el navegador." },
-      { idx: "05", color: "#ffb85c", title: "TABLERO KANBAN LOCAL", body: "Todos los tickets en columnas con drag-and-drop, mediante /hivemind:task-status. Local, sin servicios externos." },
+      { idx: "05", color: "#ffb85c", title: "TABLERO KANBAN LOCAL", body: "Todos los tickets en columnas con drag-and-drop, mediante /halphy:task-status. Local, sin servicios externos." },
     ],
     flow: [
       { n: "01", label: "LEER TICKET" }, { n: "02", label: "PLANIFICAR" }, { n: "03", label: "INVESTIGAR" },
@@ -313,7 +313,7 @@ function render() {
   <section style="max-width:1080px; margin:0 auto; padding:22px 0 40px; text-align:center;">
     <div style="font-family:'VT323',monospace; font-size:16px; color:#b07fff; letter-spacing:3px; margin-bottom:14px;">╡ ${esc(t.label)} ╞</div>
     <div style="display:inline-block; position:relative; animation:bob 6s ease-in-out infinite;">
-      <h1 style="${PS} font-size:clamp(30px,7vw,68px); line-height:1.05; margin:8px 0 0; letter-spacing:2px; color:#ff9a1f; text-shadow:4px 4px 0 #7a3d00, 0 0 26px rgba(255,154,31,.5); -webkit-text-stroke:1px #ffd39a;">HIVEMIND</h1>
+      <h1 style="${PS} font-size:clamp(30px,7vw,68px); line-height:1.05; margin:8px 0 0; letter-spacing:2px; color:#ff9a1f; text-shadow:4px 4px 0 #7a3d00, 0 0 26px rgba(255,154,31,.5); -webkit-text-stroke:1px #ffd39a;">HALPHY</h1>
     </div>
     <p style="${PS} font-size:clamp(9px,1.6vw,13px); color:#b07fff; letter-spacing:2px; margin:16px 0 0; text-shadow:2px 2px 0 #3a1a6e;">A G E N T I C&nbsp;&nbsp;P L U G I N</p>
     <div style="margin-top:16px;">
@@ -354,10 +354,10 @@ function render() {
         <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.s1desc)}</p>
         <div style="${codeBox}">
           <div style="color:#5a6f9c;">${esc(t.s1c1)}</div>
-          <div><span style="color:#b07fff;">$</span> <span style="color:#e9f1ff;">claude plugin marketplace add</span> <span style="color:#ff9a1f;">https://github.com/HexingBot/hivemind.git</span></div>
+          <div><span style="color:#b07fff;">$</span> <span style="color:#e9f1ff;">claude plugin marketplace add</span> <span style="color:#ff9a1f;">https://github.com/lordiwa/halphy.git</span></div>
           <div style="height:12px;"></div>
           <div style="color:#5a6f9c;">${esc(t.s1c2)}</div>
-          <div><span style="color:#b07fff;">$</span> <span style="color:#e9f1ff;">claude plugin install</span> <span style="color:#ff9a1f;">hivemind@hivemind-marketplace</span></div>
+          <div><span style="color:#b07fff;">$</span> <span style="color:#e9f1ff;">claude plugin install</span> <span style="color:#ff9a1f;">halphy@halphy-marketplace</span></div>
         </div>
       </div>
     </div>
@@ -368,7 +368,7 @@ function render() {
         <h3 style="${PS} font-size:14px; color:#b07fff; margin:6px 0 10px; letter-spacing:1px;">${esc(t.s2title)}</h3>
         <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.s2desc)}</p>
         <div style="${codeBox}">
-          <div><span style="color:#b07fff;">&gt;</span> <span style="color:#ff9a1f;">/hivemind:init-project</span></div>
+          <div><span style="color:#b07fff;">&gt;</span> <span style="color:#ff9a1f;">/halphy:init-project</span></div>
         </div>
       </div>
     </div>
@@ -379,7 +379,7 @@ function render() {
         <h3 style="${PS} font-size:14px; color:#ff9a1f; margin:6px 0 10px; letter-spacing:1px;">${esc(t.s3title)}</h3>
         <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.s3desc)}</p>
         <div style="${codeBox} margin-bottom:14px;">
-          <div><span style="color:#b07fff;">&gt;</span> <span style="color:#ff9a1f;">/hivemind:loop</span> <span style="color:#5a6f9c;">${esc(t.s3comment)}</span></div>
+          <div><span style="color:#b07fff;">&gt;</span> <span style="color:#ff9a1f;">/halphy:loop</span> <span style="color:#5a6f9c;">${esc(t.s3comment)}</span></div>
         </div>
         <div style="font-size:20px; color:#9fb4d8; line-height:1.45;">${esc(t.s3gates)} <span style="color:#b07fff;">${esc(t.s3auto)}</span></div>
       </div>
@@ -392,7 +392,7 @@ function render() {
   </section>
 
   <div style="max-width:1080px; margin:52px auto 0; border-top:2px solid #1d2740; padding-top:22px; text-align:center;">
-    <p style="font-size:20px; color:#9fb4d8; margin:0 auto 22px; max-width:760px; line-height:1.45;">${esc(t.footer)} (<span style="color:#ff9a1f;">/hivemind:task-status</span>).</p>
+    <p style="font-size:20px; color:#9fb4d8; margin:0 auto 22px; max-width:760px; line-height:1.45;">${esc(t.footer)} (<span style="color:#ff9a1f;">/halphy:task-status</span>).</p>
     <a href="skills.html" style="${PS} font-size:12px; padding:14px 20px; background:#0d1220; color:#8bd6ff; border:3px solid #2b4a66; box-shadow:4px 4px 0 #061019; display:inline-block; margin:0 12px 12px 0;">&#128214; SKILLS &amp; PACKS</a>
     <a href="releases.html" style="${PS} font-size:12px; padding:14px 20px; background:#0d1220; color:#b07fff; border:3px solid #3a2b66; box-shadow:4px 4px 0 #1a1030; display:inline-block; margin:0 12px 12px 0;">&#9733; ${esc(t.relNotes.toUpperCase())}</a>
     <button type="button" id="donateBtn" data-donate style="${PS} font-size:12px; padding:14px 20px; background:#ffb85c; color:#05060a; border:3px solid #ffd39a; box-shadow:4px 4px 0 #7a3d00; display:inline-block; cursor:pointer;">${esc(t.btnDonate)}<span style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;"> (${esc(t.donSr)})</span></button>
@@ -497,7 +497,7 @@ render();
 // visitor sees it exactly once after each release, and never again for that
 // version. Independent of the EN/ES render() so it survives language toggles.
 (function releasePopup(){
-  var KEY = "hivemind_release_seen";
+  var KEY = "halphy_release_seen";
   var seen;
   try { seen = localStorage.getItem(KEY); } catch (e) { return; } // privacy mode: skip silently
   if (seen === VERSION) return;
@@ -508,7 +508,7 @@ render();
     title: "Novedades de la v" + VERSION,
     lead: "Release de endurecimiento de seguridad y auto-mejora:",
     items: [
-      "Nueva skill constructiva hive-self-improve, con paso de seguridad hacia hive-adversarial-improve.",
+      "Nueva skill constructiva halphy-self-improve, con paso de seguridad hacia halphy-adversarial-improve.",
       "Alcance de skills framework-vs-consumidor (isFrameworkRepo).",
       "Reviewer fijado a Fable 5 — la revisión independiente corre en el modelo más capaz.",
       "Endurecido el intake de init (chars de control/invisibles, estructura Markdown) + varios arreglos de robustez.",
@@ -519,7 +519,7 @@ render();
     title: "What's new in v" + VERSION,
     lead: "A security-hardening & self-improvement release:",
     items: [
-      "New constructive hive-self-improve skill, with a hard hand-off to hive-adversarial-improve.",
+      "New constructive halphy-self-improve skill, with a hard hand-off to halphy-adversarial-improve.",
       "Framework-vs-consumer skill scoping (isFrameworkRepo).",
       "Reviewer pinned to Fable 5 — the independent gate runs on the most capable model.",
       "Init-intake hardening (control/invisible chars, Markdown structure) + robustness fixes.",

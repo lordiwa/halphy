@@ -5,7 +5,7 @@ id: CU7
 name: On the real board no close verdict changes and no existing comment would be rejected
 actor: Orchestrator
 level: user_goal
-scope: hivemind real task board (close guard / append_comment)
+scope: halphy real task board (close guard / append_comment)
 spec_version: CU7-v1
 trigger: "The Orchestrator measures the real board before and after the change"
 preconditions:

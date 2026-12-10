@@ -17,7 +17,7 @@
 // ASSUMPTION this comment used to state here ("the framework currently runs
 // exactly one orchestrator per repo") was FALSE for the product as shipped:
 // bin/task-board.js is a second writer in a SEPARATE OS PROCESS — the kanban
-// the /hivemind:task-status skill itself tells the user to run alongside the
+// the /halphy:task-status skill itself tells the user to run alongside the
 // Orchestrator — and its POST endpoints call transitionStatus/createTask
 // directly (src/task-board.js's import at the top of that file, and its
 // createTask/transitionStatus call sites). Measured with real spawned

@@ -190,7 +190,7 @@ function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
   }
   return { url };
 }
-var DEFAULT_REPO = "HexingBot/hivemind";
+var DEFAULT_REPO = "lordiwa/halphy";
 async function fileFrameworkBug({
   title,
   body,

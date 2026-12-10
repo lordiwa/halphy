@@ -1,19 +1,19 @@
 ---
-name: hive-self-improve
-description: Load when improving the QUALITY of an already-shipped framework component — simplification, duplication and dead-code removal, test-coverage gaps, doc/consistency drift, developer ergonomics, and performance — by running the real code to ground every finding, then converting each into a right-tiered ticket. NOT for security or trust-boundary hardening (that is hive-adversarial-improve) and NOT for routine single-diff review (that is the reviewer agent). Triggers on "hive-self-improve this", "find quality gaps in <component>", "what can we simplify/clean up in <component>", "improve <component>".
+name: halphy-self-improve
+description: Load when improving the QUALITY of an already-shipped framework component — simplification, duplication and dead-code removal, test-coverage gaps, doc/consistency drift, developer ergonomics, and performance — by running the real code to ground every finding, then converting each into a right-tiered ticket. NOT for security or trust-boundary hardening (that is halphy-adversarial-improve) and NOT for routine single-diff review (that is the reviewer agent). Triggers on "halphy-self-improve this", "find quality gaps in <component>", "what can we simplify/clean up in <component>", "improve <component>".
 ---
 
-# Hive Self-Improve
+# Halphy Self-Improve
 
-**Context guard — framework repo only.** This skill targets the hivemind **framework's own**
-components (its `src/`, `tests/`, `tasks/`) — not a downstream project built with hivemind. Before
+**Context guard — framework repo only.** This skill targets the halphy **framework's own**
+components (its `src/`, `tests/`, `tasks/`) — not a downstream project built with halphy. Before
 proceeding, confirm you are in the framework repo: call `isFrameworkRepo({ repoRoot })` from
 `src/framework-context.js` against the current working repo root. If it returns **false** (a
 consumer project), **STOP** — do not proceed with this skill — and direct the user to the
-`hive-self-improve-current-project` variant instead, which runs the same protocol against the
+`halphy-self-improve-current-project` variant instead, which runs the same protocol against the
 consumer's own project code. If `src/framework-context.js` cannot be imported (e.g. a stripped
 checkout), fall back to the equivalent check by hand: the repo root has a `.claude-plugin/plugin.json`
-whose `name` field is `hivemind`, AND a `src/` directory, AND a `bin/init.js` file. All three must
+whose `name` field is `halphy`, AND a `src/` directory, AND a `bin/init.js` file. All three must
 hold for this skill to apply; if any is missing, STOP and route to the `-current-project` variant.
 
 This skill turns an ad-hoc "this could be cleaner / better covered / clearer" conversation into a
@@ -22,7 +22,7 @@ one-off brainstorm: every run is grounded in the real shipped code actually exec
 cited improvement-dimension catalog, and converts every finding into a right-tiered ticket so the
 improvement survives after the session ends.
 
-It is the constructive counterpart to `hive-adversarial-improve`. That skill hardens a **trust
+It is the constructive counterpart to `halphy-adversarial-improve`. That skill hardens a **trust
 boundary** against hostile inputs; this one raises the everyday quality of a component that is
 already correct — the ~90% of "make the framework better" work that is not security-sensitive. The
 two are designed to run side by side: most components deserve a self-improve pass, and only the ones
@@ -40,7 +40,7 @@ Do **not** load it for:
 
 - **Security or trust-boundary hardening** — where untrusted content crosses into trusted execution
   (third-party skill adoption, tool-use dispatch, installers, parsers of fetched content). That is
-  `hive-adversarial-improve`. See the hard handoff in protocol step 5.
+  `halphy-adversarial-improve`. See the hard handoff in protocol step 5.
 - **Routine review of a single diff** — that is the `reviewer` agent.
 - **Open-ended research into an unfamiliar library or pattern** — that is the `researcher` agent.
 
@@ -83,7 +83,7 @@ producing durable value:
    repo's new-test budget forbids are noise — dropping them is the point of this step.
 5. **Security handoff (hard gate).** If any finding touches a trust boundary — untrusted content
    reaching trusted execution, an auth/validation seam, a scanner or gate that rejects hostile
-   input — STOP on that finding and route it to `hive-adversarial-improve` instead of handling it
+   input — STOP on that finding and route it to `halphy-adversarial-improve` instead of handling it
    here. This skill deliberately does not do adversarial security work; forcing a security finding
    through the constructive path under-tests it. Record the handoff so the finding is not lost.
 6. **Convert each surviving finding into a right-tiered ticket.** Assign the lightest defensible
@@ -116,12 +116,12 @@ no trust-boundary probing — so it runs comfortably with Fable 5 as the orchest
 `developer` subagent for the ticketed changes. The orchestrator names the component, picks
 dimensions, triages, and mints tickets; the `developer` subagent lands each change at its tier and
 re-runs the baseline. The only step that hands work elsewhere is step 5's security gate, which
-routes to `hive-adversarial-improve` (where the dual-use-sensitive work belongs).
+routes to `halphy-adversarial-improve` (where the dual-use-sensitive work belongs).
 
 ## How it complements the adversarial skill
 
-A mature component gets both: a `hive-self-improve` pass keeps it simple, covered, and clear, and —
-if it sits on a trust boundary — a `hive-adversarial-improve` pass keeps it robust against hostile
+A mature component gets both: a `halphy-self-improve` pass keeps it simple, covered, and clear, and —
+if it sits on a trust boundary — a `halphy-adversarial-improve` pass keeps it robust against hostile
 input. Run self-improve first on a component that is merely messy; run adversarial-improve first on
 one whose main risk is untrusted input. Findings from either can legitimately hand off to the other:
 a self-improve pass that uncovers a validation seam routes it to adversarial-improve (step 5), and

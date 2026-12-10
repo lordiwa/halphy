@@ -18,8 +18,8 @@ import { join } from 'node:path';
 
 // The EXACT delimiter lines. Only the bytes BETWEEN (and including) these two
 // markers are owned by the framework; everything else in the file is the user's.
-export const BEGIN_MARKER = '<!-- BEGIN hivemind routing -->';
-export const END_MARKER = '<!-- END hivemind routing -->';
+export const BEGIN_MARKER = '<!-- BEGIN halphy routing -->';
+export const END_MARKER = '<!-- END halphy routing -->';
 
 /**
  * The canonical orchestrator activation, worded to the v2 pointer+bundle session
@@ -32,7 +32,7 @@ export const END_MARKER = '<!-- END hivemind routing -->';
  */
 export function routingBlockContent() {
   return [
-    '## Orchestrator activation (hivemind)',
+    '## Orchestrator activation (halphy)',
     '',
     'This project is operated by a multi-agent team. The main thread is the',
     '**Orchestrator**: it plans and delegates to the `researcher`, `developer`, and',
@@ -80,7 +80,7 @@ export function routingBlockContent() {
     '7. Update the ticket on a green review, then pause or end the session.',
     '',
     'To self-drive this loop across several tickets toward a stated goal instead',
-    'of repeating these steps by hand, use `/hivemind:loop`.',
+    'of repeating these steps by hand, use `/halphy:loop`.',
     '',
     '### Repository etiquette',
     '',

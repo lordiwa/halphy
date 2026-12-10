@@ -5,7 +5,7 @@ id: CU2
 name: An over-cap FINDING-DEGRADED is rejected at write with the real cause
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment)
+scope: halphy task store (append_comment)
 spec_version: CU2-v1
 trigger: "The Orchestrator writes a FINDING-DEGRADED with a 732-char justification"
 preconditions:

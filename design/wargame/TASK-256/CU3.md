@@ -5,7 +5,7 @@ id: CU3
 name: The last-8-MiB cut keeps the first complete line at a line end and drops a partial line mid-line
 actor: Human running the audit
 level: user_goal
-scope: hivemind src/subagent-log.js tail read used by audit-reviewer-verdict
+scope: halphy src/subagent-log.js tail read used by audit-reviewer-verdict
 spec_version: CU3-v1
 trigger: "The human runs audit-reviewer-verdict on a subagent log larger than 8 MiB"
 preconditions:

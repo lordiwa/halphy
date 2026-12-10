@@ -6,10 +6,10 @@ const goodBody = deliveryBody({ ticket: K });
 const nothingB3 = deliveryBody({ ticket: K, wargaming: '   - Wrecker no conectado, nada atacado, CU1..CU9 y sus paths pendientes' });
 const ningunoB3 = deliveryBody({ ticket: K, wargaming: '   - Atacado: ninguno' });
 
-await tryIt('CU1 transition: valid record', async () => trans(await viaAppend(K, ['[WARGAMING] engine: hivemind.\nAtacado: CU1 (principal, fallo)'])));
-await tryIt('CU1 close: valid record + full body', async () => close(await viaAppend(K, ['[WARGAMING] engine: hivemind.\nAtacado: CU1 (principal, fallo)']), goodBody));
+await tryIt('CU1 transition: valid record', async () => trans(await viaAppend(K, ['[WARGAMING] engine: halphy.\nAtacado: CU1 (principal, fallo)'])));
+await tryIt('CU1 close: valid record + full body', async () => close(await viaAppend(K, ['[WARGAMING] engine: halphy.\nAtacado: CU1 (principal, fallo)']), goodBody));
 await tryIt('CU1 close: same-line "[WARGAMING] Atacado: CU1 (x)"', async () => close(await viaAppend(K, ['[WARGAMING] Atacado: CU1 (principal)']), nothingB3));
-await tryIt('CU1 close: one-line "[WARGAMING] engine: hivemind. Atacado: CU1 (x)" + nothing b3', async () => close(await viaAppend(K, ['[WARGAMING] engine: hivemind. Atacado: CU1 (principal)']), nothingB3));
+await tryIt('CU1 close: one-line "[WARGAMING] engine: halphy. Atacado: CU1 (x)" + nothing b3', async () => close(await viaAppend(K, ['[WARGAMING] engine: halphy. Atacado: CU1 (principal)']), nothingB3));
 await tryIt('CU3 transition: round17', async () => trans(await viaAppend(K, [ROUND_17])));
 await tryIt('CU3 transition: round17 + "Atacado:"', async () => trans(await viaAppend(K, [ROUND_17 + '\nAtacado:'])));
 await tryIt('CU3 transition: round17 + "Atacado: ninguno"', async () => trans(await viaAppend(K, [ROUND_17 + '\nAtacado: ninguno'])));

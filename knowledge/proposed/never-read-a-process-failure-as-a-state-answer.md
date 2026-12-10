@@ -69,7 +69,7 @@ tags:
   - guard-design
   - defect-generator
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-08-04T03:24:40.511Z'
 last_seen_at: '2026-08-04T03:24:40.511Z'
 source_tier: T1

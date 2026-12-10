@@ -5,7 +5,7 @@ id: CU4
 name: The e2e suite wall-clock time is reported before and after on the same machine
 actor: Orchestrator
 level: user_goal
-scope: hivemind e2e test suite wall-clock time
+scope: halphy e2e test suite wall-clock time
 spec_version: CU4-v1
 trigger: "The speed-up change to the e2e suite is ready to report"
 preconditions:

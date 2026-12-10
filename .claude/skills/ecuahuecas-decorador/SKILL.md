@@ -189,7 +189,7 @@ el navegador lee por `onSnapshot`, pero **no crea la página estática ni el HTM
 lista de slugs que `vite.config.ts` prerenderiza sale de ese mismo snapshot. Sin este paso la
 reseña nueva no tiene página propia: sólo el rewrite de SPA, sin HTML servido.
 
-Por eso, después de que el texto elegido quede guardado en Firestore, hivemind **debe** correr,
+Por eso, después de que el texto elegido quede guardado en Firestore, halphy **debe** correr,
 desde la raíz del repo (`~/ecuahuecas`):
 
 ```bash
@@ -233,5 +233,5 @@ Notas operativas:
   El skill solo declara el esquema esperado.
 - **No produce código.** Este skill es un contrato de transformación de texto + prompt,
   no una implementación backend. No hay scripts, ni handlers, ni pipelines.
-- **Reutilizable.** Cualquier agente del ecosistema hivemind puede cargar este skill
+- **Reutilizable.** Cualquier agente del ecosistema halphy puede cargar este skill
   y ejecutar el flujo completo. El skill no depende de infraestructura específica.

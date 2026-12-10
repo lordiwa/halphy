@@ -5,7 +5,7 @@ id: CU3
 name: A requires_uat ticket reaching close with no UAT is still refused by the close guard
 actor: Orchestrator
 level: user_goal
-scope: hivemind close guard (close_task / checkUatGuard)
+scope: halphy close guard (close_task / checkUatGuard)
 spec_version: CU3-v1
 trigger: "The Orchestrator calls close_task on a requires_uat ticket that has no uat comment"
 preconditions:

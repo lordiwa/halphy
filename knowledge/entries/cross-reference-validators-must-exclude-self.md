@@ -29,7 +29,7 @@ tags:
   - addon-packs
   - reference-integrity
 projects:
-  - hivemind
+  - halphy
 source_tier: T2
 created_at: '2026-07-08T16:30:36.894Z'
 last_seen_at: '2026-07-08T16:30:36.894Z'

@@ -5,7 +5,7 @@ id: CU3
 name: A stray double quote no longer turns a later real marker into a mention
 actor: Orchestrator
 level: user_goal
-scope: hivemind finding-marker parser (close guard)
+scope: halphy finding-marker parser (close guard)
 spec_version: CU3-v1
 trigger: "A comment carries a stray double quote (e.g. inches) followed by a real marker"
 preconditions:

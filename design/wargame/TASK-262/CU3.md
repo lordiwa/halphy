@@ -5,7 +5,7 @@ id: CU3
 name: A real non-contention EPERM still fails as a permission error, not hidden behind endless retries
 actor: Writer
 level: user_goal
-scope: hivemind src/task-store.js acquireTasksLock / appendComment on a path without write permission
+scope: halphy src/task-store.js acquireTasksLock / appendComment on a path without write permission
 spec_version: CU3-v1
 trigger: "A writer writes a ticket where a real permission denial (e.g. a read-only file) applies, with no contention"
 preconditions:

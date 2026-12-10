@@ -13,7 +13,7 @@ description: >
 
 ## When to Use This Skill
 
-Use when implementing the `/hivemind:report-framework-bug` command or any
+Use when implementing the `/halphy:report-framework-bug` command or any
 future feature that files GitHub issues from within a Claude Code plugin. Core topics:
 auth detection, non-interactive issue creation, secret scrubbing before upload,
 and the local-file durable fallback.
@@ -71,7 +71,7 @@ hanging the command.
 export function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
   const result = runner('gh', [
     'issue', 'create',
-    '--repo', repo,        // e.g. 'HexingBot/hivemind'
+    '--repo', repo,        // e.g. 'lordiwa/halphy'
     '--title', title,
     '--body', body,        // pass body as a single arg; gh handles newlines fine
   ]);
@@ -81,7 +81,7 @@ export function ghIssueCreate({ title, body, repo }, runner = defaultRunner) {
   }
 
   // gh prints the new issue URL as the last non-empty stdout line, e.g.
-  //   https://github.com/HexingBot/hivemind/issues/42
+  //   https://github.com/lordiwa/halphy/issues/42
   const url = result.stdout.trim().split('\n').filter(Boolean).at(-1);
   if (!url || !url.startsWith('https://')) {
     throw new Error(`gh issue create returned unexpected output: ${result.stdout}`);
@@ -275,7 +275,7 @@ export function buildIssueBody({ title, repro, expected, actual,
  * @param {string} opts.body          pre-built, pre-scrubbed issue body
  * @param {string} opts.pluginRoot    CLAUDE_PLUGIN_ROOT
  * @param {string} opts.projectDir    CLAUDE_PROJECT_DIR
- * @param {string} [opts.repo]        default DEFAULT_REPO ('HexingBot/hivemind')
+ * @param {string} [opts.repo]        default DEFAULT_REPO ('lordiwa/halphy')
  * @param {function} [opts.runner]    spawnSync-compatible injectable
  * @param {function} [opts.fallbackWriter]  (path, content) => void, default fs.writeFileSync
  * @returns {{ filed: 'github'|'local', url?: string, path?: string, reason?: string }}

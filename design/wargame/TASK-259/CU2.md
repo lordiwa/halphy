@@ -1,11 +1,11 @@
 ---
-# approved: CU2: un proyecto con wargame_engine: hivemind sigue usando hivemind; uno con wargame_engine: wrecker usa wrecker; el cambio con --set-wargame-engine sigue funcionando igual.
+# approved: CU2: un proyecto con wargame_engine: halphy sigue usando halphy; uno con wargame_engine: wrecker usa wrecker; el cambio con --set-wargame-engine sigue funcionando igual.
 # TASK-259 wargaming (Wrecker). Derived from the approved case text, not from the code.
 id: CU2
 name: A set wargame_engine keeps being used; --set-wargame-engine still switches it
 actor: Orchestrator
 level: user_goal
-scope: hivemind bin/init.js --get-wargame-engine / --set-wargame-engine, Orchestrator wargaming step
+scope: halphy bin/init.js --get-wargame-engine / --set-wargame-engine, Orchestrator wargaming step
 spec_version: CU2-v1
 trigger: "The Orchestrator reaches the wargaming step in a project whose PROJECT.md sets wargame_engine"
 preconditions:
@@ -16,7 +16,7 @@ fog:
   failure_postcondition: 4
 
 initial_world:
-  engine_line: hivemind
+  engine_line: halphy
   set_done: false
   get_run: false
   reported_engine: none
@@ -29,9 +29,9 @@ success_postcondition:
     - { op: eq, path: orchestrator_asked, value: false }
     - any:
         - all:
-            - { op: eq, path: engine_line, value: hivemind }
-            - { op: eq, path: reported_engine, value: hivemind }
-            - { op: eq, path: engine_used, value: hivemind }
+            - { op: eq, path: engine_line, value: halphy }
+            - { op: eq, path: reported_engine, value: halphy }
+            - { op: eq, path: engine_used, value: halphy }
         - all:
             - { op: eq, path: engine_line, value: wrecker }
             - { op: eq, path: reported_engine, value: wrecker }
@@ -48,9 +48,9 @@ referenced_states:
 
 ## Main flow
 
-1. [run_get_with_hivemind_line] Orchestrator: runs --get-wargame-engine on a project with wargame_engine: hivemind → it reports hivemind as set, and the Orchestrator keeps using hivemind.
-   - requires: { op: eq, path: engine_line, value: hivemind }
-   - effect: { get_run: true, reported_engine: hivemind, engine_used: hivemind, orchestrator_asked: false }
+1. [run_get_with_halphy_line] Orchestrator: runs --get-wargame-engine on a project with wargame_engine: halphy → it reports halphy as set, and the Orchestrator keeps using halphy.
+   - requires: { op: eq, path: engine_line, value: halphy }
+   - effect: { get_run: true, reported_engine: halphy, engine_used: halphy, orchestrator_asked: false }
    - goto: end_success
 
 ## Alternate flows

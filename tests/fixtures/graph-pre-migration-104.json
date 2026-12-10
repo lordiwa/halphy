@@ -5,7 +5,7 @@
       "id": "2026-06-16T23:08:38.712Z",
       "type": "decision",
       "ref": "state/sessions/20260524T000000Z-65fa92c6/session.json",
-      "label": "BETA-TEST GOAL goal-mode-switch minted (operating-mode harness|loop, dogfood-driven via /hivemind-beta:loop)"
+      "label": "BETA-TEST GOAL goal-mode-switch minted (operating-mode harness|loop, dogfood-driven via /halphy-beta:loop)"
     },
     {
       "id": "2026-06-17T03:40:00Z",
@@ -119,7 +119,7 @@
       "id": "TASK-069",
       "type": "task",
       "ref": "tasks/TASK-069.json",
-      "label": "/hivemind-beta:preview command + orchestrator-routing preview docs"
+      "label": "/halphy-beta:preview command + orchestrator-routing preview docs"
     },
     {
       "id": "TASK-071",
@@ -443,13 +443,13 @@
       "id": "task-058",
       "type": "task",
       "ref": "tasks/TASK-058.json",
-      "label": "/hivemind:update command"
+      "label": "/halphy:update command"
     },
     {
       "id": "task-059",
       "type": "task",
       "ref": "tasks/TASK-059.json",
-      "label": "graphify skill + /hivemind:graph command"
+      "label": "graphify skill + /halphy:graph command"
     },
     {
       "id": "task-070",

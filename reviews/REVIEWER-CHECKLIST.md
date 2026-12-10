@@ -1,6 +1,6 @@
 # Reviewer checklist
 
-Derived from the goal that opened the 2026-08-02 session: **make hivemind develop faster without
+Derived from the goal that opened the 2026-08-02 session: **make halphy develop faster without
 losing a review that proves we built what was asked.** Every item below exists because a real
 defect got past us this week, and the citation names it. Nothing here is precautionary.
 

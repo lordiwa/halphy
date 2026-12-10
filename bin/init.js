@@ -188,7 +188,7 @@ function parseArgs(argv) {
       // A missing value is a parse error (skipping = call nothing); this also
       // removes the `--set-wargame-engine --yes` ambiguity (TASK-240 LOW-1).
       if (value === undefined || KNOWN_FLAGS.has(value)) {
-        throw new Error('--set-wargame-engine requires a value (wrecker|hivemind)');
+        throw new Error('--set-wargame-engine requires a value (wrecker|halphy)');
       }
       out.setWargameEngine = value;
       i += 1;
@@ -830,7 +830,7 @@ async function runWizardAndWriteProjectMd({
       const prevEng = await readWargameEngine({ repoRoot });
       const fallback = prevEng.status === 'set' ? `keep ${prevEng.engine}` : 'wrecker, the default';
       const raw = await prompter({
-        prompt: `Wargaming engine: wrecker or hivemind? [Enter = ${fallback}]`,
+        prompt: `Wargaming engine: wrecker or halphy? [Enter = ${fallback}]`,
         type: 'string',
       });
       const engine = normalizeWargameEngine(raw);
@@ -942,7 +942,7 @@ async function runWizardAndWriteProjectMd({
   // TASK-074 AC — discoverability: tell the user how to open the task board.
   // eslint-disable-next-line no-console
   console.log(
-    'Task board: use the /hivemind:task-status slash command in Claude Code to open the kanban board.',
+    'Task board: use the /halphy:task-status slash command in Claude Code to open the kanban board.',
   );
 
   // TASK-008 — write/merge .claude/settings.json with context-monitor hooks
@@ -1009,7 +1009,7 @@ async function maybeWriteOrchestratorRouting({ repoRoot, prompter, explicitConse
   try {
     answer = await prompter({
       prompt:
-        'Add the hivemind orchestrator routing block to this project\'s ' +
+        'Add the halphy orchestrator routing block to this project\'s ' +
         'CLAUDE.md? It activates the RESUME-FIRST session contract. [y/N]',
       type: 'string',
     });

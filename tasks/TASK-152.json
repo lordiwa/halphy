@@ -1,12 +1,12 @@
 {
   "key": "TASK-152",
   "title": "Add isFrameworkRepo detector (src/framework-context.js)",
-  "description": "The framework has no primitive that answers \"is the current repo the hivemind framework itself, or a project built with it?\" (confirmed by investigation: no isFrameworkRepo/frameworkRepo function exists in src/). This detector is the seam the new framework-vs-consumer skill guards depend on (see the sibling scoping tickets). Add src/framework-context.js exporting isFrameworkRepo({ repoRoot }) -> boolean. TRUE iff repoRoot is the hivemind framework: `.claude-plugin/plugin.json` exists AND parses AND its name === 'hivemind', AND `src/` is a directory AND `bin/init.js` exists. Must be robust: a missing/malformed plugin.json, a plugin.json whose name !== 'hivemind' (a consumer project that installed the plugin and has its OWN name), or a project with PROJECT.md but no src/+bin/ all return FALSE without throwing. Do NOT rely on CLAUDE_PROJECT_NAME env (a consumer can set any name) or CWD. tdd: this is a classification seam that parses JSON and gates security-relevant skill behavior downstream.",
+  "description": "The framework has no primitive that answers \"is the current repo the halphy framework itself, or a project built with it?\" (confirmed by investigation: no isFrameworkRepo/frameworkRepo function exists in src/). This detector is the seam the new framework-vs-consumer skill guards depend on (see the sibling scoping tickets). Add src/framework-context.js exporting isFrameworkRepo({ repoRoot }) -> boolean. TRUE iff repoRoot is the halphy framework: `.claude-plugin/plugin.json` exists AND parses AND its name === 'halphy', AND `src/` is a directory AND `bin/init.js` exists. Must be robust: a missing/malformed plugin.json, a plugin.json whose name !== 'halphy' (a consumer project that installed the plugin and has its OWN name), or a project with PROJECT.md but no src/+bin/ all return FALSE without throwing. Do NOT rely on CLAUDE_PROJECT_NAME env (a consumer can set any name) or CWD. tdd: this is a classification seam that parses JSON and gates security-relevant skill behavior downstream.",
   "acceptance_criteria": [
-    "isFrameworkRepo({repoRoot}) returns true for the hivemind repo root (plugin.json name==='hivemind' + src/ + bin/init.js all present)",
-    "Returns false for a consumer-project fixture: PROJECT.md present, no src/ + bin/init.js, or a plugin.json whose name !== 'hivemind'",
+    "isFrameworkRepo({repoRoot}) returns true for the halphy repo root (plugin.json name==='halphy' + src/ + bin/init.js all present)",
+    "Returns false for a consumer-project fixture: PROJECT.md present, no src/ + bin/init.js, or a plugin.json whose name !== 'halphy'",
     "Returns false (never throws) when .claude-plugin/plugin.json is missing or malformed JSON",
-    "Returns false when src/ is absent even if plugin.json name==='hivemind' (guards against a partial checkout)",
+    "Returns false when src/ is absent even if plugin.json name==='halphy' (guards against a partial checkout)",
     "Pure and synchronous or clearly async; no dependence on CLAUDE_PROJECT_NAME, CWD, or process env for the verdict",
     "Fast-tier spec covers all above branches with a tmp-dir or fixture layout; npm test green"
   ],

@@ -433,7 +433,7 @@ export async function repinFile({ projectRoot, currentCmDir }) {
 export function buildRepinReportMessage(repairedCount, allCurrent) {
   const plural = repairedCount === 1 ? '' : 's';
   const base = (
-    `hivemind: repaired ${repairedCount} stale context-monitor path${plural} in ` +
+    `halphy: repaired ${repairedCount} stale context-monitor path${plural} in ` +
     '.claude/settings.json. They pointed at a previously-installed plugin version ' +
     'that no longer exists on disk (expected after `/plugin update`).'
   );

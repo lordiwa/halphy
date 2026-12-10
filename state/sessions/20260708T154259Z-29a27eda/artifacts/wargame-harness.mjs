@@ -1,4 +1,4 @@
-// Wargame harness — hive-adversarial-improve, rule 1: the live pipeline is the
+// Wargame harness — halphy-adversarial-improve, rule 1: the live pipeline is the
 // REAL shipped code, composed exactly as src/mcp-server.js composes it.
 //
 //   transition_status -> transitionStatus({ ..., closeGuard: loopModeCloseGuard, exception })
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
-const REPO = 'C:/Fun/hivemind/hivemind';
+const REPO = 'C:/Fun/halphy/halphy';
 const src = (f) => pathToFileURL(join(REPO, 'src', f)).href;
 
 const store = await import(src('task-store.js'));

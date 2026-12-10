@@ -5,7 +5,7 @@ id: CU1
 name: Reviewer docs no longer ask for post-pass e2e runs or the uat comment; owners named
 actor: Reviewer
 level: user_goal
-scope: hivemind reviewer instructions (agents/reviewer.md, .claude/agents/reviewer.md, reviews/REVIEWER-CHECKLIST.md)
+scope: halphy reviewer instructions (agents/reviewer.md, .claude/agents/reviewer.md, reviews/REVIEWER-CHECKLIST.md)
 spec_version: CU1-v1
 trigger: "The reviewer reads its instructions and checklist before a review pass"
 preconditions:

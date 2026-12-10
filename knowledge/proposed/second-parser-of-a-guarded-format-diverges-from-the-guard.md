@@ -37,7 +37,7 @@ tags:
   - fixtures
   - tests-after
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-10-09T16:32:31.439Z'
 last_seen_at: '2026-10-09T16:32:31.439Z'
 source_tier: T1

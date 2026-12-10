@@ -5,7 +5,7 @@ id: CU3
 name: A hand-edited invalid wargame_engine gives status invalid and the Orchestrator asks
 actor: Orchestrator
 level: user_goal
-scope: hivemind bin/init.js --get-wargame-engine, Orchestrator wargaming step
+scope: halphy bin/init.js --get-wargame-engine, Orchestrator wargaming step
 spec_version: CU3-v1
 trigger: "The Orchestrator reaches the wargaming step in a project whose wargame_engine line holds an invalid hand-edited value"
 preconditions:

@@ -6,7 +6,7 @@
 //
 // BOUNDARY (locked, TASK-120 aligns to it): the owned/vetted assimilated
 // skill copy lives in a repo-tracked staging dir, `assimilated-skills/<id>/`
-// (this is what the hivemind-assimilate-skill workflow, TASK-120, writes,
+// (this is what the halphy-assimilate-skill workflow, TASK-120, writes,
 // provenance block included). applyPlan() MATERIALIZES an install by
 // copying that owned source into the LIVE dir `.claude/skills/<id>/` — a
 // local copy, never a network fetch (§7's whole point: trust moved to
@@ -250,7 +250,7 @@ export function hashDir(dir) {
 //      the hashed bytes, so the tamper changes the digest instead of being
 //      silently erased.
 //   2. LOCATION — canonicalization only ever looks at text AFTER the
-//      "## Sources & provenance (hivemind)" heading (PROVENANCE_HEADING,
+//      "## Sources & provenance (halphy)" heading (PROVENANCE_HEADING,
 //      matching src/assimilate.js's writer and src/pack-reconcile.js's
 //      parser). A skill BODY that happens to contain a decoy line shaped
 //      like `- content_integrity: sha256:...` sits BEFORE that heading (the
@@ -272,7 +272,7 @@ export function hashDir(dir) {
 // three with no import edge FROM the other two (src/assimilate.js already
 // imports hashDir/hashOwnedSkillDir from here; src/pack-reconcile.js imports
 // nothing from either sibling) -- adding this export creates no cycle.
-export const PROVENANCE_HEADING = '## Sources & provenance (hivemind)';
+export const PROVENANCE_HEADING = '## Sources & provenance (halphy)';
 const CONTENT_INTEGRITY_VALUE_RE = /^- content_integrity: (sha256:[0-9a-f]{64}|\(pending\))\s*$/m;
 const CONTENT_INTEGRITY_HASH_PLACEHOLDER_LINE = '- content_integrity: <redacted-for-hash>';
 

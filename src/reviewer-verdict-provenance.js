@@ -183,11 +183,11 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
-// TASK-241 CU6: plugin-namespaced agent types ("hivemind:reviewer") are the
+// TASK-241 CU6: plugin-namespaced agent types ("halphy:reviewer") are the
 // reviewer too. CU4: a record labeled kind "non-subagent" never counts.
 function isReviewerRecord(r) {
   if (!r || r.kind === 'non-subagent' || typeof r.agent_type !== 'string') return false;
-  return r.agent_type === 'reviewer' || r.agent_type === 'hivemind:reviewer';
+  return r.agent_type === 'reviewer' || r.agent_type === 'halphy:reviewer';
 }
 
 // TASK-241: the hand-off text of a record — the recovered SubagentHandback

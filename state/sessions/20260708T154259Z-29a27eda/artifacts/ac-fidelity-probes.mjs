@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const SRC = 'file:///C:/Fun/hivemind/hivemind/src/task-store.js';
+const SRC = 'file:///C:/Fun/halphy/halphy/src/task-store.js';
 const { createTask, transitionStatus, closeTask, appendComment } = await import(SRC);
 
 const root = mkdtempSync(join(tmpdir(), 'acfid-'));

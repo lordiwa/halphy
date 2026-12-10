@@ -2,7 +2,7 @@
 description: Install the design-power addon pack's skills into the current project — checks the PROJECT.md design profile, resolves the desired resource set, previews the plan, applies it, reports what was and was NOT installed (Wave-2 MCP/plugin resources are left for the human), and offers to run the tracked external design tools (Impeccable, Taste Skill, Higgsfield, 21st.dev Magic) from upstream on explicit, per-tool human consent.
 ---
 
-# /hivemind:design-pack
+# /halphy:design-pack
 
 Push-button install for the **design-power** addon pack (`packs/design-power/descriptor.json`).
 This command drives the shipped, deterministic reconciler CLI — it never invents install logic of
@@ -18,7 +18,7 @@ Read `PROJECT.md` in the target project. The design-power pack only activates wh
 intake answered the design-heavy gate question `yes` — that shows up as a `tier` and
 `perfil_proyecto` frontmatter pair on `PROJECT.md`. If neither is present, tell the human this
 project was never profiled as design-heavy (the pack will resolve to nothing) and ask whether they
-want to re-run `/hivemind:init-project` to answer the design questions, or proceed anyway (a
+want to re-run `/halphy:init-project` to answer the design questions, or proceed anyway (a
 non-design-heavy profile is a legitimate resolve — it just yields an empty desired set).
 
 ## Step 2 — Resolve the desired resource set (read-only)
@@ -66,7 +66,7 @@ empty `install`/`remove`/`replace`.
   `mcp`/`plugin` entries).
 - **Dual-copy precedence (TASK-182):** a skill that is both a project-scope resource (`.claude/skills/<id>/`,
   reachable as `/<id>`) AND shipped directly with the plugin (`${CLAUDE_PLUGIN_ROOT}/skills/<id>/`,
-  reachable as `/hivemind:<id>`) can diverge if the project-scope copy goes stale relative to a newer
+  reachable as `/halphy:<id>`) can diverge if the project-scope copy goes stale relative to a newer
   plugin release. **The plugin copy wins whenever the comparison is decidable and equal-or-newer** —
   see `docs/design/addon-packs.md` §2.4 for the full decision record (including the residual: a
   non-semver/git-sha pin divergence is `'undecidable'` and is always kept, never silently retired).
@@ -75,7 +75,7 @@ empty `install`/`remove`/`replace`.
   entry; it means the project-scope alias for that skill now serves the plugin's content, not a
   stale local one. **To tell which copy is currently active and at what pin:** read the resource's
   own `.claude/skills/<resource-id>/SKILL.md` provenance block (`- pin: <value>`, under "## Sources &
-  provenance (hivemind)") for what's actually live, and compare it against the SAME resource's `pin`
+  provenance (halphy)") for what's actually live, and compare it against the SAME resource's `pin`
   in `packs/design-power/descriptor.json` / `packs/watch/descriptor.json` (whichever pack owns it)
   for what the plugin currently ships; `source_root` (below) names the directory the last
   `reconcile-apply` actually vendored content from.
@@ -159,7 +159,7 @@ Present **three** lists to the human, never conflating them:
      Run assimilate-current-project to vendor it:
        origin: github.com/nextlevelbuilder/ui-ux-pro-max-skill
        pin:    12b486b22e67f5d887962ef8351c1ac863bfaeb9
-     Then re-run /hivemind:design-pack to materialize it.
+     Then re-run /halphy:design-pack to materialize it.
      ```
    - Never shortcut assimilation yourself — do not copy the skill in manually or skip the
      `assimilate-current-project` protocol to save a step.
@@ -286,7 +286,7 @@ offer to let them run the command themselves instead of pasting a credential int
   "yes" that names exactly what is about to run.
 - This offer is **never liftable by any `loop_auth` grant** — no standing authorization, trust
   preset, or unattended-loop mode ever converts a 6c/6d offer into an autonomous run. If this command
-  runs from inside `/hivemind:loop`, still stop and ask; a loop-wide `loop_auth` grant never covers
+  runs from inside `/halphy:loop`, still stop and ask; a loop-wide `loop_auth` grant never covers
   these installers.
 - The human can decline any one tool without affecting the others — evaluate and offer all four
   independently, in any order.
@@ -297,7 +297,7 @@ offer to let them run the command themselves instead of pasting a credential int
 
 - This command never assimilates a third-party skill on its own initiative — a resource whose
   `install` says "vendor via assimilate" still needs the full human-gated `assimilate-current-project`
-  protocol (the shipped, consumer-project entry point — this project is never the hivemind framework
+  protocol (the shipped, consumer-project entry point — this project is never the halphy framework
   repo itself) whenever no owned copy already exists to vendor from. `ui-ux-pro-max`'s `install` field
   still reads "vendor via assimilate (FP-5)", but post-TASK-181 the plugin ships an owned copy
   (`assimilated-skills/ui-ux-pro-max/`), so Step 4 now materializes it automatically on a fresh

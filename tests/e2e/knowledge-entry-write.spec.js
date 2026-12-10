@@ -62,7 +62,7 @@ function validEntry(id) {
     symptoms: ['some observable symptom'],
     solution: 'Do the fix, which is at least ten characters long.',
     tags: ['some-tag'],
-    projects: ['hivemind'],
+    projects: ['halphy'],
     created_at: '2026-07-06T00:00:00Z',
     last_seen_at: '2026-07-06T00:00:00Z',
     body: 'Body text describing the lesson in generic terms.',

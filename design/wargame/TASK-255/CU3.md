@@ -5,7 +5,7 @@ id: CU3
 name: The real board gives today's numbers or each difference is explained
 actor: Human running the audit
 level: user_goal
-scope: hivemind bin/audit-close-verification.js over the real tasks/ board
+scope: halphy bin/audit-close-verification.js over the real tasks/ board
 spec_version: CU3-v1
 trigger: "The human runs audit-close-verification over the real board"
 preconditions:

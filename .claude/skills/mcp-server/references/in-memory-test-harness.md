@@ -29,7 +29,7 @@ the live source of truth for the actual list.)
 ```js
 // src/mcp-server.js (shape)
 export function createServer({ repoRoot }) {
-  const server = new McpServer({ name: 'hivemind-tasks', version: '0.1.0' });
+  const server = new McpServer({ name: 'halphy-tasks', version: '0.1.0' });
   // ...registerTool for every tool above, each closing over `repoRoot`...
   return server;
 }

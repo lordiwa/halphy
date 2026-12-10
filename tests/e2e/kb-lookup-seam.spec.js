@@ -6,7 +6,7 @@
 // importers — it was only reachable via the demoted brain client — so
 // last_seen_at (lookupKnowledge's tie-breaker) was frozen at authoring time
 // forever. This spec proves that gap with a real invocation of the new seam
-// (the `kb_lookup` MCP tool on the hivemind-tasks server), not a hand-wave:
+// (the `kb_lookup` MCP tool on the halphy-tasks server), not a hand-wave:
 // every test below fails TODAY because `kb_lookup` is not a registered tool
 // (the seam does not exist yet) — `listTools()` omits it, and `callTool`
 // either throws or returns `{ isError: true }` with a "Tool kb_lookup not

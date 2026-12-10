@@ -5,7 +5,7 @@ id: CU4
 name: An unreadable log gives a reason that tells empty file, directory, line over the cap and hand-off outside the read window apart
 actor: Human running the audit
 level: user_goal
-scope: hivemind bin/audit-reviewer-verdict.js / src/subagent-log.js
+scope: halphy bin/audit-reviewer-verdict.js / src/subagent-log.js
 spec_version: CU4-v1
 trigger: "The human runs audit-reviewer-verdict and the subagent log cannot be read"
 preconditions:

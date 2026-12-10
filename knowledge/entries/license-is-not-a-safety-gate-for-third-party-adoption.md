@@ -36,7 +36,7 @@ tags:
   - third-party
   - addon-packs
 projects:
-  - hivemind
+  - halphy
 source_tier: T2
 created_at: '2026-07-08T18:38:12.142Z'
 last_seen_at: '2026-07-12T18:10:41.297Z'

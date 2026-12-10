@@ -33,7 +33,7 @@ tags:
   - identity
   - process
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-07-07T05:30:00.000Z'
 last_seen_at: '2026-07-12T18:10:41.317Z'
 source_tier: T1

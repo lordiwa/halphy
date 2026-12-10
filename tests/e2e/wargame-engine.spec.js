@@ -19,7 +19,7 @@ describe('TASK-240 CU1 — wargame_engine', () => {
     const dir = makeTmpDir('wge-save');
     const p = join(dir, 'PROJECT.md');
     writeFileSync(p, FM);
-    for (const v of ['', undefined, null, 'banana', 'wrecker, hivemind']) {
+    for (const v of ['', undefined, null, 'banana', 'wrecker, halphy']) {
       const r = await saveWargameEngine({ repoRoot: dir, value: v });
       expect(r.saved).toBe(false);
       expect(readFileSync(p, 'utf8')).toBe(FM);
@@ -27,8 +27,8 @@ describe('TASK-240 CU1 — wargame_engine', () => {
     expect(await saveWargameEngine({ repoRoot: dir, value: 'Wrecker' })).toEqual({ saved: true, engine: 'wrecker' });
     // Surgical: exactly one line added to the frontmatter, nothing else changed.
     expect(readFileSync(p, 'utf8')).toBe(FM.replace('schema_version: 1\n', 'schema_version: 1\nwargame_engine: wrecker\n'));
-    await saveWargameEngine({ repoRoot: dir, value: 'hivemind' });
-    expect(readFileSync(p, 'utf8')).toBe(FM.replace('schema_version: 1\n', 'schema_version: 1\nwargame_engine: hivemind\n'));
+    await saveWargameEngine({ repoRoot: dir, value: 'halphy' });
+    expect(readFileSync(p, 'utf8')).toBe(FM.replace('schema_version: 1\n', 'schema_version: 1\nwargame_engine: halphy\n'));
   });
 
   // Harm: an absent key reported as a plain 'set' hides that it is the fallback; an invalid value turned into a pick is a silent choice.
@@ -41,8 +41,8 @@ describe('TASK-240 CU1 — wargame_engine', () => {
     expect(await readWargameEngine({ repoRoot: dir })).toEqual({ status: 'default', engine: 'wrecker' });
     writeFileSync(p, FM.replace('schema_version: 1\n', 'schema_version: 1\nwargame_engine: bogus\n'));
     expect(await readWargameEngine({ repoRoot: dir })).toEqual({ status: 'invalid', raw: 'bogus' });
-    writeFileSync(p, FM.replace('schema_version: 1\n', 'schema_version: 1\nwargame_engine: hivemind\n'));
-    expect(await readWargameEngine({ repoRoot: dir })).toEqual({ status: 'set', engine: 'hivemind' });
+    writeFileSync(p, FM.replace('schema_version: 1\n', 'schema_version: 1\nwargame_engine: halphy\n'));
+    expect(await readWargameEngine({ repoRoot: dir })).toEqual({ status: 'set', engine: 'halphy' });
   });
 
   // Harm: a new project with no engine line (or a dropped valid answer) leaves the engine implicit instead of wrecker.
@@ -58,7 +58,7 @@ describe('TASK-240 CU1 — wargame_engine', () => {
       return readWargameEngine({ repoRoot: dir });
     };
     expect(await run('wrecker')).toEqual({ status: 'set', engine: 'wrecker' });
-    expect(await run('hivemind')).toEqual({ status: 'set', engine: 'hivemind' });
+    expect(await run('halphy')).toEqual({ status: 'set', engine: 'halphy' });
     expect(await run('')).toEqual({ status: 'set', engine: 'wrecker' }); // TASK-259 CU4: intake writes wrecker
     expect(await run('nope')).toEqual({ status: 'set', engine: 'wrecker' });
   });
@@ -72,7 +72,7 @@ describe('TASK-240 CU1 — wargame_engine', () => {
     const p = join(dir, 'PROJECT.md');
     const NL = String.fromCharCode(10);
     const withLine = (v) => FM.replace(`schema_version: 1${NL}`, `schema_version: 1${NL}wargame_engine: ${v}${NL}`);
-    for (const [v, want] of [['"wrecker"', 'wrecker'], ["'Hivemind'", 'hivemind'], ['Wrecker', 'wrecker']]) {
+    for (const [v, want] of [['"wrecker"', 'wrecker'], ["'Halphy'", 'halphy'], ['Wrecker', 'wrecker']]) {
       writeFileSync(p, withLine(v));
       expect(await readWargameEngine({ repoRoot: dir })).toEqual({ status: 'set', engine: want });
     }
@@ -81,30 +81,30 @@ describe('TASK-240 CU1 — wargame_engine', () => {
       expect((await readWargameEngine({ repoRoot: dir })).status).toBe('invalid');
     }
     writeFileSync(p, withLine('"wrecker"'));
-    await saveWargameEngine({ repoRoot: dir, value: 'hivemind' });
-    expect(readFileSync(p, 'utf8')).toBe(withLine('hivemind'));
+    await saveWargameEngine({ repoRoot: dir, value: 'halphy' });
+    expect(readFileSync(p, 'utf8')).toBe(withLine('halphy'));
     for (const argv of [['--set-wargame-engine'], ['--set-wargame-engine', '--yes']]) {
       await expect(runInit({ argv, repoRoot: dir, prompter: () => { throw new Error('asked'); } }))
         .rejects.toThrow(/--set-wargame-engine requires a value/);
     }
-    expect(readFileSync(p, 'utf8')).toBe(withLine('hivemind'));
+    expect(readFileSync(p, 'utf8')).toBe(withLine('halphy'));
     // WG-2 (replays probes/projmd/dup): two disagreeing wargame_engine lines must never read as `set`, and saving leaves exactly one.
-    // Harm: set saying "hivemind" while get says "wrecker" runs the wrong engine with no warning.
-    const dup = FM.replace(`schema_version: 1${NL}`, `schema_version: 1${NL}wargame_engine: hivemind${NL}wargame_engine: wrecker${NL}`);
+    // Harm: set saying "halphy" while get says "wrecker" runs the wrong engine with no warning.
+    const dup = FM.replace(`schema_version: 1${NL}`, `schema_version: 1${NL}wargame_engine: halphy${NL}wargame_engine: wrecker${NL}`);
     writeFileSync(p, dup);
     expect((await readWargameEngine({ repoRoot: dir })).status).toBe('invalid');
-    await runInit({ argv: ['--set-wargame-engine', 'hivemind'], repoRoot: dir, prompter: () => { throw new Error('asked'); } });
-    expect(readFileSync(p, 'utf8')).toBe(withLine('hivemind'));
-    expect(await readWargameEngine({ repoRoot: dir })).toEqual({ status: 'set', engine: 'hivemind' });
+    await runInit({ argv: ['--set-wargame-engine', 'halphy'], repoRoot: dir, prompter: () => { throw new Error('asked'); } });
+    expect(readFileSync(p, 'utf8')).toBe(withLine('halphy'));
+    expect(await readWargameEngine({ repoRoot: dir })).toEqual({ status: 'set', engine: 'halphy' });
     // mixed EOL: only the touched line's EOL changes, body EOLs stay byte-identical.
     // Harm: rewriting every EOL on a one-line setting change dirties the whole PROJECT.md diff.
     const CR = String.fromCharCode(13);
     const mixed = `${withLine('wrecker')}${CR}${NL}tail${CR}${NL}`;
     writeFileSync(p, mixed);
-    await saveWargameEngine({ repoRoot: dir, value: 'hivemind' });
-    expect(readFileSync(p, 'utf8')).toBe(mixed.replace('wargame_engine: wrecker', 'wargame_engine: hivemind'));
+    await saveWargameEngine({ repoRoot: dir, value: 'halphy' });
+    expect(readFileSync(p, 'utf8')).toBe(mixed.replace('wargame_engine: wrecker', 'wargame_engine: halphy'));
     // Harm: get+set together would silently pick one and report it as the other (the engine the human asked for is not the one saved).
-    await expect(runInit({ argv: ['--get-wargame-engine', '--set-wargame-engine', 'hivemind'], repoRoot: dir, prompter: () => { throw new Error('asked'); } }))
+    await expect(runInit({ argv: ['--get-wargame-engine', '--set-wargame-engine', 'halphy'], repoRoot: dir, prompter: () => { throw new Error('asked'); } }))
       .rejects.toThrow(/cannot be combined/);
   });
 
@@ -136,7 +136,7 @@ describe('TASK-240 CU1 — wargame_engine', () => {
       expect(s, f).not.toContain('status: unset');
       expect(s, f).toContain('verify with `/mcp`');
       expect(s, f).toContain('only if the human chooses it');
-      expect(s, f).not.toContain('hivemind (default)');
+      expect(s, f).not.toContain('halphy (default)');
     }
   });
 });

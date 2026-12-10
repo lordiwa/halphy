@@ -232,8 +232,8 @@ import { join, relative, sep } from 'node:path';
 //   M2 (six .claude/-only skills unscanned) → `enumerateConsumerSurfaces`
 //             only read the plugin-root `agents/`, `commands/`, `skills/`
 //             trees; the six skills that ship ONLY under `.claude/skills/`
-//             (claude-headless, gh-cli-issue-reporting, hive-self-improve,
-//             hive-adversarial-improve, hivemind-assimilate-skill,
+//             (claude-headless, gh-cli-issue-reporting, halphy-self-improve,
+//             halphy-adversarial-improve, halphy-assimilate-skill,
 //             ui-ux-pro-max — framework-only skills, see CLAUDE.md's
 //             "Framework-only vs current-project skills") had zero sensor
 //             coverage from EITHER this sensor or the parity guards (parity
@@ -355,7 +355,7 @@ function walkMdFiles(dir, repoRoot, visitedRealDirs = new Set()) {
  * `.claude/skills/` too. The `.claude/` addition is NOT redundant with the
  * plugin-root scan: six skills ship ONLY under `.claude/skills/` with no
  * plugin-root mirror at all (claude-headless, gh-cli-issue-reporting,
- * hive-self-improve, hive-adversarial-improve, hivemind-assimilate-skill,
+ * halphy-self-improve, halphy-adversarial-improve, halphy-assimilate-skill,
  * ui-ux-pro-max — see CLAUDE.md's "Framework-only vs current-project
  * skills"), so they had ZERO sensor coverage before this round: not from
  * this scan (didn't read `.claude/` at all) and not from the parity guards
@@ -426,7 +426,7 @@ function stripHtmlCommentsOnly(text) {
 // gate (git show a45808c:agents/developer.md, the last commit before TASK-212
 // retired the `tdd` tier) plus the "absent means tdd" default that survived
 // past TASK-212 in the actually-installed stale plugin (confirmed live:
-// ~/.claude/plugins/cache/hivemind-marketplace/hivemind/0.22.0/agents/developer.md
+// ~/.claude/plugins/cache/halphy-marketplace/halphy/0.22.0/agents/developer.md
 // line 16, and its SKILL.md, both still contain it as of 2026-09-16). Each
 // pattern is a multi-word phrase, not a bare substring, per the TASK-184/
 // TASK-229 substring-collision precedent.

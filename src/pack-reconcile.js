@@ -51,21 +51,21 @@ function walkSkillFiles(dir) {
   return out;
 }
 
-// Parse the optional "## Sources & provenance (hivemind)" section an
+// Parse the optional "## Sources & provenance (halphy)" section an
 // assimilated skill's SKILL.md carries (docs/design/addon-packs-plan.md §7:
 // origin, pin, spdx_id, integrity, assimilated_at). Format is a flat bullet
 // list of `- key: value` lines under the heading, up to the next heading or
 // EOF. Absent heading -> undefined (not every skill is assimilated).
 //
 // PROVISIONAL: TASK-118 landed before the block's actual writer (TASK-120,
-// hivemind-assimilate-skill). This parser's expected shape is this ticket's
+// halphy-assimilate-skill). This parser's expected shape is this ticket's
 // best guess, not a locked contract — when TASK-120 lands, reconcile this
 // parser against whatever format its writer actually emits (or vice versa).
 //
 // TASK-143 (security, provenance spoofing) -- this is that reconciliation:
 // text.indexOf (first match) let a malicious/legacy SKILL.md carrying its
-// OWN forged "## Sources & provenance (hivemind)" heading BEFORE the genuine
-// hivemind-appended one shadow the real block (src/assimilate.js's
+// OWN forged "## Sources & provenance (halphy)" heading BEFORE the genuine
+// halphy-appended one shadow the real block (src/assimilate.js's
 // appendProvenanceBlock always appends at the END, never the top). lastIndexOf
 // makes the LAST occurrence authoritative, matching the writer's append-only
 // contract, so even a pre-seeded block cannot shadow the genuine one — the

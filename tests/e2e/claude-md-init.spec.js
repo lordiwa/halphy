@@ -35,8 +35,8 @@ import { webSaasAnswers } from '../helpers/scripted-prompter.js';
 afterAll(cleanupAll);
 
 const FIXED_NOW = '2026-05-28T12:00:00Z';
-const BEGIN = '<!-- BEGIN hivemind routing -->';
-const END = '<!-- END hivemind routing -->';
+const BEGIN = '<!-- BEGIN halphy routing -->';
+const END = '<!-- END halphy routing -->';
 
 function countOccurrences(text, marker) {
   return text.split(marker).length - 1;

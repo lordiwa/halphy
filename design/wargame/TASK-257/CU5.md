@@ -5,7 +5,7 @@ id: CU5
 name: At close, an old DEGRADED with no separator before its justification is named in the error
 actor: Orchestrator
 level: user_goal
-scope: hivemind close guard (close_task)
+scope: halphy close guard (close_task)
 spec_version: CU5-v1
 trigger: "The Orchestrator tries to close a ticket that carries an old DEGRADED with no separator before the justification"
 preconditions:

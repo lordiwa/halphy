@@ -49,7 +49,7 @@ tags:
   - stale-comments
   - false-refutation
 projects:
-  - hivemind
+  - halphy
 source_tier: T2
 created_at: '2026-07-12T22:00:00.000Z'
 last_seen_at: '2026-07-12T22:00:00.000Z'

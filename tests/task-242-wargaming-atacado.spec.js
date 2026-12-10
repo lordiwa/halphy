@@ -26,7 +26,7 @@ const review = { author: 'reviewer', at: '2026-12-09T00:00:00Z', body: 'APPROVE.
 describe('TASK-242 — "Atacado:" line of the wargaming record', () => {
   // Harm: a record that says nothing was attacked (or has no structured line) closes the ticket as verified.
   it('CU1/CU3: a line naming attacked cases passes; missing, empty, "ninguno" (even listing pending CUs) and quoted lines are rejected with their own reason', () => {
-    expect(checkAtacadoLine('engine: hivemind.\nAtacado: CU1 (principal, fallo), CU3 (alternativo)').ok).toBe(true);
+    expect(checkAtacadoLine('engine: halphy.\nAtacado: CU1 (principal, fallo), CU3 (alternativo)').ok).toBe(true);
     expect(checkAtacadoLine('   - Atacado: CU1 (path de fallo).').ok).toBe(true);
     expect(checkAtacadoLine(ROUND_17)).toEqual({ ok: false, reason: 'missing' });
     expect(checkAtacadoLine('Atacado:   ')).toEqual({ ok: false, reason: 'empty' });
@@ -69,7 +69,7 @@ describe('TASK-242 — "Atacado:" line of the wargaming record', () => {
     expect(err.message).toContain('has no "Atacado: CU<n> (...)" line');
 
     const good = makeTmpDir('t242-good');
-    makeRepoSkeleton(good, { tasks: { 'TASK-981': task('TASK-981', [review, c('[WARGAMING] engine: hivemind.\nAtacado: CU1 (principal, fallo)')]) } });
+    makeRepoSkeleton(good, { tasks: { 'TASK-981': task('TASK-981', [review, c('[WARGAMING] engine: halphy.\nAtacado: CU1 (principal, fallo)')]) } });
     await expect(transitionStatus({ repoRoot: good, key: 'TASK-981', status: 'done' })).resolves.toBeUndefined();
   });
 

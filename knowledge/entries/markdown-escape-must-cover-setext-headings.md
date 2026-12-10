@@ -35,9 +35,9 @@ tags:
   - injection
   - commonmark
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-07-13T04:30:00.000Z'
 last_seen_at: '2026-07-13T04:30:00.000Z'
 source_tier: T1
 ---
-Surfaced by the TASK-158 gating review (a hive-adversarial-improve finding on the bin/init.js intake boundary). The first fix escaped ATX headings (#...) and code fences, but the reviewer showed a two-line setext payload (a text line followed by a bare --- line) still forged a top-level heading in PROJECT.md prose and inside re-indented goal bullets, defeating the ticket AC. The amend widened escapeStructuralLine to cover the =/-/*/_ underline-and-thematic-break class. General lesson for any untrusted-markdown sanitizer: enumerate the block-structure constructs of the target markdown flavor (CommonMark: ATX + setext headings, fenced + indented code, thematic breaks, blockquotes, HTML blocks), not just the ones with an obvious leading sigil. See [[verify-findings-by-executing-not-by-reading-code]].
+Surfaced by the TASK-158 gating review (a halphy-adversarial-improve finding on the bin/init.js intake boundary). The first fix escaped ATX headings (#...) and code fences, but the reviewer showed a two-line setext payload (a text line followed by a bare --- line) still forged a top-level heading in PROJECT.md prose and inside re-indented goal bullets, defeating the ticket AC. The amend widened escapeStructuralLine to cover the =/-/*/_ underline-and-thematic-break class. General lesson for any untrusted-markdown sanitizer: enumerate the block-structure constructs of the target markdown flavor (CommonMark: ATX + setext headings, fenced + indented code, thematic breaks, blockquotes, HTML blocks), not just the ones with an obvious leading sigil. See [[verify-findings-by-executing-not-by-reading-code]].

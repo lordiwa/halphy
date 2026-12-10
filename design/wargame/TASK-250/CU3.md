@@ -6,7 +6,7 @@ id: CU3
 name: A FINDING-DEGRADED without the separator is rejected at write
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment)
+scope: halphy task store (append_comment)
 spec_version: CU3-v1
 trigger: "The Orchestrator writes [FINDING-DEGRADED: WG-2 falso positivo]"
 preconditions:

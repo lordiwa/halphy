@@ -4,7 +4,7 @@ id: CU3
 name: Root .mcp.json gone, location tests and docs point to plugin.json
 actor: Maintainer
 level: subfunction
-scope: hivemind framework repo
+scope: halphy framework repo
 spec_version: CU3-v1
 trigger: "The maintainer checks the repo after the TASK-258 change"
 preconditions:

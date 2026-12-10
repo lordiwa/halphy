@@ -6,7 +6,7 @@ id: CU3
 name: The same agent_id over several turns gives records that all say TASK-X
 actor: Orchestrator
 level: user_goal
-scope: hivemind SubagentStop hook (src/subagent-log.js)
+scope: halphy SubagentStop hook (src/subagent-log.js)
 spec_version: CU3-v1
 trigger: "A subagent spawned for TASK-X, with its pair recorded, is continued for a second turn"
 

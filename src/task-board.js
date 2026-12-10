@@ -152,7 +152,7 @@ function buildHtml() {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hivemind Task Board</title>
+<title>Halphy Task Board</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -623,8 +623,8 @@ function buildHtml() {
   Header bar
   ======================================================================== -->
 <header class="app-header">
-  <h1>Hivemind Task Board</h1>
-  <span class="tagline">hivemind · agentic development framework</span>
+  <h1>Halphy Task Board</h1>
+  <span class="tagline">halphy · agentic development framework</span>
   <a href="/graph" class="header-link">Knowledge graph</a>
 </header>
 

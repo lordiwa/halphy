@@ -6,7 +6,7 @@ id: CU4
 name: The backlog seeder shows the warning for every ticket it creates without a tier
 actor: Seeder user
 level: user_goal
-scope: hivemind backlog seeder
+scope: halphy backlog seeder
 spec_version: CU4-v1
 trigger: "The seeder user runs the backlog seeder over a backlog of two tickets with no source_tier"
 

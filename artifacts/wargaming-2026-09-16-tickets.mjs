@@ -1,9 +1,9 @@
-// Crea los 5 tickets del wargaming QA-vs-Hivemind 2026-09-16.
+// Crea los 5 tickets del wargaming QA-vs-Halphy 2026-09-16.
 // Pasa por createTask() de src/task-store.js, o sea por los MISMOS guards
 // (ajv, enums, cap de ACs) que el servidor MCP, que sigue caido.
 import { createTask } from '../src/task-store.js';
 
-const repoRoot = '/opt/data/home/hivemind';
+const repoRoot = '/opt/data/home/halphy';
 
 const tickets = [
   {
@@ -27,7 +27,7 @@ const tickets = [
       'e2e afectados del unico ticket bajo la politica nueva se contradicen). El repo YA tiene la ' +
       'politica correcta; lo que falta es que llegue al consumidor y un sensor que detecte la deriva.',
     acceptance_criteria: [
-      'El mecanismo real de publicacion queda escrito y verificado, no asumido: marketplace git hivemind-marketplace -> github.com/HexingBot/hivemind.git, cache por version en ~/.claude/plugins/cache/hivemind-marketplace/hivemind/<version>, scope user, y el hecho de que .claude/agents|skills de un proyecto OVERRIDEA al plugin.',
+      'El mecanismo real de publicacion queda escrito y verificado, no asumido: marketplace git halphy-marketplace -> github.com/lordiwa/halphy.git, cache por version en ~/.claude/plugins/cache/halphy-marketplace/halphy/<version>, scope user, y el hecho de que .claude/agents|skills de un proyecto OVERRIDEA al plugin.',
       'Existe un sensor ejecutable que falla cuando una superficie enviada al consumidor (agents/, skills/, commands/) contradice la politica vigente: cero ocurrencias de "absent means tdd" / tests-first como gate, y presencia obligatoria del gate de aprobacion humana y del wargaming final en developer.md, reviewer.md y orchestrator-routing/SKILL.md.',
       'WG-H-017: vitest.config.all.js deja de instruir que los e2e corren antes del hand-off y dice lo que la politica dice desde el 2026-09-16 (los e2e corren en el paso de wargaming).',
       'WG-H-004 del lado del Orquestador (WG-H4-003): la SKILL de orchestrator-routing lleva escrito el hard stop de aprobacion en el punto donde el Orquestador despacha, no solo como politica general.',

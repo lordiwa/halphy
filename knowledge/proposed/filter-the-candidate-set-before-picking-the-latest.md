@@ -43,7 +43,7 @@ tags:
   - falso-negativo
   - medicion
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-09-11T00:52:15.139Z'
 last_seen_at: '2026-09-11T00:52:15.139Z'
 source_tier: T1

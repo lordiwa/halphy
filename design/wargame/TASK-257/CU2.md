@@ -5,7 +5,7 @@ id: CU2
 name: A loose-character id with a missing or out-of-bound bracket is rejected at write and malformed at close
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment / close guard)
+scope: halphy task store (append_comment / close guard)
 spec_version: CU2-v1
 trigger: "The Orchestrator writes a marker whose id is followed by a loose character, with the bracket missing or out of bound"
 preconditions:

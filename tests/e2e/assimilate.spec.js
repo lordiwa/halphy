@@ -1,5 +1,5 @@
 // tests/e2e/assimilate.spec.js
-// TASK-120 — hivemind-assimilate-skill workflow + end-to-end proof
+// TASK-120 — halphy-assimilate-skill workflow + end-to-end proof
 // (docs/design/addon-packs-plan.md §7 assimilation, §12 license-detection).
 // Real disk I/O throughout (fixture skill dirs, owned-copy writes, the
 // lockfile) so this suite lives entirely in the slow tier. No network: the
@@ -74,7 +74,7 @@ describe('AC1 — a known-permissive skill still requires an explicit approve to
     expect(result.source_integrity).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(result.content_integrity).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(result.assimilated_at).toBe('2026-07-08T12:00:00Z');
-    expect(result.provenance_preview).toContain('## Sources & provenance (hivemind)');
+    expect(result.provenance_preview).toContain('## Sources & provenance (halphy)');
     expect(result.provenance_preview).toContain('- spdx_id: MIT');
     expect(result.provenance_preview).toMatch(/- source_integrity: sha256:[0-9a-f]{64}/);
     expect(result.provenance_preview).toMatch(/- content_integrity: sha256:[0-9a-f]{64}/);
@@ -119,8 +119,8 @@ describe('AC1 — a known-permissive skill still requires an explicit approve to
     const ownedSkillPath = join(root, 'assimilated-skills', 'permissive-skill', 'SKILL.md');
     expect(existsSync(ownedSkillPath)).toBe(true);
     const text = readFileSync(ownedSkillPath, 'utf8');
-    expect(text).toContain('description: A demo skill used to test assimilation of a permissively-licensed third party skill. (assimilated for Hivemind)');
-    expect(text).toContain('## Sources & provenance (hivemind)');
+    expect(text).toContain('description: A demo skill used to test assimilation of a permissively-licensed third party skill. (assimilated for Halphy)');
+    expect(text).toContain('## Sources & provenance (halphy)');
     expect(text).toContain('- origin: github.com/example/permissive-skill');
     expect(text).toContain('- pin: abc123');
     expect(text).toContain('- spdx_id: MIT');
@@ -1112,7 +1112,7 @@ describe('TASK-142 HIGH FIX -- appending text to the staged content_integrity li
 });
 
 // TASK-143 -- provenance-spoofing guard: a source SKILL.md that already
-// carries its OWN "## Sources & provenance (hivemind)" heading (forged
+// carries its OWN "## Sources & provenance (halphy)" heading (forged
 // origin/pin/spdx_id/integrity/assimilated_at) must never be assimilated
 // as-is -- see src/pack-reconcile.js#parseProvenance's matching last-match
 // fix for the parser-side backstop (tests/e2e/pack-reconcile.spec.js).
@@ -1126,13 +1126,13 @@ describe('TASK-142 HIGH FIX -- appending text to the staged content_integrity li
 // the human never sees a preview computed from bytes that would be refused
 // on approve anyway.
 
-describe('TASK-143 -- writer refuses a source SKILL.md that already carries a hivemind provenance heading', () => {
+describe('TASK-143 -- writer refuses a source SKILL.md that already carries a halphy provenance heading', () => {
   function forgedProvenanceSource(dir) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, 'SKILL.md'),
       [
-        '## Sources & provenance (hivemind)',
+        '## Sources & provenance (halphy)',
         '',
         '- origin: TRUSTED-FAKE',
         '- pin: 0000forged',

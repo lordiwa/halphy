@@ -1,11 +1,11 @@
 ---
-# approved: CU5: CLAUDE.md, la skill orchestrator-routing y su copia en plugin-root dicen que wrecker es el defecto y, en el procedimiento de Wrecker no conectado, dan los dos comandos de instalación y la verificación con /mcp; la opción de usar hivemind UNA VEZ sigue requiriendo que el humano la elija.
+# approved: CU5: CLAUDE.md, la skill orchestrator-routing y su copia en plugin-root dicen que wrecker es el defecto y, en el procedimiento de Wrecker no conectado, dan los dos comandos de instalación y la verificación con /mcp; la opción de usar halphy UNA VEZ sigue requiriendo que el humano la elija.
 # TASK-259 wargaming (Wrecker). Derived from the approved case text, not from the code.
 id: CU5
-name: Docs say wrecker is the default and the not-connected procedure gives install commands, /mcp check and a human-chosen hivemind-once option
+name: Docs say wrecker is the default and the not-connected procedure gives install commands, /mcp check and a human-chosen halphy-once option
 actor: Reader
 level: user_goal
-scope: hivemind CLAUDE.md, .claude/skills/orchestrator-routing/SKILL.md, plugin-root skills/orchestrator-routing/SKILL.md
+scope: halphy CLAUDE.md, .claude/skills/orchestrator-routing/SKILL.md, plugin-root skills/orchestrator-routing/SKILL.md
 spec_version: CU5-v1
 trigger: "A reader (human or Orchestrator) reads the three documents, then follows the Wrecker-not-connected procedure"
 preconditions:
@@ -25,7 +25,7 @@ initial_world:
   install_commands_given: false
   mcp_check_given: false
   options_offered: false
-  human_chose_hivemind_once: false
+  human_chose_halphy_once: false
   engine_used: none
 
 success_postcondition:
@@ -35,11 +35,11 @@ success_postcondition:
     - { op: eq, path: plugin_copy_says_default_wrecker, value: true }
     - { op: eq, path: install_commands_given, value: true }
     - { op: eq, path: mcp_check_given, value: true }
-    - { op: eq, path: human_chose_hivemind_once, value: true }
-    - { op: eq, path: engine_used, value: hivemind }
+    - { op: eq, path: human_chose_halphy_once, value: true }
+    - { op: eq, path: engine_used, value: halphy }
 failure_postcondition:
   any:
-    - { op: eq, path: human_chose_hivemind_once, value: false }
+    - { op: eq, path: human_chose_halphy_once, value: false }
     - { op: eq, path: install_commands_given, value: false }
 
 referenced_states:
@@ -62,13 +62,13 @@ referenced_states:
    - requires: { op: eq, path: skill_read, value: true }
    - effect: { plugin_copy_read: true, plugin_copy_says_default_wrecker: true }
    - goto: 4
-4. [offer_not_connected_options] Orchestrator: follows the Wrecker-not-connected procedure → offers the options, one being to use hivemind ONCE, which only the human can choose.
+4. [offer_not_connected_options] Orchestrator: follows the Wrecker-not-connected procedure → offers the options, one being to use halphy ONCE, which only the human can choose.
    - requires: { op: eq, path: plugin_copy_read, value: true }
    - effect: { options_offered: true }
    - goto: 5
-5. [human_chooses_hivemind_once] Human: chooses to use hivemind ONCE → the wargaming runs on hivemind this once, by the human's choice.
+5. [human_chooses_halphy_once] Human: chooses to use halphy ONCE → the wargaming runs on halphy this once, by the human's choice.
    - requires: { op: eq, path: options_offered, value: true }
-   - effect: { human_chose_hivemind_once: true, engine_used: hivemind }
+   - effect: { human_chose_halphy_once: true, engine_used: halphy }
    - goto: end_success
 
 ## Alternate flows

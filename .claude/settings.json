@@ -53,7 +53,7 @@
     ]
   },
   "env": {
-    "CLAUDE_PROJECT_NAME": "hivemind"
+    "CLAUDE_PROJECT_NAME": "halphy"
   },
   "worktree": {
     "baseRef": "head"

@@ -55,7 +55,7 @@ describe('brain-client — healthy path', () => {
   it('assert writes to the brain and returns the claim id', async () => {
     const client = fakeClient({
       kb_health: { ok: true },
-      kb_assert: { claim_id: 'c1', entity_id: 'Decision:abc', source_id: 'hivemind:s' },
+      kb_assert: { claim_id: 'c1', entity_id: 'Decision:abc', source_id: 'halphy:s' },
     });
     const { brain } = makeClient({ client });
 

@@ -5,7 +5,7 @@ id: CU6
 name: A clean comment on a ticket with an old malformed marker is accepted
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment)
+scope: halphy task store (append_comment)
 spec_version: CU6-v1
 trigger: "The Orchestrator appends a marker-free comment to a ticket that already holds an old malformed marker"
 preconditions:

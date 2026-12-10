@@ -1,12 +1,12 @@
 ---
-description: Report a bug in the hivemind plugin itself. Gathers the bug details (observed behavior, expected behavior, steps to reproduce, environment, severity, optional evidence) conversationally for a human (or directly from an agent), scrubs secrets from the body, then files the issue on GitHub via the gh CLI or writes it to a local file if gh is unavailable or unauthenticated.
+description: Report a bug in the halphy plugin itself. Gathers the bug details (observed behavior, expected behavior, steps to reproduce, environment, severity, optional evidence) conversationally for a human (or directly from an agent), scrubs secrets from the body, then files the issue on GitHub via the gh CLI or writes it to a local file if gh is unavailable or unauthenticated.
 panel_safe: true
 ---
 
-# /hivemind:report-framework-bug
+# /halphy:report-framework-bug
 
-File a bug report **against the hivemind plugin** (not a project ticket).
-The report lands on GitHub at `HexingBot/hivemind/issues` when the gh CLI is
+File a bug report **against the halphy plugin** (not a project ticket).
+The report lands on GitHub at `lordiwa/halphy/issues` when the gh CLI is
 available and authenticated, or in a local Markdown file under
 `<projectDir>/.claude/framework-bug-reports/` as a durable fallback.
 
@@ -19,7 +19,7 @@ cannot guarantee coverage of every custom secret format.
 
 This command is designed for **two kinds of caller**:
 
-- **A human** typing `/hivemind:report-framework-bug` — gather the details
+- **A human** typing `/halphy:report-framework-bug` — gather the details
   conversationally (Step 1), one question at a time.
 - **An agent** invoking this command with the bug details already in hand — skip
   the dialogue, map the details onto the fields in Step 2. **Do not file
@@ -84,7 +84,7 @@ The CLI:
 2. Assembles the full issue body from the supplied fields.
 3. Runs `scrubSecrets` on the assembled body.
 4. Detects gh availability and authentication status.
-5. Files the issue on GitHub (`HexingBot/hivemind`) if gh is available and
+5. Files the issue on GitHub (`lordiwa/halphy`) if gh is available and
    authenticated; otherwise writes the scrubbed body to a local fallback file.
 6. Prints the issue URL (GitHub path), or the local file path together with the
    **actual reason** filing didn't happen (fallback path — see Step 3).
@@ -95,7 +95,7 @@ The CLI:
 
 **GitHub path** — report the new issue URL to the caller:
 
-> Filed framework bug: https://github.com/HexingBot/hivemind/issues/NNN
+> Filed framework bug: https://github.com/lordiwa/halphy/issues/NNN
 
 **Local fallback path** — the CLI's own console output names the specific reason
 filing didn't happen (e.g. `gh CLI not found`, `gh not authenticated`, or the exact
@@ -109,7 +109,7 @@ fail to file (wrong repo, disabled issues, etc.):
 > `<projectDir>/.claude/framework-bug-reports/bug-report-<timestamp>.md`
 >
 > To file it on GitHub manually, run:
->   gh issue create --repo HexingBot/hivemind --title "<title>" --body-file <path>
+>   gh issue create --repo lordiwa/halphy --title "<title>" --body-file <path>
 > Or authenticate with `gh auth login` and re-run this command.
 
 In either case, remind the caller that the body was secret-scrubbed and they should

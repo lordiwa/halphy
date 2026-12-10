@@ -5,7 +5,7 @@ id: CU3
 name: Test and assertion counts are the same before and after; nothing is deleted
 actor: Orchestrator
 level: user_goal
-scope: hivemind e2e test suite before and after the speed-up change
+scope: halphy e2e test suite before and after the speed-up change
 spec_version: CU3-v1
 trigger: "The speed-up change is applied to the e2e suite"
 preconditions:

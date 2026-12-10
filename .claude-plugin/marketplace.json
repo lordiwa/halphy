@@ -1,11 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "hivemind-marketplace",
+  "name": "halphy-marketplace",
   "owner": { "name": "Rafael Matovelle", "email": "srparca@gmail.com" },
-  "description": "Distribution marketplace for the Hivemind.",
+  "description": "Distribution marketplace for the Halphy.",
   "plugins": [
     {
-      "name": "hivemind",
+      "name": "halphy",
       "source": "./",
       "description": "Multi-agent orchestrated development loop as a Claude Code plugin."
     }

@@ -1,4 +1,4 @@
-# Roadmap de mejora consolidado — hivemind (post-pivot lean/unsupervised)
+# Roadmap de mejora consolidado — halphy (post-pivot lean/unsupervised)
 
 Fuente: 30 hallazgos CONFIRMED, deduplicados a 20 ítems. Tema dominante: **el harness acaba de quitar al humano del loop, pero casi todos los gates siguen siendo prosa** — el trabajo prioritario es convertir contratos en prosa en guards deterministas en los seams de mutación, y reparar los sensores que hoy dan verde en falso.
 
@@ -56,7 +56,7 @@ Fuente: 30 hallazgos CONFIRMED, deduplicados a 20 ítems. Tema dominante: **el h
 - **Evidencia:** README.md:113-117,158-159,182; brain.md:19,36; task-store.js:31. **Impacto alto / esfuerzo pequeño.**
 
 **Q8 — Bug reporter: scrubbing regex-only que no cubre credenciales en connection-strings + repo destino stale** *(hallazgo 37)*
-- **Problema:** verificado empíricamente — `bolt://neo4j:PASSWORD@host` y `postgres://user:pass@host` pasan el scrub verbatim (exactamente la forma que produce el brain seam Neo4j/Qdrant, y el skill instruye "include verbatim"); `DEFAULT_REPO='lordiwa/agent-framework'` no es el remote actual (HexingBot/hivemind) — publicaría repro internos en un repo público ajeno; y el path de agente archiva sin confirm humano.
+- **Problema:** verificado empíricamente — `bolt://neo4j:PASSWORD@host` y `postgres://user:pass@host` pasan el scrub verbatim (exactamente la forma que produce el brain seam Neo4j/Qdrant, y el skill instruye "include verbatim"); `DEFAULT_REPO='lordiwa/agent-framework'` no es el remote actual (lordiwa/halphy) — publicaría repro internos en un repo público ajeno; y el path de agente archiva sin confirm humano.
 - **Acción:** patrón URI-userinfo (`\w+://[^/\s:@]+:[^/\s@]+@`) + fallback high-entropy; corregir el default de repo y hacerlo surfaced/confirmable; confirm-preview humano del body scrubbed antes de `ghIssueCreate` en el path agente.
 - **Evidencia:** framework-bug-report.js:20-75,275; report-framework-bug.md:23-24,40-41. **Impacto medio / esfuerzo pequeño.**
 
@@ -101,11 +101,11 @@ Fuente: 30 hallazgos CONFIRMED, deduplicados a 20 ítems. Tema dominante: **el h
 
 **S7 — Compaction y rotación del bundle de sesión** *(hallazgo 7)*
 - **Problema:** un bundle perpetuo de 203KB (decisions=61, subagent_results=27; lifecycle.log con 1 sola entrada en 5+ semanas), reescrito atómico entero en cada checkpoint (write amplification + churn de git con state/ tracked), cargado completo en cada RESUME-FIRST — y el loop unattended acelera el crecimiento. Nada compacta ni rota; degradación monotónica de calidad de resume y coste de tokens.
-- **Acción:** (1) compaction en write: últimos N (~20) decisions/subagent_results en session.json, spill a `artifacts/decisions.jsonl` append-only; (2) comando `/hivemind:session` (o en el exit de /hivemind:loop — no en superficie de console, que muere con TASK-074) con pause/end/rotate, donde rotate arranca bundle fresco con handoff_summary destilado + active_task.
+- **Acción:** (1) compaction en write: últimos N (~20) decisions/subagent_results en session.json, spill a `artifacts/decisions.jsonl` append-only; (2) comando `/halphy:session` (o en el exit de /halphy:loop — no en superficie de console, que muere con TASK-074) con pause/end/rotate, donde rotate arranca bundle fresco con handoff_summary destilado + active_task.
 - **Evidencia:** bundle vivo 203KB; schemas.js:94-139 uncapped; commands/ sin comando de session; loop.md:54,180. **Impacto alto / esfuerzo medio.**
 
 **S8 — README loop-first + mirrors generados en build** *(merge de 31 + 33; secuenciar con TASK-074)*
-- **Problema:** (a) README tiene cero menciones de "loop"/"autonomous"/"unattended" — vende el producto viejo, y su único feature callout (console) lo borra TASK-074; el usuario nuevo nunca descubre /hivemind:loop ni el resto del command surface. (b) Las copias byte-identical de agents/ y skills/ se mantienen a mano — puro peaje de doble edición con un failure mode permanente que TASK-078 solo mitiga con disciplina.
+- **Problema:** (a) README tiene cero menciones de "loop"/"autonomous"/"unattended" — vende el producto viejo, y su único feature callout (console) lo borra TASK-074; el usuario nuevo nunca descubre /halphy:loop ni el resto del command surface. (b) Las copias byte-identical de agents/ y skills/ se mantienen a mano — puro peaje de doble edición con un failure mode permanente que TASK-078 solo mitiga con disciplina.
 - **Acción:** (a) reestructurar README alrededor del loop ("first driven ticket in one command") + índice de comandos, en/inmediatamente después del doc-cleanup de TASK-074. (b) `npm run sync:mirrors` en build-plugin que regenera las copias (parity spec pasa a staleness gate, como dist-parity) — ojo: TASK-021 registró decisión humana con .claude/ como source of truth dev (dirección de sync probablemente .claude/→plugin-root, re-confirmar), y los skill sets son intencionalmente asimétricos (11 solapan, 3 son one-sided) → manifest include/exclude explícito, no copia ciega.
 - **Evidencia:** grep README; TASK-078 ACs; agility-review R3.4; listados de ambos dirs. **Impacto medio-alto / esfuerzo medio.**
 

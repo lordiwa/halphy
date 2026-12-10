@@ -302,7 +302,7 @@ export async function recordTaskGraphNode({
         ref: `tasks/${key}.json`,
         label: task?.title ?? key,
       },
-      topic: 'hivemind-tasks',
+      topic: 'halphy-tasks',
     });
     return 'created';
   } catch (err) {
@@ -523,7 +523,7 @@ export function createServer({
   repoRoot, brain = null, recordNode = _recordNode, buildStamp = null,
 }) {
   const server = new McpServer({
-    name: 'hivemind-tasks',
+    name: 'halphy-tasks',
     version: '0.1.0',
   });
 
@@ -1113,12 +1113,12 @@ export async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   // stderr only — stdout is the JSON-RPC channel.
-  console.error(`hivemind-tasks MCP server on stdio (repoRoot=${repoRoot})`);
+  console.error(`halphy-tasks MCP server on stdio (repoRoot=${repoRoot})`);
   if (buildStamp) {
     // TASK-204 — second surface (the tool response is the first): an
     // operator scanning process logs can see the loaded bundle's identity
     // without ever calling mcp_build_status.
-    console.error(`hivemind-tasks MCP server loaded bundle sha256=${buildStamp.sha256} (${buildStamp.path})`);
+    console.error(`halphy-tasks MCP server loaded bundle sha256=${buildStamp.sha256} (${buildStamp.path})`);
   }
 }
 

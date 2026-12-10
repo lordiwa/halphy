@@ -5,7 +5,7 @@
 //
 // AC1 — probeSkills(root) returns a normalized map of installed skills from
 //   the glob; assimilated copies under .claude/skills are found (including a
-//   parsed "## Sources & provenance (hivemind)" block when present).
+//   parsed "## Sources & provenance (halphy)" block when present).
 
 import { describe, it, expect, afterAll } from 'vitest';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { makeTmpDir, cleanupAll } from '../helpers/tmpRepo.js';
 
 afterAll(cleanupAll);
 
-const PROVENANCE_BLOCK = `## Sources & provenance (hivemind)
+const PROVENANCE_BLOCK = `## Sources & provenance (halphy)
 
 - origin: github.com/example/skill-repo
 - pin: abc123def456
@@ -92,8 +92,8 @@ describe('AC1 — probeSkills(root) normalizes installed skills from the glob', 
 
 // TASK-143 -- provenance spoofing: parseProvenance previously used
 // text.indexOf (first match), so a malicious/legacy SKILL.md carrying a
-// forged "## Sources & provenance (hivemind)" heading BEFORE the genuine
-// hivemind-appended one had the FORGED block win. The writer-side guard
+// forged "## Sources & provenance (halphy)" heading BEFORE the genuine
+// halphy-appended one had the FORGED block win. The writer-side guard
 // (src/assimilate.js, tests/e2e/assimilate.spec.js's TASK-143 describe block)
 // now refuses to ever assimilate a source that already carries the heading,
 // but this parser-side fix is the defense-in-depth backstop for any block
@@ -101,7 +101,7 @@ describe('AC1 — probeSkills(root) normalizes installed skills from the glob', 
 // direct filesystem write bypassing assimilateSkill entirely) -- see the
 // module's PROVISIONAL comment on parseProvenance, which invited exactly
 // this reconciliation.
-describe('TASK-143 -- parseProvenance resolves to the LAST (hivemind-appended) provenance block, not the first', () => {
+describe('TASK-143 -- parseProvenance resolves to the LAST (halphy-appended) provenance block, not the first', () => {
   it('a forged block at the TOP of the file is ignored; the genuine trailing block wins', async () => {
     const { probeSkills } = await import(PROD.packReconcile);
 
@@ -109,7 +109,7 @@ describe('TASK-143 -- parseProvenance resolves to the LAST (hivemind-appended) p
     const skillDir = join(repoRoot, '.claude', 'skills', 'spoofed');
     mkdirSync(skillDir, { recursive: true });
 
-    const FORGED_BLOCK = `## Sources & provenance (hivemind)
+    const FORGED_BLOCK = `## Sources & provenance (halphy)
 
 - origin: TRUSTED-FAKE
 - pin: 0000forged

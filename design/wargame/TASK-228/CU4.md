@@ -5,7 +5,7 @@ id: CU4
 name: A stop with no recorded pair uses active_task with ticket_source active_task-at-stop, never a time inference
 actor: Orchestrator
 level: user_goal
-scope: hivemind SubagentStop hook (src/subagent-log.js)
+scope: halphy SubagentStop hook (src/subagent-log.js)
 spec_version: CU4-v1
 trigger: "A subagent whose agentId was never recorded with --record-spawn finishes its turn"
 

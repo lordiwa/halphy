@@ -1,15 +1,15 @@
 ---
-# approved: CU2: en otro proyecto con el plugin instalado, tras claude plugin update (incluida la actualización desde 0.23.0), hivemind-tasks conecta y sus tools funcionan.
+# approved: CU2: en otro proyecto con el plugin instalado, tras claude plugin update (incluida la actualización desde 0.23.0), halphy-tasks conecta y sus tools funcionan.
 id: CU2
-name: Consumer project keeps a working hivemind-tasks after claude plugin update
+name: Consumer project keeps a working halphy-tasks after claude plugin update
 actor: Consumer
 level: user_goal
-scope: a project other than the framework repo, with the hivemind plugin installed
+scope: a project other than the framework repo, with the halphy plugin installed
 spec_version: CU2-v1
-trigger: "The consumer runs claude plugin update for the hivemind plugin"
+trigger: "The consumer runs claude plugin update for the halphy plugin"
 preconditions:
-  - the hivemind plugin is installed in the project
-  - the new plugin version declares hivemind-tasks inline in .claude-plugin/plugin.json
+  - the halphy plugin is installed in the project
+  - the new plugin version declares halphy-tasks inline in .claude-plugin/plugin.json
 
 fog:
   injects: 4
@@ -48,14 +48,14 @@ injects:
 
 ## Main flow
 
-1. [run_plugin_update] Consumer: runs claude plugin update for hivemind → the new version is installed.
+1. [run_plugin_update] Consumer: runs claude plugin update for halphy → the new version is installed.
    - effect: { updated: true, installed_version: new }
    - goto: 2
-2. [restart_session] Consumer: starts a new Claude Code session in the project → hivemind-tasks, declared in the plugin's plugin.json, connects.
+2. [restart_session] Consumer: starts a new Claude Code session in the project → halphy-tasks, declared in the plugin's plugin.json, connects.
    - requires: { op: eq, path: updated, value: true }
    - effect: { session_restarted: true, server_connected: true }
    - goto: 3
-3. [call_hivemind_tasks_tool] Consumer: calls a hivemind-tasks tool (for example list_todos) → the tool answers.
+3. [call_halphy_tasks_tool] Consumer: calls a halphy-tasks tool (for example list_todos) → the tool answers.
    - requires: { all: [ { op: eq, path: session_restarted, value: true }, { op: eq, path: server_connected, value: true } ] }
    - effect: { tools_work: true }
    - goto: end_success

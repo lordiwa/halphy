@@ -8140,7 +8140,7 @@ var import_ajv_formats2 = __toESM(require_dist(), 1);
 // tasks/schema.json
 var schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/tasks/schema.json",
+  $id: "https://halphy.local/tasks/schema.json",
   title: "Task",
   description: "A single unit of work for the agentic team. Field names mirror Jira issue fields so the same task can later be created in Jira without lossy translation.",
   type: "object",
@@ -9463,7 +9463,7 @@ function buildHtml() {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hivemind Task Board</title>
+<title>Halphy Task Board</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -9934,8 +9934,8 @@ function buildHtml() {
   Header bar
   ======================================================================== -->
 <header class="app-header">
-  <h1>Hivemind Task Board</h1>
-  <span class="tagline">hivemind \xB7 agentic development framework</span>
+  <h1>Halphy Task Board</h1>
+  <span class="tagline">halphy \xB7 agentic development framework</span>
   <a href="/graph" class="header-link">Knowledge graph</a>
 </header>
 

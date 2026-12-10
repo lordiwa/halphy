@@ -5,7 +5,7 @@ id: CU1
 name: Concurrent-writer EPERM is reproduced or ruled out with a measured count and the failing task-store call
 actor: Orchestrator
 level: user_goal
-scope: hivemind src/task-store.js concurrent writers (lock, atomic rename, unlink) on this machine
+scope: halphy src/task-store.js concurrent writers (lock, atomic rename, unlink) on this machine
 spec_version: CU1-v1
 trigger: "The concurrent-writer spec is run under contention (parallel or a loop of N processes) on this machine"
 preconditions:

@@ -6,7 +6,7 @@ id: CU4
 name: A HIGH or RESOLVED with an invalid id is rejected at write
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment)
+scope: halphy task store (append_comment)
 spec_version: CU4-v1
 trigger: "The Orchestrator writes a HIGH or RESOLVED marker whose id is invalid"
 preconditions:

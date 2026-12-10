@@ -5,7 +5,7 @@ id: CU3
 name: new-task without the flag still creates the ticket and prints the warning naming the flag
 actor: Ticket author
 level: user_goal
-scope: hivemind CLI bin/new-task.js
+scope: halphy CLI bin/new-task.js
 spec_version: CU3-v1
 trigger: "The ticket author runs node bin/new-task.js without --source-tier"
 

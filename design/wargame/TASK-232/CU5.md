@@ -4,7 +4,7 @@ id: CU5
 name: Skipping block 4 is saved as skipped, announced, and no paths are invented
 actor: Person
 level: user_goal
-scope: hivemind project intake (bin/init.js) writing PROJECT.md
+scope: halphy project intake (bin/init.js) writing PROJECT.md
 spec_version: CU5-v1
 trigger: "The person runs the project intake and skips the expected-paths block"
 preconditions:

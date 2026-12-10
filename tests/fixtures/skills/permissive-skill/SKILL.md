@@ -5,4 +5,4 @@ description: A demo skill used to test assimilation of a permissively-licensed t
 
 # Permissive Skill
 
-Example skill content used only to exercise the hivemind-assimilate-skill workflow (TASK-120).
+Example skill content used only to exercise the halphy-assimilate-skill workflow (TASK-120).

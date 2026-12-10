@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const { createTask, closeTask, appendComment } =
-  await import('file:///C:/Fun/hivemind/hivemind/src/task-store.js');
+  await import('file:///C:/Fun/halphy/halphy/src/task-store.js');
 const { loopModeCloseGuard, loopModeUatCommentGuard } =
-  await import('file:///C:/Fun/hivemind/hivemind/src/close-guard.js');
+  await import('file:///C:/Fun/halphy/halphy/src/close-guard.js');
 
 const SID = '20260802T000000Z-0123abcd';
 function makeRepo(mode, loopAuth) {

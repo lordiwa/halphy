@@ -4,7 +4,7 @@ id: CU1
 name: Intake persists block 4 expected paths (main, alternatives, failures) in PROJECT.md
 actor: Person
 level: user_goal
-scope: hivemind project intake (bin/init.js) writing PROJECT.md
+scope: halphy project intake (bin/init.js) writing PROJECT.md
 spec_version: CU1-v1
 trigger: "The person runs the project intake on a project that has no PROJECT.md yet"
 preconditions:

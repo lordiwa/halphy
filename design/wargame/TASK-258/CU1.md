@@ -1,14 +1,14 @@
 ---
-# approved: CU1: en el repo del framework, /mcp muestra exactamente un hivemind-tasks, el del plugin, conectado.
+# approved: CU1: en el repo del framework, /mcp muestra exactamente un halphy-tasks, el del plugin, conectado.
 id: CU1
-name: Framework repo shows one plugin hivemind-tasks in /mcp
+name: Framework repo shows one plugin halphy-tasks in /mcp
 actor: Maintainer
 level: user_goal
-scope: hivemind framework repo (repo root is also the plugin root), Claude Code with the hivemind plugin installed
+scope: halphy framework repo (repo root is also the plugin root), Claude Code with the halphy plugin installed
 spec_version: CU1-v1
 trigger: "The maintainer opens Claude Code in the framework repo and runs /mcp"
 preconditions:
-  - the hivemind plugin is installed and enabled
+  - the halphy plugin is installed and enabled
   - the change of TASK-258 is in the repo (server declared inline in .claude-plugin/plugin.json, no root .mcp.json)
 
 fog:
@@ -53,7 +53,7 @@ injects:
    - requires: { op: eq, path: root_mcp_json_present, value: false }
    - effect: { session_started: true, plugin_server_listed: true, plugin_server_connected: true, project_server_listed: false }
    - goto: 2
-2. [run_mcp] Maintainer: runs /mcp → the list shows exactly one hivemind-tasks, the plugin one, connected.
+2. [run_mcp] Maintainer: runs /mcp → the list shows exactly one halphy-tasks, the plugin one, connected.
    - requires: { op: eq, path: session_started, value: true }
    - effect: { mcp_list_shown: true }
    - goto: end_success

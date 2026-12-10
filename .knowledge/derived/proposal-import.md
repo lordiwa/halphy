@@ -7,9 +7,9 @@ files: []
 ---
 
 ## Purpose
-How `proposal-engine`'s output feeds hivemind's canonical graph. Resolves PLAN.md open question
-*"How proposal-engine's KBs feed hivemind's graph (import path / format)."* proposal-engine stays
-a **standalone** producer (decision 5); hivemind **imports** its `project_knowledge_base/` rather
+How `proposal-engine`'s output feeds halphy's canonical graph. Resolves PLAN.md open question
+*"How proposal-engine's KBs feed halphy's graph (import path / format)."* proposal-engine stays
+a **standalone** producer (decision 5); halphy **imports** its `project_knowledge_base/` rather
 than vendoring the engine. Grounded in the real proposal KB at
 `/home/escuok-ai/code/wisengine/proposal-engine/project_knowledge_base/`.
 
@@ -20,7 +20,7 @@ than vendoring the engine. Grounded in the real proposal KB at
   `deep_dive/`, `audit/`, `consolidation/`, `proposal/`, `reviews/`).
 - **Frontmatter** is light prose, not YAML: `**Layer**: Canonical|Derived`, `**Source**: raw/`
   or `**Depends on**: …`, optional `**Phase**: F1–F6`, `**Status**`.
-- **Inline epistemic markers** identical to hivemind's: `[EXPLICIT]`, `[INFERRED:strong|weak]`,
+- **Inline epistemic markers** identical to halphy's: `[EXPLICIT]`, `[INFERRED:strong|weak]`,
   `[ASSUMED]`, `[MISSING_INFO]`; citations as `path:line` / `path#section`.
 - **Source tiers T1–TX** and **PG# guardrails** defined in `proposal-engine/CLAUDE.md` (T1–T4 +
   TX; PG1–PG6). IDs embedded in body text: `OBJ-##`, `R##`, `ADR-##`, `G-T##`, `DT##`, `H-##`.
@@ -54,7 +54,7 @@ Maps proposal markers/tiers onto wisearcher's decomposed confidence (signal:
   rule, `CLAUDE.md`), never laundered upward.
 
 ## Import path
-- A hivemind importer (`kb_import_proposal`, or a `kb_ingest` variant) takes the
+- A halphy importer (`kb_import_proposal`, or a `kb_ingest` variant) takes the
   `project_knowledge_base/` **directory path** as input and records the batch under a topic =
   the client/proposal name; `Source KB:` provenance is preserved on every node. [INFERRED:strong]
 - Idempotent: re-import updates by deterministic `claim_id` (`make_claim_id`, signal:

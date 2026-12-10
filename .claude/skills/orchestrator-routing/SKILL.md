@@ -1,16 +1,16 @@
 ---
 name: orchestrator-routing
-description: Always load at the start of every orchestrator chat in an hivemind project. Carries the non-negotiable RESUME-FIRST session-resume contract, the first-chat init routing rule, and the full operational manual for the Orchestrator role (delegation protocol, developer spawn modes, reviewer isolation, UAT procedure, ticket-update protocol, tier rubric).
+description: Always load at the start of every orchestrator chat in an halphy project. Carries the non-negotiable RESUME-FIRST session-resume contract, the first-chat init routing rule, and the full operational manual for the Orchestrator role (delegation protocol, developer spawn modes, reviewer isolation, UAT procedure, ticket-update protocol, tier rubric).
 ---
 
-# Orchestrator Routing (hivemind backstop)
+# Orchestrator Routing (halphy backstop)
 
 This skill is the always-on safety net for the **Orchestrator**. The Orchestrator IS the main
 session thread (not a subagent) — it plans and delegates, while `developer`, `reviewer`, and
 `researcher` are the spawned subagents. A plugin-root `CLAUDE.md` is not loaded as orchestrator
 context, and `/init-project` may not have run yet, so without this skill the RESUME-FIRST
 contract could be invisible in a fresh chat. Whenever you are operating as the orchestrator of an
-hivemind project, follow the sequence below before doing anything else.
+halphy project, follow the sequence below before doing anything else.
 
 ## RESUME-FIRST (do this before anything else in every new chat)
 
@@ -149,7 +149,7 @@ same workflow applies; only the I/O surface changes.
 
 ## Tools the Orchestrator uses
 
-- **MCP task-store tools** (`mcp__plugin_hivemind_hivemind-tasks__*` —
+- **MCP task-store tools** (`mcp__plugin_halphy_halphy-tasks__*` —
   `close_task`/`transition_status`/`append_comment`/`create_task`/`get_task`/
   `list_todos`/`list_ready`) — THE write path for every ticket mutation (see
   "Ticket-update protocol" below); `Read`/`Glob` on `tasks/` remains the read
@@ -334,14 +334,14 @@ registro.
    hand-off re-enters this step).
 
    **Wargaming step — the real verification (2026-09-16 human decision).** After the review is green
-   and before the close, run the adversarial pass over the finished change (wrecker is the default engine, see the Wrecker bullets below; with `engine=hivemind` use the adversarial skills named here), **attacking it against
+   and before the close, run the adversarial pass over the finished change (wrecker is the default engine, see the Wrecker bullets below; with `engine=halphy` use the adversarial skills named here), **attacking it against
    the use-case list the human approved at step 2**. Spawn the adversarial QA team via
-   `hive-adversarial-improve` (framework repo) or `hive-adversarial-improve-current-project`
+   `halphy-adversarial-improve` (framework repo) or `halphy-adversarial-improve-current-project`
    (consumer project), scoped to the component the ticket touched; add the `deep-review` workflow's
    four adversarial dimensions for release-sized diffs.
-   - **Engine choice (TASK-240, per project):** before spawning anything, read the setting with `node bin/init.js --get-wargame-engine` (plugin install: `node ${CLAUDE_PLUGIN_ROOT}/dist/init.cjs --get-wargame-engine`; prints one JSON line). `status: set` -> use that engine (`hivemind` = the adversarial skills above; `wrecker` = Wrecker's `/wrecker:wargame`) and do NOT ask. `status: default` (no `wargame_engine:` line; TASK-259, human decision 2026-12-10) -> `engine` is `wrecker`: use it and do NOT ask (`set` is an explicit choice, `default` the labelled fallback). `status: invalid` -> ASK the human "Wrecker or hivemind?" (never choose silently, not even the default), then save a valid answer with `--set-wargame-engine <wrecker|hivemind>`. If the human skips, save nothing (call nothing; `--set-wargame-engine` without a value is a parse error) and ask again at the next wargaming step. An invalid value is never saved. **Changing the engine (CU3):** the setting is read fresh from PROJECT.md on every `--get-wargame-engine` (no cache), so a hand edit of the `wargame_engine:` line takes effect at the next wargaming step. If the human asks the orchestrator to switch ("use wrecker" / "use hivemind"), call `--set-wargame-engine <wrecker|hivemind>` (it replaces the line in place) and use the new engine from the NEXT wargaming step on; a hand-edited invalid value reads as `status: invalid` -> ask again, never pick silently.
+   - **Engine choice (TASK-240, per project):** before spawning anything, read the setting with `node bin/init.js --get-wargame-engine` (plugin install: `node ${CLAUDE_PLUGIN_ROOT}/dist/init.cjs --get-wargame-engine`; prints one JSON line). `status: set` -> use that engine (`halphy` = the adversarial skills above; `wrecker` = Wrecker's `/wrecker:wargame`) and do NOT ask. `status: default` (no `wargame_engine:` line; TASK-259, human decision 2026-12-10) -> `engine` is `wrecker`: use it and do NOT ask (`set` is an explicit choice, `default` the labelled fallback). `status: invalid` -> ASK the human "Wrecker or halphy?" (never choose silently, not even the default), then save a valid answer with `--set-wargame-engine <wrecker|halphy>`. If the human skips, save nothing (call nothing; `--set-wargame-engine` without a value is a parse error) and ask again at the next wargaming step. An invalid value is never saved. **Changing the engine (CU3):** the setting is read fresh from PROJECT.md on every `--get-wargame-engine` (no cache), so a hand edit of the `wargame_engine:` line takes effect at the next wargaming step. If the human asks the orchestrator to switch ("use wrecker" / "use halphy"), call `--set-wargame-engine <wrecker|halphy>` (it replaces the line in place) and use the new engine from the NEXT wargaming step on; a hand-edited invalid value reads as `status: invalid` -> ask again, never pick silently.
    - **Running the Wrecker engine (TASK-240 CU4):** **Preferred: `/wrecker:wargame` (Wrecker 0.2.0+).** Call it with the approved use cases, `mode: full` unless told otherwise and a fixed `seed:`. The 0.2.0 skill names cases `UC-...` by default, so adding a top-level `case_map` (e.g. `{"UC-1":"CU1"}`, mapping each skill id to the approved `CU<n>`) is the NORMAL step, not an exception (naming them `CU<n>` in the call is an alternative); it writes one spec per case under `design/wargame/`, lints each to 0 (max 3 fixes), attacks it and returns ONE JSON. Save that JSON to a file with the `case_map` added and run `node bin/init.js --wrecker-record <file> --ticket <KEY>` on it as-is (plugin: `dist/init.cjs`). `--ticket` is REQUIRED (parse error without it): it reads `tasks/<KEY>.json` read-only for its comments and derives the approved cases from the ticket itself (acceptance_criteria items starting `CU<n>:`; a caller `approved` list, if also given, must match or it throws; a missing ticket file is a clear error). With the ticket, a candidate that comes back after its marker was `[FINDING-RESOLVED]` is a regression and gets a fresh marker id (the latest member of its lineage `<id>`, `<id>-r2`, ... decides: RESOLVED gives `-r(n+1)` noted "came back after RESOLVED", since the close guard is order-insensitive and the old RESOLVED would otherwise close it; DEGRADED carries over and is listed as "previously degraded"; still open adds no new marker). Markers are read by the close guard's own parser, so invisible glyphs and look-alike hyphens count exactly as there and quoted mentions count for neither; every approved case that was not attacked is listed under Not attacked. (Calling the module without the ticket says "Ticket history NOT PROVIDED" / "Approved list NOT PROVIDED" instead of reading as complete; the CLI always has both.) Mapping: a spec with `error` `LINT_FAILED`/`TOOL_FAILED` becomes `not_attacked` with the reason, never attacked. After `LINT_FAILED`, fix the spec under `design/wargame/` and re-run the skill for that case; if the fix would change the meaning of the approved case, STOP and ask the human (never loosen the spec). **CU7 on this path:** a spec whose `not_running` shows a session cut (a "cut it" line; the 0.2.0 skill text has no resume step, asked Wrecker on the hub, msg_0050) is NOT finished: resume it with the direct tool named in that line's "continue it with" call (`wargame_dry_run` or `wargame_run_session`, passing ONLY `resume_session_id`; in 0.2.0 a resumed run keeps the SAME session_id, `-r<n>` numbers fresh runs), at most 5 times, until `continue_with` is gone and no cut hit remains, then add the final result to the skill JSON as `resumed: {"<uc>": {status, findings, coverage, steps_never_reached, session_id, path}}` (the final direct-tools `status`, findings keyed on `stable_id`; lint stays guaranteed because the spec passed the skill's lint before the cut). `--wrecker-record` replaces the cut spec with it, validated like a direct case (finished status, findings present); a `resumed` entry for a spec that was not cut, or matching no spec, throws. Only after the cap, a failed resume, or a cut line with no "continue it with" (no checkpoint) does the cut spec go to `not_attacked`, and then tell the human. Further: unattacked paths and short-mode dropped paths are listed as not attacked; findings are keyed on their STABLE `id` (a folded entry gets one marker per folded id, each triaged on its own); ids only compare within one `spec_version`/`spec_sha256`, so after a spec rewrite (`reused:false`) old markers no longer apply and must be triaged by hand; `WRECKER_NOT_CONNECTED` is refused and follows the CU5 procedure below; if `mapping` (built by the skill over ALL specs, attacked or not) disagrees with the findings it throws (an id only in one would be lost; `mapping: null` counts as absent, `{}` is still checked); if nothing was attacked it throws instead of producing a record. A derived marker id (stable ids over 40 chars become `W-<CU>-<12hex>`) is printed in the record as `original -> marker`. Cut detection from `not_running` and the whole JSON are transcribed by the orchestrator: transcription discipline, not proof (paste the skill's real output). Then post `wargaming` and each `high_markers` entry as described below. **Fallback, the direct MCP tools** (skill unavailable): with `engine=wrecker`, for each approved use case write one Wrecker spec (`design/wargame/<TASK>/<case>.md`, format per `wargame_spec_guide`), then `wargame_lint_spec`, fixing the spec and re-linting until it returns no `findings` and no `problems` (Wrecker's lint has no warning tier: every finding blocks; **CU6** — Wrecker's MCP runs sessions with `accept_lint`, so `wargame_dry_run`/`wargame_run_session` will NOT refuse a spec that failed lint, hence the orchestrator must never start one on a spec whose last lint was not clean, and `--wrecker-record` refuses any case without a clean final `lint` (belonging to the case's own spec_version/usecase) and a finished final `status` (non-empty `stop_reason`, `guard.hits` an array) (paste the real `wargame_lint_spec` output, including `usecase` and `spec_version`: the object is transcribed by the orchestrator, so this is transcription discipline, not proof); if a finding cannot be fixed without changing the meaning of the approved case, STOP and ask the human — never loosen the spec to make lint pass), then `wargame_dry_run` (free, fixed `random_seed`), and `wargame_run_session` ONLY if the dry-run step coverage is below 100%. The tools are `mcp__plugin_wrecker_wrecker__wargame_*`; findings are keyed on `stable_id` (falling back to `finding_id` only if missing). **CU7 — cut sessions:** a session Wrecker cuts at its 120 s / 6144 MB limit shows `status.guard.hits` (a `max_session_ms` / `max_rss_mb` hit) and `status.continue_with`; it is NOT finished. Call the same tool again with ONLY `resume_session_id` (the `continue_with` call) until `continue_with` is gone and no cut hit remains; a resumed run keeps the SAME session_id in 0.2.0 (`<base>-r<n>` numbers fresh runs, not resumes): record the session_id the final status reports; only that final `status`, findings and coverage go into the `--wrecker-record` input (`status` per case). Cap: at most 5 resumes per case. A cut with a guard hit but NO `continue_with` (no checkpoint) has nothing to resume: go straight to `not_attacked`. If it is still cut after 5, or a resume fails (e.g. the checkpoint under `<attacked project>/out/<session_id>/checkpoint.json` is gone or no longer matches the spec), do not loop: tell the human and record the case under `not_attacked` with the reason, never as attacked (a fresh re-run with the same `random_seed` is a new session, not a resume). Save each case's `wargame_findings` plus `coverage`/`steps_never_reached` (from the dry_run/run_session status) as JSON `{cases:[{case,path,spec,spec_version (REQUIRED, must equal the lint's spec_version),session_id,lint,status,dry_run_only,coverage,steps_never_reached,findings}], not_attacked:[{case,reason}]}` and run `node bin/init.js --wrecker-record <file> --ticket <KEY>` (plugin: `dist/init.cjs`; same `--ticket` rules as above); it prints `{wargaming, high_markers, questions}` (`src/wargame-wrecker.js`; it throws on zero cases or a case without a `findings` array, so "nothing ran" can never read as a clean pass, and it sanitizes every string it interpolates). Then `append_comment` the `wargaming` text as the `[WARGAMING]` record (it already carries each gap question, one "Question for the spec owner (does not block)" line each, for the human to answer), and each `high_markers` entry as its own comment. `counterexample`/`contradiction`/`dead_end` become `[FINDING-HIGH: <id>]` (block the close; triage with `[FINDING-RESOLVED: <id>]`, or `[FINDING-DEGRADED: <id> — <reason>]` for a false positive). A `gap` is a non-blocking question to the spec owner (the human): never a FINDING-HIGH and never a regression test. Zero counterexamples proves nothing by itself: the record states coverage and what was not attacked.
-   - **Wrecker not connected (TASK-240 CU5):** if `engine=wrecker` but Wrecker is unreachable — the `mcp__plugin_wrecker_wrecker__*` tools are missing from the session, Claude Code lists the server as failed, a call errors, or `/wrecker:wargame` returns `WRECKER_NOT_CONNECTED` — say so plainly ("Wrecker is chosen but not connected") and offer exactly two options: (a) fix the connection and retry, or (b) use the hivemind engine THIS ONCE (only if the human chooses it). **How to install Wrecker (TASK-259):** it is a public MIT Claude Code plugin (github.com/lordiwa/wrecker, site https://wrecker-wargame.web.app/); needs Claude Code 2.1.78+ and Node 20+. Inside Claude Code run `/plugin marketplace add lordiwa/wrecker` then `/plugin install wrecker@wrecker-marketplace`; verify with `/mcp` (wrecker connected with 8 tools). `wargame_run_session` needs a logged-in `claude` CLI. Never fall back silently and never record a Wrecker-looking `[WARGAMING]`. On (a): record nothing as wargamed, do not close, retry after the fix. On (b): run the hivemind engine; do NOT call `--set-wargame-engine` (the saved setting stays `wrecker`); the `[WARGAMING]` record must say it ran on the hivemind engine because Wrecker was not connected, by the human's choice (e.g. `[WARGAMING] engine: hivemind THIS ONCE: Wrecker chosen but not connected, human chose hivemind.` followed by a SECOND line `Atacado: CU1 (main), ...` (the Atacado line must start its own line), naming the cases and paths attacked as usual. `--wrecker-record` cannot be used for this (it refuses zero cases), by design.
+   - **Wrecker not connected (TASK-240 CU5):** if `engine=wrecker` but Wrecker is unreachable — the `mcp__plugin_wrecker_wrecker__*` tools are missing from the session, Claude Code lists the server as failed, a call errors, or `/wrecker:wargame` returns `WRECKER_NOT_CONNECTED` — say so plainly ("Wrecker is chosen but not connected") and offer exactly two options: (a) fix the connection and retry, or (b) use the halphy engine THIS ONCE (only if the human chooses it). **How to install Wrecker (TASK-259):** it is a public MIT Claude Code plugin (github.com/lordiwa/wrecker, site https://wrecker-wargame.web.app/); needs Claude Code 2.1.78+ and Node 20+. Inside Claude Code run `/plugin marketplace add lordiwa/wrecker` then `/plugin install wrecker@wrecker-marketplace`; verify with `/mcp` (wrecker connected with 8 tools). `wargame_run_session` needs a logged-in `claude` CLI. Never fall back silently and never record a Wrecker-looking `[WARGAMING]`. On (a): record nothing as wargamed, do not close, retry after the fix. On (b): run the halphy engine; do NOT call `--set-wargame-engine` (the saved setting stays `wrecker`); the `[WARGAMING]` record must say it ran on the halphy engine because Wrecker was not connected, by the human's choice (e.g. `[WARGAMING] engine: halphy THIS ONCE: Wrecker chosen but not connected, human chose halphy.` followed by a SECOND line `Atacado: CU1 (main), ...` (the Atacado line must start its own line), naming the cases and paths attacked as usual. `--wrecker-record` cannot be used for this (it refuses zero cases), by design.
    - **The approved use-case list is the reference.** Every approved case and every alternative /
      failure path on it is something the adversary tries to break. A case that was approved and
      never attacked is not verified.
@@ -1062,7 +1062,7 @@ at Workflow step 2 above.
 
 ## Autonomous loop
 
-The `/hivemind:loop` command runs a goal-driven drive loop that
+The `/halphy:loop` command runs a goal-driven drive loop that
 self-drives the per-ticket workflow toward a stated goal (label or explicit key
 set). Full protocol is in `commands/loop.md`; the durable contract lives here.
 
@@ -1121,7 +1121,7 @@ The session bundle carries a `mode` field (`'harness'` | `'loop'`, default
   error cut the loop short.
 
 The mode can also be set manually outside the loop via
-`/hivemind:mode` (see `commands/mode.md`) — useful for crash
+`/halphy:mode` (see `commands/mode.md`) — useful for crash
 recovery if the loop exited without resetting the mode.
 
 `setMode` is idempotent and validates the value against the `OPERATING_MODES`
@@ -1458,7 +1458,7 @@ a plugin update/reinstall can make a restarted installed-plugin server
 reflect it. This mechanism is deliberately not hot-reload — the goal is
 making the discrepancy visible, not making it impossible.
 
-**Route every ticket write through the MCP task-store tools** (`mcp__plugin_hivemind_hivemind-tasks__*`,
+**Route every ticket write through the MCP task-store tools** (`mcp__plugin_halphy_halphy-tasks__*`,
 backed by `src/task-store.js` / `src/mcp-server.js`), not direct `Edit` on
 `tasks/<KEY>.json`. The MCP tools and the kanban board's guarded status
 endpoint (`POST /api/tasks/:key/status`, `src/task-board.js`, TASK-099) both
@@ -1626,7 +1626,7 @@ could-not-verify (no git binary, or the repo has no `.git`) — see
 Worked example of step 3:
 
 ```
-mcp__plugin_hivemind_hivemind-tasks__close_task({
+mcp__plugin_halphy_halphy-tasks__close_task({
   key: "<KEY>",
   comment: { author: "orchestrator", body: "<summary>" },
   linked_commits: [...],
@@ -1820,7 +1820,7 @@ benefit from multiple angles simultaneously.
 
 **KB-first contract, now graph-tool-backed (TASK-170 — was TASK-035's
 read-only baseline):** before considering deep-research, call the
-`kb_graph_query` MCP tool (`mcp__plugin_hivemind_hivemind-tasks__kb_graph_query`)
+`kb_graph_query` MCP tool (`mcp__plugin_halphy_halphy-tasks__kb_graph_query`)
 alongside `kb_lookup` — never hand-read `knowledge/graph/graph.json`.
 `kb_graph_query` is the graph's single query surface in BOTH modes:
 canonical-first-then-local (`src/graph-sync.js#neighborsCanonicalFirst`) — an
@@ -1902,12 +1902,12 @@ third-party skill.
   MCP servers and marketplace plugins always come back in the plan's `report` as gaps for the human
   to install by hand from the descriptor's own `install` command; never assume `reconcile-apply`
   covers everything a pack lists.
-- **`/hivemind:design-pack`** (`commands/design-pack.md`) drives the resolve -> reconcile-plan ->
+- **`/halphy:design-pack`** (`commands/design-pack.md`) drives the resolve -> reconcile-plan ->
   reconcile-apply sequence end to end for the design-power pack and reports the split between what
   was materialized and what the human still needs to install themselves.
 - **Dual-copy precedence (TASK-182):** a built-in pack skill can exist both project-scope
   (`.claude/skills/<id>/`, `/​<id>`) and plugin-shipped (`${CLAUDE_PLUGIN_ROOT}/skills/<id>/`,
-  `/hivemind:<id>`) — the plugin copy wins whenever `reconcile-apply` can decide the plugin's pin is
+  `/halphy:<id>`) — the plugin copy wins whenever `reconcile-apply` can decide the plugin's pin is
   equal-or-newer, retiring the stale project copy in place (never a bare `REMOVE`) and announcing it
   in `packs[].report` (`retired: true`); an undecidable pin comparison (e.g. two different git shas)
   always keeps the project copy and surfaces the ambiguity instead of guessing. See
@@ -1915,7 +1915,7 @@ third-party skill.
   for how to read the report and tell which copy is active at what pin.
 - **Tracked external design tools** (`impeccable`, `taste-skill`, `higgsfield`, `21st-dev-magic`;
   TASK-178) are deliberately INERT in the reconciler — no `resourceActivations` entry, so they never
-  appear in `resolve`/`reconcile-plan`/`report`. `/hivemind:design-pack`'s own Step 6 (TASK-179)
+  appear in `resolve`/`reconcile-plan`/`report`. `/halphy:design-pack`'s own Step 6 (TASK-179)
   reads them directly from the descriptor's `resources[]` instead and OFFERS to run their upstream
   installers on an explicit, per-tool human consent — never autonomous, never liftable by any
   `loop_auth` grant (mirrors the assimilation carve-out below). This offer is additive to Step 5's
@@ -1925,14 +1925,14 @@ third-party skill.
   (including a design-pack's own bundled skill resources like `ui-ux-pro-max`) — fetch+pin, license
   classify, risky-pattern scan, a spawned security-reviewer subagent verdict over the skill's
   actual instruction text, an approval package, then stage + reconcile. Load whenever the task is
-  "assimilate/vendor/adopt a third-party skill". Its two variants (`hivemind-assimilate-skill` /
+  "assimilate/vendor/adopt a third-party skill". Its two variants (`halphy-assimilate-skill` /
   `assimilate-current-project`) follow the framework-vs-consumer split documented in "Framework-only
-  vs current-project skill variants" below — `/hivemind:design-pack` above routes to
+  vs current-project skill variants" below — `/halphy:design-pack` above routes to
   `assimilate-current-project`.
 
 ## Framework-only vs current-project skill variants (TASK-152/153/154/155)
 
-Three skills operate on the hivemind framework repo's own `src/`/`tests/`/`tasks/` and are
+Three skills operate on the halphy framework repo's own `src/`/`tests/`/`tasks/` and are
 FRAMEWORK-only — they live in `.claude/skills/` and are never shipped to a consumer install. Each
 has a `-current-project` counterpart that is the CONSUMER-project entry point instead — it operates
 on the consumer's own project and ships at plugin-root `skills/`. Both sides of the split are gated
@@ -1942,9 +1942,9 @@ skill's own body carries the operational detail — this table is only the routi
 
 | Framework-only (`.claude/skills/`) | Consumer-facing (plugin-root `skills/`) |
 |---|---|
-| `hive-self-improve` | `hive-self-improve-current-project` |
-| `hive-adversarial-improve` | `hive-adversarial-improve-current-project` |
-| `hivemind-assimilate-skill` | `assimilate-current-project` |
+| `halphy-self-improve` | `halphy-self-improve-current-project` |
+| `halphy-adversarial-improve` | `halphy-adversarial-improve-current-project` |
+| `halphy-assimilate-skill` | `assimilate-current-project` |
 
 **Assimilation never goes autonomous under any `loop_auth` grant.** Unlike installing an
 already-vetted pack resource (which the reconciler above can do without a human in the loop),

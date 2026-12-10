@@ -5,7 +5,7 @@ id: CU1
 name: Version bump to 0.24.0 with changelog entry and the same companion files as the previous bump
 actor: Orchestrator
 level: user_goal
-scope: hivemind release files (.claude-plugin/plugin.json, CHANGELOG.md, docs/index.html, tests/publish-config.spec.js)
+scope: halphy release files (.claude-plugin/plugin.json, CHANGELOG.md, docs/index.html, tests/publish-config.spec.js)
 spec_version: CU1-v1
 trigger: "The release ticket asks for a new plugin version after 0.23.0"
 preconditions:

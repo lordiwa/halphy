@@ -3,7 +3,7 @@ id: loop-state-current-ticket-is-stale-outside-loop-mode
 problem: >-
   Leer loop_state.current_ticket del bundle de sesion para saber que ticket esta
   en curso devuelve un valor CONFIADAMENTE FALSO en harness mode. loop_state
-  solo lo mantiene el drive loop de /hivemind:loop; en harness mode, que es el
+  solo lo mantiene el drive loop de /halphy:loop; en harness mode, que es el
   modo por defecto, nadie lo actualiza nunca y queda congelado en lo ultimo que
   toco un loop. Es peor que no tener el dato: null dice honestamente no se,
   mientras que un valor rancio afirma con confianza algo falso, y un consumidor
@@ -38,7 +38,7 @@ tags:
   - empty-result-contract
   - stale-data
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-08-15T18:30:00.000Z'
 last_seen_at: '2026-08-15T18:30:00.000Z'
 ---

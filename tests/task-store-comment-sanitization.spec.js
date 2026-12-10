@@ -5,7 +5,7 @@
 // closeTask's own `comment.body`, and the `[CLOSE-EXCEPTION]` marker comment
 // both transitionStatus and closeTask compose from `exception.reason`.
 //
-// From the 2026-08-04 hive-adversarial-improve run (Challenger probe P8,
+// From the 2026-08-04 halphy-adversarial-improve run (Challenger probe P8,
 // confirmed by Reviewer probes D2c/D2e) — the replayable fixture at
 // state/sessions/20260708T154259Z-29a27eda/artifacts/wargame-d2e.mjs. This
 // spec ports that probe verbatim as a permanent regression lock (AC7): the

@@ -23,7 +23,7 @@ tags:
   - review
   - requires-uat
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-09-10T19:06:24.125Z'
 last_seen_at: '2026-09-10T19:06:24.125Z'
 ---

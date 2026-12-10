@@ -36,7 +36,7 @@ tags:
   - ticket-metadata
   - review-gate
 projects:
-  - hivemind
+  - halphy
 source_tier: T2
 created_at: '2026-07-08T21:09:38.970Z'
 last_seen_at: '2026-07-08T21:09:38.970Z'
@@ -45,7 +45,7 @@ last_seen_at: '2026-07-08T21:09:38.970Z'
 The calibration gate is a review-time sensor, not a creation-time one. A task file is a mandated tier surface, but nothing forces source_tier at `create_task`. The done-status grandfather exemption then hides the omission from any survey of closed tickets, so the gap only ever shows up as a late HIGH at the close review — the most expensive place to catch a one-line metadata fix.
 
 ## The general lesson
-Metadata a review gate mandates should be set at the moment the artifact is created, not discovered at the gate. For hivemind tickets that means assigning `source_tier` alongside `verification_tier` in Workflow step 1/2. Choose it from the lowest-authority contributing source per SOURCE_TIERS.md; a ratified design-of-record spec counts as T2-equivalent even when the surrounding convention defaults to T1.
+Metadata a review gate mandates should be set at the moment the artifact is created, not discovered at the gate. For halphy tickets that means assigning `source_tier` alongside `verification_tier` in Workflow step 1/2. Choose it from the lowest-authority contributing source per SOURCE_TIERS.md; a ratified design-of-record spec counts as T2-equivalent even when the surrounding convention defaults to T1.
 
 ## Detection
 Run `npm run check:calibration -- tasks/<KEY>.json` at ticket creation, not just at review. A clean result there closes the gap before any Developer spawn.

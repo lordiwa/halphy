@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Hivemind are recorded here. The format is based on
+All notable changes to Halphy are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -54,7 +54,7 @@ write contention on Windows. Twenty-six tickets closed since 0.23.0
   audit-reviewer-verdict report honestly (TASK-255, 256).
 - The subagent log keeps the final message of a SubagentHandback (TASK-241); the
   reviewer is no longer asked to check things that happen after it runs
-  (TASK-245); the plugin declares `hivemind-tasks` once, inline (TASK-258).
+  (TASK-245); the plugin declares `halphy-tasks` once, inline (TASK-258).
 
 ## [0.23.0] — 2026-09-17
 
@@ -77,7 +77,7 @@ process box left to tick before implementing. The two ends are written down:
 `docs/PLANTILLA-PEDIDO.md` (the request the use cases are formed from) and
 `docs/PLANTILLA-ENTREGA.md` (what is delivered at the end).
 
-A QA-versus-Hivemind wargame drove this release. It broke the framework 23
+A QA-versus-Halphy wargame drove this release. It broke the framework 23
 times with zero false positives, and those breaks became TASK-233..237:
 publishing the policy to the surface that executes it, the close guards, the
 task-store's concurrency, the operating mode's fail-open, and agent/skill
@@ -304,7 +304,7 @@ that installs the plugin.
   auto-discovers plugin skills **only** from plugin-root `skills/`, so a
   consumer install surfaced no `watch` skill at all until someone manually ran
   `pack-ctl reconcile-apply --repo-root <root>`. A third, byte-identical copy now
-  ships at `skills/watch/`, so `/hivemind:watch` loads immediately on install
+  ships at `skills/watch/`, so `/halphy:watch` loads immediately on install
   with zero in-project setup. (TASK-180)
 
 ### Added
@@ -336,7 +336,7 @@ Design-pack expansion release. Adds the `watch` video skill as a built-in pack, 
 - **Generic reconciler activation seam** — a descriptor resource with `activate_when: "always"` activates independent of the design profile (`src/pack-resources.js#resolveDesired`), decoupling non-design packs from the design-profile map. (TASK-176)
 - **Anti-slop design build-workflow guidance** — vendor-neutral process patterns in `packs/design-power/references/design-build-workflow.md`. (TASK-177)
 - **Tracked external design tools** — Impeccable, Taste Skill, Higgsfield MCP, 21st.dev Magic MCP registered in the design-power descriptor as non-assimilated, upstream-tracking Wave-2 resources (inert in the reconciler by design). (TASK-178)
-- **Consented design-tool install offer** — `/hivemind:design-pack` Step 6 offers to install those tools from upstream on an explicit, per-tool human "yes"; never autonomous, never liftable by any `loop_auth` grant. (TASK-179)
+- **Consented design-tool install offer** — `/halphy:design-pack` Step 6 offers to install those tools from upstream on an explicit, per-tool human "yes"; never autonomous, never liftable by any `loop_auth` grant. (TASK-179)
 
 ## [0.17.0] — 2026-07-18
 
@@ -392,9 +392,9 @@ it also folds in the `bin/init.js` intake trust-boundary hardening, a reviewer
 model re-pin, and a backlog-polish sweep.
 
 ### Added
-- **Constructive self-improvement skill** `hive-self-improve` (quality,
+- **Constructive self-improvement skill** `halphy-self-improve` (quality,
   simplification, dead-code and coverage gaps) as a distinct counterpart to the
-  security-focused `hive-adversarial-improve`, with a hard step-5 hand-off gate
+  security-focused `halphy-adversarial-improve`, with a hard step-5 hand-off gate
   routing any trust-boundary finding to the adversarial skill.
 - **Framework-vs-consumer skill scoping** (`isFrameworkRepo`): framework-only
   skills stay in `.claude/skills/`; their `-current-project` variants ship to
@@ -437,7 +437,7 @@ Design-pack usability fix.
 `hooks.json` hotfix.
 
 ## [0.14.0] — 2026-07-09
-Phase G addon surface: shipped `pack-ctl` CLI, `hivemind-assimilate-skill`, and
+Phase G addon surface: shipped `pack-ctl` CLI, `halphy-assimilate-skill`, and
 the design-power install flow.
 
 ## [0.13.0] — 2026-07-08

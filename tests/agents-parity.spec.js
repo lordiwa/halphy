@@ -15,7 +15,7 @@
 // for every specialist subagent.
 //
 // TASK-144 — security-reviewer.md added: a first-class, read-only subagent
-// spawned by hivemind-assimilate-skill Step 4 to judge a fetched third-party
+// spawned by halphy-assimilate-skill Step 4 to judge a fetched third-party
 // skill's *instruction text* for prompt-injection / secret-exfiltration /
 // guardrail-disable / user-impersonation risk (see that file's own header). A
 // new agent must be COVERED by this drift guard, not exempt from it — the set

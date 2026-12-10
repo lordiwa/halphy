@@ -5,7 +5,7 @@ id: CU2
 name: The speed-up direction is chosen by a rule fixed in advance from the measured breakdown
 actor: Orchestrator
 level: user_goal
-scope: hivemind e2e test suite speed-up direction
+scope: halphy e2e test suite speed-up direction
 spec_version: CU2-v1
 trigger: "The measured breakdown of the e2e suite time is available"
 preconditions:

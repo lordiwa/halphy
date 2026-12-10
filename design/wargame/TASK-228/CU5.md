@@ -6,7 +6,7 @@ id: CU5
 name: A missing or corrupt pairs file makes the hook write the fallback record and exit 0
 actor: Orchestrator
 level: user_goal
-scope: hivemind SubagentStop hook (src/subagent-log.js), state/sessions/<id>/spawn-tickets.json
+scope: halphy SubagentStop hook (src/subagent-log.js), state/sessions/<id>/spawn-tickets.json
 spec_version: CU5-v1
 trigger: "A subagent finishes while the pairs file is missing or corrupt"
 

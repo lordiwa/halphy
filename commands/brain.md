@@ -2,9 +2,9 @@
 description: EXPERIMENTAL opt-in. Bring up the wisearcher "brain" (Neo4j + Qdrant via docker compose, then the MCP server) and report its health, so research and knowledge tools run against the cited graph instead of the local grep KB. The grep KB is the supported default for knowledge-heavy sessions; only reach for this if you specifically want the graph-backed path and accept its Docker/infra footprint.
 ---
 
-# /hivemind:brain (EXPERIMENTAL)
+# /halphy:brain (EXPERIMENTAL)
 
-Start and health-check the wisearcher **brain** — the out-of-process knowledge service hivemind
+Start and health-check the wisearcher **brain** — the out-of-process knowledge service halphy
 calls over MCP (see `.knowledge/derived/brain-contract.md`). The brain is **demoted to
 experimental, opt-in status** (TASK-079): it carries a real Docker/infra maintenance surface for
 a path no drive ticket has actually needed. The local grep KB (`knowledge/entries/`) is the
@@ -22,13 +22,13 @@ session-start step.
    node ${CLAUDE_PLUGIN_ROOT}/dist/brain-launch.cjs --health
    ```
 
-   This prints `kb_health` JSON — `{neo4j, qdrant, voyage, ok}`. `ok: true` means hivemind's
+   This prints `kb_health` JSON — `{neo4j, qdrant, voyage, ok}`. `ok: true` means halphy's
    brain-client will run reads/writes against the graph; otherwise it stays on the grep KB.
 
 ## Reporting to the human
 
 State plainly whether the brain is **on** (`ok: true` → graph-backed research + node writes) or
-hivemind is running in **grep-fallback** mode, and if the latter, which dependency is down
+halphy is running in **grep-fallback** mode, and if the latter, which dependency is down
 (`neo4j` / `qdrant` / `voyage`) and the one-line fix (start Docker, set `VOYAGE_API_KEY`, or set
 `WISEARCHER_PATH`). Never imply the brain is on when `ok` is false — the fallback must be visible.
 

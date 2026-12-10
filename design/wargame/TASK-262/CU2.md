@@ -5,7 +5,7 @@ id: CU2
 name: A legitimate concurrent write on the same ticket never leaks raw EPERM and loses no comment
 actor: Writer
 level: user_goal
-scope: hivemind src/task-store.js acquireTasksLock / appendComment under contention
+scope: halphy src/task-store.js acquireTasksLock / appendComment under contention
 spec_version: CU2-v1
 trigger: "Two or more writers append comments to the same ticket at the same time"
 preconditions:

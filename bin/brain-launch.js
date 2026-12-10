@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // brain-launch — bring up the wisearcher "brain" and exec its MCP stdio server, OR (with
-// --health) print a one-shot kb_health probe. hivemind's brain-client spawns this on demand
+// --health) print a one-shot kb_health probe. halphy's brain-client spawns this on demand
 // (rather than a committed .mcp.json entry) because the wisearcher repo lives OUTSIDE the
 // plugin root and its path must be resolved at runtime. Docker bring-up is best-effort: if it
 // fails the MCP still starts and kb_health reports what is down, so the client degrades to the

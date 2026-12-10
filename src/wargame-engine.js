@@ -1,8 +1,8 @@
 // src/wargame-engine.js
 // TASK-240 (CU1) — the per-project wargaming engine setting.
 //
-// PROJECT.md frontmatter carries `wargame_engine: wrecker | hivemind`.
-//   hivemind = today's hive-adversarial-improve[-current-project] wargaming.
+// PROJECT.md frontmatter carries `wargame_engine: wrecker | halphy`.
+//   halphy = today's halphy-adversarial-improve[-current-project] wargaming.
 //   wrecker  = Wrecker's /wrecker:wargame (lives in Wrecker's plugin, not here).
 //
 // Empty-result contract (CLAUDE.md): readWargameEngine NEVER reports an absent

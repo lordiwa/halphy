@@ -5,7 +5,7 @@ id: CU1
 name: Text mode lists record-present-but-empty tickets by key with their reason, apart from no-record tickets
 actor: Human running the audit
 level: user_goal
-scope: hivemind bin/audit-reviewer-verdict.js in text mode
+scope: halphy bin/audit-reviewer-verdict.js in text mode
 spec_version: CU1-v1
 trigger: "The human runs audit-reviewer-verdict in text mode"
 preconditions:

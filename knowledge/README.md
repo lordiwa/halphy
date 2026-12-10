@@ -29,7 +29,7 @@ Examples of bad entries (do NOT put these here):
 
 The Researcher subagent, on receiving a research question, runs this procedure deterministically before any web search:
 
-1. **Call the `kb_lookup` MCP tool** (`mcp__plugin_hivemind_hivemind-tasks__kb_lookup`, TASK-106) with `{ question }`. The tool — not the Researcher by hand — tokenizes the question (lowercase, drop English stopwords, keep tokens of length ≥ 3) and does a three-pass scan over `knowledge/entries/*.md`: tag matches (weight 3), symptom matches (weight 2), body/problem matches (weight 1). It returns the scored hits as `{ id, path, score }`, sorted score desc then id asc.
+1. **Call the `kb_lookup` MCP tool** (`mcp__plugin_halphy_halphy-tasks__kb_lookup`, TASK-106) with `{ question }`. The tool — not the Researcher by hand — tokenizes the question (lowercase, drop English stopwords, keep tokens of length ≥ 3) and does a three-pass scan over `knowledge/entries/*.md`: tag matches (weight 3), symptom matches (weight 2), body/problem matches (weight 1). It returns the scored hits as `{ id, path, score }`, sorted score desc then id asc.
 2. **Read the top candidates** at their returned paths.
 3. If any candidate's `solution` answers the question, the Researcher returns it citing the entry id and **skips** web search.
 4. Otherwise, the Researcher proceeds to web search, and at the end **proposes** (does not write) a new entry for the Orchestrator to commit after human approval.

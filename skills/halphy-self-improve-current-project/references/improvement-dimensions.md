@@ -1,6 +1,6 @@
 # Improvement-dimension catalog (constructive quality)
 
-Seed step 1 of the hive-self-improve-current-project protocol from this list. Each dimension below is
+Seed step 1 of the halphy-self-improve-current-project protocol from this list. Each dimension below is
 a concrete, groundable class of quality improvement — not a vibe. For each, a finding is only valid
 when it carries the evidence named under "how to find it," produced by running or reading this
 project's real code this session (skill rule 1). Pick the dimensions that fit the component; say
@@ -55,11 +55,11 @@ turns into churn and risk.
 
 ## Not in scope (route elsewhere)
 
-- **The hivemind framework's own internals** → `hive-self-improve` (framework repo only). If you
-  find yourself analyzing `src/framework-context.js`, `bin/init.js`, or another hivemind-framework
+- **The halphy framework's own internals** → `halphy-self-improve` (framework repo only). If you
+  find yourself analyzing `src/framework-context.js`, `bin/init.js`, or another halphy-framework
   file rather than this project's own code, you have loaded the wrong skill — see the context guard
   at the top of this skill's `SKILL.md`.
-- **Trust-boundary / security hardening** → `hive-adversarial-improve-current-project` (protocol
+- **Trust-boundary / security hardening** → `halphy-adversarial-improve-current-project` (protocol
   step 5 handoff). Untrusted-input handling, auth/validation seams, and scanner/gate robustness are
   dual-use-sensitive and belong in the adversarial skill, not here.
 - **Unfamiliar-stack research** → the `researcher` agent.

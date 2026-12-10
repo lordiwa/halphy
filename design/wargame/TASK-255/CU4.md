@@ -5,7 +5,7 @@ id: CU4
 name: The close guard does not change
 actor: Orchestrator
 level: user_goal
-scope: hivemind close guard (src/task-store.js assertLatestWargamingCommentValid / checkWargamingRecord / closeTask)
+scope: halphy close guard (src/task-store.js assertLatestWargamingCommentValid / checkWargamingRecord / closeTask)
 spec_version: CU4-v1
 trigger: "A ticket is closed after the TASK-255 change landed"
 preconditions:

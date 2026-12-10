@@ -51,7 +51,7 @@
     {
       "author": "orchestrator",
       "at": "2026-12-10T04:15:46.737Z",
-      "body": "Hallazgo del Orchestrator al usar la herramienta en real, tras el cherry-pick de 7b5bbf9 a main (2026-12-09): `node bin/init.js --record-spawn <agentId> <ticket>` registra el par correctamente y además sigue de largo por el camino del wizard: imprime \"PROJECT.md written to H:\\hivemind\\PROJECT.md\", \"Session bundle: state/sessions/null/\" y \"Next step: start a chat…\". Medido: PROJECT.md quedó sin diff y no se creó state/sessions/null/, pero el comando no debe pasar por ese camino (riesgo de reescribir PROJECT.md o crear un bundle \"null\") y la salida engaña.\n\n[FINDING-HIGH: TASK228-O1] --record-spawn no termina después de registrar el par y entra al camino de init/wizard (imprime PROJECT.md written y un bundle null). Debe salir tras imprimir su JSON, sin tocar PROJECT.md ni el bundle."
+      "body": "Hallazgo del Orchestrator al usar la herramienta en real, tras el cherry-pick de 7b5bbf9 a main (2026-12-09): `node bin/init.js --record-spawn <agentId> <ticket>` registra el par correctamente y además sigue de largo por el camino del wizard: imprime \"PROJECT.md written to H:\\halphy\\PROJECT.md\", \"Session bundle: state/sessions/null/\" y \"Next step: start a chat…\". Medido: PROJECT.md quedó sin diff y no se creó state/sessions/null/, pero el comando no debe pasar por ese camino (riesgo de reescribir PROJECT.md o crear un bundle \"null\") y la salida engaña.\n\n[FINDING-HIGH: TASK228-O1] --record-spawn no termina después de registrar el par y entra al camino de init/wizard (imprime PROJECT.md written y un bundle null). Debe salir tras imprimir su JSON, sin tocar PROJECT.md ni el bundle."
     },
     {
       "author": "reviewer",

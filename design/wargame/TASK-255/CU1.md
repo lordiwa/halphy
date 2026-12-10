@@ -5,7 +5,7 @@ id: CU1
 name: Invalid latest WARGAMING is not rescued by a valid block 3 in the audit
 actor: Human running the audit
 level: user_goal
-scope: hivemind audit-close-verification (src/close-verification.js)
+scope: halphy audit-close-verification (src/close-verification.js)
 spec_version: CU1-v1
 trigger: "The human runs audit-close-verification over a done ticket whose latest [WARGAMING] comment has no valid Atacado line while block 3 of the closing comment has one"
 preconditions:

@@ -1,19 +1,19 @@
 ---
-name: hive-adversarial-improve
-description: Load when hardening a specific framework component/pipeline by stress-testing it against difficult and hostile inputs — especially a trust boundary where untrusted content crosses into trusted execution (third-party skill adoption, tool-use pipelines, installers, parsers). Triggers on "hive-adversarial-improve this", "harden this component", "stress-test this boundary", "find failure modes in <component>".
+name: halphy-adversarial-improve
+description: Load when hardening a specific framework component/pipeline by stress-testing it against difficult and hostile inputs — especially a trust boundary where untrusted content crosses into trusted execution (third-party skill adoption, tool-use pipelines, installers, parsers). Triggers on "halphy-adversarial-improve this", "harden this component", "stress-test this boundary", "find failure modes in <component>".
 ---
 
-# Hive Adversarial Improve
+# Halphy Adversarial Improve
 
-**Context guard — framework repo only.** This skill targets the hivemind **framework's own**
-components (its `src/`, `tests/`, `tasks/`) — not a downstream project built with hivemind. Before
+**Context guard — framework repo only.** This skill targets the halphy **framework's own**
+components (its `src/`, `tests/`, `tasks/`) — not a downstream project built with halphy. Before
 proceeding, confirm you are in the framework repo: call `isFrameworkRepo({ repoRoot })` from
 `src/framework-context.js` against the current working repo root. If it returns **false** (a
 consumer project), **STOP** — do not proceed with this skill — and direct the user to the
-`hive-adversarial-improve-current-project` variant instead, which runs the same protocol against the
+`halphy-adversarial-improve-current-project` variant instead, which runs the same protocol against the
 consumer's own project code. If `src/framework-context.js` cannot be imported (e.g. a stripped
 checkout), fall back to the equivalent check by hand: the repo root has a `.claude-plugin/plugin.json`
-whose `name` field is `hivemind`, AND a `src/` directory, AND a `bin/init.js` file. All three must
+whose `name` field is `halphy`, AND a `src/` directory, AND a `bin/init.js` file. All three must
 hold for this skill to apply; if any is missing, STOP and route to the `-current-project` variant.
 
 This skill turns an ad-hoc "let's think about how this could break" conversation into a
@@ -106,7 +106,7 @@ standard scale worth adopting instead of the one this repo already runs on.
 
 ## Worked example (reference implementation)
 
-TASK-140 through TASK-144 (the `hivemind-assimilate-skill` build-out) were produced by exactly
+TASK-140 through TASK-144 (the `halphy-assimilate-skill` build-out) were produced by exactly
 this method, and are a concrete reference implementation to read if the steps above feel abstract:
 the live pipeline was the real assimilation pipeline (`src/assimilate.js`), run end to end via a
 node harness plus the actual `developer`/`reviewer` subagent loop — never a tabletop description of

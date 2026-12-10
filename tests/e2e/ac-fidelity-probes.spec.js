@@ -1,6 +1,6 @@
 // tests/e2e/ac-fidelity-probes.spec.js
 // TASK-189 — permanent regression replay of the 2026-08-02 adversarial
-// hardening run's AC-fidelity probes (hive-adversarial-improve protocol
+// hardening run's AC-fidelity probes (halphy-adversarial-improve protocol
 // rule 2: replayable fixtures). Source scripts, run against the REAL shipped
 // task-store code in throwaway temp repos:
 //   state/sessions/20260708T154259Z-29a27eda/artifacts/ac-fidelity-probes.mjs   (P1-P5)

@@ -1,11 +1,11 @@
-# hivemind — provenance & attribution
+# halphy — provenance & attribution
 
-**hivemind** is a derivative of **agent-framework** by Rafael Matovelle
+**halphy** is a derivative of **agent-framework** by Rafael Matovelle
 (<https://github.com/lordiwa/agent-framework>), used under the MIT License. The
 original license is preserved in [`LICENSE`](./LICENSE), and the upstream remote
 (`upstream` → `lordiwa/agent-framework`) is kept so improvements can be pulled in.
 
-hivemind extends that base — the **execution body** — into a single unified agentic
+halphy extends that base — the **execution body** — into a single unified agentic
 development framework by integrating two more tools:
 
 - **wisengine** — the *spine*: epistemic discipline (calibrated markers + source

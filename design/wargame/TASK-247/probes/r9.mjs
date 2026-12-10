@@ -11,10 +11,10 @@ const { computeUatGateReport } = await import(pathToFileURL(root + '/src/uat-gat
 const { readBoardTasks } = await import(pathToFileURL(root + '/bin/audit-uat.js').href);
 console.log('gate actionable', computeUatGateReport({ tasks: readBoardTasks(root) }).actionable.tickets.map(t=>t.key));
 // schema check for odd values
-const Ajv = (await import(pathToFileURL('H:/hivemind/node_modules/ajv/dist/2020.js').href).catch(()=>import(pathToFileURL('H:/hivemind/node_modules/ajv/dist/ajv.js').href))).default;
-const schema = JSON.parse(readFileSync('H:/hivemind/tasks/schema.json','utf8'));
-let addFormats; try { addFormats = (await import(pathToFileURL('H:/hivemind/node_modules/ajv-formats/dist/index.js').href)).default; } catch {}
+const Ajv = (await import(pathToFileURL('H:/halphy/node_modules/ajv/dist/2020.js').href).catch(()=>import(pathToFileURL('H:/halphy/node_modules/ajv/dist/ajv.js').href))).default;
+const schema = JSON.parse(readFileSync('H:/halphy/tasks/schema.json','utf8'));
+let addFormats; try { addFormats = (await import(pathToFileURL('H:/halphy/node_modules/ajv-formats/dist/index.js').href)).default; } catch {}
 const ajv = new Ajv({ strict: false }); if (addFormats) addFormats(ajv);
 const v = ajv.compile(schema);
-const b = JSON.parse(readFileSync('H:/hivemind/tasks/TASK-238.json','utf8'));
+const b = JSON.parse(readFileSync('H:/halphy/tasks/TASK-238.json','utf8'));
 for (const o of [{requires_uat:'true'},{requires_uat:1},{requires_uat:null},{verification_tier:'UAT-only'},{verification_tier:' uat-only'},{updated_at:'garbage'},{updated_at:'2026-09-10'}]) console.log('schema', JSON.stringify(o), v({...b, ...o}));

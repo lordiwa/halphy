@@ -7,9 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const { createTask, closeTask, appendComment } =
-  await import('file:///C:/Fun/hivemind/hivemind/src/task-store.js');
+  await import('file:///C:/Fun/halphy/halphy/src/task-store.js');
 const { setMode, getMode } =
-  await import('file:///C:/Fun/hivemind/hivemind/src/operating-mode.js');
+  await import('file:///C:/Fun/halphy/halphy/src/operating-mode.js');
 
 const root = mkdtempSync(join(tmpdir(), 'acfid3-'));
 mkdirSync(join(root, 'tasks'), { recursive: true });

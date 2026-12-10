@@ -96,7 +96,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         },
         {
@@ -212,7 +212,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         },
         {
@@ -373,7 +373,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         }
       ]
@@ -456,7 +456,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         }
       ]
@@ -505,7 +505,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         }
       ]
@@ -620,7 +620,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         },
         {
@@ -684,7 +684,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         },
         {
@@ -748,7 +748,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         },
         {
@@ -810,7 +810,7 @@
           "locator": {
             "css": "body:not(:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within)) h1, body:has(:is(#donateBtn, #donateBtnTop, #donDlg):focus-within) #donTitle"
           },
-          "regex": "^HIVEMIND$",
+          "regex": "^HALPHY$",
           "value": "page"
         },
         {

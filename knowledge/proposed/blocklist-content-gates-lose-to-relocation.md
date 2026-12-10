@@ -69,7 +69,7 @@ tags:
   - review-process
   - defect-class
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-08-03T03:25:25.311Z'
 last_seen_at: '2026-08-03T03:25:25.311Z'
 source_tier: T1

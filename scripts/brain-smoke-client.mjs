@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// brain-smoke-client.mjs - exercise the hivemind brain-client over the live MCP brain, then prove
+// brain-smoke-client.mjs - exercise the halphy brain-client over the live MCP brain, then prove
 // graceful grep-fallback. Run by scripts/brain-smoke.sh. The fallback half needs no infra and is
 // the success criterion (exit 0 iff an offline read degrades to the grep KB).
 

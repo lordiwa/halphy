@@ -7,7 +7,7 @@ description: Load when adopting, vendoring, or "assimilating" a third-party Agen
 
 This is the orchestrator-facing skill for **assimilation in a consumer project**: the only
 supported way this project ever adopts a third-party Agent Skill (docs/design/addon-packs.md
-§4/§7, docs/design/addon-packs-plan.md §7/§12 — the design rationale lives in the hivemind
+§4/§7, docs/design/addon-packs-plan.md §7/§12 — the design rationale lives in the halphy
 framework repo that authored this plugin). Skills are just files, so instead of runtime-installing
 someone else's skill (and inheriting its supply-chain risk forever), this protocol **owns a vetted
 copy**: fetch it, judge it once at author/vet time with a human in the loop, then materialize the
@@ -15,18 +15,18 @@ owned copy into the live `.claude/skills/` tree. An upstream repo going away, ch
 malicious after assimilation has **zero runtime effect** — you're running your own copy.
 
 **Context guard — consumer project only.** This skill adopts a third-party skill into **this
-project's own** `.claude/skills/` tree — never into the hivemind framework itself. Before
+project's own** `.claude/skills/` tree — never into the halphy framework itself. Before
 proceeding, confirm you are NOT in the framework repo: call `isFrameworkRepo({ repoRoot })` from
 `src/framework-context.js` against the current working repo root, if that module is reachable in
 this project. If it returns **true**, **STOP** — do not proceed with this skill — and direct the
-user to the `hivemind-assimilate-skill` variant instead (framework-repo only, `.claude/skills/`
-there), which vendors a skill INTO the hivemind framework itself. If `src/framework-context.js` is
+user to the `halphy-assimilate-skill` variant instead (framework-repo only, `.claude/skills/`
+there), which vendors a skill INTO the halphy framework itself. If `src/framework-context.js` is
 not importable (the common case — most consumer projects do not vendor the framework's source),
 that itself is evidence you are in a consumer project: proceed. Only STOP when you can positively
-confirm framework-repo identity (a `.claude-plugin/plugin.json` whose `name` is `hivemind`, AND a
+confirm framework-repo identity (a `.claude-plugin/plugin.json` whose `name` is `halphy`, AND a
 `src/` directory, AND a `bin/init.js` file, all present at the repo root).
 
-## The invariants, first (retargeted per repo — the four lead guarantees below are locked verbatim against the framework variant, `hivemind-assimilate-skill`)
+## The invariants, first (retargeted per repo — the four lead guarantees below are locked verbatim against the framework variant, `halphy-assimilate-skill`)
 
 These are not suggestions; the shipped CLI's `assimilate` primitive enforces them in code and this
 workflow must never route around them:
@@ -72,7 +72,7 @@ verdict.
 1. **Fetch + pin the source by hand.** Clone or copy the third-party skill to a local directory —
    `git clone`/download into a local path first. `pack-ctl` always takes an already-fetched
    `--path`/`--source`; this project has no framework `bin/*.js` convenience wrapper for the
-   git-clone step (that wrapper is a dev-repo-only tool of the hivemind framework itself, out of
+   git-clone step (that wrapper is a dev-repo-only tool of the halphy framework itself, out of
    reach in a plugin-installed project). Record the exact origin (repo URL or registry id) and the
    pinned commit SHA/version — never a floating ref. **Show the human the fetched source before
    doing anything else with it.**
@@ -191,8 +191,8 @@ verdict.
   explicitly carved out of every trust grant.
 - `--security-override` only ever means the literal string `"true"`; anything else (missing,
   `"false"`, `"1"`, a typo) is treated as no override, by design.
-- Do not confuse this skill with `hivemind-assimilate-skill` — that variant is for vendoring a
-  skill INTO the hivemind framework's own dev repo (`bin/*.js` path) and only applies when
+- Do not confuse this skill with `halphy-assimilate-skill` — that variant is for vendoring a
+  skill INTO the halphy framework's own dev repo (`bin/*.js` path) and only applies when
   `isFrameworkRepo` is true, which the guard above already checks for you.
 
 ## References

@@ -5,7 +5,7 @@ id: CU2
 name: An invalid --source-tier value is rejected with a message and an error code, no ticket created
 actor: Ticket author
 level: user_goal
-scope: hivemind CLI bin/new-task.js
+scope: halphy CLI bin/new-task.js
 spec_version: CU2-v1
 trigger: "The ticket author runs node bin/new-task.js with --source-tier T9"
 

@@ -929,7 +929,7 @@ describe('TASK-188 — hasCommentFromAuthor: the seam TASK-187 consumes', () => 
 // TASK-187 — A5/P9 probe replay (state/sessions/20260708T154259Z-29a27eda/
 // artifacts/ac-fidelity-round2.mjs and ac-fidelity-probes.mjs). Ports the two
 // adversarial probes as permanent regression specs, per the
-// hive-adversarial-improve protocol's replayable-fixture rule (AC7).
+// halphy-adversarial-improve protocol's replayable-fixture rule (AC7).
 //
 // A5 (AC2) — before this ticket, a tests-after ticket created `status: todo` could be
 // closed straight to `done` in a single closeTask call: never in_progress,

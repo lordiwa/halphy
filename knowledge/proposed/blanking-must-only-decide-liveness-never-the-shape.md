@@ -31,7 +31,7 @@ tags:
   - parsing
   - tests-after
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-12-09T21:14:13.537Z'
 last_seen_at: '2026-12-09T21:14:13.537Z'
 source_tier: T1

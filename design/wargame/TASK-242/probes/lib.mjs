@@ -2,7 +2,7 @@ import { pathToFileURL } from 'node:url';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const u = (p) => pathToFileURL('H:/hivemind/' + p).href;
+const u = (p) => pathToFileURL('H:/halphy/' + p).href;
 export const TS = await import(u('src/task-store.js'));
 export const FM = await import(u('src/finding-markers.js'));
 export const WW = await import(u('src/wargame-wrecker.js'));

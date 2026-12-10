@@ -6,7 +6,7 @@ id: CU2
 name: Spawn for TASK-X while active_task is TASK-Y gives a record that says TASK-X
 actor: Orchestrator
 level: user_goal
-scope: hivemind SubagentStop hook (src/subagent-log.js) and node bin/init.js --record-spawn
+scope: halphy SubagentStop hook (src/subagent-log.js) and node bin/init.js --record-spawn
 spec_version: CU2-v1
 trigger: "The Orchestrator spawns a subagent for TASK-X while the bundle's active_task is TASK-Y"
 

@@ -5,7 +5,7 @@ id: CU8
 name: Ordinary prose and the TASK-250 accepted residual still pass as today
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment / close guard)
+scope: halphy task store (append_comment / close guard)
 spec_version: CU8-v1
 trigger: "The Orchestrator writes ordinary prose and the TASK-250 accepted residual"
 preconditions:

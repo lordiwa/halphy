@@ -4,7 +4,7 @@ id: CU3
 name: An older PROJECT.md without the field stays valid and the intake does not change it
 actor: Person
 level: user_goal
-scope: hivemind project with a PROJECT.md written before the expected-paths field existed
+scope: halphy project with a PROJECT.md written before the expected-paths field existed
 spec_version: CU3-v1
 trigger: "The person works in a project whose PROJECT.md predates the expected-paths field"
 preconditions:

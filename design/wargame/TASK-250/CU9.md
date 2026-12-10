@@ -5,7 +5,7 @@ id: CU9
 name: A DEGRADED with an empty or blank justification is rejected at write
 actor: Orchestrator
 level: user_goal
-scope: hivemind task store (append_comment)
+scope: halphy task store (append_comment)
 spec_version: CU9-v1
 trigger: "The Orchestrator writes a FINDING-DEGRADED with the separator and no visible justification"
 preconditions:

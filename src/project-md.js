@@ -149,7 +149,7 @@ const FRONTMATTER_IDS = new Set(['project_name', 'project_type', 'tier', 'wargam
 const SPECIAL_FRONTMATTER_IDS = new Set(['agent_models', 'perfil_proyecto']);
 
 // TASK-240 — valid wargame_engine values (re-exported by src/wargame-engine.js).
-export const WARGAME_ENGINES = Object.freeze(['wrecker', 'hivemind']);
+export const WARGAME_ENGINES = Object.freeze(['wrecker', 'halphy']);
 export function normalizeWargameEngine(value) {
   if (typeof value !== 'string') return null;
   const v = value.trim().toLowerCase();
@@ -239,7 +239,7 @@ export async function writeProjectMd({ repoRoot, answers, now = () => new Date()
   const we = answers.wargame_engine;
   if (we !== undefined && we !== null && we !== '' && normalizeWargameEngine(we) !== we) {
     throw new Error(
-      `writeProjectMd: invalid wargame_engine "${we}" — must be exactly "wrecker" or "hivemind"`,
+      `writeProjectMd: invalid wargame_engine "${we}" — must be exactly "wrecker" or "halphy"`,
     );
   }
   normalizeExpectedPaths(answers.expected_paths); // TASK-232: throws on bad shape
@@ -357,7 +357,7 @@ function renderProjectMd(answers, createdAt) {
     fmLines.push(`tier: ${answers.tier}`);
   }
 
-  // TASK-240 — wargame_engine: validated plain scalar (wrecker|hivemind).
+  // TASK-240 — wargame_engine: validated plain scalar (wrecker|halphy).
   if (answers.wargame_engine !== undefined && answers.wargame_engine !== null &&
       answers.wargame_engine !== '') {
     fmLines.push(`wargame_engine: ${answers.wargame_engine}`);

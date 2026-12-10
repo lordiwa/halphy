@@ -57,7 +57,7 @@ tags:
   - silent-failure
   - code-vs-data
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-08-04T04:59:37.333Z'
 last_seen_at: '2026-08-04T04:59:37.333Z'
 source_tier: T1

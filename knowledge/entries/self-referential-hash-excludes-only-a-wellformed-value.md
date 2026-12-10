@@ -29,7 +29,7 @@ solution: >-
   content_integrity: (sha256:[0-9a-f]{64}|\(pending\))\s*$` — so a valid hash
   followed by trailing junk (the tamper) fails to match, stays IN the hashed
   bytes, and flips the digest → mismatch → caught. (2) Scope the exclusion to a
-  fixed anchor (e.g. only text after the `## Sources & provenance (hivemind)`
+  fixed anchor (e.g. only text after the `## Sources & provenance (halphy)`
   heading, located via lastIndexOf) and require EXACTLY ONE match there; 0 or >1
   matches leave the text unchanged so a mangled/duplicated line still hashes and
   mismatches — never throw, never silently skip. (3) Prefer eliminating the
@@ -53,7 +53,7 @@ tags:
   - self-reference
   - fail-closed
 projects:
-  - hivemind
+  - halphy
 source_tier: T2
 created_at: '2026-07-12T22:00:00.000Z'
 last_seen_at: '2026-07-12T22:00:00.000Z'

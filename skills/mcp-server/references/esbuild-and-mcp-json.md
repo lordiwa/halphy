@@ -44,7 +44,7 @@ banner and wait on stdin. A crash on start is almost always a bundling miss.
 ```json
 {
   "mcpServers": {
-    "hivemind-tasks": {
+    "halphy-tasks": {
       "command": "node",
       "args": ["${CLAUDE_PLUGIN_ROOT}/dist/mcp-server.cjs"],
       "env": { "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}" }
@@ -80,7 +80,7 @@ banner and wait on stdin. A crash on start is almost always a bundling miss.
   so the bundle ships and any shipped-bin allowlist test passes.
 - A "no dangling mcpServers reference" guard lives in
   `tests/publish-config.spec.js` — a string value must resolve to a file; an inline
-  object must carry `hivemind-tasks`.
+  object must carry `halphy-tasks`.
 
 ## Test-suite touch points the impl phase MUST update
 
@@ -93,6 +93,6 @@ banner and wait on stdin. A crash on start is almost always a bundling miss.
   `.claude/skills/mcp-server/` (dev source) AND `skills/mcp-server/` (plugin
   root), byte-identical SKILL.md — mirror `tests/orchestrator-routing-skill.spec.js`'s
   parity assertion if a drift-guard for this skill is added.
-- The `plugin_mcpServers_declares_hivemind_tasks_inline` assertion in
-  `plugin-scaffold.spec.js` expects `manifest.mcpServers["hivemind-tasks"]` to be
+- The `plugin_mcpServers_declares_halphy_tasks_inline` assertion in
+  `plugin-scaffold.spec.js` expects `manifest.mcpServers["halphy-tasks"]` to be
   present (inline declaration).

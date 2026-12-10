@@ -1,4 +1,4 @@
-# hive-adversarial-improve round log — bin/init.js intake → generated files (2026-07-12)
+# halphy-adversarial-improve round log — bin/init.js intake → generated files (2026-07-12)
 
 **Component:** the project-intake wizard `runInit({answers})` (bin/init.js), non-interactive
 `--answers-file` path. **Trust boundary:** attacker-controlled flat `answers` JSON → generated

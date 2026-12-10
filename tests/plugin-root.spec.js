@@ -31,12 +31,12 @@ describe('TASK-181 — resolveOwnedSourceRoot', () => {
   it('prefers CLAUDE_PLUGIN_ROOT when it actually holds the owned copies', async () => {
     const { resolveOwnedSourceRoot } = await import(PROD);
     const got = resolveOwnedSourceRoot({
-      env: { CLAUDE_PLUGIN_ROOT: '/plugins/hivemind/0.19.0' },
-      selfDir: '/plugins/hivemind/0.19.0/dist',
+      env: { CLAUDE_PLUGIN_ROOT: '/plugins/halphy/0.19.0' },
+      selfDir: '/plugins/halphy/0.19.0/dist',
       repoRoot: '/home/me/my-app',
-      exists: existsIn([`/plugins/hivemind/0.19.0/${ASSIMILATED}`]),
+      exists: existsIn([`/plugins/halphy/0.19.0/${ASSIMILATED}`]),
     });
-    expect(got.split('\\').join('/')).toBe(`/plugins/hivemind/0.19.0/${ASSIMILATED}`);
+    expect(got.split('\\').join('/')).toBe(`/plugins/halphy/0.19.0/${ASSIMILATED}`);
   });
 
   it('ignores a CLAUDE_PLUGIN_ROOT that does NOT hold owned copies and keeps searching', async () => {
@@ -46,11 +46,11 @@ describe('TASK-181 — resolveOwnedSourceRoot', () => {
     const { resolveOwnedSourceRoot } = await import(PROD);
     const got = resolveOwnedSourceRoot({
       env: { CLAUDE_PLUGIN_ROOT: '/somewhere/stale' },
-      selfDir: '/plugins/hivemind/0.19.0/dist',
+      selfDir: '/plugins/halphy/0.19.0/dist',
       repoRoot: '/home/me/my-app',
-      exists: existsIn([`/plugins/hivemind/0.19.0/${ASSIMILATED}`]),
+      exists: existsIn([`/plugins/halphy/0.19.0/${ASSIMILATED}`]),
     });
-    expect(got.split('\\').join('/')).toBe(`/plugins/hivemind/0.19.0/${ASSIMILATED}`);
+    expect(got.split('\\').join('/')).toBe(`/plugins/halphy/0.19.0/${ASSIMILATED}`);
   });
 
   it('walks up from the running file, covering the bundled dist/ launch mode', async () => {
@@ -59,22 +59,22 @@ describe('TASK-181 — resolveOwnedSourceRoot', () => {
     const { resolveOwnedSourceRoot } = await import(PROD);
     const got = resolveOwnedSourceRoot({
       env: {},
-      selfDir: '/plugins/hivemind/0.19.0/dist',
+      selfDir: '/plugins/halphy/0.19.0/dist',
       repoRoot: '/home/me/my-app',
-      exists: existsIn([`/plugins/hivemind/0.19.0/${ASSIMILATED}`]),
+      exists: existsIn([`/plugins/halphy/0.19.0/${ASSIMILATED}`]),
     });
-    expect(got.split('\\').join('/')).toBe(`/plugins/hivemind/0.19.0/${ASSIMILATED}`);
+    expect(got.split('\\').join('/')).toBe(`/plugins/halphy/0.19.0/${ASSIMILATED}`);
   });
 
   it('walks up from the running file, covering the src/ (framework ESM) launch mode', async () => {
     const { resolveOwnedSourceRoot } = await import(PROD);
     const got = resolveOwnedSourceRoot({
       env: {},
-      selfDir: '/code/hivemind/src',
-      repoRoot: '/code/hivemind',
-      exists: existsIn([`/code/hivemind/${ASSIMILATED}`]),
+      selfDir: '/code/halphy/src',
+      repoRoot: '/code/halphy',
+      exists: existsIn([`/code/halphy/${ASSIMILATED}`]),
     });
-    expect(got.split('\\').join('/')).toBe(`/code/hivemind/${ASSIMILATED}`);
+    expect(got.split('\\').join('/')).toBe(`/code/halphy/${ASSIMILATED}`);
   });
 
   it('does NOT regress the framework-repo case where repoRoot IS the source root', async () => {
@@ -82,10 +82,10 @@ describe('TASK-181 — resolveOwnedSourceRoot', () => {
     const got = resolveOwnedSourceRoot({
       env: {},
       selfDir: undefined,
-      repoRoot: '/code/hivemind',
-      exists: existsIn([`/code/hivemind/${ASSIMILATED}`]),
+      repoRoot: '/code/halphy',
+      exists: existsIn([`/code/halphy/${ASSIMILATED}`]),
     });
-    expect(got.split('\\').join('/')).toBe(`/code/hivemind/${ASSIMILATED}`);
+    expect(got.split('\\').join('/')).toBe(`/code/halphy/${ASSIMILATED}`);
   });
 
   it('resolves the PLUGIN owned root even when the consumer repo also has one', async () => {
@@ -95,15 +95,15 @@ describe('TASK-181 — resolveOwnedSourceRoot', () => {
     // itself still wins over a built-in of the same id.
     const { resolveOwnedSourceRoot } = await import(PROD);
     const got = resolveOwnedSourceRoot({
-      env: { CLAUDE_PLUGIN_ROOT: '/plugins/hivemind/0.19.0' },
-      selfDir: '/plugins/hivemind/0.19.0/dist',
+      env: { CLAUDE_PLUGIN_ROOT: '/plugins/halphy/0.19.0' },
+      selfDir: '/plugins/halphy/0.19.0/dist',
       repoRoot: '/home/me/my-app',
       exists: existsIn([
-        `/plugins/hivemind/0.19.0/${ASSIMILATED}`,
+        `/plugins/halphy/0.19.0/${ASSIMILATED}`,
         `/home/me/my-app/${ASSIMILATED}`,
       ]),
     });
-    expect(got.split('\\').join('/')).toBe(`/plugins/hivemind/0.19.0/${ASSIMILATED}`);
+    expect(got.split('\\').join('/')).toBe(`/plugins/halphy/0.19.0/${ASSIMILATED}`);
   });
 
   it('returns undefined when no candidate holds owned copies, rather than guessing', async () => {
@@ -138,14 +138,14 @@ describe('TASK-181 — resolveOwnedSourceRoot', () => {
     const { resolveOwnedSourceRoot } = await import(PROD);
     const got = resolveOwnedSourceRoot({
       env: {},
-      selfDir: '/plugins/hivemind/0.19.0/dist',
+      selfDir: '/plugins/halphy/0.19.0/dist',
       repoRoot: undefined,
       exists: existsIn([
-        `/plugins/hivemind/${ASSIMILATED}`, // nearer ancestor -- must win
+        `/plugins/halphy/${ASSIMILATED}`, // nearer ancestor -- must win
         `/plugins/${ASSIMILATED}`, // farther ancestor -- must NOT win
       ]),
     });
-    expect(got.split('\\').join('/')).toBe(`/plugins/hivemind/${ASSIMILATED}`);
+    expect(got.split('\\').join('/')).toBe(`/plugins/halphy/${ASSIMILATED}`);
   });
 
   // TASK-183 AC10 — contested unbounded-ancestor-walk decision, resolved by

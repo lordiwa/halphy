@@ -4,7 +4,7 @@ id: CU2
 name: A second session reads the expected paths from PROJECT.md without asking again
 actor: Second session
 level: user_goal
-scope: hivemind project whose PROJECT.md already holds the block 4 expected paths from the intake
+scope: halphy project whose PROJECT.md already holds the block 4 expected paths from the intake
 spec_version: CU2-v1
 trigger: "A new session starts in a project whose intake already saved the expected paths"
 preconditions:

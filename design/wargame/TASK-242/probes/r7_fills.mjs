@@ -13,9 +13,9 @@ const fills = [
 for (const f of fills) console.log(JSON.stringify(FM.checkAtacadoLine(f)).padEnd(32), f.trim());
 // CR-only comment
 const t = (body) => ({ key: 'TASK-1', comments: [{ author: 'orchestrator', at: 'x', body }] });
-console.log('CR-only comment', TS.hasValidWargamingComment(t('[WARGAMING] engine: hivemind.\rAtacado: CU1 (x)')));
-console.log('CU5 doc example', TS.hasValidWargamingComment(t('[WARGAMING] engine: hivemind (default) THIS ONCE: Wrecker chosen but not connected, human chose the default.\nAtacado: CU1 (main)')));
-console.log('CU5 doc example verbatim with ...', TS.hasValidWargamingComment(t('[WARGAMING] engine: hivemind (default) THIS ONCE: Wrecker chosen but not connected, human chose the default.\nAtacado: CU1 (main), ...')));
+console.log('CR-only comment', TS.hasValidWargamingComment(t('[WARGAMING] engine: halphy.\rAtacado: CU1 (x)')));
+console.log('CU5 doc example', TS.hasValidWargamingComment(t('[WARGAMING] engine: halphy (default) THIS ONCE: Wrecker chosen but not connected, human chose the default.\nAtacado: CU1 (main)')));
+console.log('CU5 doc example verbatim with ...', TS.hasValidWargamingComment(t('[WARGAMING] engine: halphy (default) THIS ONCE: Wrecker chosen but not connected, human chose the default.\nAtacado: CU1 (main), ...')));
 console.log('fixture wargamingComment same-line', TS.hasValidWargamingComment(t('[WARGAMING] Atacado: CU1 (path de fallo)\nSobrevivio: todo. Veredicto: PASS.')));
 console.log('valid line inside blockquote in nothing record', TS.hasValidWargamingComment(t('[WARGAMING] Wrecker no conectado, nada atacado. El humano pidio registrar asi:\n> Atacado: CU1 (principal)')));
-console.log('trailing quoted admission', TS.hasValidWargamingComment(t('[WARGAMING] engine: hivemind.\nAtacado: CU1 (principal) "no se pudo correr, Wrecker caido"')));
+console.log('trailing quoted admission', TS.hasValidWargamingComment(t('[WARGAMING] engine: halphy.\nAtacado: CU1 (principal) "no se pudo correr, Wrecker caido"')));

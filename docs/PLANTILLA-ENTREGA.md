@@ -1,6 +1,6 @@
 # Plantilla de ENTREGA — la salida del proyecto (y del ticket)
 
-Esta es la **salida** del flujo de hivemind, la otra punta de `docs/PLANTILLA-PEDIDO.md`.
+Esta es la **salida** del flujo de halphy, la otra punta de `docs/PLANTILLA-PEDIDO.md`.
 Existe por la misma razon que la de entrada: con los gates por proceso eliminados
 (2026-09-16), lo que prueba que algo se hizo bien no es una casilla tildada sino **el
 resultado medido contra los casos de uso que el humano aprobo al principio**. La entrega es

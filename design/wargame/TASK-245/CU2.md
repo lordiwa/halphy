@@ -5,7 +5,7 @@ id: CU2
 name: A requires_uat ticket reviewed before its UAT gets no automatic HIGH for the missing uat comment
 actor: Reviewer
 level: user_goal
-scope: hivemind review pass (agents/reviewer.md instructions)
+scope: halphy review pass (agents/reviewer.md instructions)
 spec_version: CU2-v1
 trigger: "The reviewer reviews a requires_uat ticket whose UAT has not happened yet"
 preconditions:

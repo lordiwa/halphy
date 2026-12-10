@@ -6,7 +6,7 @@ id: CU6
 name: No creation path is blocked by a missing tier
 actor: Ticket author
 level: user_goal
-scope: hivemind ticket creation paths (new-task CLI, backlog seeder, board)
+scope: halphy ticket creation paths (new-task CLI, backlog seeder, board)
 spec_version: CU6-v1
 trigger: "The ticket author creates a ticket without source_tier through each creation path"
 

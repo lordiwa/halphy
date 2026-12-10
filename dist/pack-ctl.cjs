@@ -7780,7 +7780,7 @@ var FORMAT_CHAR_RE = new RegExp("\\p{Cf}", "u");
 // state/PROJECT.schema.json
 var PROJECT_schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/state/PROJECT.schema.json",
+  $id: "https://halphy.local/state/PROJECT.schema.json",
   title: "PROJECT.md frontmatter",
   description: "Machine-readable subset of the project-intake answers persisted in PROJECT.md frontmatter. The body of PROJECT.md is human prose and intentionally out of scope of this schema.",
   type: "object",
@@ -7857,7 +7857,7 @@ var PROJECT_schema_default = {
     },
     wargame_engine: {
       type: "string",
-      enum: ["wrecker", "hivemind"]
+      enum: ["wrecker", "halphy"]
     },
     expected_paths: {
       type: "string",
@@ -7895,7 +7895,7 @@ var BODY_SECTIONS = [
 ];
 var EXPECTED_PATHS_SKIPPED = "skipped";
 var SPECIAL_FRONTMATTER_IDS = /* @__PURE__ */ new Set(["agent_models", "perfil_proyecto"]);
-var WARGAME_ENGINES = Object.freeze(["wrecker", "hivemind"]);
+var WARGAME_ENGINES = Object.freeze(["wrecker", "halphy"]);
 async function readProjectMd({ repoRoot }) {
   const target = (0, import_node_path2.join)(repoRoot, PROJECT_MD);
   if (!(0, import_node_fs2.existsSync)(target)) {
@@ -8353,9 +8353,9 @@ var import_ajv_formats = __toESM(require_dist(), 1);
 // state/pack-descriptor.schema.json
 var pack_descriptor_schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/state/pack-descriptor.schema.json",
+  $id: "https://halphy.local/state/pack-descriptor.schema.json",
   title: "PackDescriptor",
-  description: "Declarative shape of a Hivemind addon pack (docs/design/addon-packs.md \xA78). A pack is data: an intake trigger, an optional profiling interview, the resources (skills/mcp/plugins) it wires up with ownership metadata, the loop_auth gate scopes it introduces, and the pipeline steps it injects via the core registration hook. Wave-1 scope is descriptor validation only \u2014 the reconciler that acts on this data is a separate ticket.",
+  description: "Declarative shape of a Halphy addon pack (docs/design/addon-packs.md \xA78). A pack is data: an intake trigger, an optional profiling interview, the resources (skills/mcp/plugins) it wires up with ownership metadata, the loop_auth gate scopes it introduces, and the pipeline steps it injects via the core registration hook. Wave-1 scope is descriptor validation only \u2014 the reconciler that acts on this data is a separate ticket.",
   type: "object",
   additionalProperties: false,
   required: [
@@ -8791,7 +8791,7 @@ var import_ajv_formats2 = __toESM(require_dist(), 1);
 // state/integrations-lock.schema.json
 var integrations_lock_schema_default = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://hivemind.local/state/integrations-lock.schema.json",
+  $id: "https://halphy.local/state/integrations-lock.schema.json",
   title: "IntegrationsLock",
   description: "Reconciler lockfile for the addon-pack subsystem (docs/design/addon-packs-plan.md \xA72). Ownership is tracked as owners[] EDGES (pack-id@version strings), not a counter \u2014 the Nix reachability model. A resource is safe to remove only when owners is empty; that decision and the physical removal both belong to the applier, never to this store.",
   type: "object",
@@ -9001,7 +9001,7 @@ function hashDir(dir) {
   }
   return hash.digest("hex");
 }
-var PROVENANCE_HEADING = "## Sources & provenance (hivemind)";
+var PROVENANCE_HEADING = "## Sources & provenance (halphy)";
 var CONTENT_INTEGRITY_VALUE_RE = /^- content_integrity: (sha256:[0-9a-f]{64}|\(pending\))\s*$/m;
 var CONTENT_INTEGRITY_HASH_PLACEHOLDER_LINE = "- content_integrity: <redacted-for-hash>";
 function canonicalizeSkillTextForContentHash(text) {
@@ -9807,11 +9807,11 @@ function scanSkillContent(text, opts = {}) {
 // src/assimilate.js
 var SKILL_FILENAME3 = "SKILL.md";
 var DEFAULT_STAGING_SUBDIR = "assimilated-skills";
-var HIVEMIND_TAG = " (assimilated for Hivemind)";
+var HALPHY_TAG = " (assimilated for Halphy)";
 function defaultNow() {
   return (/* @__PURE__ */ new Date()).toISOString();
 }
-function tagDescriptionForHivemind(text) {
+function tagDescriptionForHalphy(text) {
   const open = text.match(/^---(\r?\n)/);
   if (!open) return text;
   const fmStart = open[0].length;
@@ -9822,8 +9822,8 @@ function tagDescriptionForHivemind(text) {
   const inner = text.slice(fmStart, innerEnd);
   const descRe = /^description:[^\r\n]*/m;
   const match = inner.match(descRe);
-  if (!match || match[0].includes(HIVEMIND_TAG.trim())) return text;
-  const newInner = inner.replace(descRe, `${match[0]}${HIVEMIND_TAG}`);
+  if (!match || match[0].includes(HALPHY_TAG.trim())) return text;
+  const newInner = inner.replace(descRe, `${match[0]}${HALPHY_TAG}`);
   return text.slice(0, fmStart) + newInner + text.slice(innerEnd);
 }
 function buildProvenanceBlock({ origin, pin, spdx_id, source_integrity, content_integrity, assimilated_at }) {
@@ -9855,7 +9855,7 @@ function computeProvenanceFields(source, { origin, pin, spdx_id, now }) {
   };
 }
 function rescopeWithContentIntegrity(originalSkillText, fields, hashDirPath) {
-  const taggedText = tagDescriptionForHivemind(originalSkillText);
+  const taggedText = tagDescriptionForHalphy(originalSkillText);
   const withPlaceholder = appendProvenanceBlock(taggedText, { ...fields, content_integrity: "(pending)" });
   const contentIntegrity = `sha256:${hashOwnedSkillDir(hashDirPath, { skillText: withPlaceholder })}`;
   const finalFields = { ...fields, content_integrity: contentIntegrity };
@@ -9958,7 +9958,7 @@ async function assimilateSkill(opts) {
     return {
       id: resourceId,
       status: "blocked_provenance",
-      reason: `source SKILL.md at "${source}" already contains a "${PROVENANCE_HEADING}" heading -- a third-party skill must not arrive carrying a hivemind-authored provenance block; refusing to assimilate`
+      reason: `source SKILL.md at "${source}" already contains a "${PROVENANCE_HEADING}" heading -- a third-party skill must not arrive carrying a halphy-authored provenance block; refusing to assimilate`
     };
   }
   const license = await detectLicense({ skillDir: source, repoRoot, github, fetchGithubLicense });
@@ -10110,7 +10110,7 @@ function resolveOwnedSourceRoot({
   repoRoot,
   exists = import_node_fs9.existsSync
 } = {}) {
-  if (env && env.HIVEMIND_OWNED_SOURCE_ROOT) return env.HIVEMIND_OWNED_SOURCE_ROOT;
+  if (env && env.HALPHY_OWNED_SOURCE_ROOT) return env.HALPHY_OWNED_SOURCE_ROOT;
   const bases = [];
   if (env && env.CLAUDE_PLUGIN_ROOT) bases.push(env.CLAUDE_PLUGIN_ROOT);
   if (selfDir) bases.push(...ancestorsOf(selfDir));

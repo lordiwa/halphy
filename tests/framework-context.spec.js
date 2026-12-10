@@ -1,21 +1,21 @@
 // tests/framework-context.spec.js
 // TASK-152 — isFrameworkRepo({ repoRoot }) detector.
 //
-// Distinguishes "this repo IS the hivemind framework" from "a project built
-// with hivemind". Pure logic, read-only fs checks against static checked-in
+// Distinguishes "this repo IS the halphy framework" from "a project built
+// with halphy". Pure logic, read-only fs checks against static checked-in
 // fixture directories under tests/fixtures/framework-context/ — no mkdtemp,
 // no process spawn, so this belongs in the fast tier.
 //
 // ACs covered (tasks/TASK-152.json):
-//  - true for the hivemind repo root itself (real layout: plugin.json
-//    name==='hivemind' + src/ + bin/init.js all present).
+//  - true for the halphy repo root itself (real layout: plugin.json
+//    name==='halphy' + src/ + bin/init.js all present).
 //  - false for a consumer-project fixture (PROJECT.md present, no src/ +
 //    bin/init.js, foreign plugin.json name).
-//  - false for a plugin.json whose name !== 'hivemind' even when src/ +
+//  - false for a plugin.json whose name !== 'halphy' even when src/ +
 //    bin/init.js ARE present (name gate is independent of the other checks).
 //  - false (never throws) when .claude-plugin/plugin.json is missing.
 //  - false (never throws) when .claude-plugin/plugin.json is malformed JSON.
-//  - false when src/ is absent even if plugin.json name==='hivemind'
+//  - false when src/ is absent even if plugin.json name==='halphy'
 //    (guards against a partial checkout).
 //  - verdict does not depend on CLAUDE_PROJECT_NAME / other env / cwd.
 //
@@ -43,12 +43,12 @@ describe('isFrameworkRepo — module shape', () => {
 });
 
 describe('isFrameworkRepo — real framework layout', () => {
-  it('returns true for the actual hivemind repo root (this repo)', async () => {
+  it('returns true for the actual halphy repo root (this repo)', async () => {
     const { isFrameworkRepo } = await import(FRAMEWORK_CONTEXT_URL);
     expect(isFrameworkRepo({ repoRoot: REPO_ROOT })).toBe(true);
   });
 
-  it('returns true for a synthetic fixture with the same shape (plugin.json name===hivemind, src/, bin/init.js)', async () => {
+  it('returns true for a synthetic fixture with the same shape (plugin.json name===halphy, src/, bin/init.js)', async () => {
     const { isFrameworkRepo } = await import(FRAMEWORK_CONTEXT_URL);
     expect(isFrameworkRepo({ repoRoot: join(FIXTURES, 'real-framework') })).toBe(true);
   });
@@ -60,7 +60,7 @@ describe('isFrameworkRepo — consumer-project layout', () => {
     expect(isFrameworkRepo({ repoRoot: join(FIXTURES, 'consumer-project') })).toBe(false);
   });
 
-  it('returns false when plugin.json name !== "hivemind" even with src/ and bin/init.js present', async () => {
+  it('returns false when plugin.json name !== "halphy" even with src/ and bin/init.js present', async () => {
     const { isFrameworkRepo } = await import(FRAMEWORK_CONTEXT_URL);
     expect(isFrameworkRepo({ repoRoot: join(FIXTURES, 'foreign-plugin-name') })).toBe(false);
   });
@@ -89,7 +89,7 @@ describe('isFrameworkRepo — missing / malformed plugin.json (never throws)', (
 });
 
 describe('isFrameworkRepo — missing src/ (partial checkout guard)', () => {
-  it('returns false when src/ is absent even though plugin.json name==="hivemind" and bin/init.js exists', async () => {
+  it('returns false when src/ is absent even though plugin.json name==="halphy" and bin/init.js exists', async () => {
     const { isFrameworkRepo } = await import(FRAMEWORK_CONTEXT_URL);
     expect(isFrameworkRepo({ repoRoot: join(FIXTURES, 'missing-src') })).toBe(false);
   });
@@ -134,7 +134,7 @@ describe('isFrameworkRepo — no dependence on env or cwd', () => {
     const { isFrameworkRepo } = await import(FRAMEWORK_CONTEXT_URL);
     const prevEnv = process.env.CLAUDE_PROJECT_NAME;
     try {
-      process.env.CLAUDE_PROJECT_NAME = 'totally-not-hivemind';
+      process.env.CLAUDE_PROJECT_NAME = 'totally-not-halphy';
       expect(isFrameworkRepo({ repoRoot: REPO_ROOT })).toBe(true);
       expect(isFrameworkRepo({ repoRoot: join(FIXTURES, 'consumer-project') })).toBe(false);
     } finally {

@@ -62,7 +62,7 @@ tags:
   - silent-failure
   - commit-hygiene
 projects:
-  - hivemind
+  - halphy
 created_at: '2026-08-03T02:05:40.024Z'
 last_seen_at: '2026-08-03T02:05:40.024Z'
 source_tier: T1

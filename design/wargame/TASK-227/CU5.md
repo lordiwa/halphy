@@ -5,7 +5,7 @@ id: CU5
 name: test:all shows only the known failures before and after, with file and test counts noted both times
 actor: Orchestrator
 level: user_goal
-scope: hivemind npm run test:all before and after the speed-up change
+scope: halphy npm run test:all before and after the speed-up change
 spec_version: CU5-v1
 trigger: "test:all is run before and after the speed-up change"
 preconditions:
