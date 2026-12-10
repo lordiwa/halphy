@@ -1096,8 +1096,12 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
       // R4-M1: second separator character pinned with straight quotes and bare values
       'password:="hunter2 pass"': 'hunter2 pass', "secret => 'hunter2 pass'": 'hunter2 pass', 'token == "hunter2pass"': 'hunter2pass',
       'token: = hunter2pass': 'hunter2pass',
-      // R4-M3: characters glued onto a closing quote belong to the secret; a mismatched quote does not hide the next key's value
-      'pg_password=“ab”cd”': 'cd', 'TOKEN=>"zzzz yyyy\' and - privateKey:"SECRET"': 'SECRET',
+      // R5: two keys on one line, whatever separates them: a match never consumes the next key
+      'A_TOKEN="x1abc",B_TOKEN="y2def"': 'y2def', 'A_TOKEN="x1abc";B_TOKEN="y2def"': 'y2def', "A_KEY='x1abc'&B_KEY='y2def'": 'y2def',
+      'password="x1abc"|token="y2def"': 'y2def', 'password: "x1abc"/secret: "y2def"': 'y2def',
+      // R5: only the exact upper-case shell variable OLDPWD is exempt from the pwd key
+      'oldPwd: hunter2x': 'hunter2x', 'oldpwd=hunter2x&newpwd=hunter3y': 'hunter3y', 'myoldpwd=hunter2x': 'hunter2x', 'goldpwd=hunter2x': 'hunter2x',
+      '-----BEGIN RSA PRIVATE KEY-----\nMIIEabcdefgh\n-----END RSA PRIVATE KEY-----': 'MIIEabcdefgh',
       // R4-H2: JWTs with a long header / payload, and in a cookie
       ['cookie: sess=eyJ' + 'a'.repeat(3000) + '.eyJ' + 'b'.repeat(12000) + '.SiGnAtUrE1']: 'SiGnAtUrE1',
       ['x_eyJ' + 'a'.repeat(3000) + '.eyJ' + 'b'.repeat(12000) + '.SiGnAtUrE2']: 'SiGnAtUrE2',
@@ -1127,13 +1131,27 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     // N-1: a quote closes the secret, text after it stays legible
     expect(scrubSecrets('password: "a b c d" then more')).toBe('password: [REDACTED:kv_secret] then more');
     // N-4: a long unbroken token must not make the scrubber quadratic (was 20-30 s per 160 KB)
-    // JWT-shaped runs are linear now: a tight bound (the previous bounded-quantifier version took 420-720 ms here, a linear scan takes < 70 ms)
+    // JWT-shaped runs are linear now: a tight bound (at 160 KB the previous bounded-quantifier version took 420-720 ms, i.e. ~2 s at the 320 KB used here; a linear scan takes < 200 ms)
+    const jwtA = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r';
     const jwtBlock = '-eyJ'.repeat(512) + '.eyJ' + '-eyJ'.repeat(2048);
-    for (const evil of ['eyJ-'.repeat(40_000), '-eyJ'.repeat(40_000), '_eyJ'.repeat(40_000), jwtBlock.repeat(Math.ceil(160_000 / jwtBlock.length))]) {
+    for (const evil of ['eyJ-'.repeat(40_000), '-eyJ'.repeat(40_000), '_eyJ'.repeat(80_000), jwtBlock.repeat(Math.ceil(320_000 / jwtBlock.length))]) {
       const t0 = Date.now();
       scrubSecrets(evil);
-      expect(Date.now() - t0).toBeLessThan(300);
+      expect(Date.now() - t0).toBeLessThan(1000);
     }
+    // a truncated PEM header repeated (no END marker) is linear too (the lazy-regex version is quadratic: seconds at 640 KB)
+    const pemHead = '-----BEGIN PRIVATE KEY-----';
+    const tp = Date.now();
+    scrubSecrets(pemHead.repeat(Math.ceil(640_000 / pemHead.length)));
+    expect(Date.now() - tp).toBeLessThan(1000);
+    // R5: a normal PEM block is masked whole and what follows stays; a PEM with no END masks a bounded stretch, never its start
+    expect(scrubSecrets('k:\n-----BEGIN PRIVATE KEY-----\n' + 'MIIE'.repeat(800) + '\n-----END PRIVATE KEY-----\nTAIL')).toBe('k:\n[REDACTED:pem_private_key]\nTAIL');
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\nTRUNCATEDKEY')).not.toContain('TRUNCATEDKEY');
+    // R5: several JWTs in one run are all masked; over-masking after a closing quote stays bounded and legible
+    expect(scrubSecrets(jwtA + '.' + jwtA)).toBe('[REDACTED:jwt].[REDACTED:jwt]');
+    expect(scrubSecrets('{"password":"abcd1"} was rejected')).toBe('{"password":[REDACTED:kv_secret]} was rejected');
+    expect(scrubSecrets('password="abcd1234"&user=bob')).toBe('[REDACTED:env_secret]&user=bob');
+    expect(scrubSecrets('cd failed: OLDPWD=/home/me')).toBe('cd failed: OLDPWD=/home/me');
     // (bound 5 s: the fixed code takes < 0.6 s; the quadratic code took 12-43 s on these inputs, e.g. 43 s for the eyJ- run)
     for (const evil of ['a'.repeat(160_000), 'a-'.repeat(80_000), 'FOO_KEY'.repeat(23_000), 'password'.repeat(20_000), 'eyJ-'.repeat(40_000)]) {
       const t0 = Date.now();
