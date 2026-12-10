@@ -132,11 +132,7 @@ describe('TASK-263 portable MCP server', () => {
     expect(foreign.isError).toBe(true);
     expect(creates).toHaveLength(0);
     const filing = Promise.all([1, 2].map(() => call(first, 'report_framework_bug', { ...fields, confirm: true, preview_id: id })));
-    // N-8: a slow gh (a real 800 ms child) must not freeze the server: another request is answered while the filing is still pending (ordering, not ms)
-    let settled = false;
-    filing.then(() => { settled = true; });
-    await first.listTools();
-    expect(settled).toBe(false);
+    // (the property "a slow gh does not block the server" is pinned by the asyncRunner timer-ordering check in framework-bug-report.spec.js)
     const both = await filing;
     expect(creates).toHaveLength(1);
     for (const r of both) expect(JSON.parse(body(r)).url).toBe('https://github.com/lordiwa/halphy/issues/7');

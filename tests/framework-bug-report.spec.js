@@ -16,7 +16,7 @@
 //          are distinct, non-tautological assertions
 
 import { describe, it, expect, vi } from 'vitest';
-import { existsSync, readFileSync, mkdtempSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -1090,6 +1090,17 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
       // R3 M-1: short curly values, unterminated curly, and ":=" "=>" "==" ": =" separators
       'password: “abc”': 'abc', 'token=‘xyz’': 'xyz', 'secret:“Zq9': 'Zq9', 'password:=“hunter2pass”': 'hunter2pass',
       'secret=>‘hunter2pass’': 'hunter2pass', 'password: =“hunter2 pass”': 'hunter2 pass', 'token==“hunter2pass”': 'hunter2pass',
+      // R4-H1: letter-prefixed pwd keys (only the shell variable OLDPWD is exempt)
+      'dbPwd=hunter2pass': 'hunter2pass', 'userPwd: hunter2pass': 'hunter2pass', '-Dpwd=hunter2pass': 'hunter2pass',
+      'DBPWD=hunter2pass': 'hunter2pass', '{"sqlPwd": "hunter2pass"}': 'hunter2pass',
+      // R4-M1: second separator character pinned with straight quotes and bare values
+      'password:="hunter2 pass"': 'hunter2 pass', "secret => 'hunter2 pass'": 'hunter2 pass', 'token == "hunter2pass"': 'hunter2pass',
+      'token: = hunter2pass': 'hunter2pass',
+      // R4-M3: characters glued onto a closing quote belong to the secret; a mismatched quote does not hide the next key's value
+      'pg_password=“ab”cd”': 'cd', 'TOKEN=>"zzzz yyyy\' and - privateKey:"SECRET"': 'SECRET',
+      // R4-H2: JWTs with a long header / payload, and in a cookie
+      ['cookie: sess=eyJ' + 'a'.repeat(3000) + '.eyJ' + 'b'.repeat(12000) + '.SiGnAtUrE1']: 'SiGnAtUrE1',
+      ['x_eyJ' + 'a'.repeat(3000) + '.eyJ' + 'b'.repeat(12000) + '.SiGnAtUrE2']: 'SiGnAtUrE2',
       // R3 M-2: a JWT right after a hyphen is still masked
       ['sb-' + jwt]: 'dBjftJeZ4CVPmB92K27uhbUJU1p1r', ['--jwt-' + jwt]: 'dBjftJeZ4CVPmB92K27uhbUJU1p1r',
     };
@@ -1104,6 +1115,9 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
       'We discussed the secret ingredient: love and patience. tokenizer: bert, secretary: Ana',
       'cd failed, OLDPWD=/home/me',
     ]) expect(scrubSecrets(prose)).toBe(prose);
+    // R4-M1: the whole curly value (including the part after the space) is gone, and the key stays legible
+    expect(scrubSecrets('password: =“hunter2 pass”')).toBe('password: =[REDACTED:kv_secret]');
+    expect(scrubSecrets('token == "hunter2pass" end')).toBe('token == [REDACTED:kv_secret] end');
     // R3 L-3: an unterminated quote masks a bounded stretch (<= 256 chars), not the whole line; a value ending in a backslash is masked, never left half-visible
     expect(scrubSecrets('password: "C:\\secrets\\" and then more words')).not.toContain('secrets');
     expect(scrubSecrets('token: "' + 'word '.repeat(100) + 'END').endsWith('END')).toBe(true);
@@ -1113,6 +1127,13 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     // N-1: a quote closes the secret, text after it stays legible
     expect(scrubSecrets('password: "a b c d" then more')).toBe('password: [REDACTED:kv_secret] then more');
     // N-4: a long unbroken token must not make the scrubber quadratic (was 20-30 s per 160 KB)
+    // JWT-shaped runs are linear now: a tight bound (the previous bounded-quantifier version took 420-720 ms here, a linear scan takes < 70 ms)
+    const jwtBlock = '-eyJ'.repeat(512) + '.eyJ' + '-eyJ'.repeat(2048);
+    for (const evil of ['eyJ-'.repeat(40_000), '-eyJ'.repeat(40_000), '_eyJ'.repeat(40_000), jwtBlock.repeat(Math.ceil(160_000 / jwtBlock.length))]) {
+      const t0 = Date.now();
+      scrubSecrets(evil);
+      expect(Date.now() - t0).toBeLessThan(300);
+    }
     // (bound 5 s: the fixed code takes < 0.6 s; the quadratic code took 12-43 s on these inputs, e.g. 43 s for the eyJ- run)
     for (const evil of ['a'.repeat(160_000), 'a-'.repeat(80_000), 'FOO_KEY'.repeat(23_000), 'password'.repeat(20_000), 'eyJ-'.repeat(40_000)]) {
       const t0 = Date.now();
@@ -1150,12 +1171,15 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     expect(await detectGhAsync(async () => ({ status: null, error: Object.assign(new Error('x'), { code: 'ENOENT' }) }))).toEqual({ available: false, authenticated: false });
     // L-6: the plugin CLI scrubs --title (and keeps it one line) before it reaches gh or the local file
     const cliDir = mkdtempSync(join(tmpdir(), 'halphy-cli-'));
+    const emptyBin = mkdtempSync(join(tmpdir(), 'halphy-emptybin-'));
     const cli = spawnSync(process.execPath, [join(REPO_ROOT, 'bin', 'report-framework-bug.js'), '--title', 'Crash PGPASSWORD=hunter2pw\nline2', '--observed', 'o', '--expected', 'e', '--steps', 's', '--environment', 'env', '--severity', 'low', '--project-dir', cliDir, '--plugin-root', REPO_ROOT],
-      { encoding: 'utf8', env: { ...process.env, PATH: mkdtempSync(join(tmpdir(), 'halphy-emptybin-')) } }); // empty PATH dir (node is spawned by absolute path): gh can never be reached, local fallback
+      { encoding: 'utf8', env: { ...process.env, PATH: emptyBin } }); // empty PATH dir (node is spawned by absolute path): gh can never be reached, local fallback
     expect(cli.status).toBe(0);
     const savedDir = join(cliDir, '.claude', 'framework-bug-reports');
     const saved = readFileSync(join(savedDir, readdirSync(savedDir)[0]), 'utf8');
     expect(saved.split('\n')[0]).toBe('# Crash [REDACTED:env_secret] line2');
+    rmSync(cliDir, { recursive: true, force: true });
+    rmSync(emptyBin, { recursive: true, force: true });
     const slow = await asyncRunner(process.execPath, ['-e', 'setTimeout(()=>{},5000)'], { timeout: 200 });
     expect(slow.error.code).toBe('ETIMEDOUT');
     const authSpawnFails = (cmd, args) => (args[0] === '--version'

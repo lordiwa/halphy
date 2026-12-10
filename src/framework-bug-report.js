@@ -17,6 +17,30 @@ import { platform, release } from 'node:os';
 const REDACT_PREFIX = '[REDACTED';
 
 /** Ordered list of {pattern, label} substitutions applied left-to-right. */
+// A JWT is header.payload.signature: header has "eyJ" (not preceded by a letter/digit) followed by 8+ chars of
+// [A-Za-z0-9_-], payload starts with "eyJ" + 8+ chars, signature 4+ chars. Splitting the run on "." and looking
+// at three consecutive segments is linear in the run length, whatever the segment sizes.
+function maskJwts(run) {
+  if (!run.includes('.eyJ')) return run;
+  const segs = run.split('.');
+  const parts = [];
+  for (let i = 0; i < segs.length;) {
+    if (i + 2 < segs.length && segs[i + 1].length >= 11 && segs[i + 1].startsWith('eyJ') && segs[i + 2].length >= 4) {
+      const h = segs[i];
+      let p = h.indexOf('eyJ');
+      while (p >= 0 && h.length - p >= 11 && p > 0 && /[A-Za-z0-9]/.test(h[p - 1])) p = h.indexOf('eyJ', p + 1);
+      if (p >= 0 && h.length - p >= 11) {
+        parts.push(h.slice(0, p) + REDACT_PREFIX + ':jwt]');
+        i += 3;
+        continue;
+      }
+    }
+    parts.push(segs[i]);
+    i += 1;
+  }
+  return parts.join('.');
+}
+
 const SECRET_PATTERNS = [
   // GitHub fine-grained PAT (longer prefix — must come before classic ghp_)
   // Loosened lower bound: `github_pat_` prefix alone is a strong signal; 20+ suffix chars
@@ -30,8 +54,8 @@ const SECRET_PATTERNS = [
   // TASK-264 R-6: npm, GitLab tokens and JWTs (header.payload.signature, both JSON parts start "eyJ")
   { re: /\bnpm_[A-Za-z0-9]{30,}/g, label: 'npm_token' },
   { re: /\bglpat-[A-Za-z0-9_-]{20,}/g, label: 'gitlab_token' },
-  // Segment lengths are bounded so a long run of 'eyJ-eyJ-...' cannot make the scan quadratic; a hyphen before eyJ still counts (sb-eyJ...).
-  { re: /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{8,2048}\.eyJ[A-Za-z0-9_-]{8,8192}\.[A-Za-z0-9_-]{4,}/g, label: 'jwt' },
+  // JWTs are found per run of [A-Za-z0-9_.-] (one scan start per run, no length caps), see maskJwts.
+  { re: /[A-Za-z0-9_.-]+/g, label: 'jwt', replace: (run) => maskJwts(run) },
   // Anthropic API keys (must come before generic sk-)
   { re: /sk-ant-[A-Za-z0-9\-_]{10,}/g, label: 'sk_ant_key' },
   // Modern OpenAI keys: sk-proj-..., sk-svcacct-..., sk-admin-..., and legacy sk-<chars>
@@ -69,11 +93,12 @@ const SECRET_PATTERNS = [
   // FOO_AUTH=value, bare PASSWORD=value, etc.
   // The whole match is replaced unconditionally; no capture group is needed.
   {
-    // TASK-264 N-1/N-2/M-1/L-2: a quoted value is masked whole (spaces, backslash-escaped quotes, curly
-    // quotes); a quote with no closing quote within 256 characters masks the next <=256 characters (a long quoted secret is never left unmasked at its start); PGPASSWORD-style
-    // names (no separator before PASSWORD) count. No length cap on the name or the spaces (a cap would
+    // TASK-264: a quoted value of up to 256 characters is masked whole (spaces, backslash-escaped quotes, curly
+    // quotes) plus anything glued straight onto the closing quote (pg_password=“ab”cd”); a quote with no closing
+    // quote within 256 characters masks the next <=256 characters, so a longer secret is masked at least that far.
+    // PGPASSWORD-style names count. The NAME and the spaces around "=" are not length-capped (a cap would
     // un-mask what was masked before); the scan stays linear because only one \b start exists per word.
-    re: /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PASSWORD)\s*=\s*(?:"(?:\\.|[^"\\\r\n]){1,256}"|'(?:\\.|[^'\\\r\n]){1,256}'|“[^”\r\n]{1,256}”|‘[^’\r\n]{1,256}’|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{1,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{1,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{1,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{1,256}|["']?[^\s"']+["']?)/gi,
+    re: /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PASSWORD)\s*=\s*(?:(?:"(?:\\.|[^"\\\r\n]){1,256}"|'(?:\\.|[^'\\\r\n]){1,256}'|“[^”\r\n]{1,256}”|‘[^’\r\n]{1,256}’)[^\s"']*|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{1,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{1,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{1,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{1,256}|["']?[^\s"']+["']?)/gi,
     label: 'env_secret',
   },
   // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
@@ -84,11 +109,12 @@ const SECRET_PATTERNS = [
     // No prefix requirement (L-3/M-1): camelCase and compound keys (userPassword, authToken, apiKey) match, and
     // no name length can hide a secret. "tokens=5", "token_count=1234", "max_tokens: 100" still do not match
     // because the keyword must be followed directly by the separator.
-    // M-1/L-3: separator may be : = := => == ": ="; a value that opens with a quote is masked up to its closing
-    // quote, or - when the line never closes it - for at most 256 characters (not the whole line); the last
+    // Separator may be : = := => == ": ="; a value that opens with a quote is masked up to its closing
+    // quote (plus glued characters), or - when the line never closes it - for at most 256 characters; the last
     // alternative is the original bare class, so nothing masked by earlier versions can leak (short curly values).
-    // "pwd" needs a non-letter before it so OLDPWD=/PWD= are not treated as passwords.
-    re: /((?:(?<![A-Za-z])pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?\s*[=:]\s*(?:[=>:]\s*)?)(?:"(?:\\.|[^"\\\r\n]){4,256}"|'(?:\\.|[^'\\\r\n]){4,256}'|“[^”\r\n]{4,256}”|‘[^’\r\n]{4,256}’|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{4,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{4,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{4,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{4,256}|[^\s"',;&]{4,})/gi,
+    // Only the shell variable OLDPWD is exempt from the "pwd" key (cd's previous directory); PWD=, dbPwd=,
+    // userPwd:, -Dpwd= and the like ARE masked.
+    re: /((?:(?<!old)pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?\s*[=:]\s*(?:[=>:]\s*)?)(?:(?:"(?:\\.|[^"\\\r\n]){4,256}"|'(?:\\.|[^'\\\r\n]){4,256}'|“[^”\r\n]{4,256}”|‘[^’\r\n]{4,256}’)[^\s"',;&]*|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{4,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{4,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{4,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{4,256}|[^\s"',;&]{4,})/gi,
     label: 'kv_secret',
     replace: (_m, head) => `${head}${REDACT_PREFIX}:kv_secret]`,
   },
