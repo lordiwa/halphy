@@ -521,11 +521,30 @@ export async function checkBundleFreshness(buildStamp, repoRoot) {
  */
 export function createServer({
   repoRoot, brain = null, recordNode = _recordNode, buildStamp = null,
+  // TASK-263 — OPTIONAL lazy project binding for the portable (non-Claude-Code)
+  // server, src/mcp-portable.js. When given, `async () => string` is awaited
+  // before EVERY tool handler registered below and its result replaces the
+  // closed-over `repoRoot` (it may throw a clear "no project" error, which the
+  // SDK turns into { isError: true } before any handler touches disk). The
+  // plugin server never passes it, so its behavior is unchanged.
+  resolveRepoRoot = null,
+  serverName = 'halphy-tasks',
 }) {
   const server = new McpServer({
-    name: 'halphy-tasks',
+    name: serverName,
     version: '0.1.0',
   });
+  const registerEager = server.registerTool.bind(server);
+  if (resolveRepoRoot) {
+    server.registerTool = (name, config, handler) => registerEager(
+      name,
+      config,
+      async (...args) => {
+        repoRoot = await resolveRepoRoot();
+        return handler(...args);
+      },
+    );
+  }
 
   server.registerTool(
     'list_todos',
@@ -1075,6 +1094,9 @@ export function createServer({
     async () => ok(await checkBundleFreshness(buildStamp, repoRoot)),
   );
 
+  // TASK-263 — the lazy wrapper applies only to the tools registered above; a
+  // caller adding its own tools afterwards decides per tool whether it needs a project.
+  server.registerTool = registerEager;
   return server;
 }
 
@@ -1126,9 +1148,12 @@ export async function main() {
 // import.meta.url is truthy and compared to argv[1]. Under the esbuild CJS
 // bundle, import.meta is empty so we fall back to `require.main === module`.
 // When imported (vitest), neither fires — createServer is used directly.
-const __isEntryScript = import.meta.url
+// TASK-263: `__HALPHY_EMBEDDED__` is set by src/embedded-flag.js when this module
+// is bundled INTO another entrypoint (dist/halphy-mcp.cjs), where
+// `require.main === module` would otherwise also be true and start this server.
+const __isEntryScript = !globalThis.__HALPHY_EMBEDDED__ && (import.meta.url
   ? Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href
-  : (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module);
+  : (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module));
 
 if (__isEntryScript) {
   main().catch((err) => {

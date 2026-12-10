@@ -88,6 +88,9 @@ export async function buildTo(outDir) {
     // pack-orchestrator so a plugin install (no framework src/ on disk) can
     // resolve/reconcile-plan/reconcile-apply the addon-pack surface.
     { entry: join(REPO_ROOT, 'bin', 'pack-ctl.js'), outfile: join(outDir, 'pack-ctl.cjs') },
+    // TASK-263 — portable MCP server for non-Claude-Code clients (package.json bin).
+    // Keeps its own entry shebang (esbuild preserves it); not registered in plugin.json.
+    { entry: join(REPO_ROOT, 'src', 'mcp-portable.js'), outfile: join(outDir, 'halphy-mcp.cjs') },
   ];
 
   for (const { entry, outfile } of entrypoints) {

@@ -13031,7 +13031,7 @@ function loadAnswersFile(path) {
   }
   return parsed;
 }
-var __isEntryScript = import_meta2.url ? Boolean(process.argv[1]) && import_meta2.url === (0, import_node_url2.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module;
+var __isEntryScript = !globalThis.__HALPHY_EMBEDDED__ && (import_meta2.url ? Boolean(process.argv[1]) && import_meta2.url === (0, import_node_url2.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module);
 if (__isEntryScript) {
   Promise.resolve().then(() => {
     const argv = process.argv.slice(2);

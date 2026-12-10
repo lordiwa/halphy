@@ -28188,12 +28188,31 @@ function createServer({
   repoRoot,
   brain = null,
   recordNode: recordNode2 = recordNode,
-  buildStamp = null
+  buildStamp = null,
+  // TASK-263 — OPTIONAL lazy project binding for the portable (non-Claude-Code)
+  // server, src/mcp-portable.js. When given, `async () => string` is awaited
+  // before EVERY tool handler registered below and its result replaces the
+  // closed-over `repoRoot` (it may throw a clear "no project" error, which the
+  // SDK turns into { isError: true } before any handler touches disk). The
+  // plugin server never passes it, so its behavior is unchanged.
+  resolveRepoRoot = null,
+  serverName = "halphy-tasks"
 }) {
   const server = new McpServer({
-    name: "halphy-tasks",
+    name: serverName,
     version: "0.1.0"
   });
+  const registerEager = server.registerTool.bind(server);
+  if (resolveRepoRoot) {
+    server.registerTool = (name, config2, handler) => registerEager(
+      name,
+      config2,
+      async (...args) => {
+        repoRoot = await resolveRepoRoot();
+        return handler(...args);
+      }
+    );
+  }
   server.registerTool(
     "list_todos",
     {
@@ -28448,6 +28467,7 @@ function createServer({
     },
     async () => ok(await checkBundleFreshness(buildStamp, repoRoot))
   );
+  server.registerTool = registerEager;
   return server;
 }
 var __entryFilePath = import_meta.url ? (0, import_node_url.fileURLToPath)(import_meta.url) : typeof __filename !== "undefined" ? __filename : null;
@@ -28462,7 +28482,7 @@ async function main() {
     console.error(`halphy-tasks MCP server loaded bundle sha256=${buildStamp.sha256} (${buildStamp.path})`);
   }
 }
-var __isEntryScript = import_meta.url ? Boolean(process.argv[1]) && import_meta.url === (0, import_node_url.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module;
+var __isEntryScript = !globalThis.__HALPHY_EMBEDDED__ && (import_meta.url ? Boolean(process.argv[1]) && import_meta.url === (0, import_node_url.pathToFileURL)(process.argv[1]).href : typeof require !== "undefined" && typeof module !== "undefined" && require.main === module);
 if (__isEntryScript) {
   main().catch((err) => {
     console.error(err);

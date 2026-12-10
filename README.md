@@ -187,7 +187,7 @@ reusable parts (helper definitions and the `knowledge/` library). Whoever
 clones the result must run `npm install` before `node bin/init.js` — same
 dependency as above.
 
-The framework also ships a **kanban task board** — a browser tab showing all tickets in five status columns with drag-and-drop transitions and a new-ticket form. From Claude Code: `/halphy:task-status`. Local-only (`127.0.0.1`).
+The framework also ships a **kanban task board** — a browser tab showing all tickets in five status columns with drag-and-drop transitions and a new-ticket form. From Claude Code: `/halphy:task-status`. Local-only (`127.0.0.1`). Using Claude Desktop or Cursor instead of Claude Code? See `docs/MCP-PORTABLE.md`.
 
 ## Getting help
 

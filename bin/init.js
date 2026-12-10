@@ -1415,9 +1415,10 @@ function loadAnswersFile(path) {
 //     `require.main === module` main-module check (TASK-023).
 // When imported (vitest), import.meta.url is truthy but != argv[1] ⇒ false; when
 // the bundle is require()'d rather than run, require.main != module ⇒ false.
-const __isEntryScript = import.meta.url
+// TASK-263: skipped when bundled into dist/halphy-mcp.cjs (see src/embedded-flag.js).
+const __isEntryScript = !globalThis.__HALPHY_EMBEDDED__ && (import.meta.url
   ? Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href
-  : (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module);
+  : (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module));
 if (__isEntryScript) {
   // Wrap in Promise.resolve().then(...) so a synchronous throw from argv
   // parsing or answers-file loading routes through printFriendlyError (a clean

@@ -24,4 +24,6 @@ export const ENTRYPOINT_NAMES = [
   'brain-launch.cjs',
   'loop-ctl.cjs',
   'pack-ctl.cjs',
+  // TASK-263 — the portable MCP server (any MCP client; npx bin "halphy-mcp").
+  'halphy-mcp.cjs',
 ];

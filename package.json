@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Multi-agent software-engineering harness built on the Claude Agent SDK.",
+  "bin": {
+    "halphy-mcp": "dist/halphy-mcp.cjs"
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
