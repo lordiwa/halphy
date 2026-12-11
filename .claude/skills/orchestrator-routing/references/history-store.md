@@ -52,7 +52,7 @@ A project whose history still sits inside the session bundles (`decisions` / `su
 
 Properties: ids are DETERMINISTIC (kind + timestamp + first 10 hex of sha256 of source label, canonical JSON and
 occurrence), so re-running on a migrated project changes nothing and an interrupted run is finished by running it
-again, with no duplicates (CU9, CU10). An entry over the 16,000-char detail cap is SPLIT into `<id>-p1..-pN` files
+again, with no duplicates (CU9, CU10) - one accepted exception (TASK-269 N-1, human decision 2026-12-10): if an interrupted run is followed by bundle compaction rotating an already-written entry into archive.jsonl before the re-run, that entry is stored twice (nothing is lost; no sensor flags it). An entry over the 16,000-char detail cap is SPLIT into `<id>-p1..-pN` files
 (each its own indexed entry), never cut. Sources: lifecycle entries become kind `session`; archive entries of type `subagent_result` stay
 `subagent_result`; any other or unrecognised type is indexed as kind `decision` (the full entry is preserved in the detail). Entries of `subagent-log.jsonl` (raw subagent output, git-ignored on purpose) go to the LOCAL git-ignored area
 `state/history-local/` (same layout, own `index.json`), never to the committed store. The committed root index does not
