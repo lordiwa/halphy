@@ -1956,6 +1956,12 @@
       "type": "task",
       "ref": "tasks/TASK-276.json",
       "label": "Web de Halphy: estilo más marcado en toda la home y flujo del ticket animado"
+    },
+    {
+      "id": "task-277",
+      "type": "task",
+      "ref": "tasks/TASK-277.json",
+      "label": "Web de Halphy: poner al día el texto viejo (v0.25.0, aviso de novedades, notas de versión)"
     }
   ],
   "edges": [

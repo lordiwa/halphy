@@ -1,0 +1,94 @@
+{
+  "key": "TASK-277",
+  "title": "Web de Halphy: poner al día el texto viejo (v0.25.0, aviso de novedades, notas de versión)",
+  "description": "Pedido del humano (2026-12-11, \"fix all this\"): el sitio publicado muestra v0.24.0, un aviso de novedades con ítems de v0.16.0, releases.html termina en v0.21.0 y una descripción en español dice \"abre el issue on GitHub\". Actor: visitante de halphy.web.app. Fuente del contenido: CHANGELOG.md de main (0.22.0 a 0.25.0). Casos aprobados por el humano el 2026-12-11 (\"Approve\"), CU1..CU5. La línea del hero \"plan, write tests, implement and review each other\" queda igual. Branch: feat/task-276-web-sharp (PR lordiwa/halphy#1).",
+  "acceptance_criteria": [
+    "CU1: La home muestra v0.25.0 y el aviso titulado \"What's new in v0.25.0\" lista lo que 0.25.0 realmente trajo, en inglés y español: Halphy funciona desde cualquier cliente MCP, los chats nuevos arrancan con mucho menos contexto, el design pack y el reporte de bugs están disponibles desde MCP, y el limpiador de secretos del reporte de bugs enmascara más secretos.",
+    "CU2: Quien ya visitó el sitio ve el aviso una vez para v0.25.0, como en cada cambio de versión.",
+    "CU3: releases.html lista v0.25.0, v0.24.0, v0.23.0 y v0.22.0 encima de v0.21.0, cada una resumida desde CHANGELOG.md, en inglés y español.",
+    "CU4: La descripción en español de /halphy:report-framework-bug dice \"abre el issue en GitHub\".",
+    "CU5: Nada más cambia en las tres páginas: ningún otro texto, diseño ni comportamiento."
+  ],
+  "status": "done",
+  "priority": "medium",
+  "labels": [
+    "web",
+    "copy"
+  ],
+  "assignee": null,
+  "depends_on": [],
+  "linked_commits": [
+    "62d0b6a",
+    "9fc1d46",
+    "0b42e4b",
+    "1cac60f"
+  ],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:31:14.407Z",
+      "body": "REVIEW of 62d0b6a (base 209105a): verdict CHANGES REQUESTED, no HIGH. Checked every new sentence against CHANGELOG.md 0.22.0-0.25.0 (main). Dates, 0.25.0 and 0.24.0 entries, pop-up items EN/ES, VERSION, pop-up logic untouched, CU4 string, escaping, data shape and diff scope (only docs/index.html and docs/releases.html) are correct. npm test 1449 passed, 1 failed (tests/live-state.spec.js, unrelated to docs/).\nMEDIUM M-1 docs/releases.html:73 (v0.23.0): says skills told agents \"to generate tests before code\"; the changelog says the six impl skills said to generate the manifest before code.\nLOW L-1 releases.html:76 \"two findings\" should be two tickets (TASK-235, TASK-237). L-2 index.html:741 ES lead \"Halphy sale de Claude Code\" can read as leaving; also drops \"new\". L-3 releases.html:52 \"GitHub tokens\" should be \"short GitHub tokens\". L-4 releases.html:51 \"GitHub was not used\" vs `gh`. L-5 releases.html:87 \"ships in the plugin manifest, so it stays inert\" has the wrong causality.\nNote: .claude-plugin/plugin.json on this branch says 0.24.0, main says 0.25.0; resolves on merge. CU3 Spanish half escalated to the human separately."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:31:14.575Z",
+      "body": "ESCALADO CU3 2026-12-11: releases.html nunca tuvo español (sin cambio de idioma, todas las entradas en inglés), así que CU3 no pasaba como está escrito. Se preguntó al humano: dejar solo inglés (enmendar CU3) o agregar español (cambio de idioma en la página y todas las entradas traducidas, viejas y nuevas). Respuesta textual del humano: \"Add Spanish\". CU3 queda como está escrito; CU5 se lee con esa decisión: el español de releases.html es parte de CU3, no un cambio ajeno."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:37:46.455Z",
+      "body": "REVIEW 2 of 9fc1d46 + 0b42e4b (base 62d0b6a): verdict CHANGES REQUESTED, no HIGH. 9fc1d46 applies the first review's findings correctly against the changelog. English data unchanged apart from those fixes. Translation parity 28/28 entries, same order and highlight counts; register (tú) and terms match the home page; identifiers untranslated. Language code: localStorage guarded, invalid value falls back to EN, lang/title/meta update, aria-pressed present, no double render, index.html change limited to persistence lines.\nMEDIUM M-1 docs/releases.html:568 Spanish entries joined by array index with no alignment check; the release instruction at :43-46 names only RELEASES, so the next release would shift every Spanish card. Fix: look up by version with English fallback and update the comments. M-2 releases.html:321 (v0.23.0) \"decían generar\" reads as \"claimed to generate\"; use \"indicaban generar\".\nLOW L-1..L-9 Spanish wording (:311, :322, :359, :368, :358, :312, :397, :467/:469, :379). L-10 releases.html:593-595 nav strings rendered without esc(). L-11 focus lost after pressing EN/ES (same as home). L-12 index.html:739 release pop-up language comes from navigator.language, not the stored choice (outside the diff; human decision).\nBehaviour changes for the human to accept under CU5: the home now remembers the language (new localStorage key halphy_lang); releases.html gains the switch."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:39:13.924Z",
+      "body": "[WARGAMING] Wrecker 0.2.1, dry run sin modelos, seed 277, specs en design/wargame/TASK-277/CU1..CU5.md (lint 0 en las cinco).\nAtacado: CU1 (principal, saturación), CU2 (principal, saturación), CU3 (principal, saturación), CU4 (principal, saturación), CU5 (principal, saturación)\nResultado: 100% de pasos, estados y transiciones en las cinco; 0 contraejemplos, 0 contradicciones, 0 callejones. 12 huecos (preguntas, no bloquean), todos de acciones fuera de orden (leer antes de abrir, cerrar el aviso dos veces, repetir la lectura); en páginas estáticas no cambian estado. CU4 sin huecos. Sesión con modelos omitida: el dry run cubrió todas las transiciones. Ancla viva no corrida.\nArreglos de las dos revisiones aplicados en 9fc1d46, 0b42e4b y 1cac60f. Queda para decisión del humano en UAT: la home ahora recuerda el idioma (clave halphy_lang) y el aviso de novedades toma su idioma del navegador (L-12, previo a este ticket)."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-11T20:39:52.242Z",
+      "body": "1. CU1: home at http://127.0.0.1:8767 (branch feat/task-276-web-sharp @ 1cac60f) shows v0.25.0 and the pop-up \"What's new in v0.25.0\" lists the four 0.25.0 items, in English and Spanish. Verdict: PASS\n2. CU2: the pop-up is dismissed and does not come back on reload. Verdict: PASS\n3. CU3: release notes list v0.25.0, v0.24.0, v0.23.0 and v0.22.0 above v0.21.0; pressing ES turns every entry and the page headings Spanish. Verdict: PASS\n4. CU4: on the home in Spanish the /halphy:report-framework-bug description ends \"abre el issue en GitHub\". Verdict: PASS\n5. CU5: the rest of the three pages looks and behaves as before. Verdict: PASS\nHuman verdict 2026-12-11, verbatim: \"All PASS\". Put to the human with the UAT and accepted as they are by that answer: the home now remembers the chosen language; the release pop-up takes its language from the browser; skills.html stays English-only.\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:40:07.388Z",
+      "body": "1. CASOS DE USO APROBADOS\nAprobados por el humano el 2026-12-11 (\"Approve\"):\nCU1: la home muestra v0.25.0 y el aviso \"What's new in v0.25.0\" lista lo que 0.25.0 trajo, en inglés y español.\nCU2: quien ya visitó el sitio ve el aviso una vez para v0.25.0.\nCU3: releases.html lista v0.25.0, v0.24.0, v0.23.0 y v0.22.0 encima de v0.21.0, resumidas desde CHANGELOG.md, en inglés y español.\nCU4: la descripción en español de /halphy:report-framework-bug dice \"abre el issue en GitHub\".\nCU5: nada más cambia en las tres páginas.\nCU3 se escaló durante el trabajo: releases.html no tenía español. El humano decidió \"Add Spanish\"; el caso quedó como estaba escrito.\n\n2. RESULTADO DE LA IMPLEMENTACION\nBranch feat/task-276-web-sharp, commits 62d0b6a, 9fc1d46, 0b42e4b, 1cac60f. Archivos: docs/index.html y docs/releases.html.\nCU1 a CU5 cumplidos. Dos revisiones independientes, ambas sin HIGH y con cambios pedidos, todos aplicados: un error de hecho en v0.23.0 (decía tests antes del código; el changelog dice manifiesto), cinco ajustes de redacción, unión de las entradas en español por versión con caída a inglés, una traducción equivocada y nueve ajustes de español, escape de etiquetas del menú y foco tras cambiar idioma. Medido por el developer: 28 versiones en ambos idiomas con igual número de puntos, persistencia del idioma entre home y releases en ambos sentidos, orden 0.25.0 a 0.21.0, una sola insignia, scrollWidth igual al viewport a 390 y 320, sin errores de consola, caída a inglés probada quitando una entrada.\nCambios más allá del texto, aceptados por el humano en UAT: la home ahora recuerda el idioma (clave localStorage halphy_lang); releases.html gana el cambio de idioma.\nNo hecho / no verificado: skills.html sigue solo en inglés; el aviso de novedades toma su idioma del navegador, no de la elección del visitante; no se probó en teléfonos reales ni en Firefox/Safari; no hay specs automáticos sobre docs/ (tier uat-only); npm test en el worktree: 1449 pasan, 1 falla (tests/live-state.spec.js, ajeno a docs/).\n\n3. WARGAMING\nWrecker 0.2.1, dry run sin modelos, seed 277, specs en design/wargame/TASK-277/CU1..CU5.md, lint 0.\nAtacado: CU1 (principal, saturación), CU2 (principal, saturación), CU3 (principal, saturación), CU4 (principal, saturación), CU5 (principal, saturación)\n100% de pasos, estados y transiciones; 0 contraejemplos, 0 contradicciones, 0 callejones; 12 huecos de acciones fuera de orden que no cambian estado en páginas estáticas. Sesión con modelos omitida: el dry run cubrió todas las transiciones. Ancla viva no corrida.\n\n4. UAT\nHecho por el humano el 2026-12-11 sobre http://127.0.0.1:8767 (1cac60f), cinco pasos CU1..CU5. Veredicto textual: \"All PASS\"."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:40:45.019Z",
+      "body": "PUBLICADO 2026-12-11: firebase deploy --only hosting, proyecto hivemind-ef84a, sitio halphy, desde feat/task-276-web-sharp @ 1cac60f (branch ya en origin). Verificado en https://halphy.web.app: VERSION 0.25.0 en la home; releases.html lista v0.25.0, v0.24.0, v0.23.0, v0.22.0, v0.21.0 con el botón ES presente. Autorización: pedido del humano \"fix all this\" sobre el texto viejo del sitio publicado, más UAT \"All PASS\"."
+    }
+  ],
+  "created_at": "2026-12-11T20:26:34.406Z",
+  "updated_at": "2026-12-11T20:40:45.019Z",
+  "jira_key": null,
+  "verification_tier": "uat-only",
+  "requires_uat": true,
+  "source_tier": "T1",
+  "closed_at": "2026-12-11T20:40:07.388Z",
+  "linked_commits_verification": {
+    "at": "2026-12-11T20:40:07.388Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "62d0b6a",
+        "state": "verified"
+      },
+      {
+        "sha": "9fc1d46",
+        "state": "verified"
+      },
+      {
+        "sha": "0b42e4b",
+        "state": "verified"
+      },
+      {
+        "sha": "1cac60f",
+        "state": "verified"
+      }
+    ]
+  }
+}

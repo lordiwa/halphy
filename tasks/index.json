@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T20:23:38.498Z",
+  "generated_at": "2026-12-11T20:40:45.019Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1624,6 +1624,12 @@
     {
       "key": "TASK-276",
       "title": "Web de Halphy: estilo más marcado en toda la home y flujo del ticket animado",
+      "status": "done",
+      "priority": "medium"
+    },
+    {
+      "key": "TASK-277",
+      "title": "Web de Halphy: poner al día el texto viejo (v0.25.0, aviso de novedades, notas de versión)",
       "status": "done",
       "priority": "medium"
     }
