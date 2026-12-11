@@ -43,6 +43,51 @@
 // CHANGELOG.md to match.
 const RELEASES = [
   {
+    v: "0.25.0", date: "2026-12-11", tag: "Halphy outside Claude Code, and lighter chats",
+    summary: "Halphy can now be used from any MCP client (Claude Desktop, Cursor, ...), not only as a Claude Code plugin, and a new chat starts with much less context.",
+    highlights: [
+      "New portable MCP server, halphy-mcp, started with npx -y -p github:lordiwa/halphy halphy-mcp. It carries the task tools and adds project init, mode, skill and role loading, and the Halphy commands as prompts. The project folder comes from HALPHY_PROJECT_DIR, else the client's first MCP root.",
+      "The design pack is available from an MCP client through pack_plan and pack_apply. The plan is read-only; apply installs it under the project's skills folder, and a second run changes nothing.",
+      "report_framework_bug works in two steps: without confirm it returns the secret-scrubbed issue and a preview id and sends nothing; with confirm it files the issue on GitHub, or saves it locally and says why GitHub was not used.",
+      "The bug-report scrubber errs toward masking: after a secret keyword the value is masked to the end of the line, and it also catches JWTs, AWS secret keys, npm, GitLab and GitHub tokens and long random-looking runs. The preview shows exactly what will be published.",
+      "New chats start with much less context: the bundle history moves to a referenced store with a bounded index, the active ticket is read as a bounded brief, and CLAUDE.md and the orchestrator skill load their rules on demand. A new sensor fails if startup grows past 20,000 tokens.",
+      "The npx download dropped from about 4.7 MB (1104 files) to about 0.9 MB (111 files). The Claude Code plugin's tools are unchanged.",
+    ],
+  },
+  {
+    v: "0.24.0", date: "2026-12-10", tag: "Wrecker by default, and a stricter close guard",
+    summary: "Wrecker becomes the default wargaming engine, the close guard stops accepting records and markers it would later ignore, and the task store survives real write contention on Windows.",
+    highlights: [
+      "Wrecker is the default wargaming engine: with no wargame_engine line in PROJECT.md the orchestrator uses it without asking, and its output becomes the wargaming record and the finding markers.",
+      "Test policy revised for Wrecker: new specs per ticket are capped at the smaller of the acceptance-criteria count and 3, and a test that executes no code of its own is unnecessary.",
+      "The test:all and test:e2e commands run in two lanes, a parallel one and a serial one for process-race specs. The e2e tier went from about 200 s to about 113 s on the same 1184 tests.",
+      "Close guard: a wargaming record must carry a well-formed Atacado line, and quoted, indented, fenced or commented lines do not count. A finding marker the guard would reject or ignore is now rejected when it is written.",
+      "Task store under contention on Windows: a transient permission error on the lock no longer leaks to the caller, and a real permission error fails in bounded time instead of spinning forever.",
+      "Mode state fails closed when a state file is corrupt, and the subagent log keeps the final message of a handback.",
+    ],
+  },
+  {
+    v: "0.23.0", date: "2026-09-17", tag: "TDD eliminated",
+    summary: "TDD is eliminated, not narrowed and not re-tiered. Gating by process had produced large volumes of tests that proved nothing, because a test written by the same agent that wrote the implementation confirms what that agent believed, not what the ticket asked for.",
+    highlights: [
+      "The new order of work: define the use cases and paths of use, the human approves that list before any code exists, implement, add tests after, wargame against the approved list, and run UAT if asked for. The middle is the Developer's territory.",
+      "The manifest gate and the skills that said to generate tests before code are gone. The two ends are written down: docs/PLANTILLA-PEDIDO.md for the request and docs/PLANTILLA-ENTREGA.md for the delivery.",
+      "A QA-versus-Halphy wargame broke the framework 23 times with zero false positives, and those breaks became the hardening tickets of this release: close guards, task-store concurrency, the operating mode's fail-open, and agent and skill parity.",
+      "A close now requires a real delivery body, commit SHAs that resolve against git, and no open finding marker. A closing comment that was literally \"OK\" used to pass every guard.",
+      "Known state at the cut: two findings, a lock with no heartbeat and mirror pairs with different names left unlocked, are recorded and open, not fixed here. All five tickets remain in review.",
+    ],
+  },
+  {
+    v: "0.22.0", date: "2026-08-15", tag: "Subagent results survive on disk",
+    summary: "A subagent used to finish, report that it was free, and deliver nothing. It was a user report, and it reproduced twice during this release's own work. A subagent's result now survives on disk whether or not anyone is alive to relay it.",
+    highlights: [
+      "A new SubagentStop hook appends every subagent's final answer to a log beside the active session, with no orchestrator involvement. It captures the result even when the agent never reports it, which is exactly the failure that was observed.",
+      "The hook files each record against the active ticket by itself, so there is no naming convention to follow.",
+      "The investigation corrected three claims the docs carried about hooks, none of them ever tested: which fields a hook payload always has, how a SubagentStop matcher behaves (it fails open when the agent type is empty, so the shipped hook registers none), and that hook events fire per turn, not once per subagent.",
+      "The hook ships in the plugin manifest, so it stays inert until this release is published and the plugin is updated.",
+    ],
+  },
+  {
     v: "0.21.0", date: "2026-08-06", tag: "The hooks that never ran",
     summary: "A user said the plugin stopped being found after an update. Following that report uncovered something bigger: the context-monitor hooks written into every project used a shape Claude Code rejects, so they had never run at all — since June.",
     highlights: [

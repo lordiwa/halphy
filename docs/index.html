@@ -354,7 +354,7 @@ const T = {
         { cmd: "/halphy:graph", desc: "Abre la visualización del grafo de conocimiento en el navegador — nodos y aristas de decisiones y tareas del proyecto." },
         { cmd: "/halphy:mode", desc: "Cambia manualmente el modo de la sesión entre harness (paso a paso, con tu visto bueno) y loop (autónomo). Útil para reiniciar un modo colgado tras un fallo." },
         { cmd: "/halphy:update", desc: "Actualiza el plugin a la última versión (nuevos comandos, agentes, workflows)." },
-        { cmd: "/halphy:report-framework-bug", desc: "Reporta un bug del propio Halphy: recoge los detalles, limpia secretos y abre el issue on GitHub." },
+        { cmd: "/halphy:report-framework-bug", desc: "Reporta un bug del propio Halphy: recoge los detalles, limpia secretos y abre el issue en GitHub." },
       ]},
       { label: "Avanzados / raros", bg: "#1E1B2E", fg: "#FBF8F3", items: [
         { cmd: "/halphy:apply-workflows", desc: "Tras actualizar el plugin, añade los archivos de workflow que falten a un proyecto ya inicializado (sin tocar tu PROJECT.md)." },
@@ -390,7 +390,7 @@ const T = {
 // (keep it in lockstep with .claude-plugin/plugin.json, docs/releases.html and
 // CHANGELOG.md). The one-time release popup is keyed on this value, so bumping
 // it re-shows the popup once to every returning visitor.
-const VERSION = "0.24.0";
+const VERSION = "0.25.0";
 
 let lang = "en";
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -738,23 +738,23 @@ if (fPlaying) fStart();
   var C = es ? {
     tag: "NUEVA VERSIÓN",
     title: "Novedades de la v" + VERSION,
-    lead: "Release de endurecimiento de seguridad y auto-mejora:",
+    lead: "Halphy sale de Claude Code y los chats arrancan más livianos:",
     items: [
-      "Nueva skill constructiva halphy-self-improve, con paso de seguridad hacia halphy-adversarial-improve.",
-      "Alcance de skills framework-vs-consumidor (isFrameworkRepo).",
-      "Reviewer fijado a Fable 5 — la revisión independiente corre en el modelo más capaz.",
-      "Endurecido el intake de init (chars de control/invisibles, estructura Markdown) + varios arreglos de robustez.",
+      "Halphy funciona desde cualquier cliente MCP (Claude Desktop, Cursor…) con npx -y -p github:lordiwa/halphy halphy-mcp.",
+      "Los chats nuevos arrancan con mucho menos contexto: el historial pasó a un almacén referenciado, el ticket activo se lee como un resumen acotado y las reglas se cargan a demanda.",
+      "El design pack y el reporte de bugs ya están disponibles desde MCP (pack_plan / pack_apply, report_framework_bug con vista previa antes de enviar nada).",
+      "El limpiador de secretos del reporte de bugs ahora enmascara más secretos.",
     ],
     full: "Ver todas las notas", close: "Entendido", dlg: "Notas de versión", closeLbl: "Cerrar",
   } : {
     tag: "NEW RELEASE",
     title: "What's new in v" + VERSION,
-    lead: "A security-hardening & self-improvement release:",
+    lead: "Halphy now works outside Claude Code, and new chats start lighter:",
     items: [
-      "New constructive halphy-self-improve skill, with a hard hand-off to halphy-adversarial-improve.",
-      "Framework-vs-consumer skill scoping (isFrameworkRepo).",
-      "Reviewer pinned to Fable 5 — the independent gate runs on the most capable model.",
-      "Init-intake hardening (control/invisible chars, Markdown structure) + robustness fixes.",
+      "Halphy works from any MCP client (Claude Desktop, Cursor…) via npx -y -p github:lordiwa/halphy halphy-mcp.",
+      "New chats start with much less context: history moved to a referenced store, the active ticket is read as a bounded brief, and rules load on demand.",
+      "The design pack and bug reporting are available from MCP (pack_plan / pack_apply, report_framework_bug with a preview before anything is sent).",
+      "The bug-report scrubber now masks more secrets.",
     ],
     full: "Read the full notes", close: "Got it", dlg: "Release notes", closeLbl: "Close",
   };
