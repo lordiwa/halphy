@@ -178,7 +178,8 @@ describe('TASK-032 — orchestrator-routing skill carries the full operational m
   });
 
   it('documents_ticket_update_protocol', () => {
-    const text = readSkill();
+    // TASK-270: the protocol moved to references/ticket-update-protocol.md.
+    const text = readFileSync(join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'ticket-update-protocol.md'), 'utf8');
     // Ticket-update protocol: status done, linked_commits, updated_at, index.json.
     expect(/status.*done|done.*status/i.test(text)).toBe(true);
     expect(/linked_commits/.test(text)).toBe(true);

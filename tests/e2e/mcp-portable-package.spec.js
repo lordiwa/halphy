@@ -15,7 +15,7 @@ describe('TASK-264 portable package contents', () => {
     const paths = files.map((f) => f.path);
     for (const needed of [
       'dist/halphy-mcp.cjs', '.claude-plugin/plugin.json',
-      'skills/orchestrator-routing/SKILL.md', 'agents/developer.md', 'commands/init-project.md',
+      'skills/orchestrator-routing/SKILL.md', 'skills/orchestrator-routing/references/workflow.md', 'agents/developer.md', 'commands/init-project.md',
       'assimilated-skills/watch/SKILL.md', 'assimilated-skills/ui-ux-pro-max/SKILL.md',
     ]) expect(paths, needed).toContain(needed);
     expect(paths.some((p) => p.startsWith('workflows/'))).toBe(true);

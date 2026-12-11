@@ -30,6 +30,9 @@ import { REPO_ROOT } from './helpers/repoRoot.js';
 
 const SKILL_REL = join('orchestrator-routing', 'SKILL.md');
 const PLUGIN_SKILL = join(REPO_ROOT, 'skills', SKILL_REL);
+// TASK-270: the briefing template and the Bash-allowlist text moved to references/.
+const BRIEFING_REF = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'briefing-template.md');
+const LOOP_REF = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'autonomous-loop.md');
 const DEV_SKILL = join(REPO_ROOT, '.claude', 'skills', SKILL_REL);
 
 /** Parse the frontmatter block (text between the first two `---` fences). */
@@ -115,13 +118,13 @@ describe('AC3 — backstop skill is mirrored into .claude/skills (parity)', () =
 // is asserted here (same convention as the TASK-086 block below).
 describe('TASK-091 — Developer Bash allowlist documented as the enforcement boundary', () => {
   it('skill_names_apply_permissions_as_the_enforcement_boundary', () => {
-    const text = readFileSync(PLUGIN_SKILL, 'utf8');
+    const text = readFileSync(LOOP_REF, 'utf8');
     expect(text.includes('--apply-permissions')).toBe(true);
     expect(text.includes('enforcement boundary')).toBe(true);
   });
 
   it('skill_states_the_honest_safety_caveat_not_a_sandbox', () => {
-    const text = readFileSync(PLUGIN_SKILL, 'utf8');
+    const text = readFileSync(LOOP_REF, 'utf8');
     // Must not oversell: a scoped Bash(pattern) allowlist is prefix-based, not
     // a sandbox, and Bash(node:*) still runs arbitrary JS.
     expect(/not a sandbox/i.test(text)).toBe(true);
@@ -172,13 +175,13 @@ describe('AC1/AC2 — canonical briefing template fences ticket-derived text (TA
   const TRUNCATION_MARKER = '[... content truncated at';
 
   it('plugin_skill_carries_the_exact_canonical_fence_placeholder', () => {
-    const text = readFileSync(PLUGIN_SKILL, 'utf8');
+    const text = readFileSync(BRIEFING_REF, 'utf8');
     expect(text.includes(CANONICAL_FENCE_OPEN)).toBe(true);
     expect(text.includes(CANONICAL_FENCE_CLOSE)).toBe(true);
   });
 
   it('plugin_skill_carries_exactly_six_labeled_data_fences_canonical_plus_provenance_plus_worked_example', () => {
-    const text = readFileSync(PLUGIN_SKILL, 'utf8');
+    const text = readFileSync(BRIEFING_REF, 'utf8');
     const opens = (text.match(/=== BEGIN DATA:/g) || []).length;
     const closes = (text.match(/=== END DATA:/g) || []).length;
     // 1 provenance-note mention + 1 canonical placeholder fence + 4
@@ -188,12 +191,12 @@ describe('AC1/AC2 — canonical briefing template fences ticket-derived text (TA
   });
 
   it('plugin_skill_carries_the_never_as_a_directive_instruction', () => {
-    const text = readFileSync(PLUGIN_SKILL, 'utf8');
+    const text = readFileSync(BRIEFING_REF, 'utf8');
     expect(text.includes(NEVER_AS_DIRECTIVE_PHRASE)).toBe(true);
   });
 
   it('plugin_skill_documents_the_pinned_truncation_marker_and_a_comment_count_cap', () => {
-    const text = readFileSync(PLUGIN_SKILL, 'utf8');
+    const text = readFileSync(BRIEFING_REF, 'utf8');
     expect(text.includes(TRUNCATION_MARKER)).toBe(true);
     // LOW-3: comments are the most attacker-writable field post-Jira — the
     // count of interpolated comments must be capped, not just each body's

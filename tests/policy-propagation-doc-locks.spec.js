@@ -313,10 +313,10 @@ describe('AC2 + AC4/WG-H4-003 — human-approval refusal gate present at the Dev
       `agents/developer.md must carry the human-approval refusal gate: ${JSON.stringify(devResult)}`,
     ).toBe(true);
 
-    const skillResult = hasSkillDispatchHardStop(load('skills/orchestrator-routing/SKILL.md'));
+    const skillResult = hasSkillDispatchHardStop(load('skills/orchestrator-routing/references/workflow.md'));
     expect(
       skillResult.ok,
-      `skills/orchestrator-routing/SKILL.md must carry the human-approval hard stop between Workflow ` +
+      `skills/orchestrator-routing/references/workflow.md (TASK-270: Workflow moved there) must carry the human-approval hard stop between Workflow ` +
         `step 1 (fetch ticket) and step 4 (spawn Developer), i.e. AT the dispatch point: ${JSON.stringify(skillResult)}`,
     ).toBe(true);
   });
@@ -339,10 +339,10 @@ describe('AC2 — wargaming named as the final verification, in reviewer.md and 
       `agents/reviewer.md must name the wargaming pass as the verification of record with >=2 HIGH findings: ${JSON.stringify(revResult)}`,
     ).toBe(true);
 
-    const skillResult = hasSkillWargamingFinalStep(load('skills/orchestrator-routing/SKILL.md'));
+    const skillResult = hasSkillWargamingFinalStep(load('skills/orchestrator-routing/references/workflow.md'));
     expect(
       skillResult.ok,
-      `skills/orchestrator-routing/SKILL.md must position the wargaming step between "Spawn the Reviewer" ` +
+      `skills/orchestrator-routing/references/workflow.md must position the wargaming step between "Spawn the Reviewer" ` +
         `and "Update ticket", and state a HIGH wargaming finding blocks the close: ${JSON.stringify(skillResult)}`,
     ).toBe(true);
   });

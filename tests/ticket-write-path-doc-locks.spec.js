@@ -130,7 +130,7 @@ describe('AC1 (TASK-099) — SKILL.md: Ticket source / Tools / Workflow step 6 n
   });
 
   it('workflow_step_6_calls_close_task_not_a_bare_edit_to_done', () => {
-    const text = load(SKILL_PATH);
+    const text = load(join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'workflow.md'));
     const section = sliceSection(text, '## Workflow (run for every ticket)');
     expect(section, 'SKILL.md must contain a "## Workflow (run for every ticket)" section').not.toBeNull();
 
@@ -150,7 +150,7 @@ describe('AC1 (TASK-099) — SKILL.md: Ticket source / Tools / Workflow step 6 n
   });
 
   it('ticket_update_protocol_no_longer_claims_mcp_is_the_only_path_that_runs_the_guards', () => {
-    const text = load(SKILL_PATH);
+    const text = load(join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'ticket-update-protocol.md'));
     const section = sliceSection(text, '## Ticket-update protocol');
     expect(section, 'SKILL.md must contain a "## Ticket-update protocol" section').not.toBeNull();
     expect(

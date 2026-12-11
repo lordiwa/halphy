@@ -37,7 +37,8 @@ import {
 
 afterAll(cleanupAll);
 
-const SKILL_PATH = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md');
+// TASK-270: the Ticket-update protocol moved to references/ticket-update-protocol.md.
+const SKILL_PATH = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'ticket-update-protocol.md');
 const START_MARKER = '<!-- CLOSE-PROCEDURE:START -->';
 const END_MARKER = '<!-- CLOSE-PROCEDURE:END -->';
 const CALL_RE = /`(transition_status|append_comment|close_task)\(\{([^`]*)\}\)`/g;

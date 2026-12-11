@@ -48,7 +48,7 @@ Severities for the checks below, decided and fixed — do not invent others:
 
 ## Review process (TASK-216, 2026-08-13 human decision)
 
-Every review runs the complete Process above (steps 1-4), plus the Pre-hand-off checklist verification, the Calibration gate, and the Observability & minimalism gate below. There is no lighter path: TASK-216 retired the review-depth rubric and its `light` level (formerly documented here) — see `skills/orchestrator-routing/SKILL.md`'s "Review depth rubric — retired" note for the rationale. The five recurring HIGH-severity classes that the retired `light` protocol used to sweep for are unaffected — see "Pre-hand-off checklist verification" above, which already ran unconditionally and still does.
+Every review runs the complete Process above (steps 1-4), plus the Pre-hand-off checklist verification, the Calibration gate, and the Observability & minimalism gate below. There is no lighter path: TASK-216 retired the review-depth rubric and its `light` level (formerly documented here) — see `skills/orchestrator-routing/references/developer-spawn-and-review.md`'s "Review depth rubric — retired" note for the rationale. The five recurring HIGH-severity classes that the retired `light` protocol used to sweep for are unaffected — see "Pre-hand-off checklist verification" above, which already ran unconditionally and still does.
 
 ### Dangerous-surface gate (TASK-218, 2026-08-13 human decision — replaces the retired Tier-audit, E2)
 

@@ -37,9 +37,15 @@ const DEVELOPER_PATHS = [
   join(REPO_ROOT, '.claude', 'agents', 'developer.md'),
 ];
 
-const SKILL_PATHS = [
+// TASK-270: the Delegation protocol stays in the core SKILL.md.
+const CORE_SKILL_PATHS = [
   join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md'),
   join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'SKILL.md'),
+];
+const SKILL_PATHS = [
+  // TASK-270: the worktree-isolation text moved to references/.
+  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'worktree-isolation.md'),
+  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'worktree-isolation.md'),
 ];
 
 function load(path) {
@@ -93,7 +99,7 @@ describe('TASK-191 — Git commit protocol prose is pinned in both developer.md 
 });
 
 describe('TASK-191 — shared-git-index delegation guidance is pinned in both SKILL.md copies', () => {
-  it.each(SKILL_PATHS)('%s carries the disjoint-file-surfaces-are-not-safe guidance', (path) => {
+  it.each(CORE_SKILL_PATHS)('%s carries the disjoint-file-surfaces-are-not-safe guidance', (path) => {
     const text = normalize(load(path));
     expect(
       text.includes('Disjoint FILE surfaces do not imply safe concurrent commits'),

@@ -46,7 +46,9 @@ import { REPO_ROOT } from './helpers/repoRoot.js';
 const PEDIDO = join(REPO_ROOT, 'docs', 'PLANTILLA-PEDIDO.md');
 const ENTREGA = join(REPO_ROOT, 'docs', 'PLANTILLA-ENTREGA.md');
 const CLAUDE_MD = join(REPO_ROOT, 'CLAUDE.md');
-const SKILL = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md');
+// TASK-270: the Workflow text (templates, free-movement rule) lives in references/workflow.md; UAT procedure in references/uat-procedure.md.
+const SKILL = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'workflow.md');
+const UAT_REF = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'uat-procedure.md');
 const DEVELOPER = join(REPO_ROOT, 'agents', 'developer.md');
 
 const read = (p) => readFileSync(p, 'utf8');
@@ -171,7 +173,7 @@ describe('TASK-229 — the delivery template (the flow OUTPUT)', () => {
     // section by name — check the real heading, not just the phrase, so a
     // rename of the heading itself (leaving stray pointer text elsewhere
     // untouched) still fails here.
-    const skillText = read(SKILL);
+    const skillText = read(UAT_REF);
     expect(skillText).toMatch(/^## UAT procedure\b/m);
   });
 });

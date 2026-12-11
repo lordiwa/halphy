@@ -9,7 +9,7 @@
 // Canonical-shape decision (AC2): STRING is canonical. It matches
 // deep-research.js's existing string-arg convention (already correct — see
 // AC5 note below) and the documented invocation at
-// skills/orchestrator-routing/SKILL.md ("/deep-review base=<git-ref>
+// skills/orchestrator-routing/references/deep-workflows.md ("/deep-review base=<git-ref>
 // ticket=<TASK-key>"). The live incident itself is the proof: the runtime
 // handed this script a raw string on both failed runs, so `args.base` /
 // `args.ticket` property access silently read `undefined` off a string with

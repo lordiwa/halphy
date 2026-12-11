@@ -27,7 +27,8 @@ import { join } from 'node:path';
 import { REPO_ROOT } from './helpers/repoRoot.js';
 import { hasExplicitHumanVerdictMarker } from '../src/close-guard.js';
 
-const SKILL_PATH = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md');
+// TASK-270: the UAT procedure (and its worked example) moved to references/uat-procedure.md.
+const SKILL_PATH = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'uat-procedure.md');
 const START_MARKER = '<!-- UAT-WORKED-EXAMPLE:START -->';
 const END_MARKER = '<!-- UAT-WORKED-EXAMPLE:END -->';
 

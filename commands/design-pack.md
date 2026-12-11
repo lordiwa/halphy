@@ -311,5 +311,5 @@ offer to let them run the command themselves instead of pasting a credential int
   routes to at most one of assimilate / Step 5 print / Step 6 offer.
 - `--repo-root` is required on every `pack-ctl` subcommand; resolve it the same way the rest of the
   framework does — `CLAUDE_PROJECT_DIR` if set, else the current working directory.
-- See `skills/orchestrator-routing/SKILL.md`'s "Addon-pack + assimilate surface" section for how
+- See `skills/orchestrator-routing/references/addon-packs.md`'s "Addon-pack + assimilate surface" section for how
   this command fits into the broader addon-pack story.

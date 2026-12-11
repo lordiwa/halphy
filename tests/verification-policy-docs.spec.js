@@ -352,7 +352,7 @@ describe('TASK-213 Regla 1 — observable-case list derived before dispatch (CLA
     expect(claudeSection).toMatch(/Regla 1, TASK-213/);
     expect(claudeSection).toMatch(/never the Developer, and never from reading the code/);
 
-    const skillText = normalizeWs(loadFile('skills/orchestrator-routing/SKILL.md'));
+    const skillText = normalizeWs(loadFile('skills/orchestrator-routing/references/workflow.md')); // TASK-270
     expect(skillText).toMatch(/Regla 1, TASK-213/);
     expect(skillText).toMatch(/never the Developer, and never from reading the code/);
   });

@@ -1,0 +1,27 @@
+// TASK-270 (CU15/CU16): pure checks over the orchestrator-routing skill split.
+// `core` is SKILL.md text; `refs` is { '<file>.md': text } for references/. No I/O here.
+// A trigger is a markdown table row in the core that names `references/<file>.md`; the row's text
+// must also contain the `## ` heading title of every section that file holds.
+
+const REF_RE = /references\/([\w.-]+\.md)/g;
+
+export function checkSkillTriggers(core, refs) {
+  const problems = [];
+  const rows = core.split('\n').filter((l) => l.trimStart().startsWith('|'));
+  const rowsByFile = new Map();
+  for (const row of rows) {
+    for (const m of row.matchAll(REF_RE)) {
+      if (!rowsByFile.has(m[1])) rowsByFile.set(m[1], []);
+      rowsByFile.get(m[1]).push(row);
+      if (!(m[1] in refs)) problems.push(`BROKEN TRIGGER: SKILL.md names references/${m[1]} but that file does not exist`);
+    }
+  }
+  for (const [file, text] of Object.entries(refs)) {
+    const fileRows = rowsByFile.get(file);
+    if (!fileRows) { problems.push(`ORPHAN FILE: references/${file} has no trigger row in SKILL.md`); continue; }
+    for (const h of text.split('\n').filter((l) => l.startsWith('## ')).map((l) => l.slice(3).trim())) {
+      if (!fileRows.some((r) => r.includes(h))) problems.push(`ORPHAN SECTION: "${h}" in references/${file} is not named by its trigger row`);
+    }
+  }
+  return problems;
+}

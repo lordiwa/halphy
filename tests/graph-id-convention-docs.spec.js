@@ -18,8 +18,9 @@ import { join } from 'node:path';
 import { REPO_ROOT } from './helpers/repoRoot.js';
 
 const ORCHESTRATOR_SKILL_PATHS = [
-  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'SKILL.md'),
-  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md'),
+  // TASK-270: the canonical-shapes block moved to references/ticket-close-knowledge.md.
+  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'ticket-close-knowledge.md'),
+  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'ticket-close-knowledge.md'),
 ];
 const GRAPHIFY_SKILL_PATHS = [
   join(REPO_ROOT, '.claude', 'skills', 'graphify', 'SKILL.md'),

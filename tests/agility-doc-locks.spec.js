@@ -51,7 +51,7 @@ import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
 
-const SKILL_PATH = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md');
+const SKILL_PATH = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'developer-spawn-and-review.md'); // TASK-270: dangerous-surface text lives here now
 const DEVELOPER_PATH = join(REPO_ROOT, 'agents', 'developer.md');
 const REVIEWER_PATH = join(REPO_ROOT, 'agents', 'reviewer.md');
 

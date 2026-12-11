@@ -31,7 +31,7 @@ subcommand prints one JSON line to stdout: `{"ok":true, ...}` on success, or
 `{"ok":false,"code":"...","message":"..."}` on a non-zero exit (`code` names
 the failure, e.g. `E_LOCK_HELD`; `message` carries the holder identity for a
 lock conflict). The full subcommand contract lives in the orchestrator-routing
-SKILL.md's "Loop-ctl CLI" section; this document shows only the call sites.
+SKILL.md's "Loop-ctl CLI" section (references/autonomous-loop.md); this document shows only the call sites.
 
 ### Step 1 — Acquire the session lock (TASK-061) and flip to loop mode
 
@@ -208,7 +208,7 @@ The loop MUST pause and surface to the human at each gate. It may only proceed a
 
 > **SKILL.md is authoritative.** The gate/switch contract (gate count, gate order, which switch
 > lifts which gate, and `LOOP_AUTH_SWITCHES`) is defined canonically in the orchestrator-routing
-> skill's "Five hard-stop gates" / "Standing-authorization switches" sections. This document
+> skill's "Five hard-stop gates" / "Standing-authorization switches" sections (references/autonomous-loop.md). This document
 > mirrors that contract for operational convenience and carries Gate 5's `consolidationGate` call
 > detail — if the two ever disagree, SKILL.md wins.
 
@@ -224,7 +224,7 @@ Includes: transitioning a ticket to `done` (close-to-done), pushing commits to a
 
 The close-to-done half of Gate 1 is enforced deterministically inside `close_task`/
 `transition_status` via `src/close-guard.js`'s `loopModeCloseGuard` (see the
-orchestrator-routing SKILL.md "Ticket-update protocol" section). The **push** half has
+orchestrator-routing SKILL.md "Ticket-update protocol" section, references/ticket-update-protocol.md). The **push** half has
 no equivalent code seam — `git push` runs as a plain `Bash` tool call, outside the
 task-store's write path — so it is enforced instead via a Claude Code `PreToolUse` hook
 on the `Bash` tool. This is a **documented recipe**, not shipped code: copy the JSON
@@ -310,7 +310,7 @@ An autonomous run must never barrel past a consolidation boundary. After every `
 
 **Obtaining `draftEntryCount` (TASK-111 AC4):** run `loop-ctl.cjs drafts-count --repo-root <repoRoot>` (wraps `listDraftEntries`) and feed its `draftEntryCount` straight into `consolidationGate` — this is Gate 5's most forgettable input when done by hand, so it is a CLI seam rather than something the Orchestrator counts manually.
 
-**Knowledge work is never silently skipped (TASK-105):** under `auto_consolidate` the ticket-count pause is lifted, but `consolidationGate` still returns `draftsPending` (and a non-empty `reason` whenever `draftsPending > 0`), so pending drafts always surface in the run's own logging. The human's role at consolidation is curator, not scribe — batched promote/discard of `knowledge/proposed/` entries; per-entry approval already happened, or rather was deliberately skipped, at each qualifying ticket close — see the orchestrator-routing skill's "Knowledge capture at ticket close" section.
+**Knowledge work is never silently skipped (TASK-105):** under `auto_consolidate` the ticket-count pause is lifted, but `consolidationGate` still returns `draftsPending` (and a non-empty `reason` whenever `draftsPending > 0`), so pending drafts always surface in the run's own logging. The human's role at consolidation is curator, not scribe — batched promote/discard of `knowledge/proposed/` entries; per-entry approval already happened, or rather was deliberately skipped, at each qualifying ticket close — see the orchestrator-routing skill's "Knowledge capture at ticket close" section (references/ticket-close-knowledge.md).
 
 **Authorization switch:** `auto_consolidate` — the human pre-authorizes skipping the ticket-count consolidation pause (knowledge drafts still surface as described above).
 
@@ -341,7 +341,7 @@ Instead of granting switches one at a time, the human can make a single up-front
 without per-step supervision. This sets `auto_close_on_green_review`, `uat_delegated_to_orchestrator`, and
 `auto_consolidate` to `true`. `auto_push_after_close` and `auto_version_bump_on_milestone` remain
 strictly opt-in — pass them via repeated `--opt-in <switch>` flags to lift Gate 1's push or Gate 4 as well. Gate 3 has no
-switch and is never liftable, preset or not. See SKILL.md's "Unattended-mode preset" section for
+switch and is never liftable, preset or not. See SKILL.md's "Unattended-mode preset" section (references/autonomous-loop.md) for
 the full contract.
 
 **"Without per-step supervision" is not "without any stop" (2026-09-16).** The preset lifts

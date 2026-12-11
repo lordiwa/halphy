@@ -33,8 +33,14 @@ import { canonicalIdPattern } from '../src/graph-id-migration.js';
 
 const CLAUDE_MD_PATH = join(REPO_ROOT, 'CLAUDE.md');
 const ORCHESTRATOR_SKILL_PATHS = [
-  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'SKILL.md'),
-  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md'),
+  // TASK-270: the section moved to references/ticket-close-knowledge.md (Gate 5 text: see below).
+  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'ticket-close-knowledge.md'),
+  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'ticket-close-knowledge.md'),
+];
+// TASK-270: the five-gate list lives in references/autonomous-loop.md.
+const LOOP_SKILL_PATHS = [
+  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'autonomous-loop.md'),
+  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'autonomous-loop.md'),
 ];
 const GRAPHIFY_SKILL_PATHS = [
   join(REPO_ROOT, '.claude', 'skills', 'graphify', 'SKILL.md'),
@@ -145,7 +151,7 @@ describe('TASK-105 AC4 — Gate 5 no longer silently skips knowledge work under 
     expect(normalize(section)).toMatch(/curator, not scribe/);
   });
 
-  it.each(ORCHESTRATOR_SKILL_PATHS)('%s: the five-gate list documents draftsPending surfacing under auto_consolidate', (path) => {
+  it.each(LOOP_SKILL_PATHS)('%s: the five-gate list documents draftsPending surfacing under auto_consolidate', (path) => {
     const text = normalize(load(path));
     expect(/draftsPending/.test(text)).toBe(true);
   });
