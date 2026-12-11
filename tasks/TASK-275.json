@@ -1,0 +1,28 @@
+{
+  "key": "TASK-275",
+  "title": "El limpiador de secretos del reporte de bugs no tapa 11 formas de escribir un secreto",
+  "description": "Seguimiento de TASK-264 (decisión del humano 2026-12-11: \"Ticket aparte\"; hallazgo R11-M2 de la review de 4a3334f). report_framework_bug publica en un repo PÚBLICO de GitHub. Formas con clave que ninguna versión del scrubber tapó nunca (verificadas filtrando en 4a3334f y en las nueve versiones anteriores): Kubernetes '- name: PASSWORD\\n    value: <secreto>'; flag con espacio 'mytool --password <secreto>'; JSON escapado dentro de un string '\"{\\\"password\\\": \\\"<secreto>\\\"}\"'; 'os.environ[\"PASSWORD\"] = \"<secreto>\"'; XML '<add key=\"PASSWORD\" value=\"…\"/>' y '<PASSWORD>…</PASSWORD>'; tabla Markdown '| PASSWORD | … |'; TOML triple comilla \"PASSWORD = '''…'''\"; bloque YAML 'password: |\\n  <secreto>' y 'password: >-'; 'Authorization: Basic dXNlcjpodW50ZXIy' (solo se tapa 'Basic'); 'curl -u admin:<secreto>'; continuación de shell 'export API_TOKEN=abc\\' + salto + resto. Además un secreto de exactamente 40 hex queda exento como SHA de git en todos estos contextos. La pasada de entropía solo cubre corridas de 32+ caracteres con letra y dígito. Mantener el enfoque de TASK-264 ronda 9 (errar hacia tapar), sin romper la regla 1 (nada que una versión anterior tapaba puede filtrarse) ni la regla 2 (lineal, <=300 ms). Antes de implementar: completar el pedido contra docs/PLANTILLA-PEDIDO.md y que el humano apruebe los casos de uso. Además (verificación de TASK-264 ronda 13): una línea de comentario YAML entre la clave y su valor (token: abcd1234 password:\n  # comment\n  hunter2value) deja el valor visible; ninguna versión lo tapó.",
+  "acceptance_criteria": [
+    "PENDIENTE: casos de uso a derivar del pedido y aprobar por el humano antes de cualquier código."
+  ],
+  "status": "todo",
+  "priority": "high",
+  "labels": [
+    "mcp",
+    "security",
+    "follow-up"
+  ],
+  "assignee": null,
+  "depends_on": [
+    "TASK-264"
+  ],
+  "linked_commits": [],
+  "linked_prs": [],
+  "comments": [],
+  "created_at": "2026-12-11T19:06:19.635Z",
+  "updated_at": "2026-12-11T19:06:19.635Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "source_tier": "T1"
+}

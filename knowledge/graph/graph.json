@@ -1904,6 +1904,12 @@
       "label": "MCP portable: usar Halphy desde cualquier cliente MCP (Claude Desktop, Cursor), conviviendo con el plugin"
     },
     {
+      "id": "task-264",
+      "type": "task",
+      "ref": "tasks/TASK-264.json",
+      "label": "MCP portable: pack de diseño y reporte de bugs como tools de halphy-mcp, más limpieza de la distribución"
+    },
+    {
       "id": "task-266",
       "type": "task",
       "ref": "tasks/TASK-266.json",

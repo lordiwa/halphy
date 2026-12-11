@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T19:14:25.554Z",
+  "generated_at": "2026-12-11T19:44:32.990Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1552,7 +1552,7 @@
     {
       "key": "TASK-264",
       "title": "MCP portable: pack de diseño y reporte de bugs como tools de halphy-mcp, más limpieza de la distribución",
-      "status": "in_review",
+      "status": "done",
       "priority": "medium"
     },
     {
@@ -1614,6 +1614,12 @@
       "title": "El archivo del ticket activo crece sin límite y rompe el tope de 20k del arranque",
       "status": "done",
       "priority": "medium"
+    },
+    {
+      "key": "TASK-275",
+      "title": "El limpiador de secretos del reporte de bugs no tapa 11 formas de escribir un secreto",
+      "status": "todo",
+      "priority": "high"
     }
   ]
 }
