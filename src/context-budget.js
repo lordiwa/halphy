@@ -7,7 +7,7 @@
 // state/history/index.json, read when a session is active); a stale read set makes this sensor measure the wrong thing.
 //
 // Scope decisions:
-// - The active task file (tasks/<active_task>.json) counts toward the cap but is NOT part of the
+// - The active ticket counts as its BRIEF (src/task-brief.js, <= 4,000 tokens; TASK-274), not the raw file. It counts toward the cap but is NOT part of the
 //   growth simulation: one ticket's file does not grow with PROJECT size (500 tickets, thousands of
 //   decisions). The "500 tickets" scenario therefore is not simulated; only the history held in
 //   the session bundle is.
@@ -23,6 +23,7 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { buildBrief, readTaskText, BRIEF_MAX_TOKENS } from './task-brief.js';
 import { HISTORY_BOUNDED_LISTS, INDEX_REL, validateIndex } from './history-store.js';
 import { MAX_DECISIONS, MAX_SUBAGENT_RESULTS, MAX_BETA_FINDINGS, MAX_NOTE_LENGTH } from './bundle-compaction.js';
 
@@ -90,8 +91,13 @@ export function collectSources(read, { pluginRead = null } = {}) {
   const taskText = read(taskRel);
   if (taskText == null) problems.push(`MISSING SOURCE: ${taskRel} (named by the bundle's active_task)`);
   else {
-    sources.push({ source: taskRel, text: taskText });
-    try { if (!isPlain(JSON.parse(taskText))) problems.push(`BAD SHAPE: ${taskRel} is not a JSON object`); } catch { problems.push(`UNPARSEABLE JSON: ${taskRel}`); }
+    // TASK-274: RESUME FIRST step 3 reads the bounded brief (node bin/init.js --task-brief <KEY>), not the whole file.
+    let parsed = null;
+    try { parsed = JSON.parse(taskText); } catch { problems.push(`UNPARSEABLE JSON: ${taskRel}`); }
+    if (parsed !== null && !isPlain(parsed)) problems.push(`BAD SHAPE: ${taskRel} is not a JSON object`);
+    const brief = buildBrief(readTaskText(read, task), task);
+    sources.push({ source: `${taskRel} (brief)`, text: brief.text });
+    if (brief.ok && estimateTokens(brief.text.length) > BRIEF_MAX_TOKENS) problems.push(`OVER BRIEF CAP: the brief of ${task} is ${estimateTokens(brief.text.length)} tokens > ${BRIEF_MAX_TOKENS}`);
   }
   return { sources, problems, idle };
 }

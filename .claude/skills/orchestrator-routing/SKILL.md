@@ -29,8 +29,10 @@ The very first action of every new chat is:
 2. If `active_session_id` is non-null, read
    `state/sessions/<active_session_id>/session.json` for the actual handoff state, then
    `state/history/index.json` if it exists (the bounded history index; step 2b, TASK-268).
-3. If that bundle's `active_task` is non-null, read `tasks/<active_task>.json` to
-   load the work item.
+3. If that bundle's `active_task` is non-null, load the work item as a bounded brief: run
+   `node bin/init.js --task-brief <active_task>` (plugin: `node "${CLAUDE_PLUGIN_ROOT}/dist/init.cjs" --task-brief <active_task>`),
+   never the whole `tasks/<active_task>.json` (comments are ~90% of it). Open any comment whole with
+   `--task-comment <active_task> <N>`.
 4. Restate `handoff_summary` and `next_action` to the human in one short
    paragraph and confirm before acting.
 

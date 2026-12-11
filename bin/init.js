@@ -47,6 +47,7 @@ import { resolveRepoRoot } from '../src/repo-root.js';
 import { recordSpawnTicket } from '../src/subagent-log.js';
 import { recordHistory, verifyHistory } from '../src/history-store.js';
 import { migrateHistory, compareHistory } from '../src/history-migrate.js';
+import { buildBrief, buildComment, readTaskText } from '../src/task-brief.js';
 import {
   writeOrchestratorRouting,
   hasRoutingBlock,
@@ -139,6 +140,8 @@ const KNOWN_FLAGS = new Set([
   '--record-history',
   '--check-history',
   '--migrate-history',
+  '--task-brief',
+  '--task-comment',
   '--dry-run',
   '--compare',
   '--yes',
@@ -173,6 +176,8 @@ function parseArgs(argv) {
     wreckerRecord: null,
     ticket: null,
     recordSpawn: null,
+    taskBrief: null,
+    taskComment: null,
     recordHistory: null,
     checkHistory: false,
     migrateHistory: false,
@@ -213,6 +218,21 @@ function parseArgs(argv) {
       }
       out.recordSpawn = { agentId: a, ticket: t };
       i += 2;
+      continue;
+    }
+    if (tok === '--task-brief' || tok === '--task-comment') {
+      // TASK-274: read-only bounded view of a ticket (RESUME FIRST step 3) / one whole comment by number.
+      const need = tok === '--task-brief' ? 1 : 2;
+      const vals = argv.slice(i + 1, i + 1 + need);
+      if (vals.length < need || vals.some((v) => KNOWN_FLAGS.has(v))) {
+        throw new Error(tok === '--task-brief' ? '--task-brief requires <KEY> (e.g. --task-brief TASK-264)' : '--task-comment requires <KEY> <N> (e.g. --task-comment TASK-264 7)');
+      }
+      if (tok === '--task-brief') out.taskBrief = vals[0];
+      else {
+        if (!/^[1-9]\d*$/.test(vals[1])) throw new Error('--task-comment <N> must be a positive integer comment number');
+        out.taskComment = { key: vals[0], n: Number(vals[1]) };
+      }
+      i += need;
       continue;
     }
     if (tok === '--check-history') out.checkHistory = true;
@@ -292,6 +312,9 @@ function parseArgs(argv) {
   }
   if ((out.recordHistory !== null || out.checkHistory) && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || (out.recordHistory !== null && out.checkHistory))) {
     throw new Error('--record-history/--check-history are standalone modes: they cannot be combined with other flags');
+  }
+  if ((out.taskBrief !== null || out.taskComment !== null) && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || out.recordHistory !== null || out.checkHistory || out.migrateHistory || out.dryRun || out.compare || (out.taskBrief !== null && out.taskComment !== null))) {
+    throw new Error('--task-brief/--task-comment are standalone modes: they cannot be combined with other flags');
   }
   // TASK-269 — --migrate-history is a standalone mode; --dry-run / --compare only modify it (and exclude each other)
   if ((out.dryRun || out.compare) && !out.migrateHistory) {
@@ -1171,6 +1194,19 @@ export async function runInit({
     return { state: 'spawn_recorded', projectMdPath, sessionId: null, result };
   }
 
+  // ---- Branch 0a'''-: --task-brief <KEY> / --task-comment <KEY> <N> (TASK-274) ----
+  // Read-only. Prints plain text (not JSON): the bounded brief of a ticket, or one whole comment.
+  if (parsed.taskBrief !== null || parsed.taskComment !== null) {
+    const key = parsed.taskBrief ?? parsed.taskComment.key;
+    const read = (rel) => (existsSync(join(repoRoot, rel)) ? readFileSync(join(repoRoot, rel), 'utf8') : null);
+    const text = readTaskText(read, key);
+    const result = parsed.taskBrief !== null ? buildBrief(text, key) : buildComment(text, key, parsed.taskComment.n);
+    // eslint-disable-next-line no-console
+    console.log(result.text);
+    if (!result.ok) process.exitCode = 1;
+    return { state: 'task_brief', projectMdPath, sessionId: null, result };
+  }
+
   // ---- Branch 0a''': --record-history / --check-history (TASK-268) ----
   if (parsed.recordHistory !== null) {
     const raw = parsed.recordHistory === '-' ? readFileSync(0, 'utf8') : readFileSync(parsed.recordHistory, 'utf8');
@@ -1431,6 +1467,7 @@ const SELF_SUMMARIZING_STATES = new Set([
   'wrecker_record',
   'spawn_recorded',
   'history_recorded',
+  'task_brief',
   'history_checked',
   'history_compared',
   'history_migrated',
@@ -1512,7 +1549,7 @@ if (__isEntryScript) {
       // TTY). The interactive path keeps the real readline prompter.
       // TASK-240: the get/set-wargame-engine modes never prompt either, and an
       // open readline would hold the process (and the orchestrator's Bash call) open.
-      const noPrompt = parsed.answersFile || parsed.getWargameEngine || parsed.setWargameEngine !== null || parsed.wreckerRecord !== null || parsed.recordSpawn !== null || parsed.migrateHistory;
+      const noPrompt = parsed.answersFile || parsed.getWargameEngine || parsed.setWargameEngine !== null || parsed.wreckerRecord !== null || parsed.recordSpawn !== null || parsed.migrateHistory || parsed.taskBrief !== null || parsed.taskComment !== null;
       const prompter = noPrompt ? null : realReadlinePrompter();
       return runInit({
         argv,
