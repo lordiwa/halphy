@@ -42,8 +42,8 @@
 <script>
 // The canonical human record is CHANGELOG.md at the repo root. This array is the
 // site-rendered mirror. When you cut a release: prepend the new entry below to
-// this RELEASES array, bump `const VERSION` in index.html to match, and update
-// CHANGELOG.md to match.
+// this RELEASES array AND to RELEASES_ES (the Spanish copy, joined by version),
+// bump `const VERSION` in index.html to match, and update CHANGELOG.md to match.
 const RELEASES = [
   {
     v: "0.25.0", date: "2026-12-11", tag: "Halphy outside Claude Code, and lighter chats",
@@ -286,8 +286,8 @@ const RELEASES = [
   },
 ];
 
-// Spanish mirror of RELEASES, same order. Versions and dates come from RELEASES;
-// each entry here repeats `v` so the parity check can catch a misaligned array.
+// Spanish copy of RELEASES. Entries are joined to RELEASES by `v` (order does not matter);
+// dates come from RELEASES. A version with no entry here is shown in English.
 const RELEASES_ES = [
   {
     v: "0.25.0", tag: "Halphy fuera de Claude Code, y chats más livianos",
@@ -308,8 +308,8 @@ const RELEASES_ES = [
       "Wrecker es el motor de wargaming por defecto: sin una línea wargame_engine en PROJECT.md el orquestador lo usa sin preguntar, y su salida se convierte en el registro de wargaming y en los marcadores de hallazgos.",
       "Política de tests revisada para Wrecker: los specs nuevos por ticket se limitan al menor valor entre la cantidad de criterios de aceptación y 3, y un test que no ejecuta código propio es innecesario.",
       "Los comandos test:all y test:e2e corren en dos carriles, uno paralelo y otro serial para los specs de carreras entre procesos. El nivel e2e pasó de unos 200 s a unos 113 s con los mismos 1184 tests.",
-      "Guarda de cierre: un registro de wargaming debe traer una línea Atacado: bien formada, y las líneas citadas, con sangría, en bloques cercados o comentadas no cuentan. Un marcador de hallazgo que la guarda rechazaría o ignoraría ahora se rechaza al escribirlo.",
-      "Almacén de tickets bajo contención en Windows: un error de permisos transitorio sobre el lock ya no le llega al llamador, y un error de permisos real falla en un tiempo acotado en vez de girar para siempre.",
+      "Guarda de cierre: un registro de wargaming debe traer una línea Atacado bien formada, y las líneas citadas, con sangría, en bloques cercados o comentadas no cuentan. Un marcador de hallazgo que la guarda rechazaría o ignoraría ahora se rechaza al escribirlo.",
+      "Almacén de tickets bajo contención en Windows: un error de permisos transitorio sobre el lock ya no le llega al llamador, y un error de permisos real falla en un tiempo acotado en vez de quedarse reintentando para siempre.",
       "El estado del modo falla cerrado cuando un archivo de estado está corrupto, y el log de subagentes conserva el mensaje final de un handback.",
     ],
   },
@@ -318,8 +318,8 @@ const RELEASES_ES = [
     summary: "El TDD se elimina: no se acota ni se reubica en otro nivel. Poner compuertas por proceso había producido grandes volúmenes de tests que no probaban nada, porque un test escrito por el mismo agente que escribió la implementación confirma lo que ese agente creía, no lo que pedía el ticket.",
     highlights: [
       "El nuevo orden de trabajo: definir los casos de uso y los caminos de uso, el humano aprueba esa lista antes de que exista código, se implementa, se agregan tests después, se hace wargaming contra la lista aprobada y se hace UAT si se pide. El medio es territorio del Developer.",
-      "Desaparecen la compuerta de manifiestos y las seis skills impl que decían generar el manifiesto antes del código. Los dos extremos quedan escritos: docs/PLANTILLA-PEDIDO.md para el pedido y docs/PLANTILLA-ENTREGA.md para la entrega.",
-      "Un wargame de QA contra Halphy rompió el framework 23 veces con cero falsos positivos, y esas roturas se volvieron los tickets de endurecimiento de esta versión: guardas de cierre, concurrencia del almacén de tickets, el fallo abierto del modo de operación y la paridad entre agentes y skills.",
+      "Desaparecen la compuerta de manifiestos y las seis skills impl que indicaban generar el manifiesto antes del código. Los dos extremos quedan escritos: docs/PLANTILLA-PEDIDO.md para el pedido y docs/PLANTILLA-ENTREGA.md para la entrega.",
+      "Un wargame de QA contra Halphy rompió el framework 23 veces con cero falsos positivos, y esas roturas se volvieron los tickets de endurecimiento de esta versión: guardas de cierre, concurrencia del almacén de tickets, el fallo abierto del modo de operación y la paridad de agentes y skills.",
       "Ahora un cierre exige un cuerpo de entrega real, SHAs de commit que resuelvan contra git y ningún marcador de hallazgo abierto. Un comentario de cierre que decía literalmente \"OK\" antes pasaba todas las guardas.",
       "Estado conocido al corte: dos problemas, un lock sin heartbeat (TASK-235) y pares espejo con nombres distintos que quedan sin bloquear (TASK-237), están registrados y abiertos, sin corregir en esta versión. Los cinco tickets siguen en revisión.",
     ],
@@ -355,8 +355,8 @@ const RELEASES_ES = [
       "Cada agente developer concurrente ahora recibe su propio git worktree: su propio checkout y su propio índice de git. Antes, dos agentes trabajando a la vez compartían una sola área de staging, y solo una convención cuidadosa de commits evitaba que se commitearan mutuamente archivos a medio hacer. Esto elimina el riesgo de raíz en lugar de pedirle a todos que tengan cuidado.",
       "Se corrigió un bug real de pérdida de datos, encontrado la primera vez que se usaron worktrees de verdad. Un worktree se vincula al node_modules del proyecto principal en vez de reinstalarlo, y al borrar el worktree se podía seguir ese vínculo y vaciar la carpeta de dependencias del proyecto principal. Ahora el vínculo se corta antes de borrar, verificado en ambos sentidos: la destrucción se reprodujo sin la corrección, y con ella la carpeta sobrevivió intacta.",
       "Integridad de tickets: un veredicto de test manual ahora debe cumplir una gramática estricta (así una nota enterrada arriba o abajo de los pasos no puede colar una falla por la compuerta), un ticket solo puede llegar a done desde in_review, la evidencia exigida escala con cómo se verificó el ticket, los autores de comentarios son una lista fija, y los caracteres Unicode invisibles se eliminan de los comentarios.",
-      "Se inició una regla de todo el proyecto que llamamos el contrato del resultado vacío: una operación que no encuentra nada debe decir si eso significa que no había nada por hacer o que lo que busca trabajo está roto. Se aplicó a los comandos de selección de tests y al instalador de packs, que antes podían informar éxito simple sin hacer nada.",
-      "Capa de packs: las copias de skills ahora se toman del plugin y no del proyecto que lo instala; el comportamiento anterior por defecto no instalaba nada en silencio en un proyecto consumidor real y aun así informaba éxito.",
+      "Se inició una regla de todo el proyecto que llamamos el contrato del resultado vacío: una operación que no encuentra nada debe decir si eso significa que no había nada por hacer o que lo que busca trabajo está roto. Se aplicó a los comandos de selección de tests y al instalador de packs, que antes podían informar éxito a secas sin hacer nada.",
+      "Capa de packs: las copias de skills ahora se toman del plugin y no del proyecto que lo instala; el comportamiento anterior por defecto, en silencio, no instalaba nada en un proyecto consumidor real y aun así informaba éxito.",
       "Seguridad de rutas: los nombres de referencia ahora rechazan espacios en blanco, saltos de línea, codificación porcentual y segmentos '..' sin anclar, y los criterios de aceptación que no afirman nada se rechazan en el intake.",
     ],
   },
@@ -365,7 +365,7 @@ const RELEASES_ES = [
     summary: "Una corrección de entrega: la skill para ver videos llegó en la 0.18.0 pero nunca apareció realmente para quien instalaba el plugin.",
     highlights: [
       "Claude Code solo descubre skills automáticamente desde una carpeta específica de un plugin, y watch no estaba en ella. Instalar el plugin no te daba ninguna skill watch a menos que supieras ejecutar un comando de reconciliación manual. Ahora se distribuye en el lugar correcto y se carga de inmediato.",
-      "Se agregó un sensor de deriva que compara la copia distribuida con el archivo original verificado, archivo por archivo y byte por byte, scripts incluidos. El comportamiento de watch vive en sus scripts de Python, así que una verificación que solo comparara la documentación dejaría pasar sin notarlo un descargador modificado.",
+      "Se agregó un sensor de deriva que compara la copia distribuida con el original verificado, archivo por archivo y byte por byte, scripts incluidos. El comportamiento de watch vive en sus scripts de Python, así que una verificación que solo comparara la documentación dejaría pasar sin notarlo un descargador modificado.",
       "El camino de instalación de add-ons anterior sigue funcionando y se dejó a propósito. Quitarlo habría hecho que el reconciliador borrara una skill que funcionaba en proyectos que ya la tenían.",
     ],
   },
@@ -376,7 +376,7 @@ const RELEASES_ES = [
       "La skill de video watch (de github.com/bradautomates/claude-video, licencia MIT) fue verificada, copiada y registrada como pack integrado, así que se instala por el paso normal de reconciliación.",
       "Los packs ahora pueden activarse de forma independiente del cuestionario de diseño. Antes, cada recurso de un pack estaba atado al perfil de diseño, lo cual no tenía sentido para una skill de video.",
       "Cuatro herramientas de diseño externas (Impeccable, Taste Skill, Higgsfield, 21st.dev Magic) se registran por nombre y versión fijada, pero a propósito no se instalan automáticamente.",
-      "El comando del design pack ofrece instalar esas herramientas de a una, y cada una necesita un sí explícito de tu parte. Ningún permiso permanente puede volver eso automático.",
+      "El comando del design pack ofrece instalar esas herramientas de una en una, y cada una necesita un sí explícito de tu parte. Ningún permiso permanente puede volver eso automático.",
     ],
   },
   {
@@ -394,7 +394,7 @@ const RELEASES_ES = [
     v: "0.16.0", tag: "Endurecimiento de seguridad y automejora",
     summary: "La automejora se dividió en una mitad constructiva y una mitad de seguridad, y el asistente de configuración se endureció contra entradas hostiles.",
     highlights: [
-      "Nueva skill halphy-self-improve para trabajo de calidad: simplificación, código muerto, huecos de cobertura. Cualquier hallazgo que toque seguridad o un límite de confianza se pasa a la skill adversarial en lugar de resolverse en el lugar.",
+      "Nueva skill halphy-self-improve para trabajo de calidad: simplificación, código muerto, huecos de cobertura. Cualquier hallazgo que toque seguridad o un límite de confianza se pasa a la skill adversarial en vez de resolverse ahí mismo.",
       "Las skills ahora tienen alcance: las que operan sobre el framework mismo se quedan locales, y las variantes para consumidores se distribuyen a los proyectos instalados. Ninguna se puede ejecutar contra el objetivo equivocado.",
       "El agente reviewer se volvió a fijar a Fable 5, el modelo más potente, para que la compuerta de calidad independiente se mantenga en el mejor modelo disponible sin importar con qué corra la sesión.",
       "Endurecimiento del asistente de configuración: se rechazan los caracteres de control, se eliminan los caracteres invisibles y se escapa la estructura Markdown, de modo que las respuestas ya no pueden falsificar encabezados, claves de configuración ni instrucciones dentro de los archivos que los agentes leen después como confiables.",
@@ -466,7 +466,7 @@ const RELEASES_ES = [
   {
     v: "0.8.0", tag: "Auto-flush de contexto",
     summary: "Las sesiones largas dejaron de caerse cuando se llenaba la ventana de contexto.",
-    highlights: ["Vaciado automático de contexto, más reparación de rutas para las referencias que se rompían al vaciar."],
+    highlights: ["Auto-flush de contexto, más reparación de rutas para las referencias que se rompían con el flush."],
   },
   {
     v: "0.7.0", tag: "Promovido a framework agéntico",
@@ -535,7 +535,7 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const UI = {
   en: {
     title: "Halphy — Release Notes", desc: "Halphy release notes: the full history of changes across every version.",
-    navAria: "Main", home: "Home", skills: "Skills &amp; Packs", rel: "Release notes", langAria: "Language",
+    navAria: "Main", home: "Home", skills: "Skills & Packs", rel: "Release notes", langAria: "Language",
     eyebrow: "THE HISTORY", h1: "Release notes", latest: "LATEST",
     intro: "Every version, newest first \u2014 what changed and why it mattered. Written to be readable without knowing the codebase.",
     foot1: "This page is the readable mirror. The canonical record, with ticket numbers and file-level detail, is",
@@ -557,6 +557,9 @@ function setLang(l) {
   lang = l;
   try { localStorage.setItem("halphy_lang", l); } catch (e) {}
   render();
+  // render() rebuilds the page, so put keyboard focus back on the button just pressed.
+  const b = document.querySelector('.lang button[aria-pressed="true"]');
+  if (b) b.focus();
 }
 
 function render() {
@@ -564,8 +567,9 @@ const u = UI[lang];
 document.documentElement.lang = lang;
 document.title = u.title;
 document.querySelector('meta[name="description"]').setAttribute("content", u.desc);
+const esByVersion = new Map(RELEASES_ES.map(e => [e.v, e]));
 const cards = RELEASES.map((r0, i) => {
-  const r = lang === "es" ? Object.assign({}, r0, RELEASES_ES[i]) : r0;
+  const r = lang === "es" && esByVersion.has(r0.v) ? Object.assign({}, r0, esByVersion.get(r0.v)) : r0;
   const latest = i === 0;
   const items = r.highlights.map(h =>
     `<li style="font-size:17px; line-height:1.55; color:#3A3650; margin:0 0 12px; list-style:none; position:relative; padding-left:26px; overflow-wrap:anywhere;">
@@ -590,9 +594,9 @@ document.getElementById("app").innerHTML = `
   <div style="max-width:960px; margin:0 auto;">
     <nav class="bar" aria-label="${esc(u.navAria)}">
   <a class="brand" href="index.html"><img src="assets/halphy/head.svg" alt="" width="40" height="40" style="display:block;">Halphy</a>
-  <a class="nl" href="index.html">${u.home}</a>
-  <a class="nl" href="skills.html">${u.skills}</a>
-  <a class="nl" href="releases.html" aria-current="page">${u.rel}</a>
+  <a class="nl" href="index.html">${esc(u.home)}</a>
+  <a class="nl" href="skills.html">${esc(u.skills)}</a>
+  <a class="nl" href="releases.html" aria-current="page">${esc(u.rel)}</a>
   <div class="lang" role="group" aria-label="${esc(u.langAria)}">
     <button type="button" aria-pressed="${lang === "en"}" onclick="setLang('en')">EN</button>
     <button type="button" aria-pressed="${lang === "es"}" onclick="setLang('es')">ES</button>
