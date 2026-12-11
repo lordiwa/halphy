@@ -91,7 +91,6 @@ function faviconSvg() {
 const out = (f, s) => fs.writeFileSync(f, s);
 const xml = s => s.replace(/ style="[^"]*"/, '');
 out(path.join(ART, 'crow-build.svg'), xml(crow({ pose: 'build' })));
-out(path.join(ART, 'crow-review.svg'), xml(crow({ pose: 'review', label: false })));
 out(path.join(ART, 'crow-celebrate.svg'), xml(crow({ pose: 'celebrate', theme: 'dark', label: false })));
 out(path.join(ART, 'head.svg'), xml(head({})));
 out(path.join(DOCS, 'favicon.svg'), faviconSvg());
