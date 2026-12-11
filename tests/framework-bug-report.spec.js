@@ -1214,9 +1214,15 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     })) expect(scrubSecrets(input), input).not.toContain(secret);
     // ... but a value that merely ends in "=" does not swallow the next line
     expect(scrubSecrets('password=abc=\nnext line')).toBe('[REDACTED:env_secret]\nnext line');
-    // R11-L1: GitHub URL path segments that are a commit sha or numeric run/job ids stay readable (nothing else is exempt)
-    for (const keep of ['https://github.com/lordiwa/halphy/blob/' + 'a1b2c3d4'.repeat(5) + '/src/framework-bug-report.js#L136', 'https://github.com/lordiwa/halphy/actions/runs/1234567890/job/9876543210']) expect(scrubSecrets(keep)).toBe(keep);
+    // R12-H1: no GitHub-URL exemption - a base64 secret glued after a github.com URL (compact JSON, query string) is masked; a bare 40-hex sha still survives
+    for (const [input, secret] of Object.entries({
+      '{"repo":"https://github.com/lordiwa/halphy","sig":"kJ8sD2fVcjEMals/2hKXw8GxGNTtDvkn/pVTyuRN8aQ1x="}': 'kJ8sD2fVcjEMals',
+      'https://github.com/o/r?sig=6SBkQNFpH/fVcjEMals2hKXw8GxGNTtDvknpVTyuRN8=': 'fVcjEMals2hKXw8',
+    })) { const out = scrubSecrets(input); for (const frag of [secret, 'GxGNTtDvkn', 'RN8', 'aQ1x']) if (input.includes(frag)) expect(out, input).not.toContain(frag); }
     expect(scrubSecrets('https://github.com/o/r/blob/' + 'Zq9aXw1kLm3Np5Rt7Vy2Bc4Df6Hj8Ks0')).toContain('[REDACTED:high_entropy]');
+    expect(scrubSecrets('at 0123456789abcdef0123456789abcdef01234567 ok')).toBe('at 0123456789abcdef0123456789abcdef01234567 ok');
+    // R12-M1 / R12-L1: a bare env key ending a masked span takes the "=" on the next line; trailing padding does not hide a dangling key
+    for (const [input, secret] of Object.entries({ 'password=abcd1234 A_KEY\n=hunter2value': 'hunter2value', ['password=abcd1234 token' + ' '.repeat(130) + ':\nhunter2value']: 'hunter2value' })) expect(scrubSecrets(input), input).not.toContain(secret);
     // R11-M1: many closed quoted values on ONE long line are linear (480 KB took > 1 s when each head rescanned to the line end)
     const tq = Date.now();
     scrubSecrets('token:"a"'.repeat(480_000 / 9));

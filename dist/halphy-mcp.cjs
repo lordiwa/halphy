@@ -35882,6 +35882,7 @@ function maskPemBlocks(text2) {
 }
 var QUOTE_CLOSE = { '"': '"', "'": "'", "\u201C": "\u201D", "\u2018": "\u2019" };
 var DANGLING_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|private[_-]?key|_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH))["'”’]?[^\S\r\n]*[=:][^\S\r\n]*(?:[=>:][^\S\r\n]*)?$/i;
+var BARE_KEY_END_RE = /(?:_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|PASSWORD)$/i;
 function valueSpan(text2, i, minLen, kv) {
   const span = valueSpan0(text2, i, minLen, kv);
   if (!span) return span;
@@ -35891,8 +35892,17 @@ function valueSpan(text2, i, minLen, kv) {
     let q = e;
     while (q < n && text2[q] !== "\n" && /\s/.test(text2[q])) q++;
     if (q < n && text2[q] !== "\n") break;
-    if (!DANGLING_RE.test(text2.slice(Math.max(s, e - 120), e))) break;
+    let te = e;
+    while (te > s && /\s/.test(text2[te - 1])) te--;
+    const ts = Math.max(s, text2.lastIndexOf("\n", te - 1) + 1);
+    const tail = text2.slice(ts, te);
     let p = q, found = false;
+    if (!DANGLING_RE.test(tail)) {
+      if (!BARE_KEY_END_RE.test(tail)) break;
+      let ls = q;
+      while (ls < n && /\s/.test(text2[ls])) ls++;
+      if (text2[ls] !== "=") break;
+    }
     while (p < n) {
       const ls0 = p + 1;
       let ls = ls0;
@@ -35916,6 +35926,11 @@ function valueSpan(text2, i, minLen, kv) {
 var leText = null;
 var leFrom = 0;
 var leEnd = 0;
+var clearLineEnd = () => {
+  leText = null;
+  leFrom = 0;
+  leEnd = 0;
+};
 function lineEnd(text2, i) {
   if (text2 === leText && i >= leFrom && i <= leEnd) {
     leFrom = i;
@@ -35993,7 +36008,6 @@ var ENV_HEAD_RE = /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PAS
 var maskKv = (text2) => maskAssign(text2, KV_HEAD_RE, "kv_secret", true);
 var maskEnv = (text2) => maskAssign(text2, ENV_HEAD_RE, "env_secret", false);
 var ENTROPY_RUN = /[A-Za-z0-9+/_=-]{32,}/g;
-var GITHUB_URL_TAIL = /https?:\/\/(?:www\.)?github\.com\/[^\s]*$/i;
 function entropyVerdict(run2) {
   if (!/[A-Za-z]/.test(run2) || !/[0-9]/.test(run2)) return false;
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(run2) || /^[0-9a-f]{40}$/i.test(run2)) return false;
@@ -36002,9 +36016,6 @@ function entropyVerdict(run2) {
 }
 function maskEntropy(text2) {
   return text2.replace(ENTROPY_RUN, (run2, offset) => {
-    if (run2.includes("/") && GITHUB_URL_TAIL.test(text2.slice(Math.max(0, offset - 200), offset + run2.length))) {
-      return run2.split("/").map((seg) => seg.length >= 32 && !/^[0-9a-f]{7,40}$/i.test(seg) && entropyVerdict(seg) ? REDACT_PREFIX + ":high_entropy]" : seg).join("/");
-    }
     return entropyVerdict(run2) ? REDACT_PREFIX + ":high_entropy]" : run2;
   });
 }
@@ -36068,12 +36079,16 @@ var SECRET_PATTERNS = [
 ];
 function scrubSecrets(text2) {
   let out = text2;
-  for (const { re, label, replace, apply } of SECRET_PATTERNS) {
-    if (apply) {
-      out = apply(out);
-      continue;
+  try {
+    for (const { re, label, replace, apply } of SECRET_PATTERNS) {
+      if (apply) {
+        out = apply(out);
+        continue;
+      }
+      out = out.replace(re, replace ?? `${REDACT_PREFIX}:${label}]`);
     }
-    out = out.replace(re, replace ?? `${REDACT_PREFIX}:${label}]`);
+  } finally {
+    clearLineEnd();
   }
   return out;
 }

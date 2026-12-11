@@ -73,6 +73,7 @@ function maskPemBlocks(text) {
 const QUOTE_CLOSE = { '"': '"', "'": "'", '“': '”', '‘': '’' };
 // Returns [valueStart, valueEnd] to mask, or null. minLen = shortest value (kv 4, env 1).
 const DANGLING_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|private[_-]?key|_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH))["'”’]?[^\S\r\n]*[=:][^\S\r\n]*(?:[=>:][^\S\r\n]*)?$/i;
+const BARE_KEY_END_RE = /(?:_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|PASSWORD)$/i;
 function valueSpan(text, i, minLen, kv) {
   const span = valueSpan0(text, i, minLen, kv);
   if (!span) return span;
@@ -82,8 +83,16 @@ function valueSpan(text, i, minLen, kv) {
   for (;;) {
     let q = e; while (q < n && text[q] !== '\n' && /\s/.test(text[q])) q++;
     if (q < n && text[q] !== '\n') break;            // span ended before the end of its line (closed quote)
-    if (!DANGLING_RE.test(text.slice(Math.max(s, e - 120), e))) break;
+    let te = e; while (te > s && /\s/.test(text[te - 1])) te--;   // trimmed tail: padding never hides a dangling key
+    const ts = Math.max(s, text.lastIndexOf('\n', te - 1) + 1);   // one line only, so a chain stays linear
+    const tail = text.slice(ts, te);
     let p = q, found = false;
+    if (!DANGLING_RE.test(tail)) {
+      // R12-M1: a bare env key at the end of the span whose next non-blank line starts with "=" is that key's assignment
+      if (!BARE_KEY_END_RE.test(tail)) break;
+      let ls = q; while (ls < n && /\s/.test(text[ls])) ls++;
+      if (text[ls] !== '=') break;
+    }
     while (p < n) {                                   // next non-blank line
       const ls0 = p + 1; let ls = ls0; while (ls < n && text[ls] !== '\n' && /\s/.test(text[ls])) ls++;
       if (ls >= n) break;
@@ -98,7 +107,8 @@ function valueSpan(text, i, minLen, kv) {
 }
 // End of the line holding index i (index of its "\n", or text.length). The last answer is cached while i stays at or below it,
 // so many values on one long line cost one scan instead of one scan per head (R11-M1).
-let leText = null, leFrom = 0, leEnd = 0;
+let leText = null, leFrom = 0, leEnd = 0;   // cleared by clearLineEnd() when scrubSecrets returns (R12-L4)
+const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; };
 function lineEnd(text, i) {
   if (text === leText && i >= leFrom && i <= leEnd) { leFrom = i; return leEnd; }
   let le = text.indexOf('\n', i);
@@ -165,11 +175,9 @@ const maskEnv = (text) => maskAssign(text, ENV_HEAD_RE, 'env_secret', false);
 
 // Keyword-independent pass: a run of 32+ chars of the base64 / base64url / hex alphabet that holds a letter and a digit
 // is masked even when no key was recognised. Exempt: UUIDs, a 40-hex git sha, and kebab/snake/path-like runs
-// (more than 1 separator per 8 chars). One targeted exemption (R11-L1): inside a GitHub URL the path is judged per "/"
-// segment, and a segment that is a 7-40 hex commit sha (digit-only run/job ids carry no letter, so are never masked) stays
-// readable. Linear: one regex pass; the URL context check looks at 200 chars before a run, and only for a run holding "/".
+// (more than 1 separator per 8 chars). Every run is judged the same way, inside a URL or not (R12-H1: a GitHub-URL
+// exemption leaked base64 secrets glued after the URL); over-masking GitHub blob/run URLs is accepted. Linear: one regex pass.
 const ENTROPY_RUN = /[A-Za-z0-9+/_=-]{32,}/g;
-const GITHUB_URL_TAIL = /https?:\/\/(?:www\.)?github\.com\/[^\s]*$/i;
 function entropyVerdict(run) {
   if (!/[A-Za-z]/.test(run) || !/[0-9]/.test(run)) return false;
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(run) || /^[0-9a-f]{40}$/i.test(run)) return false;
@@ -178,9 +186,6 @@ function entropyVerdict(run) {
 }
 function maskEntropy(text) {
   return text.replace(ENTROPY_RUN, (run, offset) => {
-    if (run.includes('/') && GITHUB_URL_TAIL.test(text.slice(Math.max(0, offset - 200), offset + run.length))) {
-      return run.split('/').map((seg) => (seg.length >= 32 && !/^[0-9a-f]{7,40}$/i.test(seg) && entropyVerdict(seg) ? REDACT_PREFIX + ':high_entropy]' : seg)).join('/');
-    }
     return entropyVerdict(run) ? REDACT_PREFIX + ':high_entropy]' : run;
   });
 }
@@ -253,6 +258,7 @@ const SECRET_PATTERNS = [
  */
 export function scrubSecrets(text) {
   let out = text;
+  try {
   for (const { re, label, replace, apply } of SECRET_PATTERNS) {
     if (apply) { out = apply(out); continue; } // a pattern that needs a linear scan the regex engine cannot give
     // Most patterns use non-capturing groups only, so the whole match is
@@ -261,6 +267,7 @@ export function scrubSecrets(text) {
     // legible) — see the uri_userinfo entry above.
     out = out.replace(re, replace ?? `${REDACT_PREFIX}:${label}]`);
   }
+  } finally { clearLineEnd(); }
   return out;
 }
 
