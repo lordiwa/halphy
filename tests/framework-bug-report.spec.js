@@ -1298,3 +1298,66 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     expect(ctx).toContain('project: my-real-project');
   });
 });
+
+// ---------------------------------------------------------------------------
+// TASK-275 — key-named secret forms the key/value passes never saw (CU1-CU14, CU16, CU17, CU19) and the CU18 time bound
+// ---------------------------------------------------------------------------
+describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
+  const S = 'Zq7rT9xW2mK4';
+  const SHA = 'a94a8fe5ccb19ba61c4c0873d391e987982fbbd3';
+  // [case, input template ({S} = the secret), text that must survive]
+  const MASKED = [
+    ['CU1 k8s name/value', '- name: PASSWORD\n  value: {S}\n- name: A\n  value: keepme', 'keepme'],
+    ['CU2 flag with space', 'mytool --password {S} --verbose', '--verbose'],
+    ['CU3 escaped json', '"{\\"password\\": \\"{S}\\", \\"user\\": \\"bob\\"}"', 'bob'],
+    ['CU4 os.environ', 'os.environ["PASSWORD"] = "{S}"\nkeepme', 'keepme'],
+    ['CU5 xml attr', '<add key="PASSWORD" value="{S}"/>\n<add key="Other" value="keepme"/>', 'keepme'],
+    ['CU6 xml element', '<PASSWORD>{S}</PASSWORD> keepme', 'keepme'],
+    ['CU7 table', '| user | bob |\n| PASSWORD | {S} |', 'bob'],
+    ['CU8 toml triple', "PASSWORD = '''{S}'''\nTOKEN = '''a\n{S}'''\nkeepme", 'keepme'],
+    ['CU9 yaml block |', 'password: |\n  {S}\n  {S}\nkeepme: 1', 'keepme'],
+    ['CU9 yaml block >-', 'password: >-\n  {S}\nkeepme: 1', 'keepme'],
+    ['CU10 basic auth', 'Authorization: Basic dXNlcjpodW50ZXIy', ''],
+    ['CU11 curl -u', 'curl -u admin:{S} https://keepme', 'https://keepme'],
+    ['CU12 shell continuation', 'export API_TOKEN=abc\\\n  {S}\\\n  {S}\nkeepme', 'keepme'],
+    ['CU13 yaml comment', 'password:\n# comment\n{S}\nkeepme', ''],
+    ['CU14 40-hex, k8s', '- name: PASSWORD\n  value: {SHA}', ''],
+    ['CU14 40-hex, flag', 'mytool --password {SHA}', ''],
+    ['CU14 40-hex, key=value', 'token={SHA}', ''],
+    ['CU19 unclosed xml attr', '<add key="PASSWORD" value="{S}\nkeepme', 'keepme'],
+    ['CU19 unclosed element', '<PASSWORD>{S}\nkeepme', 'keepme'],
+    ['CU19 table without closing |', '| PASSWORD | {S}\nkeepme', 'keepme'],
+  ];
+  // prevents: a credential written in one of the 13 forms (or as a 40-hex value) being published to the public issue tracker
+  it('CU1-CU14, CU19: no secret value survives, unrelated text does', () => {
+    for (const [name, tpl, keep] of MASKED) {
+      const out = scrubSecrets(tpl.replaceAll('{SHA}', SHA).replaceAll('{S}', S));
+      for (const leak of [S, SHA, 'dXNlcjpodW50ZXIy']) expect(out, name).not.toContain(leak);
+      expect(out, name).toContain('[REDACTED');
+      if (keep) expect(out, name).toContain(keep);
+    }
+  });
+
+  // prevents: the new forms over-masking prose a human needs (bare git sha, empty Basic, a plain table, a trailing flag)
+  it('CU16/CU17: bare sha, key-less table, and a valueless --password stay readable', () => {
+    for (const t of [`fixed in ${SHA} yesterday`, '| a | b |\n|---|---|\n| 1 | 2 |', 'run mytool --password\nnext line']) {
+      expect(scrubSecrets(t)).toBe(t);
+    }
+    expect(scrubSecrets('Authorization: Basic\nnext')).toContain('\nnext');
+    expect(scrubSecrets('password: |\nnext: line')).toContain('next: line');   // CU19 block with no indented lines
+  });
+
+  // prevents: a quadratic rescan making the issue-body scrub hang on adversarial pasted logs (rule 2, <= 300 ms)
+  it('CU18: adversarial input scrubs in <= 300 ms', () => {
+    const inputs = [
+      'password:'.repeat(20000), 'password: |\n' + '  block line\n'.repeat(20000), 'export API_TOKEN=a\\\n' + '  more\\\n'.repeat(20000),
+      '\\'.repeat(200000), 'password:\n' + '# c\n'.repeat(20000), '<a key="PASSWORD" '.repeat(10000), '| PASSWORD | x |\n'.repeat(10000),
+      '--password x '.repeat(10000), '\\"password\\": \\"'.repeat(10000), "PASSWORD = '''x\n".repeat(10000),
+    ];
+    for (const t of inputs) {
+      const t0 = performance.now();
+      scrubSecrets(t);
+      expect(performance.now() - t0).toBeLessThan(300);
+    }
+  });
+});

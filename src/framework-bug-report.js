@@ -93,17 +93,40 @@ function valueSpan(text, i, minLen, kv) {
       let ls = q; while (ls < n && /\s/.test(text[ls])) ls++;
       if (text[ls] !== '=') break;
     }
-    while (p < n) {                                   // next non-blank line
-      const ls0 = p + 1; let ls = ls0; while (ls < n && text[ls] !== '\n' && /\s/.test(text[ls])) ls++;
-      if (ls >= n) break;
-      if (text[ls] === '\n') { p = ls; continue; }
-      let le = text.indexOf('\n', ls); if (le < 0) le = n;
-      while (le > ls && /\s/.test(text[le - 1])) le--;
-      e = le; found = true; break;
-    }
+    const nx = nextValueLine(text, p);                // next non-blank line (comment lines skipped, TASK-275 CU13)
+    if (nx) { e = nx[1]; found = true; }
     if (!found) break;
   }
+  // TASK-275 CU12: a value ending in a backslash continues on the next line(s); mask the whole continuation chain
+  while (text[e - 1] === '\\') {
+    let q = e; while (q < n && text[q] !== '\n' && /\s/.test(text[q])) q++;
+    if (q + 1 >= n) break;
+    const ls = q + 1;
+    let le = text.indexOf('\n', ls); if (le < 0) le = n;
+    while (le > ls && /\s/.test(text[le - 1])) le--;
+    if (le <= ls) break;
+    e = le;
+  }
   return [s, e];
+}
+// First non-blank line after the newline at/after p, through the first non-comment line (a YAML "# comment" between a key and
+// its value is masked together with the value; only comment lines follow: just the first one). Returns [start, trimmedEnd] or null.
+function nextValueLine(text, p) {
+  const n = text.length;
+  p = text.indexOf('\n', p);
+  if (p < 0) return null;
+  let first = -1, last = -1;
+  while (p < n) {
+    let ls = p + 1; while (ls < n && text[ls] !== '\n' && /\s/.test(text[ls])) ls++;
+    if (ls >= n) break;
+    if (text[ls] === '\n') { p = ls; continue; }
+    let le = text.indexOf('\n', ls); if (le < 0) le = n;
+    let t = le; while (t > ls && /\s/.test(text[t - 1])) t--;
+    if (first < 0) { first = ls; last = t; }
+    if (text[ls] !== '#') return [first, t];
+    p = le;
+  }
+  return first < 0 ? null : [first, last];
 }
 // End of the line holding index i (index of its "\n", or text.length). The last answer is cached while i stays at or below it,
 // so many values on one long line cost one scan instead of one scan per head (R11-M1).
@@ -122,19 +145,8 @@ function valueSpan0(text, i, minLen, kv) {
   i = skipH(i);
   if (kv && /[=>:]/.test(text[i] ?? '')) i = skipH(i + 1);
   if (i >= n || text[i] === '\n' || text[i] === '\r') {
-    // empty value: the whole next non-blank line
-    let p = i;
-    for (;;) {
-      const nl = text.indexOf('\n', p);
-      if (nl < 0) return null;
-      const ls = skipH(nl + 1);
-      if (ls >= n) return null;
-      if (text[ls] === '\n' || text[ls] === '\r') { p = ls; continue; }
-      let le = text.indexOf('\n', ls);
-      if (le < 0) le = n;
-      if (text[le - 1] === '\r') le--;
-      return le > ls ? [ls, le] : null;
-    }
+    // empty value: the whole next non-blank line (and any comment lines before the real value, TASK-275 CU13)
+    return nextValueLine(text, i);
   }
   let le = lineEnd(text, i);
   if (text[le - 1] === '\r') le--;
@@ -190,6 +202,220 @@ function maskEntropy(text) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// TASK-275: secret-by-key forms the key/value passes never saw (Kubernetes name/value, "--password x", escaped JSON, os.environ[..],
+// XML attribute/element, Markdown table, TOML triple quotes, YAML block scalars, curl -u). Every form masks by the secret
+// KEY, whatever the value looks like (a 40-hex value is masked too: the git-sha exemption only exists in the bare entropy pass).
+// Broken forms (unclosed XML, a table row with no closing "|", a "|" block with no indented lines) mask to the end of the line.
+// Each form is one forward pass; none rescans consumed text, so the cost is linear.
+// ---------------------------------------------------------------------------
+const SECRET_NAME_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|_key|_credential|_auth)/i;
+const isSecretName = (name) => name.length <= 100 && SECRET_NAME_RE.test(name);
+const rd = (label) => REDACT_PREFIX + ':' + label + ']';
+
+function replaceSpans(text, re, spanOf) {
+  re.lastIndex = 0;
+  let res = '', pos = 0, any = false;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const sp = spanOf(m);
+    if (!sp || sp[1] <= sp[0] || sp[0] < pos) continue;
+    res += text.slice(pos, sp[0]) + rd(sp[2]);
+    pos = sp[1];
+    if (pos > re.lastIndex) re.lastIndex = pos;
+    any = true;
+  }
+  return any ? res + text.slice(pos) : text;
+}
+
+// CU1 (Kubernetes "- name: PASSWORD" then "value: <s>") and CU9 (YAML "password: |" / ">-" block scalars), line by line.
+const NAME_LINE_RE = /^\s*(?:-\s*)?(?:name|key)\s*:\s*["']?([\w.-]{1,80})["']?\s*$/i;
+const VALUE_LINE_RE = /^(\s*(?:-\s*)?value\s*:\s*)(\S.*)$/i;
+const BLOCK_LINE_RE = /^(\s*(?:-\s*)?["']?([\w.-]{1,80})["']?\s*:\s*)[|>][+\-\d]*\s*(?:#.*)?$/;
+const BLOCK_MARK_RE = /^[|>][+\-\d]*\s*(?:#.*)?$/;
+function maskYamlForms(text) {
+  if (!text.includes(':')) return text;
+  const lines = text.split('\n');
+  let pending = false, blk = null, changed = false;
+  const endBlock = () => {
+    if (blk && !blk.masked) { lines[blk.idx] = blk.prefix + rd('yaml_block') + blk.cr; changed = true; }   // CU19: "|" with nothing indented
+    blk = null;
+  };
+  const lead = (l) => { let k = 0; while (k < l.length && (l[k] === ' ' || l[k] === '\t')) k++; return k; };
+  for (let li = 0; li < lines.length; li++) {
+    const raw = lines[li];
+    const cr = raw.endsWith('\r') ? '\r' : '';
+    const line = cr ? raw.slice(0, -1) : raw;
+    const trimmed = line.trim();
+    if (blk) {
+      if (trimmed === '') continue;
+      const ind = lead(line);
+      if (ind > blk.indent) { lines[li] = line.slice(0, ind) + rd('yaml_block') + cr; blk.masked = true; changed = true; continue; }
+      endBlock();
+    }
+    if (pending) {
+      if (trimmed === '' || trimmed[0] === '#') continue;
+      pending = false;
+      const v = VALUE_LINE_RE.exec(line);
+      if (v) {
+        if (BLOCK_MARK_RE.test(v[2])) blk = { indent: lead(line), idx: li, prefix: v[1], cr, masked: false };
+        else { lines[li] = v[1] + rd('k8s_value') + cr; changed = true; }
+        continue;
+      }
+    }
+    const b = BLOCK_LINE_RE.exec(line);
+    if (b && isSecretName(b[2])) { blk = { indent: lead(line), idx: li, prefix: b[1], cr, masked: false }; continue; }
+    const nm = NAME_LINE_RE.exec(line);
+    if (nm && isSecretName(nm[1])) pending = true;
+  }
+  endBlock();
+  return changed ? lines.join('\n') : text;
+}
+
+// CU8: TOML / Python triple-quoted value after a secret key, possibly multiline. Unclosed: masked to the end of the text.
+const TRIPLE_HEAD_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|_key|_credential|_auth)["']?[^\S\r\n]*=[^\S\r\n]*("""|''')/gi;
+function maskTriple(text) {
+  if (!text.includes("'''") && !text.includes('"""')) return text;
+  const noClose = { '"""': false, "'''": false };
+  return replaceSpans(text, TRIPLE_HEAD_RE, (m) => {
+    const d = m[1], s = m.index + m[0].length;
+    let e = noClose[d] ? -1 : text.indexOf(d, s);
+    if (e < 0) { noClose[d] = true; e = text.length; }
+    if (e <= s) return null;
+    return [s, e, 'toml_block'];
+  });
+}
+
+// CU3: JSON escaped inside a string: \"password\": \"<s>\"
+const ESC_JSON_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|_key|_credential|_auth)\\+["'][^\S\r\n]*:[^\S\r\n]*(\\+["'])?/gi;
+const ESC_CLOSE_RE = /\\+["']/g;
+const BARE_VALUE_RE = /[^\s,}\]]+/y;
+function maskEscapedJson(text) {
+  if (!text.includes('\\"') && !text.includes("\\'")) return text;
+  return replaceSpans(text, ESC_JSON_RE, (m) => {
+    const s = m.index + m[0].length;
+    const le = lineEnd(text, s);
+    if (m[1]) {
+      ESC_CLOSE_RE.lastIndex = s;
+      const c = ESC_CLOSE_RE.exec(text);
+      return [s, c && c.index < le ? c.index : le, 'json_escaped'];
+    }
+    BARE_VALUE_RE.lastIndex = s;
+    const v = BARE_VALUE_RE.exec(text);
+    return v ? [s, s + v[0].length, 'json_escaped'] : null;
+  });
+}
+
+// CU4: os.environ["PASSWORD"] = "<s>"  /  env['API_TOKEN'] = ...
+const BRACKET_KEY_RE = /\[[^\S\r\n]*(["'])([\w.-]{1,80})\1[^\S\r\n]*\][^\S\r\n]*=(?!=)/g;
+function maskBracketKeys(text) {
+  if (!text.includes('[')) return text;
+  return replaceSpans(text, BRACKET_KEY_RE, (m) => {
+    if (!isSecretName(m[2])) return null;
+    const sp = valueSpan(text, m.index + m[0].length, 1, false);
+    return sp ? [sp[0], sp[1], 'env_assign'] : null;
+  });
+}
+
+// CU5 / CU6: XML. An element or attribute named like a secret masks its content / its sibling value="" attributes.
+const XML_TAG_RE = /<[A-Za-z][^<>]*>?/g;
+const XML_KEYATTR_RE = /\b(?:key|name)\s*=\s*(["'])([^"'\r\n]{1,80})\1/gi;
+const XML_VALUE_ATTR_RE = /(\bvalue\s*=\s*)(?:"[^"\r\n]*"?|'[^'\r\n]*'?|[^\s"'>/]+)/gi;
+const XML_ELEM_RE = /<([A-Za-z_][\w.:-]{0,80})(?:\s[^<>\r\n]*)?>/g;
+const PLIST_RE = /<key>\s*([\w.-]{1,80})\s*<\/key>\s*<(?:string|data)>/g;
+function maskXml(text) {
+  if (!text.includes('<')) return text;
+  let out = text.replace(XML_TAG_RE, (t) => {
+    if (!/(?:key|name)\s*=/i.test(t)) return t;
+    XML_KEYATTR_RE.lastIndex = 0;
+    let secret = false;
+    for (let m = XML_KEYATTR_RE.exec(t); m; m = XML_KEYATTR_RE.exec(t)) if (isSecretName(m[2])) { secret = true; break; }
+    return secret ? t.replace(XML_VALUE_ATTR_RE, `$1"${rd('xml_attr')}"`) : t;
+  });
+  const content = (m) => {
+    const s = m.index + m[0].length;
+    const lt = out.indexOf('<', s), le = lineEnd(out, s);
+    const e = Math.min(lt < 0 ? out.length : lt, le);
+    if (e > s && out.slice(s, e).trim() !== '') return [s, e];
+    if (e < le || le >= out.length) return null;                 // "<PASSWORD></PASSWORD>" is empty
+    const nx = nextValueLine(out, s);                            // "<PASSWORD>" then the value on the next line
+    if (!nx) return null;
+    const lt2 = out.indexOf('<', nx[0]);
+    return [nx[0], lt2 >= 0 && lt2 < nx[1] ? lt2 : nx[1]];
+  };
+  out = replaceSpans(out, XML_ELEM_RE, (m) => {
+    if (!isSecretName(m[1])) return null;
+    const c = content(m);
+    return c ? [c[0], c[1], 'xml_element'] : null;
+  });
+  return replaceSpans(out, PLIST_RE, (m) => {
+    if (!isSecretName(m[1])) return null;
+    const s = m.index + m[0].length, e = out.indexOf('<', s);
+    return [s, e < 0 ? lineEnd(out, s) : e, 'xml_element'];
+  });
+}
+
+// CU7: Markdown table row "| PASSWORD | <s> |": the cell after a secret-named cell. A row with no closing "|" masks to the end of the line (CU19).
+function maskTables(text) {
+  if (!text.includes('|')) return text;
+  const lines = text.split('\n');
+  let changed = false;
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li];
+    let a = line.indexOf('|');
+    if (a < 0 || line.slice(0, a).trim() !== '') continue;
+    const cr = line.endsWith('\r') ? '\r' : '';
+    const body = cr ? line.slice(0, -1) : line;
+    const closed = body.trimEnd().endsWith('|');
+    let res = '', pos = 0, cs = a + 1;
+    for (;;) {
+      const b = body.indexOf('|', cs);
+      if (b < 0) break;
+      const cell = body.slice(cs, b).trim();
+      if (cell.length > 0 && cell.length <= 80 && /^[\w. :`*"'-]+$/.test(cell) && isSecretName(cell)) {
+        const c = closed ? body.indexOf('|', b + 1) : -1;
+        const end = c < 0 ? body.length : c;
+        if (body.slice(b + 1, end).trim() !== '') {
+          res += body.slice(pos, b + 1) + ' ' + rd('table_cell') + (c < 0 ? '' : ' ');
+          pos = end; changed = true;
+          if (c < 0) break;
+        }
+        cs = c < 0 ? b + 1 : c + 1;
+        continue;
+      }
+      cs = b + 1;
+    }
+    if (pos > 0) lines[li] = res + body.slice(pos) + cr;
+  }
+  return changed ? lines.join('\n') : text;
+}
+
+// CU2 / CU11: "mytool --password <s>" (flag with a space, value = next token) and "curl -u user:<s>" (the part after the colon).
+const SECRET_FLAG_RE = /(?<![\w-])--?([A-Za-z][\w-]{0,60})[^\S\r\n]+(?=[^\s-])/g;
+const CURL_USER_RE = /(?<![\w-])(?:-u(?:[^\S\r\n]+|=)?|--(?:proxy-)?user(?:[^\S\r\n]+|=))(["']?)[^\s:"']*:(?=\S)/g;
+const TOKEN_RE = /\S+/y;
+function tokenSpan(text, s, quote) {
+  const le = lineEnd(text, s);
+  if (quote) { const c = text.indexOf(quote, s); return [s, c >= 0 && c < le ? c : le]; }
+  if (text[s] === '"' || text[s] === "'") { const c = text.indexOf(text[s], s + 1); return [s, c >= 0 && c < le ? c + 1 : le]; }
+  TOKEN_RE.lastIndex = s;
+  const t = TOKEN_RE.exec(text);
+  return t ? [s, s + t[0].length] : null;
+}
+function maskFlags(text) {
+  if (!text.includes('-')) return text;
+  const a = replaceSpans(text, SECRET_FLAG_RE, (m) => {
+    if (!isSecretName(m[1])) return null;
+    const sp = tokenSpan(text, m.index + m[0].length, '');
+    return sp ? [sp[0], sp[1], 'cli_flag'] : null;
+  });
+  return replaceSpans(a, CURL_USER_RE, (m) => {
+    const sp = tokenSpan(a, m.index + m[0].length, m[1]);
+    return sp ? [sp[0], sp[1], 'curl_user'] : null;
+  });
+}
+
+const maskForms = (text) => maskFlags(maskTables(maskXml(maskBracketKeys(maskEscapedJson(maskTriple(maskYamlForms(text)))))));
+
 const SECRET_PATTERNS = [
   // GitHub fine-grained PAT (longer prefix — must come before classic ghp_)
   // Loosened lower bound: `github_pat_` prefix alone is a strong signal; 20+ suffix chars
@@ -237,11 +463,12 @@ const SECRET_PATTERNS = [
   // Bearer / Authorization header values — redact the token value that follows.
   // Matches: "Authorization: Bearer <token>", "Authorization: <token>",
   // or standalone "Bearer <token>" lines.
-  { re: /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, label: 'bearer_token' },
+  { re: /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*|Basic[^\S\r\n]+)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, label: 'bearer_token' },
   // Env-var assignment patterns: FOO_TOKEN=value, BAR_SECRET="value",
   // FOO_AUTH=value, bare PASSWORD=value, etc.
   // The whole match is replaced unconditionally; no capture group is needed.
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see maskAssign.
+  { label: 'forms', apply: maskForms },   // TASK-275: key-named forms, before env/kv so a key's own pass sees the already-masked text
   { label: 'env_secret', apply: maskEnv },
   // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked (see maskAssign).
   // Only the exact upper-case shell variable OLDPWD is exempt from the "pwd" key. Last: keyword-independent entropy pass.
