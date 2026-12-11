@@ -163,8 +163,8 @@ function getBundleStateValidator() {
 // budget. A bundle written BEFORE the cap may carry a longer value; lifecycle writes (pause, loop-auth,
 // loop-checkpoint, operating-mode, compaction) spread the existing bundle, so they must not start failing
 // on a value the caller did not change. Defined path: an over-cap value IDENTICAL to the one already on
-// disk is inherited and exempt (the context-budget sensor still flags it until TASK-269 migrates the
-// history); an over-cap value the caller WRITES NEW fails E_BUNDLE_INVALID with the remedy named.
+// disk is inherited and exempt (it stays as is until a human shortens it: no migration and no sensor
+// touches these two fields); an over-cap value the caller WRITES NEW fails E_BUNDLE_INVALID with the remedy named.
 export const CAPPED_BUNDLE_FIELDS = ['handoff_summary', 'next_action'];
 const BUNDLE_FIELD_CAP = 2000;
 function exemptInherited(payload, existing) {
@@ -188,7 +188,8 @@ function validateBundleStateOrThrow(payload, existing) {
   const msg = errors
     .map((e) => `${e.instancePath || '/'} ${e.message}`)
     .join('; ');
-  const capped = CAPPED_BUNDLE_FIELDS.filter((f) => typeof payload?.[f] === 'string' && payload[f].length > BUNDLE_FIELD_CAP);
+  const checked = exemptInherited(payload, existing); // only fields still over the cap AFTER the inherited exemption
+  const capped = CAPPED_BUNDLE_FIELDS.filter((f) => typeof checked?.[f] === 'string' && checked[f].length > BUNDLE_FIELD_CAP);
   const remedy = capped.length
     ? ` (${capped.join(', ')} exceed${capped.length === 1 ? 's' : ''} ${BUNDLE_FIELD_CAP} chars: shorten the text and move the full body to a history detail via \`node bin/init.js --record-history\`; values already on disk over the cap are inherited and do not fail)`
     : '';

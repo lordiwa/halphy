@@ -109,6 +109,10 @@ describe('context budget sensor', () => {
     expect(over.problems.join('\n')).toMatch(/OVER BOUND: state\/history\/index\.json recent has 40/);
     const wide = runBudgetCheck(files({ ...full, recent: [{ ...e(1), line: 'x'.repeat(900) }] }));
     expect(wide.problems.join('\n')).toMatch(/BAD ENTRY: state\/history\/index\.json/);
+    const extraKey = runBudgetCheck(files({ ...full, recent: [{ ...e(1), surprise: 'x'.repeat(50) }] }));
+    expect(extraKey.problems.join('\n')).toMatch(/BAD ENTRY: state\/history\/index\.json/);
+    const badOlder = runBudgetCheck(files({ ...full, older: { ...full.older, counts: { decision: 'many' } } }));
+    expect(badOlder.problems.join('\n')).toMatch(/BAD ENTRY: state\/history\/index\.json older is malformed/);
     expect(runBudgetCheck(files(full, { 'state/history/index.json': '{nope' })).problems.join('\n')).toMatch(/UNPARSEABLE JSON: state\/history\/index\.json/);
   });
 });

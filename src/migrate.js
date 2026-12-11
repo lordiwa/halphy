@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { writePointer } from './pointer.js';
 import {
-  newSessionId, bundleDirFor, writeBundleSession, writeManifest,
+  newSessionId, writeBundleSession, writeManifest,
   appendLifecycleLog, sessionsDir, makeManifest,
 } from './bundle.js';
 
@@ -97,8 +97,8 @@ export async function liftV1ToV2({ repoRoot, v1Payload }) {
     ...rest,
   };
 
-  // Ensure bundle dir exists, then write files.
-  mkdirSync(bundleDirFor(repoRoot, sessionId), { recursive: true });
+  // writeBundleSession validates BEFORE creating the bundle dir, so an invalid v1 payload (e.g. an over-cap
+  // handoff_summary) leaves no half-lifted dir behind and a retry is not blocked by E_ALREADY_LIFTED.
   await writeBundleSession(repoRoot, sessionId, bundlePayload);
   await writeManifest(repoRoot, sessionId, {
     ...makeManifest({

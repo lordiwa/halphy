@@ -21,6 +21,12 @@ vi.mock('../../src/atomic-write.js', async (orig) => {
     },
   };
 });
+// Lets one test force the next random ids, to prove the collision retry.
+const rb = vi.hoisted(() => ({ queue: [] }));
+vi.mock('node:crypto', async (orig) => {
+  const real = await orig();
+  return { ...real, randomBytes: (n) => (rb.queue.length ? Buffer.from(rb.queue.shift(), 'hex') : real.randomBytes(n)) };
+});
 const H = await import('../../src/history-store.js');
 
 afterAll(() => cleanupAll());
@@ -60,6 +66,15 @@ describe('history store (disk)', () => {
     expect(JSON.parse(rec.stdout).ok).toBe(true);
     const chk = run('--check-history');
     expect(chk.status, chk.stderr).toBe(0);
+    // input naming another repoRoot (or any unknown key) is refused and writes nothing anywhere
+    const other = makeTmpDir('hist-other');
+    for (const bad of [{ repoRoot: other }, { bogus: 1 }]) {
+      writeFileSync(f, JSON.stringify({ kind: 'close', line: 'x', ...bad }));
+      const r = run('--record-history', f);
+      expect(r.status).not.toBe(0);
+      expect(r.stdout + r.stderr).toMatch(/unknown field/);
+      expect(existsSync(join(other, 'state', 'history'))).toBe(false);
+    }
   });
 
   // Harm: startup context grows with the project (the root index swallows 500 tickets' history), or the roll-up
@@ -111,6 +126,18 @@ describe('history store review fixes (TASK-268)', () => {
     for (let i = 0; i < 40; i++) refs.add((await H.recordHistory({ repoRoot: root, kind: 'decision', line: `d${i}`, at: '2026-12-10T10:00:00Z' })).ref);
     expect(refs.size).toBe(40);
     expect(readdirSync(join(root, 'state', 'history', '2026-12')).filter((f) => f !== 'index.json').length).toBe(40);
+    // forced id collision: the second record must land under a NEW id and leave the first detail byte-identical
+    const at = '2026-12-10T09:00:00Z';
+    rb.queue.push('aaaaaaaa', 'aaaaaaaa');
+    const c1 = await H.recordHistory({ repoRoot: root, kind: 'close', line: 'first', at });
+    const c1Bytes = readFileSync(join(root, ...c1.ref.split('/')), 'utf8');
+    rb.queue.push('aaaaaaaa', 'aaaaaaaa', 'bbbbbbbb');
+    const c2 = await H.recordHistory({ repoRoot: root, kind: 'close', line: 'second', at });
+    expect(c1.id.endsWith('aaaaaaaa')).toBe(true);
+    expect(c2.id).not.toBe(c1.id);
+    expect(c2.id.endsWith('bbbbbbbb')).toBe(true);
+    expect(readFileSync(join(root, ...c1.ref.split('/')), 'utf8')).toBe(c1Bytes);
+    expect(JSON.parse(readFileSync(join(root, ...c2.ref.split('/')), 'utf8')).line).toBe('second');
     // fold 2026-12 into older: fabricate an index whose periods are full, then roll
     for (let m = 1; m <= 26; m++) {
       const at = `2020-${String((m % 12) + 1).padStart(2, '0')}-01T00:00:00Z`;

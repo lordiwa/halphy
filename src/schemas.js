@@ -52,7 +52,7 @@ export const bundleStateSchema = {
     'free-text fields (next_action, handoff_summary, subagent_results[].summary) ' +
     'were left uncapped for that reason; TASK-268 re-caps next_action and handoff_summary at 2000 chars ' +
     '(startup budget) - a value over the cap that is already on disk and unchanged is inherited by lifecycle writes ' +
-    '(src/bundle.js writeBundleSession) and migrated by TASK-269; a NEW over-cap value fails E_BUNDLE_INVALID naming the remedy. ' +
+    '(src/bundle.js writeBundleSession) and stays as is until a human shortens it (nothing migrates or flags it automatically); a NEW over-cap value fails E_BUNDLE_INVALID naming the remedy. ' +
     'subagent_results[].summary stays uncapped. ' +
     'TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle ' +
     'reached 83 decisions / 63 subagent_results / 260KB) with no replacing ' +

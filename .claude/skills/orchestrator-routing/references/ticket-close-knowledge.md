@@ -26,7 +26,8 @@ existing id.
 1. For each significant decision of the ticket, read the decisions from the
    referenced history store (TASK-268: `kind: decision` lines in
    `state/history/index.json` `recent`, or the month index; open the detail file
-   only when the line is not enough). Fallback for an OLD-shape bundle that
+   only when the line is not enough; the ticket of a decision lives only in its detail
+   file, so open each `kind: decision` detail to check `ticket` before attributing it). Fallback for an OLD-shape bundle that
    still carries a `decisions` array (not yet migrated by TASK-269): read that
    array instead. Ensure a node of type `decision` exists in the graph (add it with
    `addNode` if absent; id = `decision-<YYYYMMDD>-<slug>` derived from the
