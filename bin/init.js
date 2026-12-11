@@ -1198,7 +1198,7 @@ export async function runInit({
     const result = parsed.compare ? compareHistory(repoRoot) : await migrateHistory({ repoRoot, dryRun: parsed.dryRun });
     // eslint-disable-next-line no-console
     console.log(JSON.stringify(result));
-    if (parsed.compare && !result.ok) process.exitCode = 1;
+    if (result.ok === false) process.exitCode = 1;
     return { state: parsed.compare ? 'history_compared' : (parsed.dryRun ? 'history_migration_dry_run' : 'history_migrated'), projectMdPath, sessionId: null, result };
   }
 

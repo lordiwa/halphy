@@ -104,7 +104,7 @@ export function buildPlan(repoRoot) {
   for (const g of collectItems(repoRoot)) {
     const label = `${g.session}/${g.file}`;
     const seen = new Map();
-    g.items.forEach((entry, ordinal) => {
+    g.items.forEach((entry) => {
       const canon = JSON.stringify(entry);
       const occ = seen.get(canon) ?? 0;
       seen.set(canon, occ + 1);
@@ -115,7 +115,8 @@ export function buildPlan(repoRoot) {
       const hash = sha(`${label}\0${canon}\0${occ}`).slice(0, 10);
       const baseId = `${kind}-${compactTs(at)}-${hash}`;
       const line = summaryOf(g.tag, entry);
-      const source = { session: g.session, file: g.file, ordinal, ...(okAt ? {} : { at_fallback: 'session start' }) };
+      // no array position in the body: a bundle array shifts (compaction rotates the oldest out), the body must not (CU10)
+      const source = { session: g.session, file: g.file, ...(okAt ? {} : { at_fallback: 'session start' }) };
       const mk = (id, lineText, detail) => ({ id, at, kind, line: lineText, body: `${JSON.stringify({ id, kind, at, line: lineText, detail }, null, 2)}\n` });
       let entries = [mk(baseId, line, { source, entry })];
       if (entries[0].body.length > MAX_DETAIL_CHARS) {
@@ -162,8 +163,8 @@ function readBack(repoRoot, refs) {
  *    (this still holds after the bundle arrays were emptied);
  *  - every entry still present in a live source (archive, logs, arrays not yet emptied) has a ledger row;
  *  - the store passes check:history.
- * With `plan` given (the migration's own snapshot) only those units are required to be migrated; without it,
- * live entries that are not migrated yet are counted as `pending` (new since the migration), not as loss.
+ * Any live entry without a ledger row is a problem (counted as `pending`; a never-migrated project fails), and so is
+ * a store whose ledger is gone. With `plan` given, that snapshot is what is checked.
  */
 export function compareHistory(repoRoot, { plan = null } = {}) {
   const problems = [];
@@ -172,7 +173,10 @@ export function compareHistory(repoRoot, { plan = null } = {}) {
   let pending = 0; let verified = 0;
   for (const u of live) {
     const row = ledgers.get(u.area).entries[u.baseId];
-    if (!row) { pending++; if (plan) problems.push(`NOT MIGRATED: ${u.label} entry ${u.baseId} has no ledger row`); }
+    if (!row) { pending++; problems.push(`NOT MIGRATED: ${u.label} entry ${u.baseId} has no ledger row${plan ? '' : ' (run --migrate-history)'}`); }
+  }
+  for (const area of [MAIN_AREA, LOCAL_AREA]) {
+    if (existsSync(absOf(repoRoot, area.indexRel)) && !existsSync(absOf(repoRoot, ledgerRel(area)))) problems.push(`LEDGER MISSING: ${area.dir} has a store but ${ledgerRel(area)} does not exist, so what was migrated cannot be proven`);
   }
   for (const [area, led] of ledgers) {
     for (const [id, row] of Object.entries(led.entries)) {
@@ -207,6 +211,8 @@ export async function migrateHistory({ repoRoot, dryRun = false, hook = async ()
     to_write: missing.length,
     array_entries_to_empty: 0,
     emptied: [],
+    failed: [],
+    ok: true,
   };
   const bundleArrays = (sid) => { try { return JSON.parse(readFileSync(bundleSessionPath(repoRoot, sid), 'utf8')); } catch { return null; } };
   const migratedShas = new Set(plan.map((u) => u.sha256));
@@ -248,9 +254,9 @@ export async function migrateHistory({ repoRoot, dryRun = false, hook = async ()
       if (next[f].length !== b[f].length) changed = true;
     }
     if (!changed) continue;
-    await writeBundleSession(repoRoot, sid, next);
-    report.emptied.push(sid);
+    try { await writeBundleSession(repoRoot, sid, next); report.emptied.push(sid); } catch (e) { report.failed.push({ session: sid, code: e.code ?? null, error: String(e.message).slice(0, 300) }); } // one bad bundle must not stop the others
   }
+  report.ok = report.failed.length === 0;
   report.after = compareHistory(repoRoot).counts;
   return report;
 }

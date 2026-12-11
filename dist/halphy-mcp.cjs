@@ -32296,7 +32296,7 @@ async function rollUp(repoRoot, idx, overflow, area = MAIN_AREA) {
     if (idx.older && period <= idx.older.to) {
       for (const [k, n] of Object.entries(tally(added))) idx.older.counts[k] = (idx.older.counts[k] ?? 0) + n;
       if (period < idx.older.from) idx.older.from = period;
-      olderLine(idx.older);
+      olderLine(idx.older, area);
     } else {
       idx.periods = idx.periods.filter((x) => x.period !== period);
       idx.periods.push({ period, line: countsLine(period, pi.counts, MAX_PERIOD_LINE), ref });
@@ -32309,12 +32309,12 @@ async function rollUp(repoRoot, idx, overflow, area = MAIN_AREA) {
     const o = idx.older ?? { from: gone.period, to: gone.period, counts: {} };
     o.to = gone.period;
     for (const [k, n] of Object.entries(counts)) o.counts[k] = (o.counts[k] ?? 0) + n;
-    olderLine(o);
+    olderLine(o, area);
     idx.older = o;
   }
 }
-function olderLine(o) {
-  o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(" (state/history/<period>/index.json)").slice(0, MAX_PERIOD_LINE * 2);
+function olderLine(o, area = MAIN_AREA) {
+  o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(` (${area.dir}/<period>/index.json)`).slice(0, MAX_PERIOD_LINE * 2);
 }
 function readPeriodIndexSafe(repoRoot, period, area = MAIN_AREA) {
   try {
@@ -32549,7 +32549,7 @@ function buildPlan(repoRoot) {
   for (const g of collectItems(repoRoot)) {
     const label = `${g.session}/${g.file}`;
     const seen = /* @__PURE__ */ new Map();
-    g.items.forEach((entry, ordinal) => {
+    g.items.forEach((entry) => {
       const canon = JSON.stringify(entry);
       const occ = seen.get(canon) ?? 0;
       seen.set(canon, occ + 1);
@@ -32560,7 +32560,7 @@ function buildPlan(repoRoot) {
       const hash = sha(`${label}\0${canon}\0${occ}`).slice(0, 10);
       const baseId = `${kind}-${compactTs2(at)}-${hash}`;
       const line = summaryOf(g.tag, entry);
-      const source = { session: g.session, file: g.file, ordinal, ...okAt ? {} : { at_fallback: "session start" } };
+      const source = { session: g.session, file: g.file, ...okAt ? {} : { at_fallback: "session start" } };
       const mk = (id, lineText, detail) => ({ id, at, kind, line: lineText, body: `${JSON.stringify({ id, kind, at, line: lineText, detail }, null, 2)}
 ` });
       let entries = [mk(baseId, line, { source, entry })];
@@ -32614,8 +32614,11 @@ function compareHistory(repoRoot, { plan: plan2 = null } = {}) {
     const row = ledgers.get(u.area).entries[u.baseId];
     if (!row) {
       pending++;
-      if (plan2) problems.push(`NOT MIGRATED: ${u.label} entry ${u.baseId} has no ledger row`);
+      problems.push(`NOT MIGRATED: ${u.label} entry ${u.baseId} has no ledger row${plan2 ? "" : " (run --migrate-history)"}`);
     }
+  }
+  for (const area of [MAIN_AREA, LOCAL_AREA]) {
+    if ((0, import_node_fs19.existsSync)(absOf(repoRoot, area.indexRel)) && !(0, import_node_fs19.existsSync)(absOf(repoRoot, ledgerRel(area)))) problems.push(`LEDGER MISSING: ${area.dir} has a store but ${ledgerRel(area)} does not exist, so what was migrated cannot be proven`);
   }
   for (const [area, led] of ledgers) {
     for (const [id, row] of Object.entries(led.entries)) {
@@ -32646,7 +32649,9 @@ async function migrateHistory({ repoRoot, dryRun = false, hook = async () => {
     detail_files: plan2.reduce((n, u) => n + u.entries.length, 0),
     to_write: missing.length,
     array_entries_to_empty: 0,
-    emptied: []
+    emptied: [],
+    failed: [],
+    ok: true
   };
   const bundleArrays = (sid) => {
     try {
@@ -32699,9 +32704,14 @@ async function migrateHistory({ repoRoot, dryRun = false, hook = async () => {
       if (next[f].length !== b[f].length) changed = true;
     }
     if (!changed) continue;
-    await writeBundleSession(repoRoot, sid, next);
-    report.emptied.push(sid);
+    try {
+      await writeBundleSession(repoRoot, sid, next);
+      report.emptied.push(sid);
+    } catch (e) {
+      report.failed.push({ session: sid, code: e.code ?? null, error: String(e.message).slice(0, 300) });
+    }
   }
+  report.ok = report.failed.length === 0;
   report.after = compareHistory(repoRoot).counts;
   return report;
 }
@@ -33566,7 +33576,7 @@ async function runInit({
   if (parsed.migrateHistory) {
     const result = parsed.compare ? compareHistory(repoRoot) : await migrateHistory({ repoRoot, dryRun: parsed.dryRun });
     console.log(JSON.stringify(result));
-    if (parsed.compare && !result.ok) process.exitCode = 1;
+    if (result.ok === false) process.exitCode = 1;
     return { state: parsed.compare ? "history_compared" : parsed.dryRun ? "history_migration_dry_run" : "history_migrated", projectMdPath, sessionId: null, result };
   }
   if (parsed.wreckerRecord !== null) {

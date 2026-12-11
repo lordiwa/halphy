@@ -163,7 +163,7 @@ async function rollUp(repoRoot, idx, overflow, area = MAIN_AREA) {
     if (idx.older && period <= idx.older.to) { // backdated into an already-folded span
       for (const [k, n] of Object.entries(tally(added))) idx.older.counts[k] = (idx.older.counts[k] ?? 0) + n;
       if (period < idx.older.from) idx.older.from = period;
-      olderLine(idx.older);
+      olderLine(idx.older, area);
     } else {
       idx.periods = idx.periods.filter((x) => x.period !== period);
       idx.periods.push({ period, line: countsLine(period, pi.counts, MAX_PERIOD_LINE), ref });
@@ -176,12 +176,12 @@ async function rollUp(repoRoot, idx, overflow, area = MAIN_AREA) {
     const o = idx.older ?? { from: gone.period, to: gone.period, counts: {} };
     o.to = gone.period;
     for (const [k, n] of Object.entries(counts)) o.counts[k] = (o.counts[k] ?? 0) + n;
-    olderLine(o);
+    olderLine(o, area);
     idx.older = o;
   }
 }
-function olderLine(o) {
-  o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(' (state/history/<period>/index.json)').slice(0, MAX_PERIOD_LINE * 2);
+function olderLine(o, area = MAIN_AREA) {
+  o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(` (${area.dir}/<period>/index.json)`).slice(0, MAX_PERIOD_LINE * 2);
 }
 function readPeriodIndexSafe(repoRoot, period, area = MAIN_AREA) {
   try { return readPeriodIndex(repoRoot, period, area).counts ?? {}; } catch { return {}; }
