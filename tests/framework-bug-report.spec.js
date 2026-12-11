@@ -1104,6 +1104,11 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
       'dbPwd=\ntoken: defg2': 'defg2',
       // R6: the OLDPWD name must start at a word boundary
       'XOLDPWD=hunter2x': 'hunter2x', 'MY_OLDPWD=hunter2x': 'hunter2x',
+      // R9: base64 padding and slashes inside a secret are not a delimiter+key
+      'JWT_SECRET=6SBkQNFpH/fVcjEMals2hKXw8GxGNTtDvknpVTyuRN8=': 'RN8=', 'password: 7LIGQGRg1eh1GC/S/VqRqQ==': 'RqQ==',
+      'aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKE=': 'EKE=',
+      // R9: one line break (plus indentation) between the separator and the value
+      'password:\n  hunter2': 'hunter2', 'DB_PASSWORD=\nhunter2': 'hunter2', 'secret:\n\thunter2': 'hunter2', 'token:\n  "hunter2"': 'hunter2',
       // R6: a bare value that contains a comma but no next key stays whole
       'password=abc,def': 'abc,def',
       // R5: only the exact upper-case shell variable OLDPWD is exempt from the pwd key
@@ -1159,12 +1164,28 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     expect(scrubSecrets('openssl: no start line: Expecting: -----BEGIN PRIVATE KEY-----\nstep 2 failed\nstep 3 ok')).toBe('openssl: no start line: Expecting: [REDACTED:pem_private_key]\nstep 2 failed\nstep 3 ok');
     // R6: no length window: a 25,000-character body is masked whole; a header mention followed by 16,000 characters of text and then a real key masks the key; two keys both go
     expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\n' + 'MIIE'.repeat(6250) + '\n-----END PRIVATE KEY-----\nTAIL')).toBe('[REDACTED:pem_private_key]\nTAIL');
-    expect(scrubSecrets('see -----BEGIN PRIVATE KEY-----' + ' filler'.repeat(2300) + '\n-----BEGIN PRIVATE KEY-----\nREALKEYBODY1234\n-----END PRIVATE KEY-----')).not.toContain('REALKEYBODY1234');
+    // the body has spaces and punctuation, so the orphan (no END) rule alone would not mask it: only the END search past the filler does
+    expect(scrubSecrets('see -----BEGIN PRIVATE KEY-----' + ' filler'.repeat(2300) + '\n-----BEGIN PRIVATE KEY-----\nREAL KEY BODY! 1234\n-----END PRIVATE KEY-----\nTAIL')).toBe('see [REDACTED:pem_private_key]\nTAIL');
     expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\nKEYONEBODY1234\n-----END PRIVATE KEY-----\nmid\n-----BEGIN RSA PRIVATE KEY-----\nKEYTWOBODY5678\n-----END RSA PRIVATE KEY-----\nTAIL'))
       .toBe('[REDACTED:pem_private_key]\nmid\n[REDACTED:pem_private_key]\nTAIL');
+    // R9: an orphan PEM (no END): indented lines, an encrypted key's Proc-Type/DEK-Info, a one-line key, CRLF, a key pasted into JSON; prose is kept
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\n    MIIEvQIBADANBgkq\n    hkiG9w0BAQEFAASC\nafter')).toBe('[REDACTED:pem_private_key]\nafter');
+    expect(scrubSecrets('-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,ABCDEF0123456789\n\nMIIEowIBAAKCAQEAabc\nTAIL')).toBe('[REDACTED:pem_private_key]\nTAIL');
+    expect(scrubSecrets('x=-----BEGIN PRIVATE KEY-----MIIEvQIBADANBgkqhkiG9w0BAQEF end?')).toBe('x=[REDACTED:pem_private_key] end?');
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\r\nMIIEvQIBADANBgkq\r\nhkiG9w0BAQEF\r\nafter')).toBe('[REDACTED:pem_private_key]\r\nafter');
+    expect(scrubSecrets('{"k":"-----BEGIN PRIVATE KEY-----\\nMIIEvQIBADANBgkq\\nhkiG9w0BAQEFAASC\\n"}')).not.toContain('hkiG9w0BAQEFAASC');
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\nTraceback (most recent call last)')).toBe('[REDACTED:pem_private_key]\nTraceback (most recent call last)');
+    // R9: an empty env value never takes the next line's key; & is a delimiter too
+    expect(scrubSecrets('A_KEY=\nB_KEY=abcd12')).toBe('A_KEY=\n[REDACTED:env_secret]');
+    // R9: 160 KB of "OLDPWD=" (exempt, but scanned head-first) and a long run of spaces after a separator stay linear
+    for (const evil of ['OLDPWD='.repeat(23_000), 'OLDPWD= '.repeat(20_000), 'password:' + ' '.repeat(160_000) + 'x', 'password:\n'.repeat(15_000)]) {
+      const t1 = Date.now();
+      scrubSecrets(evil);
+      expect(Date.now() - t1).toBeLessThan(1000);
+    }
     // R6: two keys on one line, separated by , | / ; & (also quoted second key): both values masked
     for (const line of ['PGPASSWORD=abcd1,JWT_SECRET="defg2"', 'userPassword=abcd1,PASSWORD="defg2"', "authToken=abcd1|JWT_SECRET : 'defg2'",
-      'sessionToken: abcd1/password: "defg2"', 'dbPwd: abcd1/password: "defg2"', 'oldpwd=abcd1/token: "defg2"', 'pwd:abcd1&B_TOKEN=xyz12;"secretKey": “defg2”']) {
+      'sessionToken: abcd1/password: "defg2"', 'dbPwd: abcd1/password: "defg2"', 'oldpwd=abcd1/token: "defg2"', 'password=abcd1&token="defg2"', "A_TOKEN=abcd1&B_TOKEN='defg2'", 'pwd:abcd1&B_TOKEN=xyz12;"secretKey": “defg2”']) {
       const out = scrubSecrets(line);
       expect(out, line).not.toContain('abcd1');
       expect(out, line).not.toContain('defg2');
