@@ -46,6 +46,7 @@ import { archiveFrameworkHistory } from '../src/framework-history.js';
 import { resolveRepoRoot } from '../src/repo-root.js';
 import { recordSpawnTicket } from '../src/subagent-log.js';
 import { recordHistory, verifyHistory } from '../src/history-store.js';
+import { migrateHistory, compareHistory } from '../src/history-migrate.js';
 import {
   writeOrchestratorRouting,
   hasRoutingBlock,
@@ -137,6 +138,9 @@ const KNOWN_FLAGS = new Set([
   '--record-spawn',
   '--record-history',
   '--check-history',
+  '--migrate-history',
+  '--dry-run',
+  '--compare',
   '--yes',
 ]);
 // Flags that consume the FOLLOWING argv token as their value (so the value
@@ -171,6 +175,9 @@ function parseArgs(argv) {
     recordSpawn: null,
     recordHistory: null,
     checkHistory: false,
+    migrateHistory: false,
+    dryRun: false,
+    compare: false,
     yes: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -209,6 +216,9 @@ function parseArgs(argv) {
       continue;
     }
     if (tok === '--check-history') out.checkHistory = true;
+    if (tok === '--migrate-history') out.migrateHistory = true;
+    if (tok === '--dry-run') out.dryRun = true;
+    if (tok === '--compare') out.compare = true;
     if (tok === '--record-history') {
       // TASK-268: JSON file path (or '-' for stdin) holding { kind, line, detail?, ticket?, at? }.
       const value = argv[i + 1];
@@ -282,6 +292,16 @@ function parseArgs(argv) {
   }
   if ((out.recordHistory !== null || out.checkHistory) && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || (out.recordHistory !== null && out.checkHistory))) {
     throw new Error('--record-history/--check-history are standalone modes: they cannot be combined with other flags');
+  }
+  // TASK-269 — --migrate-history is a standalone mode; --dry-run / --compare only modify it (and exclude each other)
+  if ((out.dryRun || out.compare) && !out.migrateHistory) {
+    throw new Error('--dry-run and --compare are only meaningful with --migrate-history');
+  }
+  if (out.dryRun && out.compare) {
+    throw new Error('--dry-run and --compare cannot be combined');
+  }
+  if (out.migrateHistory && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || out.recordHistory !== null || out.checkHistory)) {
+    throw new Error('--migrate-history is a standalone mode: it cannot be combined with other flags (only --dry-run or --compare)');
   }
   if (out.ticket !== null && out.wreckerRecord === null) {
     throw new Error('--ticket is only meaningful with --wrecker-record');
@@ -1173,6 +1193,15 @@ export async function runInit({
     return { state: 'history_checked', projectMdPath, sessionId: null, result };
   }
 
+  // ---- Branch 0a'''': --migrate-history [--dry-run|--compare] (TASK-269) ----
+  if (parsed.migrateHistory) {
+    const result = parsed.compare ? compareHistory(repoRoot) : await migrateHistory({ repoRoot, dryRun: parsed.dryRun });
+    // eslint-disable-next-line no-console
+    console.log(JSON.stringify(result));
+    if (parsed.compare && !result.ok) process.exitCode = 1;
+    return { state: parsed.compare ? 'history_compared' : (parsed.dryRun ? 'history_migration_dry_run' : 'history_migrated'), projectMdPath, sessionId: null, result };
+  }
+
   // ---- Branch 0a': --wrecker-record <file> (TASK-240 CU4) ----
   // Pure mapping of Wrecker findings -> FINDING-HIGH markers / questions /
   // [WARGAMING] body. Prints one JSON object; writes nothing.
@@ -1403,6 +1432,9 @@ const SELF_SUMMARIZING_STATES = new Set([
   'spawn_recorded',
   'history_recorded',
   'history_checked',
+  'history_compared',
+  'history_migrated',
+  'history_migration_dry_run',
   'no_op',
   'cancelled',
 ]);
@@ -1480,7 +1512,7 @@ if (__isEntryScript) {
       // TTY). The interactive path keeps the real readline prompter.
       // TASK-240: the get/set-wargame-engine modes never prompt either, and an
       // open readline would hold the process (and the orchestrator's Bash call) open.
-      const noPrompt = parsed.answersFile || parsed.getWargameEngine || parsed.setWargameEngine !== null || parsed.wreckerRecord !== null || parsed.recordSpawn !== null;
+      const noPrompt = parsed.answersFile || parsed.getWargameEngine || parsed.setWargameEngine !== null || parsed.wreckerRecord !== null || parsed.recordSpawn !== null || parsed.migrateHistory;
       const prompter = noPrompt ? null : realReadlinePrompter();
       return runInit({
         argv,

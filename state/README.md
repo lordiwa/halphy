@@ -278,5 +278,15 @@ longer resolves (CU6); `npm run check:context-budget` reads the root index as pa
 fails if it exceeds its bounds or grows with the project (CU5).
 
 Bundles written before TASK-268 keep their fat `decisions` / `subagent_results` arrays (still valid, still
-compacted by `src/bundle-compaction.js`); migrating them into this store is TASK-269. In the new shape those
+compacted by `src/bundle-compaction.js`); migrating them into this store is `node bin/init.js --migrate-history` (TASK-269, below). In the new shape those
 arrays stay empty, and `handoff_summary` / `next_action` are capped at 2000 chars each.
+
+### Migrating an existing bundle's history (TASK-269)
+
+`node bin/init.js --migrate-history [--dry-run | --compare]` moves the history held inside session bundles into the
+store above, once and without loss: bundle `decisions` / `subagent_results`, `archive.jsonl` and `lifecycle.log` go to
+`state/history/` (committed); `subagent-log.jsonl` (git-ignored raw subagent output) goes to `state/history-local/`
+(git-ignored, same layout, own index; absent on a fresh clone and then simply not checked). Ids are deterministic,
+so re-running changes nothing and finishes an interrupted run; oversized entries are split into `-pN` parts, never cut.
+The bundle arrays are emptied as the very last step, after `--compare`-grade verification; `archive.jsonl`,
+`lifecycle.log` and `subagent-log.jsonl` stay untouched as backup. Details: `skills/orchestrator-routing/references/history-store.md`.

@@ -31,6 +31,9 @@ logs/
 state/sessions/**/subagent-log.jsonl
 # TASK-228: agentId -> ticket pairs recorded at spawn; same telemetry class.
 state/sessions/**/spawn-tickets.json
+# TASK-269: the LOCAL history area holds the migrated subagent-log entries (private raw output, ignored above
+# on purpose). Same layout as state/history/, its own index; never committed. check:history verifies it when present.
+state/history-local/
 
 # Language runtimes (added defensively; uncomment as stacks land)
 node_modules/

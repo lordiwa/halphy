@@ -34,7 +34,11 @@ export const INDEX_REL = 'state/history/index.json';
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 const PERIOD_RE = /^\d{4}-\d{2}$/;
-const REF_RE = /^state\/history\/(\d{4}-\d{2}\/[A-Za-z0-9_.-]+\.json)$/;
+// An "area" is one store tree: the committed MAIN one and the git-ignored LOCAL one (TASK-269: private
+// subagent-log entries). Same layout and bounds; only the directory (and so the ref prefix) differs.
+const mkArea = (dir) => ({ dir, indexRel: `${dir}/index.json`, refRe: new RegExp(`^${dir}/(\\d{4}-\\d{2}/[A-Za-z0-9_.-]+\\.json)\$`) });
+export const MAIN_AREA = mkArea('state/history');
+export const LOCAL_AREA = mkArea('state/history-local');
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function fail(code, message) {
@@ -60,7 +64,7 @@ function countsLine(period, counts, max) {
 }
 
 /** Shape + bound check of a root index object. Returns a list of problem strings ([] = valid). */
-export function validateIndex(idx, rel = INDEX_REL) {
+export function validateIndex(idx, rel = INDEX_REL, area = MAIN_AREA) {
   const p = [];
   if (!isPlain(idx)) return [`BAD SHAPE: ${rel} is not a JSON object`];
   for (const k of Object.keys(idx)) if (!['schema_version', 'recent', 'periods', 'older'].includes(k)) p.push(`BAD SHAPE: ${rel} has unknown field "${k}" (the root index is bounded; free fields would grow without limit)`);
@@ -70,7 +74,7 @@ export function validateIndex(idx, rel = INDEX_REL) {
     if (idx[name].length > max) p.push(`OVER BOUND: ${rel} ${name} has ${idx[name].length} entries > maxItems ${max}`);
   }
   const str = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max && !/[\r\n]/.test(v);
-  const refOk = (r) => typeof r === 'string' && r.length <= MAX_REF && REF_RE.test(r);
+  const refOk = (r) => typeof r === 'string' && r.length <= MAX_REF && area.refRe.test(r);
   const keysIs = (e, keys) => Object.keys(e).length === keys.length && keys.every((k) => Object.hasOwn(e, k));
   for (const e of Array.isArray(idx.recent) ? idx.recent : []) {
     const ok = isPlain(e) && keysIs(e, ['id', 'at', 'kind', 'line', 'ref']) && str(e.id, MAX_ID) && typeof e.at === 'string' && ISO_RE.test(e.at) && KINDS.includes(e.kind) && str(e.line, MAX_LINE) && refOk(e.ref);
@@ -90,13 +94,13 @@ export function validateIndex(idx, rel = INDEX_REL) {
 
 const abs = (repoRoot, rel) => join(repoRoot, ...rel.split('/'));
 
-export function readIndex(repoRoot) {
-  const p = abs(repoRoot, INDEX_REL);
+export function readIndex(repoRoot, area = MAIN_AREA) {
+  const p = abs(repoRoot, area.indexRel);
   if (!existsSync(p)) return emptyIndex();
   let idx;
-  try { idx = JSON.parse(readFileSync(p, 'utf8')); } catch { throw fail('E_HISTORY_INDEX_INVALID', `${INDEX_REL} is not valid JSON; refusing to overwrite it`); }
-  const problems = validateIndex(idx);
-  if (problems.length) throw fail('E_HISTORY_INDEX_INVALID', `${INDEX_REL} is invalid; refusing to overwrite it: ${problems.join('; ')}`);
+  try { idx = JSON.parse(readFileSync(p, 'utf8')); } catch { throw fail('E_HISTORY_INDEX_INVALID', `${area.indexRel} is not valid JSON; refusing to overwrite it`); }
+  const problems = validateIndex(idx, area.indexRel, area);
+  if (problems.length) throw fail('E_HISTORY_INDEX_INVALID', `${area.indexRel} is invalid; refusing to overwrite it: ${problems.join('; ')}`);
   return idx;
 }
 
@@ -109,8 +113,8 @@ export const serializeIndex = (idx) => {
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function withLock(repoRoot, fn) {
-  const dir = abs(repoRoot, HISTORY_DIR_REL);
+async function withLock(repoRoot, fn, area = MAIN_AREA) {
+  const dir = abs(repoRoot, area.dir);
   mkdirSync(dir, { recursive: true });
   const lock = join(dir, 'index.lock');
   for (let i = 0; ; i++) {
@@ -119,18 +123,18 @@ async function withLock(repoRoot, fn) {
       let stale = false;
       try { stale = Date.now() - statSync(lock).mtimeMs > 30000; } catch { /* released meanwhile */ }
       if (stale) { try { unlinkSync(lock); } catch { /* raced */ } continue; }
-      if (i >= 100) throw fail('E_HISTORY_LOCKED', `${HISTORY_DIR_REL}/index.lock is held; try again`);
+      if (i >= 100) throw fail('E_HISTORY_LOCKED', `${area.dir}/index.lock is held; try again`);
       await sleep(30);
     }
   }
   try { return await fn(); } finally { try { unlinkSync(lock); } catch { /* already gone */ } }
 }
 
-function readPeriodIndex(repoRoot, period) {
-  const p = abs(repoRoot, `${HISTORY_DIR_REL}/${period}/index.json`);
+function readPeriodIndex(repoRoot, period, area = MAIN_AREA) {
+  const p = abs(repoRoot, `${area.dir}/${period}/index.json`);
   if (!existsSync(p)) return { schema_version: 1, period, counts: {}, entries: [] };
   try { const j = JSON.parse(readFileSync(p, 'utf8')); if (isPlain(j) && Array.isArray(j.entries)) return j; } catch { /* fall through */ }
-  throw fail('E_HISTORY_INDEX_INVALID', `${HISTORY_DIR_REL}/${period}/index.json is unreadable; refusing to overwrite it`);
+  throw fail('E_HISTORY_INDEX_INVALID', `${area.dir}/${period}/index.json is unreadable; refusing to overwrite it`);
 }
 
 const tally = (entries) => {
@@ -140,21 +144,22 @@ const tally = (entries) => {
 };
 
 // Condense `overflow` (the oldest root lines) into their period index files, then fold periods that no longer fit.
-async function rollUp(repoRoot, idx, overflow) {
+async function rollUp(repoRoot, idx, overflow, area = MAIN_AREA) {
   const byPeriod = new Map();
   for (const e of overflow) {
     const k = periodOf(e.at);
     byPeriod.set(k, [...(byPeriod.get(k) ?? []), e]);
   }
   for (const [period, entries] of byPeriod) {
-    const pi = readPeriodIndex(repoRoot, period);
+    const pi = readPeriodIndex(repoRoot, period, area);
     const known = new Set(pi.entries.map((e) => e.id));
     const added = entries.filter((e) => !known.has(e.id));
     pi.entries = [...pi.entries, ...added];
     pi.counts = tally(pi.entries);
-    const ref = `${HISTORY_DIR_REL}/${period}/index.json`;
-    mkdirSync(abs(repoRoot, `${HISTORY_DIR_REL}/${period}`), { recursive: true });
-    await atomicWriteFile(abs(repoRoot, ref), JSON.stringify(pi, null, 1) + '\n'); // before the root: no dangling period line
+    const ref = `${area.dir}/${period}/index.json`;
+    mkdirSync(abs(repoRoot, `${area.dir}/${period}`), { recursive: true });
+    const text = JSON.stringify(pi, null, 1) + '\n';
+    if (!existsSync(abs(repoRoot, ref)) || readFileSync(abs(repoRoot, ref), 'utf8') !== text) await atomicWriteFile(abs(repoRoot, ref), text); // before the root: no dangling period line; unchanged bytes are not rewritten (TASK-269 idempotency)
     if (idx.older && period <= idx.older.to) { // backdated into an already-folded span
       for (const [k, n] of Object.entries(tally(added))) idx.older.counts[k] = (idx.older.counts[k] ?? 0) + n;
       if (period < idx.older.from) idx.older.from = period;
@@ -167,7 +172,7 @@ async function rollUp(repoRoot, idx, overflow) {
   idx.periods.sort((a, b) => (a.period < b.period ? -1 : 1));
   while (idx.periods.length > MAX_PERIODS) {
     const gone = idx.periods.shift();
-    const counts = readPeriodIndexSafe(repoRoot, gone.period);
+    const counts = readPeriodIndexSafe(repoRoot, gone.period, area);
     const o = idx.older ?? { from: gone.period, to: gone.period, counts: {} };
     o.to = gone.period;
     for (const [k, n] of Object.entries(counts)) o.counts[k] = (o.counts[k] ?? 0) + n;
@@ -178,8 +183,8 @@ async function rollUp(repoRoot, idx, overflow) {
 function olderLine(o) {
   o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(' (state/history/<period>/index.json)').slice(0, MAX_PERIOD_LINE * 2);
 }
-function readPeriodIndexSafe(repoRoot, period) {
-  try { return readPeriodIndex(repoRoot, period).counts ?? {}; } catch { return {}; }
+function readPeriodIndexSafe(repoRoot, period, area = MAIN_AREA) {
+  try { return readPeriodIndex(repoRoot, period, area).counts ?? {}; } catch { return {}; }
 }
 
 const compactTs = (at) => at.replace(/[-:]/g, '').replace(/\.\d+/, '');
@@ -226,24 +231,75 @@ export async function recordHistory({ repoRoot, kind, line, detail = {}, ticket,
 }
 
 /**
- * CU6 sensor: every reference in the root index and in each period index must resolve to a file.
- * Runnable on a project's real state. Returns { ok, problems, checked }; an absent store is ok (nothing recorded yet).
+ * TASK-269: import entries with caller-chosen, DETERMINISTIC ids (the one-time migration). Same write
+ * order as recordHistory (details, then period indexes, then the root last) so a crash leaves orphan
+ * details at worst. Idempotent: a detail file that already exists with identical bytes is skipped, one
+ * with different bytes is a conflict (never overwritten); an entry already in the root or in a month
+ * index is not added twice; unchanged files are not rewritten.
+ * @param {{ repoRoot: string, area?: object, entries: Array<{id:string, at:string, kind:string, line:string, body:string}>, afterDetails?: Function }} a
+ * @returns {Promise<{ wrote: number, skipped: number, added: number }>}
  */
-export function verifyHistory(repoRoot) {
+export async function importEntries({ repoRoot, area = MAIN_AREA, entries, afterDetails }) {
+  for (const e of entries) {
+    if (!KINDS.includes(e.kind) || !ISO_RE.test(e.at) || e.id.length > MAX_ID || !/^[A-Za-z0-9_.-]+$/.test(e.id)) throw fail('E_HISTORY_INPUT', `bad import entry ${JSON.stringify(e.id)}`);
+    if (e.body.length > MAX_DETAIL_CHARS) throw fail('E_HISTORY_DETAIL_TOO_LARGE', `import entry ${e.id} is ${e.body.length} chars > ${MAX_DETAIL_CHARS}; split it first`);
+  }
+  return withLock(repoRoot, async () => {
+    const idx = readIndex(repoRoot, area); // throws on a corrupt index BEFORE anything is written
+    const refOf = (e) => `${area.dir}/${periodOf(e.at)}/${e.id}.json`;
+    let wrote = 0; let skipped = 0;
+    for (const e of entries) { // 1. every detail first
+      const p = abs(repoRoot, refOf(e));
+      if (existsSync(p)) {
+        if (readFileSync(p, 'utf8') !== e.body) throw fail('E_HISTORY_ID_CONFLICT', `${refOf(e)} already exists with different content; refusing to overwrite it`);
+        skipped++;
+        continue;
+      }
+      mkdirSync(abs(repoRoot, `${area.dir}/${periodOf(e.at)}`), { recursive: true });
+      await atomicWriteFile(p, e.body);
+      wrote++;
+    }
+    if (afterDetails) await afterDetails();
+    const inRoot = new Set(idx.recent.map((x) => x.id));
+    const inMonth = new Set();
+    const histDir = abs(repoRoot, area.dir);
+    for (const d of existsSync(histDir) ? readdirSync(histDir) : []) {
+      if (PERIOD_RE.test(d) && existsSync(abs(repoRoot, `${area.dir}/${d}/index.json`)) ) for (const x of readPeriodIndex(repoRoot, d, area).entries) inMonth.add(x.id);
+    }
+    const row = (e) => ({ id: e.id, at: e.at, kind: e.kind, line: oneLine(e.line, MAX_LINE), ref: refOf(e) });
+    const fresh = entries.filter((e) => !inRoot.has(e.id) && !inMonth.has(e.id)).map(row);
+    const reconcile = entries.filter((e) => !inRoot.has(e.id) && inMonth.has(e.id)).map(row); // month index written, root not (interrupted run)
+    idx.recent.push(...fresh);
+    idx.recent.sort((a, b) => (Date.parse(a.at) - Date.parse(b.at)) || (a.id < b.id ? -1 : 1));
+    const overflow = idx.recent.splice(0, Math.max(0, idx.recent.length - MAX_RECENT));
+    const roll = [...overflow, ...reconcile];
+    if (roll.length) await rollUp(repoRoot, idx, roll, area); // 2. period indexes
+    const text = serializeIndex(idx);
+    const rootP = abs(repoRoot, area.indexRel);
+    if (!existsSync(rootP) || readFileSync(rootP, 'utf8') !== text) await atomicWriteFile(rootP, text); // 3. root index last
+    return { wrote, skipped, added: fresh.length };
+  }, area);
+}
+
+/**
+ * Sensor over ONE area: every reference in its root index and in each period index must resolve to a file.
+ * Returns { ok, problems, checked, empty }; an absent area is ok (nothing recorded yet).
+ */
+function verifyArea(repoRoot, area) {
   const problems = [];
   let checked = 0;
-  const p = abs(repoRoot, INDEX_REL);
+  const p = abs(repoRoot, area.indexRel);
   if (!existsSync(p)) return { ok: true, problems, checked, empty: true };
   let idx;
-  try { idx = JSON.parse(readFileSync(p, 'utf8')); } catch { return { ok: false, problems: [`UNPARSEABLE JSON: ${INDEX_REL}`], checked }; }
-  problems.push(...validateIndex(idx));
+  try { idx = JSON.parse(readFileSync(p, 'utf8')); } catch { return { ok: false, problems: [`UNPARSEABLE JSON: ${area.indexRel}`], checked }; }
+  problems.push(...validateIndex(idx, area.indexRel, area));
   const need = (ref, who) => {
     checked++;
-    if (typeof ref !== 'string' || !REF_RE.test(ref) || !existsSync(abs(repoRoot, ref))) problems.push(`MISSING DETAIL: ${ref} (named by ${who}) - the file does not exist or moved`);
+    if (typeof ref !== 'string' || !area.refRe.test(ref) || !existsSync(abs(repoRoot, ref))) problems.push(`MISSING DETAIL: ${ref} (named by ${who}) - the file does not exist or moved`);
   };
-  for (const e of Array.isArray(idx?.recent) ? idx.recent : []) if (isPlain(e)) need(e.ref, `${INDEX_REL} recent entry ${e.id}`);
+  for (const e of Array.isArray(idx?.recent) ? idx.recent : []) if (isPlain(e)) need(e.ref, `${area.indexRel} recent entry ${e.id}`);
   const seenMonths = new Set();
-  const walkMonth = (rel, who) => {
+  const walkMonth = (rel) => {
     if (seenMonths.has(rel)) return null;
     seenMonths.add(rel);
     let pi;
@@ -253,23 +309,46 @@ export function verifyHistory(repoRoot) {
   };
   for (const e of Array.isArray(idx?.periods) ? idx.periods : []) {
     if (!isPlain(e)) continue;
-    need(e.ref, `${INDEX_REL} period ${e.period}`);
-    if (typeof e.ref === 'string' && REF_RE.test(e.ref) && existsSync(abs(repoRoot, e.ref))) {
+    need(e.ref, `${area.indexRel} period ${e.period}`);
+    if (typeof e.ref === 'string' && area.refRe.test(e.ref) && existsSync(abs(repoRoot, e.ref))) {
       walkMonth(e.ref);
     }
   }
   // spans folded into `older`: walk every month index on disk, then check the counted entries are all still there
-  const histDir = abs(repoRoot, HISTORY_DIR_REL);
+  const histDir = abs(repoRoot, area.dir);
   const onDisk = new Map();
   for (const d of existsSync(histDir) ? readdirSync(histDir) : []) {
-    const rel = `${HISTORY_DIR_REL}/${d}/index.json`;
+    const rel = `${area.dir}/${d}/index.json`;
     if (PERIOD_RE.test(d) && existsSync(abs(repoRoot, rel))) onDisk.set(d, walkMonth(rel));
   }
   if (isPlain(idx?.older) && isPlain(idx.older.counts) && PERIOD_RE.test(idx.older.from ?? '') && PERIOD_RE.test(idx.older.to ?? '')) {
     const counted = Object.values(idx.older.counts).reduce((a, n) => a + (Number.isInteger(n) ? n : 0), 0);
     let found = 0;
     for (const [d, n] of onDisk) if (d >= idx.older.from && d <= idx.older.to && n) found += n;
-    if (found < counted) problems.push(`MISSING PERIOD INDEX: older (${idx.older.from}..${idx.older.to}) counts ${counted} entries but only ${found} are listed in the month indexes on disk (a state/history/<YYYY-MM>/index.json is missing or truncated)`);
+    if (found < counted) problems.push(`MISSING PERIOD INDEX: older (${idx.older.from}..${idx.older.to}) counts ${counted} entries but only ${found} are listed in the month indexes on disk (a ${area.dir}/<YYYY-MM>/index.json is missing or truncated)`);
+  }
+  // TASK-269: the migration ledger names every migrated detail by ref; each must still resolve
+  const ledgerRel = `${area.dir}/${LEDGER_NAME}`;
+  if (existsSync(abs(repoRoot, ledgerRel))) {
+    let led = null;
+    try { led = JSON.parse(readFileSync(abs(repoRoot, ledgerRel), 'utf8')); } catch { problems.push(`UNPARSEABLE JSON: ${ledgerRel}`); }
+    if (led) for (const [id, r] of Object.entries(isPlain(led.entries) ? led.entries : {})) for (const ref of Array.isArray(r?.refs) ? r.refs : []) need(ref, `${ledgerRel} entry ${id}`);
   }
   return { ok: problems.length === 0, problems, checked };
+}
+export const LEDGER_NAME = 'migration-ledger.json';
+
+/**
+ * CU6 sensor: every reference in the committed store (root index, period indexes, migration ledger) must
+ * resolve to a file, and so must every reference in the LOCAL git-ignored store when it exists on this
+ * machine. A clean checkout has no local store: that is not a failure (it is reported as local.present=false).
+ * Returns { ok, problems, checked, empty?, local }.
+ */
+export function verifyHistory(repoRoot) {
+  const main = verifyArea(repoRoot, MAIN_AREA);
+  const local = verifyArea(repoRoot, LOCAL_AREA);
+  const problems = [...main.problems, ...local.problems];
+  const out = { ok: problems.length === 0, problems, checked: main.checked + local.checked, local: { present: !local.empty, checked: local.checked } };
+  if (main.empty && local.empty) out.empty = true;
+  return out;
 }

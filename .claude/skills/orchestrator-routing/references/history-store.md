@@ -21,7 +21,7 @@ Write a small JSON file (or pipe it on stdin with `-`) and run
 It writes ONE detail file, then ONE line in the root index (the oldest lines condense into their
 month's index when the root is full). `detail` stays under 16,000 chars: summarize and reference
 artifacts by path. Never push into `decisions` / `subagent_results` in a new bundle (old bundles keep
-theirs until TASK-269 migrates them).
+theirs until `--migrate-history` moves them, see below).
 
 ### Answer a question about the past (CU3)
 
@@ -36,3 +36,27 @@ for the month you need (the directories stay on disk), find the line, then open 
 If a `ref` points at a file that does not exist, say "no encuentro el detalle" (name the ref) and
 stop: never invent the content. `npm run check:history` (or `node bin/init.js --check-history`) lists
 every reference that no longer resolves; run it when a reference fails or after moving files.
+
+### One-time migration of an existing project (TASK-269)
+
+A project whose history still sits inside the session bundles (`decisions` / `subagent_results` arrays,
+`archive.jsonl`, `lifecycle.log`, `subagent-log.jsonl`) is split ONCE into this store:
+
+- `node bin/init.js --migrate-history --dry-run` - report only (counts, what would be written); writes nothing.
+- `node bin/init.js --migrate-history` - migrate. Order: details -> month indexes -> root index -> ledger -> compare
+  -> and ONLY THEN the `decisions` / `subagent_results` arrays of every bundle are emptied. `archive.jsonl`,
+  `lifecycle.log` and `subagent-log.jsonl` are never touched (they stay as backup). Run it with no other session writing.
+- `node bin/init.js --migrate-history --compare` - prove no data was lost: every ledger row resolves and the entry rebuilt
+  from the store has the sha256 recorded at migration; live source entries not migrated yet are counted as `pending`.
+- Plugin install: `node ${CLAUDE_PLUGIN_ROOT}/dist/init.cjs --migrate-history ...`.
+
+Properties: ids are DETERMINISTIC (kind + timestamp + first 10 hex of sha256 of source label, canonical JSON and
+occurrence), so re-running on a migrated project changes nothing and an interrupted run is finished by running it
+again, with no duplicates (CU9, CU10). An entry over the 16,000-char detail cap is SPLIT into `<id>-p1..-pN` files
+(each its own indexed entry), never cut. Sources: lifecycle entries become kind `session`; archive entries keep their
+type. Entries of `subagent-log.jsonl` (raw subagent output, git-ignored on purpose) go to the LOCAL git-ignored area
+`state/history-local/` (same layout, own `index.json`), never to the committed store. The committed root index does not
+mention the local area at all, so a fresh clone (no `state/history-local/`) passes `check:history`; on a machine that
+has it, `check:history` verifies it too. `state/history/migration-ledger.json` (and its local twin) maps each migrated
+entry to its source, sha256 and refs; `check:history` walks those refs. `npm test` runs `check:history` over the repo
+(`tests/history-refs.spec.js`).

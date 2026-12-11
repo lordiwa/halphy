@@ -7720,8 +7720,8 @@ __export(init_exports, {
   runInit: () => runInit
 });
 module.exports = __toCommonJS(init_exports);
-var import_node_fs18 = require("node:fs");
-var import_node_path17 = require("node:path");
+var import_node_fs19 = require("node:fs");
+var import_node_path18 = require("node:path");
 var import_node_url2 = require("node:url");
 var import_promises5 = require("node:readline/promises");
 var import_node_process = require("node:process");
@@ -8012,6 +8012,9 @@ function newSessionId(now = /* @__PURE__ */ new Date()) {
 function bundleDirFor(repoRoot, sessionId) {
   return (0, import_node_path3.join)(repoRoot, "state", "sessions", sessionId);
 }
+function sessionsDir(repoRoot) {
+  return (0, import_node_path3.join)(repoRoot, "state", "sessions");
+}
 function bundleSessionPath(repoRoot, sessionId) {
   return (0, import_node_path3.join)(bundleDirFor(repoRoot, sessionId), "session.json");
 }
@@ -8100,6 +8103,11 @@ async function writeManifest(repoRoot, sessionId, manifest) {
   const target = bundleManifestPath(repoRoot, sessionId);
   await atomicWriteFile(target, JSON.stringify(manifest, null, 2) + "\n");
 }
+function listBundles(repoRoot) {
+  const dir = sessionsDir(repoRoot);
+  if (!(0, import_node_fs3.existsSync)(dir)) return [];
+  return (0, import_node_fs3.readdirSync)(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+}
 
 // src/transcript.js
 var import_node_fs4 = require("node:fs");
@@ -8128,18 +8136,18 @@ async function captureTranscriptRefs({ repoRoot, sessionId }) {
   for (const name of (0, import_node_fs4.readdirSync)(src)) {
     const full = (0, import_node_path4.join)(src, name);
     let exists = false;
-    let sha = null;
+    let sha2 = null;
     try {
       const stat = (0, import_node_fs4.statSync)(full);
       if (stat.isFile()) {
         exists = true;
         const content = (0, import_node_fs4.readFileSync)(full);
-        sha = (0, import_node_crypto4.createHash)("sha256").update(content).digest("hex");
+        sha2 = (0, import_node_crypto4.createHash)("sha256").update(content).digest("hex");
       }
     } catch {
       exists = false;
     }
-    refs.push({ path: full, exists_at_capture: exists, sha256: sha });
+    refs.push({ path: full, exists_at_capture: exists, sha256: sha2 });
   }
   const refDoc = { claude_code_transcripts: refs };
   await atomicWriteFile(
@@ -12097,7 +12105,9 @@ var HISTORY_DIR_REL = "state/history";
 var INDEX_REL = "state/history/index.json";
 var ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 var PERIOD_RE = /^\d{4}-\d{2}$/;
-var REF_RE = /^state\/history\/(\d{4}-\d{2}\/[A-Za-z0-9_.-]+\.json)$/;
+var mkArea = (dir) => ({ dir, indexRel: `${dir}/index.json`, refRe: new RegExp(`^${dir}/(\\d{4}-\\d{2}/[A-Za-z0-9_.-]+\\.json)$`) });
+var MAIN_AREA = mkArea("state/history");
+var LOCAL_AREA = mkArea("state/history-local");
 var isPlain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 function fail(code, message) {
   const e = new Error(message);
@@ -12118,7 +12128,7 @@ function countsLine(period, counts, max) {
   const parts = KINDS.filter((k) => counts[k] > 0).map((k) => `${counts[k]} ${k}`);
   return oneLine2(`${period}: ${parts.join(", ") || "0 entries"}`, max);
 }
-function validateIndex(idx, rel = INDEX_REL) {
+function validateIndex(idx, rel = INDEX_REL, area = MAIN_AREA) {
   const p = [];
   if (!isPlain(idx)) return [`BAD SHAPE: ${rel} is not a JSON object`];
   for (const k of Object.keys(idx)) if (!["schema_version", "recent", "periods", "older"].includes(k)) p.push(`BAD SHAPE: ${rel} has unknown field "${k}" (the root index is bounded; free fields would grow without limit)`);
@@ -12131,7 +12141,7 @@ function validateIndex(idx, rel = INDEX_REL) {
     if (idx[name].length > max) p.push(`OVER BOUND: ${rel} ${name} has ${idx[name].length} entries > maxItems ${max}`);
   }
   const str = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max && !/[\r\n]/.test(v);
-  const refOk = (r) => typeof r === "string" && r.length <= MAX_REF && REF_RE.test(r);
+  const refOk = (r) => typeof r === "string" && r.length <= MAX_REF && area.refRe.test(r);
   const keysIs = (e, keys) => Object.keys(e).length === keys.length && keys.every((k) => Object.hasOwn(e, k));
   for (const e of Array.isArray(idx.recent) ? idx.recent : []) {
     const ok = isPlain(e) && keysIs(e, ["id", "at", "kind", "line", "ref"]) && str(e.id, MAX_ID) && typeof e.at === "string" && ISO_RE.test(e.at) && KINDS.includes(e.kind) && str(e.line, MAX_LINE) && refOk(e.ref);
@@ -12149,17 +12159,17 @@ function validateIndex(idx, rel = INDEX_REL) {
   return p;
 }
 var abs = (repoRoot, rel) => (0, import_node_path13.join)(repoRoot, ...rel.split("/"));
-function readIndex(repoRoot) {
-  const p = abs(repoRoot, INDEX_REL);
+function readIndex(repoRoot, area = MAIN_AREA) {
+  const p = abs(repoRoot, area.indexRel);
   if (!(0, import_node_fs15.existsSync)(p)) return emptyIndex();
   let idx;
   try {
     idx = JSON.parse((0, import_node_fs15.readFileSync)(p, "utf8"));
   } catch {
-    throw fail("E_HISTORY_INDEX_INVALID", `${INDEX_REL} is not valid JSON; refusing to overwrite it`);
+    throw fail("E_HISTORY_INDEX_INVALID", `${area.indexRel} is not valid JSON; refusing to overwrite it`);
   }
-  const problems = validateIndex(idx);
-  if (problems.length) throw fail("E_HISTORY_INDEX_INVALID", `${INDEX_REL} is invalid; refusing to overwrite it: ${problems.join("; ")}`);
+  const problems = validateIndex(idx, area.indexRel, area);
+  if (problems.length) throw fail("E_HISTORY_INDEX_INVALID", `${area.indexRel} is invalid; refusing to overwrite it: ${problems.join("; ")}`);
   return idx;
 }
 var serializeIndex = (idx) => {
@@ -12177,8 +12187,8 @@ ${a.map(row).join(",\n")}
 `;
 };
 var sleep2 = (ms) => new Promise((r) => setTimeout(r, ms));
-async function withLock(repoRoot, fn) {
-  const dir = abs(repoRoot, HISTORY_DIR_REL);
+async function withLock(repoRoot, fn, area = MAIN_AREA) {
+  const dir = abs(repoRoot, area.dir);
   (0, import_node_fs15.mkdirSync)(dir, { recursive: true });
   const lock = (0, import_node_path13.join)(dir, "index.lock");
   for (let i = 0; ; i++) {
@@ -12199,7 +12209,7 @@ async function withLock(repoRoot, fn) {
         }
         continue;
       }
-      if (i >= 100) throw fail("E_HISTORY_LOCKED", `${HISTORY_DIR_REL}/index.lock is held; try again`);
+      if (i >= 100) throw fail("E_HISTORY_LOCKED", `${area.dir}/index.lock is held; try again`);
       await sleep2(30);
     }
   }
@@ -12212,36 +12222,37 @@ async function withLock(repoRoot, fn) {
     }
   }
 }
-function readPeriodIndex(repoRoot, period) {
-  const p = abs(repoRoot, `${HISTORY_DIR_REL}/${period}/index.json`);
+function readPeriodIndex(repoRoot, period, area = MAIN_AREA) {
+  const p = abs(repoRoot, `${area.dir}/${period}/index.json`);
   if (!(0, import_node_fs15.existsSync)(p)) return { schema_version: 1, period, counts: {}, entries: [] };
   try {
     const j = JSON.parse((0, import_node_fs15.readFileSync)(p, "utf8"));
     if (isPlain(j) && Array.isArray(j.entries)) return j;
   } catch {
   }
-  throw fail("E_HISTORY_INDEX_INVALID", `${HISTORY_DIR_REL}/${period}/index.json is unreadable; refusing to overwrite it`);
+  throw fail("E_HISTORY_INDEX_INVALID", `${area.dir}/${period}/index.json is unreadable; refusing to overwrite it`);
 }
 var tally = (entries) => {
   const c = {};
   for (const e of entries) c[e.kind] = (c[e.kind] ?? 0) + 1;
   return c;
 };
-async function rollUp(repoRoot, idx, overflow) {
+async function rollUp(repoRoot, idx, overflow, area = MAIN_AREA) {
   const byPeriod = /* @__PURE__ */ new Map();
   for (const e of overflow) {
     const k = periodOf(e.at);
     byPeriod.set(k, [...byPeriod.get(k) ?? [], e]);
   }
   for (const [period, entries] of byPeriod) {
-    const pi = readPeriodIndex(repoRoot, period);
+    const pi = readPeriodIndex(repoRoot, period, area);
     const known = new Set(pi.entries.map((e) => e.id));
     const added = entries.filter((e) => !known.has(e.id));
     pi.entries = [...pi.entries, ...added];
     pi.counts = tally(pi.entries);
-    const ref = `${HISTORY_DIR_REL}/${period}/index.json`;
-    (0, import_node_fs15.mkdirSync)(abs(repoRoot, `${HISTORY_DIR_REL}/${period}`), { recursive: true });
-    await atomicWriteFile(abs(repoRoot, ref), JSON.stringify(pi, null, 1) + "\n");
+    const ref = `${area.dir}/${period}/index.json`;
+    (0, import_node_fs15.mkdirSync)(abs(repoRoot, `${area.dir}/${period}`), { recursive: true });
+    const text = JSON.stringify(pi, null, 1) + "\n";
+    if (!(0, import_node_fs15.existsSync)(abs(repoRoot, ref)) || (0, import_node_fs15.readFileSync)(abs(repoRoot, ref), "utf8") !== text) await atomicWriteFile(abs(repoRoot, ref), text);
     if (idx.older && period <= idx.older.to) {
       for (const [k, n] of Object.entries(tally(added))) idx.older.counts[k] = (idx.older.counts[k] ?? 0) + n;
       if (period < idx.older.from) idx.older.from = period;
@@ -12254,7 +12265,7 @@ async function rollUp(repoRoot, idx, overflow) {
   idx.periods.sort((a, b) => a.period < b.period ? -1 : 1);
   while (idx.periods.length > MAX_PERIODS) {
     const gone = idx.periods.shift();
-    const counts = readPeriodIndexSafe(repoRoot, gone.period);
+    const counts = readPeriodIndexSafe(repoRoot, gone.period, area);
     const o = idx.older ?? { from: gone.period, to: gone.period, counts: {} };
     o.to = gone.period;
     for (const [k, n] of Object.entries(counts)) o.counts[k] = (o.counts[k] ?? 0) + n;
@@ -12265,9 +12276,9 @@ async function rollUp(repoRoot, idx, overflow) {
 function olderLine(o) {
   o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(" (state/history/<period>/index.json)").slice(0, MAX_PERIOD_LINE * 2);
 }
-function readPeriodIndexSafe(repoRoot, period) {
+function readPeriodIndexSafe(repoRoot, period, area = MAIN_AREA) {
   try {
-    return readPeriodIndex(repoRoot, period).counts ?? {};
+    return readPeriodIndex(repoRoot, period, area).counts ?? {};
   } catch {
     return {};
   }
@@ -12305,25 +12316,67 @@ async function recordHistory({ repoRoot, kind, line, detail = {}, ticket, at }) 
     return { id, ref, rolled: overflow.length };
   });
 }
-function verifyHistory(repoRoot) {
+async function importEntries({ repoRoot, area = MAIN_AREA, entries, afterDetails }) {
+  for (const e of entries) {
+    if (!KINDS.includes(e.kind) || !ISO_RE.test(e.at) || e.id.length > MAX_ID || !/^[A-Za-z0-9_.-]+$/.test(e.id)) throw fail("E_HISTORY_INPUT", `bad import entry ${JSON.stringify(e.id)}`);
+    if (e.body.length > MAX_DETAIL_CHARS) throw fail("E_HISTORY_DETAIL_TOO_LARGE", `import entry ${e.id} is ${e.body.length} chars > ${MAX_DETAIL_CHARS}; split it first`);
+  }
+  return withLock(repoRoot, async () => {
+    const idx = readIndex(repoRoot, area);
+    const refOf = (e) => `${area.dir}/${periodOf(e.at)}/${e.id}.json`;
+    let wrote = 0;
+    let skipped = 0;
+    for (const e of entries) {
+      const p = abs(repoRoot, refOf(e));
+      if ((0, import_node_fs15.existsSync)(p)) {
+        if ((0, import_node_fs15.readFileSync)(p, "utf8") !== e.body) throw fail("E_HISTORY_ID_CONFLICT", `${refOf(e)} already exists with different content; refusing to overwrite it`);
+        skipped++;
+        continue;
+      }
+      (0, import_node_fs15.mkdirSync)(abs(repoRoot, `${area.dir}/${periodOf(e.at)}`), { recursive: true });
+      await atomicWriteFile(p, e.body);
+      wrote++;
+    }
+    if (afterDetails) await afterDetails();
+    const inRoot = new Set(idx.recent.map((x) => x.id));
+    const inMonth = /* @__PURE__ */ new Set();
+    const histDir = abs(repoRoot, area.dir);
+    for (const d of (0, import_node_fs15.existsSync)(histDir) ? (0, import_node_fs15.readdirSync)(histDir) : []) {
+      if (PERIOD_RE.test(d) && (0, import_node_fs15.existsSync)(abs(repoRoot, `${area.dir}/${d}/index.json`))) for (const x of readPeriodIndex(repoRoot, d, area).entries) inMonth.add(x.id);
+    }
+    const row = (e) => ({ id: e.id, at: e.at, kind: e.kind, line: oneLine2(e.line, MAX_LINE), ref: refOf(e) });
+    const fresh = entries.filter((e) => !inRoot.has(e.id) && !inMonth.has(e.id)).map(row);
+    const reconcile = entries.filter((e) => !inRoot.has(e.id) && inMonth.has(e.id)).map(row);
+    idx.recent.push(...fresh);
+    idx.recent.sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1));
+    const overflow = idx.recent.splice(0, Math.max(0, idx.recent.length - MAX_RECENT));
+    const roll = [...overflow, ...reconcile];
+    if (roll.length) await rollUp(repoRoot, idx, roll, area);
+    const text = serializeIndex(idx);
+    const rootP = abs(repoRoot, area.indexRel);
+    if (!(0, import_node_fs15.existsSync)(rootP) || (0, import_node_fs15.readFileSync)(rootP, "utf8") !== text) await atomicWriteFile(rootP, text);
+    return { wrote, skipped, added: fresh.length };
+  }, area);
+}
+function verifyArea(repoRoot, area) {
   const problems = [];
   let checked = 0;
-  const p = abs(repoRoot, INDEX_REL);
+  const p = abs(repoRoot, area.indexRel);
   if (!(0, import_node_fs15.existsSync)(p)) return { ok: true, problems, checked, empty: true };
   let idx;
   try {
     idx = JSON.parse((0, import_node_fs15.readFileSync)(p, "utf8"));
   } catch {
-    return { ok: false, problems: [`UNPARSEABLE JSON: ${INDEX_REL}`], checked };
+    return { ok: false, problems: [`UNPARSEABLE JSON: ${area.indexRel}`], checked };
   }
-  problems.push(...validateIndex(idx));
+  problems.push(...validateIndex(idx, area.indexRel, area));
   const need = (ref, who) => {
     checked++;
-    if (typeof ref !== "string" || !REF_RE.test(ref) || !(0, import_node_fs15.existsSync)(abs(repoRoot, ref))) problems.push(`MISSING DETAIL: ${ref} (named by ${who}) - the file does not exist or moved`);
+    if (typeof ref !== "string" || !area.refRe.test(ref) || !(0, import_node_fs15.existsSync)(abs(repoRoot, ref))) problems.push(`MISSING DETAIL: ${ref} (named by ${who}) - the file does not exist or moved`);
   };
-  for (const e of Array.isArray(idx?.recent) ? idx.recent : []) if (isPlain(e)) need(e.ref, `${INDEX_REL} recent entry ${e.id}`);
+  for (const e of Array.isArray(idx?.recent) ? idx.recent : []) if (isPlain(e)) need(e.ref, `${area.indexRel} recent entry ${e.id}`);
   const seenMonths = /* @__PURE__ */ new Set();
-  const walkMonth = (rel, who) => {
+  const walkMonth = (rel) => {
     if (seenMonths.has(rel)) return null;
     seenMonths.add(rel);
     let pi;
@@ -12338,29 +12391,284 @@ function verifyHistory(repoRoot) {
   };
   for (const e of Array.isArray(idx?.periods) ? idx.periods : []) {
     if (!isPlain(e)) continue;
-    need(e.ref, `${INDEX_REL} period ${e.period}`);
-    if (typeof e.ref === "string" && REF_RE.test(e.ref) && (0, import_node_fs15.existsSync)(abs(repoRoot, e.ref))) {
+    need(e.ref, `${area.indexRel} period ${e.period}`);
+    if (typeof e.ref === "string" && area.refRe.test(e.ref) && (0, import_node_fs15.existsSync)(abs(repoRoot, e.ref))) {
       walkMonth(e.ref);
     }
   }
-  const histDir = abs(repoRoot, HISTORY_DIR_REL);
+  const histDir = abs(repoRoot, area.dir);
   const onDisk = /* @__PURE__ */ new Map();
   for (const d of (0, import_node_fs15.existsSync)(histDir) ? (0, import_node_fs15.readdirSync)(histDir) : []) {
-    const rel = `${HISTORY_DIR_REL}/${d}/index.json`;
+    const rel = `${area.dir}/${d}/index.json`;
     if (PERIOD_RE.test(d) && (0, import_node_fs15.existsSync)(abs(repoRoot, rel))) onDisk.set(d, walkMonth(rel));
   }
   if (isPlain(idx?.older) && isPlain(idx.older.counts) && PERIOD_RE.test(idx.older.from ?? "") && PERIOD_RE.test(idx.older.to ?? "")) {
     const counted = Object.values(idx.older.counts).reduce((a, n) => a + (Number.isInteger(n) ? n : 0), 0);
     let found = 0;
     for (const [d, n] of onDisk) if (d >= idx.older.from && d <= idx.older.to && n) found += n;
-    if (found < counted) problems.push(`MISSING PERIOD INDEX: older (${idx.older.from}..${idx.older.to}) counts ${counted} entries but only ${found} are listed in the month indexes on disk (a state/history/<YYYY-MM>/index.json is missing or truncated)`);
+    if (found < counted) problems.push(`MISSING PERIOD INDEX: older (${idx.older.from}..${idx.older.to}) counts ${counted} entries but only ${found} are listed in the month indexes on disk (a ${area.dir}/<YYYY-MM>/index.json is missing or truncated)`);
+  }
+  const ledgerRel2 = `${area.dir}/${LEDGER_NAME}`;
+  if ((0, import_node_fs15.existsSync)(abs(repoRoot, ledgerRel2))) {
+    let led = null;
+    try {
+      led = JSON.parse((0, import_node_fs15.readFileSync)(abs(repoRoot, ledgerRel2), "utf8"));
+    } catch {
+      problems.push(`UNPARSEABLE JSON: ${ledgerRel2}`);
+    }
+    if (led) for (const [id, r] of Object.entries(isPlain(led.entries) ? led.entries : {})) for (const ref of Array.isArray(r?.refs) ? r.refs : []) need(ref, `${ledgerRel2} entry ${id}`);
   }
   return { ok: problems.length === 0, problems, checked };
 }
+var LEDGER_NAME = "migration-ledger.json";
+function verifyHistory(repoRoot) {
+  const main = verifyArea(repoRoot, MAIN_AREA);
+  const local = verifyArea(repoRoot, LOCAL_AREA);
+  const problems = [...main.problems, ...local.problems];
+  const out = { ok: problems.length === 0, problems, checked: main.checked + local.checked, local: { present: !local.empty, checked: local.checked } };
+  if (main.empty && local.empty) out.empty = true;
+  return out;
+}
 
-// src/claude-md.js
+// src/history-migrate.js
 var import_node_fs16 = require("node:fs");
 var import_node_path14 = require("node:path");
+var import_node_crypto7 = require("node:crypto");
+var ISO_RE2 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+var isPlain2 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var sha = (s) => (0, import_node_crypto7.createHash)("sha256").update(s).digest("hex");
+var compactTs2 = (at) => at.replace(/[-:]/g, "").replace(/\.\d+/, "");
+var flat = (s, max) => {
+  const t = String(s).replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  let cut = max - 1;
+  const c = t.charCodeAt(cut - 1);
+  if (c >= 55296 && c <= 56319) cut--;
+  return `${t.slice(0, cut)}\u2026`;
+};
+var CHUNK_START = 6e3;
+function sessionStartIso(sessionId) {
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/.exec(sessionId);
+  return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z` : "1970-01-01T00:00:00Z";
+}
+function readLines(path) {
+  if (!(0, import_node_fs16.existsSync)(path)) return [];
+  return (0, import_node_fs16.readFileSync)(path, "utf8").split(/\r?\n/).filter((l) => l.trim() !== "").map((l) => {
+    try {
+      return JSON.parse(l);
+    } catch {
+      return { raw: l };
+    }
+  });
+}
+function summaryOf(tag, e) {
+  let who = "";
+  let text = "";
+  if (isPlain2(e)) {
+    who = e.agent ?? e.agent_type ?? e.ticket ?? "";
+    text = e.decision ?? e.summary ?? e.last_assistant_message ?? e.handoff_message ?? (e.op ? `${e.op} ${e.from_step ?? ""}->${e.to_step ?? ""}` : "") ?? "";
+    if (!text && typeof e.raw === "string") text = e.raw;
+    if (!text) text = JSON.stringify(e);
+  } else text = JSON.stringify(e);
+  return flat(`[${tag}] ${who} ${text}`, MAX_LINE - 12);
+}
+function collectItems(repoRoot) {
+  const groups = [];
+  for (const sid of listBundles(repoRoot).sort()) {
+    const dir = bundleDirFor(repoRoot, sid);
+    let bundle = null;
+    try {
+      bundle = JSON.parse((0, import_node_fs16.readFileSync)(bundleSessionPath(repoRoot, sid), "utf8"));
+    } catch {
+    }
+    for (const [field, kind] of [["decisions", "decision"], ["subagent_results", "subagent_result"]]) {
+      if (isPlain2(bundle) && Array.isArray(bundle[field])) groups.push({ session: sid, file: `session.json#${field}`, tag: field, kind, area: MAIN_AREA, items: bundle[field] });
+    }
+    const arch = readLines((0, import_node_path14.join)(dir, "archive.jsonl"));
+    if (arch.length) groups.push({ session: sid, file: "archive.jsonl", tag: "archive", kind: null, area: MAIN_AREA, items: arch });
+    const life = readLines((0, import_node_path14.join)(dir, "lifecycle.log"));
+    if (life.length) groups.push({ session: sid, file: "lifecycle.log", tag: "lifecycle", kind: "session", area: MAIN_AREA, items: life });
+    const sub = readLines((0, import_node_path14.join)(dir, "subagent-log.jsonl"));
+    if (sub.length) groups.push({ session: sid, file: "subagent-log.jsonl", tag: "subagent-log", kind: "subagent_result", area: LOCAL_AREA, items: sub });
+  }
+  return groups;
+}
+function chunkText(text, size) {
+  const out = [];
+  for (let i = 0; i < text.length; ) {
+    let end = Math.min(text.length, i + size);
+    const c = text.charCodeAt(end - 1);
+    if (end < text.length && c >= 55296 && c <= 56319) end--;
+    out.push(text.slice(i, end));
+    i = end;
+  }
+  return out;
+}
+function buildPlan(repoRoot) {
+  const units = [];
+  for (const g of collectItems(repoRoot)) {
+    const label = `${g.session}/${g.file}`;
+    const seen = /* @__PURE__ */ new Map();
+    g.items.forEach((entry, ordinal) => {
+      const canon = JSON.stringify(entry);
+      const occ = seen.get(canon) ?? 0;
+      seen.set(canon, occ + 1);
+      const kind = g.kind ?? (isPlain2(entry) && entry.type === "subagent_result" ? "subagent_result" : "decision");
+      const rawAt = isPlain2(entry) ? entry.at ?? entry.captured_at : void 0;
+      const okAt = typeof rawAt === "string" && ISO_RE2.test(rawAt) && !Number.isNaN(Date.parse(rawAt));
+      const at = okAt ? rawAt : sessionStartIso(g.session);
+      const hash = sha(`${label}\0${canon}\0${occ}`).slice(0, 10);
+      const baseId = `${kind}-${compactTs2(at)}-${hash}`;
+      const line = summaryOf(g.tag, entry);
+      const source = { session: g.session, file: g.file, ordinal, ...okAt ? {} : { at_fallback: "session start" } };
+      const mk = (id, lineText, detail) => ({ id, at, kind, line: lineText, body: `${JSON.stringify({ id, kind, at, line: lineText, detail }, null, 2)}
+` });
+      let entries = [mk(baseId, line, { source, entry })];
+      if (entries[0].body.length > MAX_DETAIL_CHARS) {
+        for (let size = CHUNK_START; ; size = Math.floor(size / 2)) {
+          const chunks = chunkText(canon, size);
+          entries = chunks.map((chunk, k) => mk(`${baseId}-p${k + 1}`, `${flat(line, MAX_LINE - 14)} (${k + 1}/${chunks.length})`, { source, part: { k: k + 1, n: chunks.length, of: baseId }, chunk }));
+          if (entries.every((e) => e.body.length <= MAX_DETAIL_CHARS) || size < 64) break;
+        }
+      }
+      units.push({ baseId, label, area: g.area, kind, sha256: sha(canon), entries, field: g.file });
+    });
+  }
+  return units;
+}
+var ledgerRel = (area) => `${area.dir}/${LEDGER_NAME}`;
+var absOf = (repoRoot, rel) => (0, import_node_path14.join)(repoRoot, ...rel.split("/"));
+function readLedger(repoRoot, area) {
+  const p = absOf(repoRoot, ledgerRel(area));
+  if (!(0, import_node_fs16.existsSync)(p)) return { schema_version: 1, entries: {} };
+  const j = JSON.parse((0, import_node_fs16.readFileSync)(p, "utf8"));
+  if (!isPlain2(j) || !isPlain2(j.entries)) throw new Error(`${ledgerRel(area)} is malformed; refusing to overwrite it`);
+  return j;
+}
+var serializeLedger = (led) => `{
+"schema_version": 1,
+"entries": {
+${Object.keys(led.entries).sort().map((k) => `${JSON.stringify(k)}: ${JSON.stringify(led.entries[k])}`).join(",\n")}
+}
+}
+`;
+var refsOf = (area, unit) => unit.entries.map((e) => `${area.dir}/${e.at.slice(0, 7)}/${e.id}.json`);
+function readBack(repoRoot, refs) {
+  const docs = refs.map((r) => {
+    const p = absOf(repoRoot, r);
+    if (!(0, import_node_fs16.existsSync)(p)) throw new Error(`MISSING DETAIL: ${r}`);
+    return JSON.parse((0, import_node_fs16.readFileSync)(p, "utf8"));
+  });
+  if (docs.length === 1 && !docs[0].detail?.part) return docs[0].detail.entry;
+  const parts = docs.map((d) => d.detail?.part && { k: d.detail.part.k, n: d.detail.part.n, chunk: d.detail.chunk });
+  if (parts.some((x) => !x) || parts.some((x, i) => x.k !== i + 1 || x.n !== docs.length)) throw new Error("PARTS INCOMPLETE");
+  return JSON.parse(parts.map((x) => x.chunk).join(""));
+}
+function compareHistory(repoRoot, { plan = null } = {}) {
+  const problems = [];
+  const live = plan ?? buildPlan(repoRoot);
+  const ledgers = /* @__PURE__ */ new Map([[MAIN_AREA, readLedger(repoRoot, MAIN_AREA)], [LOCAL_AREA, readLedger(repoRoot, LOCAL_AREA)]]);
+  let pending = 0;
+  let verified = 0;
+  for (const u of live) {
+    const row = ledgers.get(u.area).entries[u.baseId];
+    if (!row) {
+      pending++;
+      if (plan) problems.push(`NOT MIGRATED: ${u.label} entry ${u.baseId} has no ledger row`);
+    }
+  }
+  for (const [area, led] of ledgers) {
+    for (const [id, row] of Object.entries(led.entries)) {
+      try {
+        const entry = readBack(repoRoot, row.refs);
+        if (sha(JSON.stringify(entry)) !== row.sha256) problems.push(`CONTENT DIFFERS: ${id} (${row.src}) rebuilt from ${row.refs[0]} does not match the sha256 recorded at migration`);
+        else verified++;
+      } catch (e) {
+        problems.push(`${e.message} (ledger ${ledgerRel(area)} entry ${id}, ${row.src})`);
+      }
+    }
+  }
+  const h = verifyHistory(repoRoot);
+  problems.push(...h.problems);
+  return { ok: problems.length === 0, problems, counts: { source_entries: live.length, verified, pending, references_checked: h.checked } };
+}
+async function migrateHistory({ repoRoot, dryRun = false, hook = async () => {
+} }) {
+  const plan = buildPlan(repoRoot);
+  const count = (area) => plan.filter((u) => u.area === area);
+  const missing = plan.filter((u) => refsOf(u.area, u).some((r) => !(0, import_node_fs16.existsSync)(absOf(repoRoot, r))));
+  const report = {
+    dry_run: dryRun,
+    source_entries: plan.length,
+    committed_store: count(MAIN_AREA).length,
+    local_store: count(LOCAL_AREA).length,
+    split_entries: plan.filter((u) => u.entries.length > 1).length,
+    detail_files: plan.reduce((n, u) => n + u.entries.length, 0),
+    to_write: missing.length,
+    array_entries_to_empty: 0,
+    emptied: []
+  };
+  const bundleArrays = (sid) => {
+    try {
+      return JSON.parse((0, import_node_fs16.readFileSync)(bundleSessionPath(repoRoot, sid), "utf8"));
+    } catch {
+      return null;
+    }
+  };
+  const migratedShas = new Set(plan.map((u) => u.sha256));
+  for (const sid of listBundles(repoRoot)) {
+    const b = bundleArrays(sid);
+    if (isPlain2(b)) {
+      for (const f of ["decisions", "subagent_results"]) if (Array.isArray(b[f])) report.array_entries_to_empty += b[f].filter((e) => migratedShas.has(sha(JSON.stringify(e)))).length;
+    }
+  }
+  if (dryRun) return report;
+  for (const area of [MAIN_AREA, LOCAL_AREA]) {
+    const entries = plan.filter((u) => u.area === area).flatMap((u) => u.entries);
+    if (!entries.length) continue;
+    await importEntries({ repoRoot, area, entries, afterDetails: () => hook(`details:${area.dir}`) });
+    await hook(`indexed:${area.dir}`);
+  }
+  for (const area of [MAIN_AREA, LOCAL_AREA]) {
+    const units = plan.filter((u) => u.area === area);
+    if (!units.length) continue;
+    const led = readLedger(repoRoot, area);
+    for (const u of units) led.entries[u.baseId] = { src: u.label, sha256: u.sha256, refs: refsOf(area, u) };
+    const text = serializeLedger(led);
+    const p = absOf(repoRoot, ledgerRel(area));
+    if (!(0, import_node_fs16.existsSync)(p) || (0, import_node_fs16.readFileSync)(p, "utf8") !== text) await atomicWriteFile(p, text);
+  }
+  await hook("ledger");
+  const cmp = compareHistory(repoRoot, { plan });
+  if (!cmp.ok) {
+    const e = new Error(`history migration verification failed; the bundle arrays were NOT emptied: ${cmp.problems.slice(0, 5).join(" | ")}`);
+    e.code = "E_MIGRATION_VERIFY";
+    e.problems = cmp.problems;
+    throw e;
+  }
+  await hook("verified");
+  const inStore = new Set(Object.values(readLedger(repoRoot, MAIN_AREA).entries).map((r) => r.sha256));
+  for (const sid of listBundles(repoRoot).sort()) {
+    const b = bundleArrays(sid);
+    if (!isPlain2(b)) continue;
+    let changed = false;
+    const next = { ...b };
+    for (const f of ["decisions", "subagent_results"]) {
+      if (!Array.isArray(b[f]) || b[f].length === 0) continue;
+      next[f] = b[f].filter((e) => !inStore.has(sha(JSON.stringify(e))));
+      if (next[f].length !== b[f].length) changed = true;
+    }
+    if (!changed) continue;
+    await writeBundleSession(repoRoot, sid, next);
+    report.emptied.push(sid);
+  }
+  report.after = compareHistory(repoRoot).counts;
+  return report;
+}
+
+// src/claude-md.js
+var import_node_fs17 = require("node:fs");
+var import_node_path15 = require("node:path");
 var BEGIN_MARKER = "<!-- BEGIN halphy routing -->";
 var END_MARKER = "<!-- END halphy routing -->";
 function routingBlockContent() {
@@ -12444,14 +12752,14 @@ ${END_MARKER}`;
 `;
 }
 function writeOrchestratorRouting({ repoRoot }) {
-  const path = (0, import_node_path14.join)(repoRoot, "CLAUDE.md");
-  const existing = (0, import_node_fs16.existsSync)(path) ? (0, import_node_fs16.readFileSync)(path, "utf8") : null;
+  const path = (0, import_node_path15.join)(repoRoot, "CLAUDE.md");
+  const existing = (0, import_node_fs17.existsSync)(path) ? (0, import_node_fs17.readFileSync)(path, "utf8") : null;
   const hadBlock = existing !== null && hasRoutingBlock(existing);
   const merged = mergeRoutingBlock(existing, routingBlockContent());
   if (existing !== null && merged === existing) {
     return { path, wrote: false, hadBlock };
   }
-  (0, import_node_fs16.writeFileSync)(path, merged, "utf8");
+  (0, import_node_fs17.writeFileSync)(path, merged, "utf8");
   return { path, wrote: true, hadBlock };
 }
 function hasRoutingBlock(text) {
@@ -12461,28 +12769,28 @@ function hasRoutingBlock(text) {
   return begin !== -1 && end !== -1 && end > begin;
 }
 function readProjectClaudeMd(repoRoot) {
-  const path = (0, import_node_path14.join)(repoRoot, "CLAUDE.md");
-  return (0, import_node_fs16.existsSync)(path) ? (0, import_node_fs16.readFileSync)(path, "utf8") : null;
+  const path = (0, import_node_path15.join)(repoRoot, "CLAUDE.md");
+  return (0, import_node_fs17.existsSync)(path) ? (0, import_node_fs17.readFileSync)(path, "utf8") : null;
 }
 
 // src/claude-settings.js
-var import_node_fs17 = require("node:fs");
-var import_node_path15 = require("node:path");
-var import_node_url = require("node:url");
+var import_node_fs18 = require("node:fs");
 var import_node_path16 = require("node:path");
+var import_node_url = require("node:url");
+var import_node_path17 = require("node:path");
 var import_meta = {};
 function resolvePluginRoot() {
   if (process.env.CLAUDE_PLUGIN_ROOT) {
     return process.env.CLAUDE_PLUGIN_ROOT;
   }
-  const here = import_meta.url ? (0, import_node_path16.dirname)((0, import_node_url.fileURLToPath)(import_meta.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
-  return (0, import_node_path15.resolve)(here, "..");
+  const here = import_meta.url ? (0, import_node_path17.dirname)((0, import_node_url.fileURLToPath)(import_meta.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
+  return (0, import_node_path16.resolve)(here, "..");
 }
 function buildContextMonitorEntries(pluginRoot) {
-  const cmDir = (0, import_node_path15.join)(pluginRoot, "context-monitor");
-  const statusLineCmd = `node "${(0, import_node_path15.join)(cmDir, "statusline.mjs")}"`;
-  const stopHookCmd = `node "${(0, import_node_path15.join)(cmDir, "stop-hook.mjs")}"`;
-  const sessionStartCmd = `node "${(0, import_node_path15.join)(cmDir, "session-start.mjs")}"`;
+  const cmDir = (0, import_node_path16.join)(pluginRoot, "context-monitor");
+  const statusLineCmd = `node "${(0, import_node_path16.join)(cmDir, "statusline.mjs")}"`;
+  const stopHookCmd = `node "${(0, import_node_path16.join)(cmDir, "stop-hook.mjs")}"`;
+  const sessionStartCmd = `node "${(0, import_node_path16.join)(cmDir, "session-start.mjs")}"`;
   return {
     statusLine: {
       type: "command",
@@ -12547,12 +12855,12 @@ function mergeContextMonitorSettings(existing, entries) {
 function writeClaudeSettings({ repoRoot, pluginRoot }) {
   const effectivePluginRoot = pluginRoot ?? resolvePluginRoot();
   const entries = buildContextMonitorEntries(effectivePluginRoot);
-  const claudeDir = (0, import_node_path15.join)(repoRoot, ".claude");
-  const settingsPath = (0, import_node_path15.join)(claudeDir, "settings.json");
+  const claudeDir = (0, import_node_path16.join)(repoRoot, ".claude");
+  const settingsPath = (0, import_node_path16.join)(claudeDir, "settings.json");
   let existing = {};
-  if ((0, import_node_fs17.existsSync)(settingsPath)) {
+  if ((0, import_node_fs18.existsSync)(settingsPath)) {
     try {
-      existing = JSON.parse((0, import_node_fs17.readFileSync)(settingsPath, "utf8"));
+      existing = JSON.parse((0, import_node_fs18.readFileSync)(settingsPath, "utf8"));
       if (!existing || typeof existing !== "object" || Array.isArray(existing)) {
         existing = {};
       }
@@ -12562,35 +12870,35 @@ function writeClaudeSettings({ repoRoot, pluginRoot }) {
   }
   const merged = mergeContextMonitorSettings(existing, entries);
   const serialized = JSON.stringify(merged, null, 2) + "\n";
-  if ((0, import_node_fs17.existsSync)(settingsPath)) {
-    const currentRaw = (0, import_node_fs17.readFileSync)(settingsPath, "utf8");
+  if ((0, import_node_fs18.existsSync)(settingsPath)) {
+    const currentRaw = (0, import_node_fs18.readFileSync)(settingsPath, "utf8");
     if (currentRaw === serialized) {
       return { path: settingsPath, wrote: false };
     }
   }
-  (0, import_node_fs17.mkdirSync)(claudeDir, { recursive: true });
-  (0, import_node_fs17.writeFileSync)(settingsPath, serialized, "utf8");
+  (0, import_node_fs18.mkdirSync)(claudeDir, { recursive: true });
+  (0, import_node_fs18.writeFileSync)(settingsPath, serialized, "utf8");
   return { path: settingsPath, wrote: true };
 }
 
 // bin/init.js
 var import_meta2 = {};
-var __initDir = import_meta2.url ? (0, import_node_path17.dirname)((0, import_node_url2.fileURLToPath)(import_meta2.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
-var PLUGIN_WORKFLOWS_SRC = (0, import_node_path17.join)(__initDir, "..", "workflows");
+var __initDir = import_meta2.url ? (0, import_node_path18.dirname)((0, import_node_url2.fileURLToPath)(import_meta2.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
+var PLUGIN_WORKFLOWS_SRC = (0, import_node_path18.join)(__initDir, "..", "workflows");
 function materializeWorkflows(repoRoot) {
   const srcDir = PLUGIN_WORKFLOWS_SRC;
-  if (!(0, import_node_fs18.existsSync)(srcDir)) return { added: [], skipped: [] };
-  const destDir = (0, import_node_path17.join)(repoRoot, ".claude", "workflows");
-  (0, import_node_fs18.mkdirSync)(destDir, { recursive: true });
+  if (!(0, import_node_fs19.existsSync)(srcDir)) return { added: [], skipped: [] };
+  const destDir = (0, import_node_path18.join)(repoRoot, ".claude", "workflows");
+  (0, import_node_fs19.mkdirSync)(destDir, { recursive: true });
   const added = [];
   const skipped = [];
-  const entries = (0, import_node_fs18.readdirSync)(srcDir, { withFileTypes: true });
+  const entries = (0, import_node_fs19.readdirSync)(srcDir, { withFileTypes: true });
   for (const entry of entries) {
     if (!entry.isFile()) continue;
-    const srcPath = (0, import_node_path17.join)(srcDir, entry.name);
-    const destPath = (0, import_node_path17.join)(destDir, entry.name);
-    if (!(0, import_node_fs18.existsSync)(destPath)) {
-      (0, import_node_fs18.copyFileSync)(srcPath, destPath);
+    const srcPath = (0, import_node_path18.join)(srcDir, entry.name);
+    const destPath = (0, import_node_path18.join)(destDir, entry.name);
+    if (!(0, import_node_fs19.existsSync)(destPath)) {
+      (0, import_node_fs19.copyFileSync)(srcPath, destPath);
       added.push(entry.name);
     } else {
       skipped.push(entry.name);
@@ -12615,6 +12923,9 @@ var KNOWN_FLAGS = /* @__PURE__ */ new Set([
   "--record-spawn",
   "--record-history",
   "--check-history",
+  "--migrate-history",
+  "--dry-run",
+  "--compare",
   "--yes"
 ]);
 var VALUE_FLAGS = /* @__PURE__ */ new Set(["--answers-file", "--set-wargame-engine", "--wrecker-record", "--ticket", "--record-history"]);
@@ -12637,6 +12948,9 @@ function parseArgs(argv) {
     recordSpawn: null,
     recordHistory: null,
     checkHistory: false,
+    migrateHistory: false,
+    dryRun: false,
+    compare: false,
     yes: false
   };
   for (let i = 0; i < argv.length; i++) {
@@ -12672,6 +12986,9 @@ function parseArgs(argv) {
       continue;
     }
     if (tok2 === "--check-history") out.checkHistory = true;
+    if (tok2 === "--migrate-history") out.migrateHistory = true;
+    if (tok2 === "--dry-run") out.dryRun = true;
+    if (tok2 === "--compare") out.compare = true;
     if (tok2 === "--record-history") {
       const value = argv[i + 1];
       if (value === void 0 || value !== "-" && KNOWN_FLAGS.has(value)) {
@@ -12730,6 +13047,15 @@ function parseArgs(argv) {
   if ((out.recordHistory !== null || out.checkHistory) && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || out.recordHistory !== null && out.checkHistory)) {
     throw new Error("--record-history/--check-history are standalone modes: they cannot be combined with other flags");
   }
+  if ((out.dryRun || out.compare) && !out.migrateHistory) {
+    throw new Error("--dry-run and --compare are only meaningful with --migrate-history");
+  }
+  if (out.dryRun && out.compare) {
+    throw new Error("--dry-run and --compare cannot be combined");
+  }
+  if (out.migrateHistory && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || out.recordHistory !== null || out.checkHistory)) {
+    throw new Error("--migrate-history is a standalone mode: it cannot be combined with other flags (only --dry-run or --compare)");
+  }
   if (out.ticket !== null && out.wreckerRecord === null) {
     throw new Error("--ticket is only meaningful with --wrecker-record");
   }
@@ -12742,14 +13068,14 @@ function parseArgs(argv) {
   return out;
 }
 function countFrameworkHistory(repoRoot) {
-  const tasksDir2 = (0, import_node_path17.join)(repoRoot, "tasks");
-  if (!(0, import_node_fs18.existsSync)(tasksDir2)) return 0;
-  const taskFiles = (0, import_node_fs18.readdirSync)(tasksDir2).filter((n) => TASK_FILE_RE2.test(n));
+  const tasksDir2 = (0, import_node_path18.join)(repoRoot, "tasks");
+  if (!(0, import_node_fs19.existsSync)(tasksDir2)) return 0;
+  const taskFiles = (0, import_node_fs19.readdirSync)(tasksDir2).filter((n) => TASK_FILE_RE2.test(n));
   if (taskFiles.length === 0) return 0;
   for (const name of taskFiles) {
     let t;
     try {
-      t = JSON.parse((0, import_node_fs18.readFileSync)((0, import_node_path17.join)(tasksDir2, name), "utf8"));
+      t = JSON.parse((0, import_node_fs19.readFileSync)((0, import_node_path18.join)(tasksDir2, name), "utf8"));
     } catch (err) {
       throw new Error(
         `bin/init.js: failed to parse task file ${name}: ${err.message}`
@@ -12775,12 +13101,12 @@ async function maybeArchiveFrameworkHistory({ repoRoot, prompter, noArchive, now
   await archiveFrameworkHistory({ repoRoot, now });
 }
 function intakePath(repoRoot, sessionId) {
-  return (0, import_node_path17.join)(repoRoot, "state", "sessions", sessionId, "intake.json");
+  return (0, import_node_path18.join)(repoRoot, "state", "sessions", sessionId, "intake.json");
 }
 function tryReadIntake(path) {
-  if (!(0, import_node_fs18.existsSync)(path)) return null;
+  if (!(0, import_node_fs19.existsSync)(path)) return null;
   try {
-    const raw = JSON.parse((0, import_node_fs18.readFileSync)(path, "utf8"));
+    const raw = JSON.parse((0, import_node_fs19.readFileSync)(path, "utf8"));
     if (raw && typeof raw === "object" && raw.answers && typeof raw.answers === "object") {
       return raw;
     }
@@ -13091,7 +13417,7 @@ async function runWizardAndWriteProjectMd({
     );
     throw err;
   }
-  return { projectMdPath: (0, import_node_path17.join)(repoRoot, "PROJECT.md") };
+  return { projectMdPath: (0, import_node_path18.join)(repoRoot, "PROJECT.md") };
 }
 async function maybeWriteOrchestratorRouting({ repoRoot, prompter, explicitConsent }) {
   if (explicitConsent) {
@@ -13134,8 +13460,8 @@ async function runInit({
   if (answers) {
     validateSuppliedAnswers(answers);
   }
-  const projectMdPath = (0, import_node_path17.join)(repoRoot, "PROJECT.md");
-  const projectMdExists = (0, import_node_fs18.existsSync)(projectMdPath);
+  const projectMdPath = (0, import_node_path18.join)(repoRoot, "PROJECT.md");
+  const projectMdExists = (0, import_node_fs19.existsSync)(projectMdPath);
   if (parsed.applyModels) {
     if (!projectMdExists) {
       console.log("--apply-models: PROJECT.md not found; nothing to apply.");
@@ -13169,7 +13495,7 @@ async function runInit({
     return { state: "spawn_recorded", projectMdPath, sessionId: null, result };
   }
   if (parsed.recordHistory !== null) {
-    const raw = parsed.recordHistory === "-" ? (0, import_node_fs18.readFileSync)(0, "utf8") : (0, import_node_fs18.readFileSync)(parsed.recordHistory, "utf8");
+    const raw = parsed.recordHistory === "-" ? (0, import_node_fs19.readFileSync)(0, "utf8") : (0, import_node_fs19.readFileSync)(parsed.recordHistory, "utf8");
     let input2;
     try {
       input2 = JSON.parse(raw);
@@ -13200,12 +13526,18 @@ async function runInit({
     if (!result.ok) process.exitCode = 1;
     return { state: "history_checked", projectMdPath, sessionId: null, result };
   }
+  if (parsed.migrateHistory) {
+    const result = parsed.compare ? compareHistory(repoRoot) : await migrateHistory({ repoRoot, dryRun: parsed.dryRun });
+    console.log(JSON.stringify(result));
+    if (parsed.compare && !result.ok) process.exitCode = 1;
+    return { state: parsed.compare ? "history_compared" : parsed.dryRun ? "history_migration_dry_run" : "history_migrated", projectMdPath, sessionId: null, result };
+  }
   if (parsed.wreckerRecord !== null) {
-    const ticketPath = (0, import_node_path17.join)(repoRoot, "tasks", `${parsed.ticket}.json`);
-    if (!(0, import_node_fs18.existsSync)(ticketPath)) {
+    const ticketPath = (0, import_node_path18.join)(repoRoot, "tasks", `${parsed.ticket}.json`);
+    if (!(0, import_node_fs19.existsSync)(ticketPath)) {
       throw new Error(`--ticket ${parsed.ticket}: tasks/${parsed.ticket}.json was not found under ${repoRoot} (run from the project root, or set CLAUDE_PROJECT_DIR)`);
     }
-    const tk = JSON.parse((0, import_node_fs18.readFileSync)(ticketPath, "utf8"));
+    const tk = JSON.parse((0, import_node_fs19.readFileSync)(ticketPath, "utf8"));
     let ticketApproved;
     try {
       ticketApproved = approvedFromAcceptanceCriteria(tk.acceptance_criteria);
@@ -13215,7 +13547,7 @@ async function runInit({
     if (ticketApproved.length === 0) {
       throw new Error(`--ticket ${parsed.ticket}: no acceptance_criteria item starts with "CU<n>:" - the approved cases must be on the ticket`);
     }
-    const result = buildWreckerRecord(JSON.parse((0, import_node_fs18.readFileSync)(parsed.wreckerRecord, "utf8")), { comments: Array.isArray(tk.comments) ? tk.comments : [], ticketApproved });
+    const result = buildWreckerRecord(JSON.parse((0, import_node_fs19.readFileSync)(parsed.wreckerRecord, "utf8")), { comments: Array.isArray(tk.comments) ? tk.comments : [], ticketApproved });
     console.log(JSON.stringify(result));
     return { state: "wrecker_record", projectMdPath, sessionId: null, result };
   }
@@ -13358,6 +13690,9 @@ var SELF_SUMMARIZING_STATES = /* @__PURE__ */ new Set([
   "spawn_recorded",
   "history_recorded",
   "history_checked",
+  "history_compared",
+  "history_migrated",
+  "history_migration_dry_run",
   "no_op",
   "cancelled"
 ]);
@@ -13376,7 +13711,7 @@ function printFriendlyError(err) {
 function loadAnswersFile(path) {
   let raw;
   try {
-    raw = (0, import_node_fs18.readFileSync)(path, "utf8");
+    raw = (0, import_node_fs19.readFileSync)(path, "utf8");
   } catch (err) {
     throw new Error(`could not read --answers-file ${path}: ${err.message}`);
   }
@@ -13397,7 +13732,7 @@ if (__isEntryScript) {
     const argv = process.argv.slice(2);
     const parsed = parseArgs(argv);
     const answers = parsed.answersFile ? loadAnswersFile(parsed.answersFile) : null;
-    const noPrompt = parsed.answersFile || parsed.getWargameEngine || parsed.setWargameEngine !== null || parsed.wreckerRecord !== null || parsed.recordSpawn !== null;
+    const noPrompt = parsed.answersFile || parsed.getWargameEngine || parsed.setWargameEngine !== null || parsed.wreckerRecord !== null || parsed.recordSpawn !== null || parsed.migrateHistory;
     const prompter = noPrompt ? null : realReadlinePrompter();
     return runInit({
       argv,
