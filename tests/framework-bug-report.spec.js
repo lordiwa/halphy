@@ -1099,6 +1099,13 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
       // R5: two keys on one line, whatever separates them: a match never consumes the next key
       'A_TOKEN="x1abc",B_TOKEN="y2def"': 'y2def', 'A_TOKEN="x1abc";B_TOKEN="y2def"': 'y2def', "A_KEY='x1abc'&B_KEY='y2def'": 'y2def',
       'password="x1abc"|token="y2def"': 'y2def', 'password: "x1abc"/secret: "y2def"': 'y2def',
+      // R6: an exempt OLDPWD must not hide the key that follows it, and an empty value never takes the next line's key
+      'OLDPWD=\ntoken=defg2': 'defg2', 'OLDPWD= secret=defg2': 'defg2', 'OLDPWD=\nPWD=defg2': 'defg2', 'OLDPWD="/home/me token=Abcd1234x"': 'Abcd1234x',
+      'dbPwd=\ntoken: defg2': 'defg2',
+      // R6: the OLDPWD name must start at a word boundary
+      'XOLDPWD=hunter2x': 'hunter2x', 'MY_OLDPWD=hunter2x': 'hunter2x',
+      // R6: a bare value that contains a comma but no next key stays whole
+      'password=abc,def': 'abc,def',
       // R5: only the exact upper-case shell variable OLDPWD is exempt from the pwd key
       'oldPwd: hunter2x': 'hunter2x', 'oldpwd=hunter2x&newpwd=hunter3y': 'hunter3y', 'myoldpwd=hunter2x': 'hunter2x', 'goldpwd=hunter2x': 'hunter2x',
       '-----BEGIN RSA PRIVATE KEY-----\nMIIEabcdefgh\n-----END RSA PRIVATE KEY-----': 'MIIEabcdefgh',
@@ -1146,7 +1153,22 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     expect(Date.now() - tp).toBeLessThan(1000);
     // R5: a normal PEM block is masked whole and what follows stays; a PEM with no END masks a bounded stretch, never its start
     expect(scrubSecrets('k:\n-----BEGIN PRIVATE KEY-----\n' + 'MIIE'.repeat(800) + '\n-----END PRIVATE KEY-----\nTAIL')).toBe('k:\n[REDACTED:pem_private_key]\nTAIL');
-    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\nTRUNCATEDKEY')).not.toContain('TRUNCATEDKEY');
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\nTRUNCATEDKEY123\nabcdefghijkl')).toBe('[REDACTED:pem_private_key]');
+    // R6: an orphan BEGIN masks only the base64 lines after it, never the prose that follows
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY----- header expected but not found in file key.pem')).toBe('[REDACTED:pem_private_key] header expected but not found in file key.pem');
+    expect(scrubSecrets('openssl: no start line: Expecting: -----BEGIN PRIVATE KEY-----\nstep 2 failed\nstep 3 ok')).toBe('openssl: no start line: Expecting: [REDACTED:pem_private_key]\nstep 2 failed\nstep 3 ok');
+    // R6: no length window: a 25,000-character body is masked whole; a header mention followed by 16,000 characters of text and then a real key masks the key; two keys both go
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\n' + 'MIIE'.repeat(6250) + '\n-----END PRIVATE KEY-----\nTAIL')).toBe('[REDACTED:pem_private_key]\nTAIL');
+    expect(scrubSecrets('see -----BEGIN PRIVATE KEY-----' + ' filler'.repeat(2300) + '\n-----BEGIN PRIVATE KEY-----\nREALKEYBODY1234\n-----END PRIVATE KEY-----')).not.toContain('REALKEYBODY1234');
+    expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\nKEYONEBODY1234\n-----END PRIVATE KEY-----\nmid\n-----BEGIN RSA PRIVATE KEY-----\nKEYTWOBODY5678\n-----END RSA PRIVATE KEY-----\nTAIL'))
+      .toBe('[REDACTED:pem_private_key]\nmid\n[REDACTED:pem_private_key]\nTAIL');
+    // R6: two keys on one line, separated by , | / ; & (also quoted second key): both values masked
+    for (const line of ['PGPASSWORD=abcd1,JWT_SECRET="defg2"', 'userPassword=abcd1,PASSWORD="defg2"', "authToken=abcd1|JWT_SECRET : 'defg2'",
+      'sessionToken: abcd1/password: "defg2"', 'dbPwd: abcd1/password: "defg2"', 'oldpwd=abcd1/token: "defg2"', 'pwd:abcd1&B_TOKEN=xyz12;"secretKey": “defg2”']) {
+      const out = scrubSecrets(line);
+      expect(out, line).not.toContain('abcd1');
+      expect(out, line).not.toContain('defg2');
+    }
     // R5: several JWTs in one run are all masked; over-masking after a closing quote stays bounded and legible
     expect(scrubSecrets(jwtA + '.' + jwtA)).toBe('[REDACTED:jwt].[REDACTED:jwt]');
     expect(scrubSecrets('{"password":"abcd1"} was rejected')).toBe('{"password":[REDACTED:kv_secret]} was rejected');

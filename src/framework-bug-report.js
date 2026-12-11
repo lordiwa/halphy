@@ -41,26 +41,61 @@ function maskJwts(run) {
   return parts.join('.');
 }
 
-// PEM private key blocks: the END marker is looked for within 16 KB after BEGIN (any real key is smaller). A BEGIN with
-// no END in that window masks the next 16 KB, so a long or truncated key never leaks its start; after a block the scan
-// resumes where the mask ended, so the whole pass is linear in the input (a regex with a lazy [\s\S]*? was quadratic).
-const PEM_WINDOW = 16384;
+// PEM private key blocks. A BEGIN with an END anywhere after it is masked through that END (no window: a 25 KB key is
+// masked whole). A BEGIN with no END after it masks only the contiguous base64 lines directly after the header (up to
+// 16 KB), never the prose that follows, and since no later BEGIN can have an END either, the END search is not repeated.
+// The END is searched once per block and the scan resumes at it, so the pass is linear (a lazy [\s\S]*? regex was quadratic).
+const PEM_ORPHAN_MAX = 16384;
 function maskPemBlocks(text) {
   const head = /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g;
-  const endRe = /-----END (?:[A-Z]+ )*PRIVATE KEY-----/;
+  const endRe = /-----END (?:[A-Z]+ )*PRIVATE KEY-----/g;
+  const base64Lines = /(?:\r?\n)?[A-Za-z0-9+/=]{8,}(?:\r?\n[A-Za-z0-9+/=]{8,})*/y;
   let res = '';
   let pos = 0;
+  let noEnd = false;
   for (let m = head.exec(text); m; m = head.exec(text)) {
     const bodyStart = m.index + m[0].length;
-    const limit = Math.min(text.length, bodyStart + PEM_WINDOW);
-    const e = endRe.exec(text.slice(bodyStart, limit));
-    const end = e ? bodyStart + e.index + e[0].length : limit;
+    let end;
+    if (!noEnd) {
+      endRe.lastIndex = bodyStart;
+      const e = endRe.exec(text);
+      if (e) end = e.index + e[0].length; else noEnd = true;
+    }
+    if (noEnd) {
+      const chunk = text.slice(bodyStart, bodyStart + PEM_ORPHAN_MAX);
+      base64Lines.lastIndex = 0;
+      const b = base64Lines.exec(chunk);
+      end = bodyStart + (b ? b[0].length : 0);
+    }
     res += text.slice(pos, m.index) + REDACT_PREFIX + ':pem_private_key]';
     pos = end;
     head.lastIndex = end;
   }
   return pos === 0 && res === '' ? text : res + text.slice(pos);
 }
+
+// kv_secret is applied with a manual loop (not String#replace) so an exact OLDPWD can be skipped "as if the key had not
+// matched": its value, if any, is then scanned again and a following key on the same text is still found.
+function maskKv(text) {
+  KV_RE.lastIndex = 0;
+  let res = '';
+  let pos = 0;
+  for (let m = KV_RE.exec(text); m; m = KV_RE.exec(text)) {
+    const offset = m.index;
+    const head = m[1];
+    // The shell variable OLDPWD (exactly, upper case, not part of a longer name) is not a password.
+    if (head.startsWith('PWD') && text.slice(Math.max(0, offset - 3), offset) === 'OLD' && !/[A-Za-z0-9_]/.test(text[offset - 4] ?? '')) {
+      KV_RE.lastIndex = offset + 1;
+      continue;
+    }
+    res += text.slice(pos, offset) + head + REDACT_PREFIX + ':kv_secret]';
+    pos = offset + m[0].length;
+    KV_RE.lastIndex = pos;
+  }
+  return pos === 0 && res === '' ? text : res + text.slice(pos);
+}
+
+const KV_RE = /((?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?[^\S\r\n]*[=:][^\S\r\n]*(?:[=>:][^\S\r\n]*)?)(?:(?:"(?:\\.|[^"\\\r\n]){4,256}"|'(?:\\.|[^'\\\r\n]){4,256}'|“[^”\r\n]{4,256}”|‘[^’\r\n]{4,256}’)|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{4,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{4,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{4,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{4,256}|(?:(?![,;&|/][^\S\r\n]{0,3}["']?[A-Za-z_][\w.-]{0,64}["']?[^\S\r\n]{0,3}[:=])[^\s"']){4,})/gi;
 
 const SECRET_PATTERNS = [
   // GitHub fine-grained PAT (longer prefix — must come before classic ghp_)
@@ -119,7 +154,7 @@ const SECRET_PATTERNS = [
     // quote within 256 characters masks the next <=256 characters, so a longer secret is masked at least that far.
     // PGPASSWORD-style names count. The NAME and the spaces around "=" are not length-capped (a cap would
     // un-mask what was masked before); the scan stays linear because only one \b start exists per word.
-    re: /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PASSWORD)\s*=\s*(?:(?:"(?:\\.|[^"\\\r\n]){1,256}"|'(?:\\.|[^'\\\r\n]){1,256}'|“[^”\r\n]{1,256}”|‘[^’\r\n]{1,256}’)|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{1,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{1,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{1,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{1,256}|["']?[^\s"']+["']?)/gi,
+    re: /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PASSWORD)\s*=[^\S\r\n]*(?:(?:"(?:\\.|[^"\\\r\n]){1,256}"|'(?:\\.|[^'\\\r\n]){1,256}'|“[^”\r\n]{1,256}”|‘[^’\r\n]{1,256}’)|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{1,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{1,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{1,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{1,256}|["']?(?:(?![,;&|/][^\S\r\n]{0,3}["']?[A-Za-z_][\w.-]{0,64}["']?[^\S\r\n]{0,3}[:=])[^\s"'])+["']?)/gi,
     label: 'env_secret',
   },
   // TASK-264 R-6: "password: hunter2", "password=...", bare "token=...", "secret: ...", "api_key=...",
@@ -131,20 +166,15 @@ const SECRET_PATTERNS = [
     // no name length can hide a secret. "tokens=5", "token_count=1234", "max_tokens: 100" still do not match
     // because the keyword must be followed directly by the separator.
     // Separator may be : = := => == ": ="; a value that opens with a quote is masked up to its closing
-    // quote (plus glued characters), or - when the line never closes it - for at most 256 characters; the last
+    // quote, or - when the line never closes it - for at most 256 characters; the last
     // alternative is the original bare class, so nothing masked by earlier versions can leak (short curly values).
     // Only the shell variable OLDPWD (exact, upper case; see the replace callback) is exempt from the "pwd" key;
     // PWD=, dbPwd=, userPwd:, -Dpwd=, oldpwd= and the like ARE masked.
     // KNOWN LIMIT (accepted residual, TASK-264): malformed or mismatched quotes (`pg_password=“ab”cd”`,
     // `TOKEN=>"a b' and - privateKey:"S"`) can leave part of a value, or the next key's value, visible. A match
     // never consumes text after its closing quote, so one key can never swallow the following key.
-    re: /((?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?\s*[=:]\s*(?:[=>:]\s*)?)(?:(?:"(?:\\.|[^"\\\r\n]){4,256}"|'(?:\\.|[^'\\\r\n]){4,256}'|“[^”\r\n]{4,256}”|‘[^’\r\n]{4,256}’)|"(?!(?:\\.|[^"\\\r\n]){0,256}")[^\r\n]{4,256}|'(?!(?:\\.|[^'\\\r\n]){0,256}')[^\r\n]{4,256}|“(?![^”\r\n]{0,256}”)[^\r\n]{4,256}|‘(?![^’\r\n]{0,256}’)[^\r\n]{4,256}|[^\s"',;&]{4,})/gi,
     label: 'kv_secret',
-    replace: (m, head, offset, str) => {
-      // The shell variable OLDPWD (exactly, upper case, not part of a longer name) is not a password.
-      if (head.startsWith('PWD') && str.slice(Math.max(0, offset - 3), offset) === 'OLD' && !/[A-Za-z0-9_]/.test(str[offset - 4] ?? '')) return m;
-      return `${head}${REDACT_PREFIX}:kv_secret]`;
-    },
+    apply: maskKv,
   },
 ];
 
