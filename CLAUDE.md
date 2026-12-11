@@ -26,7 +26,7 @@ This four-step sequence is non-negotiable — skipping it loses the prior sessio
 1. **Agent = Model + Harness.** Always rely on the harness — subagents, skills, MCP servers, and verification scripts — rather than trying to do everything in the main context.
 2. **Context hygiene.** Spawn a subagent (via the `Agent` tool) whenever a task involves heavy reading, web research, or speculative exploration. Never bloat the orchestrator's context with raw search output or full file dumps.
 3. **Feedforward + feedback.** Steer subagents up front with explicit instructions, then verify their output with sensors (linters, tests, the Reviewer subagent).
-4. **Human-in-the-loop for destructive actions.** Require explicit user approval before Jira transitions that close tickets, force pushes, database migrations, or any irreversible operation — unless a standing `loop_auth` authorization covers the action (see the `/halphy:loop` gates below).
+4. **Human-in-the-loop for destructive actions.** Require explicit user approval before Jira transitions that close tickets, force pushes, database migrations, or any irreversible operation — unless a standing `loop_auth` authorization covers the action (see the `/halphy:loop` gates in `docs/rules/workflow.md`).
 
 ## Ticket Source
 
@@ -41,12 +41,12 @@ The loop the Orchestrator follows for every unit of work (full text, step by ste
 1. Read the ticket; assign `verification_tier` and `requires_uat`.
 2. Plan: complete the pedido against `docs/PLANTILLA-PEDIDO.md`, derive the use cases, and STOP for the human's approval of them before any code.
 3. Research (only if needed).
-4. Verify per tier (`tests-after` or `uat-only`); UAT if `requires_uat`.
+4. Verify per tier (`tests-after` or `uat-only`); UAT when `requires_uat: true` or `verification_tier: uat-only`.
 5. Implement (the `developer` subagent, against the approved cases).
 6. Review (`reviewer`), then wargaming against the approved cases.
 7. Update the ticket and deliver (`close_task`, `docs/PLANTILLA-ENTREGA.md`).
 
-**Movimiento libre en el desarrollo — el medio es territorio del Developer (misma decisión).** Entre el pedido estructurado y el wargaming no hay pasos obligatorios intermedios. No hay tests-first bajo ningún nombre, no hay manifiestos obligatorios, no hay orden de commits exigido, no hay gate por proceso que tildar: el Developer elige el camino técnico, el orden de trabajo y las herramientas. Las **únicas tres obligaciones** del flujo son las puntas y el final — (a) el pedido estructurado del que se forman los casos, (b) los casos de uso aprobados por el humano antes de que exista código, y (c) el wargaming al final contra esos casos aprobados, más lo que ese wargaming exija. Todo lo demás en este documento que describa el medio (tiers, budgets, checklists) **dimensiona** el trabajo post-hoc o lo hace legible; nada de eso es una puerta que haya que cruzar antes de implementar. La única obligación del Developer respecto de los casos es no cambiarlos en silencio: un caso que no pasa como está escrito se escala al humano.
+**Movimiento libre en el desarrollo — el medio es territorio del Developer (misma decisión).** Entre el pedido estructurado y el wargaming no hay pasos obligatorios intermedios. No hay tests-first bajo ningún nombre, no hay manifiestos obligatorios, no hay orden de commits exigido, no hay gate por proceso que tildar: el Developer elige el camino técnico, el orden de trabajo y las herramientas. Las **únicas tres obligaciones** del flujo son las puntas y el final — (a) el pedido estructurado del que se forman los casos, (b) los casos de uso aprobados por el humano antes de que exista código, y (c) el wargaming al final contra esos casos aprobados, más lo que ese wargaming exija. Todo lo demás en este documento y en `docs/rules/` que describa el medio (tiers, budgets, checklists) **dimensiona** el trabajo post-hoc o lo hace legible; nada de eso es una puerta que haya que cruzar antes de implementar. La única obligación del Developer respecto de los casos es no cambiarlos en silencio: un caso que no pasa como está escrito se escala al humano.
 
 ## Rules read on demand (trigger table)
 
@@ -55,7 +55,7 @@ The rules below are NOT loaded at startup. When the situation in the first colum
 | Situation | Read BEFORE acting | Sections |
 |---|---|---|
 | Running the Workflow loop step by step (reading the ticket, planning, research, tier, implement, review) | `docs/rules/workflow.md` | Workflow |
-| Wargaming after a green review (engine choice, Wrecker, `[FINDING-HIGH]` markers, the `Atacado:` line) | `docs/rules/wargaming.md` | Wargaming step (Workflow step 6) |
+| Wargaming after a green review (engine choice, Wrecker, the `Atacado:` line), or recording a HIGH review/wargaming finding (FINDING-HIGH/RESOLVED/DEGRADED markers) | `docs/rules/wargaming.md` | Wargaming step (Workflow step 6) |
 | Closing a ticket / delivering (`close_task`, review verdict comment, knowledge capture) | `docs/rules/close-delivery.md` | Update the ticket and deliver (Workflow step 7) |
 | UAT, `requires_uat`, or deciding whether a change is observable by a person | `docs/rules/uat.md` | UAT step (Workflow step 4), Observable-by-a-person criterion (TASK-214) |
 | Choosing a verification tier, writing new tests (new-test budget, the three rules, what Wrecker verifies) | `docs/rules/testing-policy.md` | Testing |

@@ -52,7 +52,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
-import { claudeRulesText, TESTING_FILES, WORKFLOW_FILES } from './helpers/claudeRules.js';
+import { claudeRulesText } from './helpers/claudeRules.js';
 
 function loadFile(relPath) {
   return readFileSync(join(REPO_ROOT, relPath), 'utf8');

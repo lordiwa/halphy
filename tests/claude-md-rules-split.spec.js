@@ -27,7 +27,10 @@ describe('TASK-272 CLAUDE.md core + docs/rules', () => {
   // Harm: the sensor itself goes blind, letting an import, orphan or broken trigger through.
   it('fails naming an import, an orphan file/section and a broken trigger', () => {
     expect(checkNoRulesImports('see @docs/rules/a.md\n')).toEqual(['IMPORT: CLAUDE.md @-imports docs/rules/a.md, which reloads the rules at every startup']);
-    expect(checkNoRulesImports('plain docs/rules/a.md mention, user@example.com\n')).toEqual([]);
+    for (const imp of ['@H:/halphy/docs/rules/a.md', '@/h/halphy/docs/rules/a.md', '@docs\\rules\\a.md', '@docs/index.md']) {
+      expect(checkNoRulesImports(`see ${imp}\n`), imp).toEqual([`IMPORT: CLAUDE.md @-imports ${imp.slice(1)}, which reloads the rules at every startup`]);
+    }
+    expect(checkNoRulesImports('plain docs/rules/a.md, user@example.com, `@docs/rules/a.md` span\n```\n@docs/rules/a.md\n```\n')).toEqual([]);
     const p = checkSkillTriggers(CORE + '| y | `docs/rules/gone.md` | Z |\n', { 'a.md': '## Alpha\n## Beta\n', 'b.md': '## Gamma\n' }, OPTS);
     expect(p).toContain('ORPHAN SECTION: "Beta" in docs/rules/a.md is not named by its trigger row');
     expect(p).toContain('ORPHAN FILE: docs/rules/b.md has no trigger row in CLAUDE.md');

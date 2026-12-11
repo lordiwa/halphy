@@ -77,7 +77,7 @@ lifecycle are documented in `state/README.md`.
 
 **Why this matters beyond resuming a chat (TASK-214):** this bundle is also
 the concrete answer to "where can I go to see what you're doing right now" —
-see docs/rules/visibility-models-knowledge.md's "Live visibility while work is in flight" section for the
+see ${CLAUDE_PLUGIN_ROOT}/docs/rules/visibility-models-knowledge.md (dev-repo equivalent: docs/rules/visibility-models-knowledge.md)'s "Live visibility while work is in flight" section for the
 full answer (the bundle's `session.json`, the `SubagentStop`-written
 `subagent-log.jsonl`, and why the kanban board is a tickets view, not a
 work-in-flight view). Skipping a checkpoint update here does not remove the

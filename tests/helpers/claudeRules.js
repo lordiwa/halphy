@@ -9,7 +9,7 @@ import { REPO_ROOT } from './repoRoot.js';
 export const TESTING_FILES = ['testing-policy.md', 'dangerous-surface.md', 'test-commands.md', 'test-hygiene.md'];
 export const WORKFLOW_FILES = ['workflow.md', 'wargaming.md', 'close-delivery.md', 'uat.md'];
 
-const ADDED = /^(<!-- Moved verbatim out of CLAUDE\.md.*|## (Testing: .*|Wargaming step \(Workflow step 6\)|Update the ticket and deliver \(Workflow step 7\)|UAT step \(Workflow step 4\)))$/;
+const ADDED = /^(<!-- Moved verbatim out of CLAUDE\.md.*|## (Testing: dangerous surface|Testing: commands, suites and gates|Testing: empty-result contract and test retirement|Wargaming step \(Workflow step 6\)|Update the ticket and deliver \(Workflow step 7\)|UAT step \(Workflow step 4\)))$/;
 
 export function claudeRulesText(files) {
   return files

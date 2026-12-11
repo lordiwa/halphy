@@ -139,7 +139,7 @@ while NOT goalSatisfied(tasks, goal)
   3. [MANDATORY, 2026-09-16 human decision, NOT one of the five hard-stop
      gates below and NOT liftable by any `loop_auth` switch — it sits in
      front of all five, not among them] Derive the observable-case list
-     (Workflow step 2 / Regla 1 of docs/rules/workflow.md): collect the request or
+     (Workflow step 2 / Regla 1 of ${CLAUDE_PLUGIN_ROOT}/docs/rules/workflow.md (dev-repo equivalent: docs/rules/workflow.md)): collect the request or
      complete it against `${CLAUDE_PLUGIN_ROOT}/docs/PLANTILLA-PEDIDO.md`
      (dev-repo equivalent `docs/PLANTILLA-PEDIDO.md`), derive the "do X,
      expect Y" cases with their alternative/failure paths from it, record
@@ -170,7 +170,7 @@ while NOT goalSatisfied(tasks, goal)
      status `default` means wrecker, no question (TASK-259); if invalid,
      ask the human and save (`--set-wargame-engine`) — a skipped answer
      saves nothing and is asked again next time. See
-     docs/rules/wargaming.md's Wargaming step.
+     ${CLAUDE_PLUGIN_ROOT}/docs/rules/wargaming.md (dev-repo equivalent: docs/rules/wargaming.md)'s Wargaming step.
   7. [HARD-STOP GATE — see below before proceeding to close]
   8. Checkpoint the session bundle
   9. Renew the session lock (final renew before the next iteration's selection)

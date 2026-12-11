@@ -79,7 +79,7 @@ criterio de aceptacion no es una definicion de paths de uso.
 ### 5. Criterios de "hecho" del usuario
 
 Que tiene que poder hacer el usuario al final para que esto se de por hecho. Escrito como algo
-observable por una persona (ver "Observable-by-a-person criterion" en `docs/rules/uat.md`), no como una
+observable por una persona (ver "Observable-by-a-person criterion" en `${CLAUDE_PLUGIN_ROOT}/docs/rules/uat.md (dev-repo equivalent: docs/rules/uat.md)`), no como una
 afirmacion sobre el codigo.
 
 > Ejemplo: "Puedo bajar mi CSV yo solo, en menos de un minuto, sin abrir un ticket."
@@ -100,7 +100,7 @@ Lo que explicitamente NO entra. Una linea aca ahorra una discusion entera despue
 
 ## Del pedido a los casos de uso — el mapeo
 
-El Orquestador deriva la lista de casos de uso (Workflow paso 2 de `docs/rules/workflow.md`) **de este pedido**,
+El Orquestador deriva la lista de casos de uso (Workflow paso 2 de `${CLAUDE_PLUGIN_ROOT}/docs/rules/workflow.md (dev-repo equivalent: docs/rules/workflow.md)`) **de este pedido**,
 no del codigo. El mapeo es directo, y es lo que hace que la plantilla no sea decoracion:
 
 | Bloque del pedido | A donde va en los casos de uso |

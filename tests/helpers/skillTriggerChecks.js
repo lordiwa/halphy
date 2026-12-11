@@ -33,12 +33,13 @@ export function checkSkillTriggers(core, refs, opts = {}) {
   return problems;
 }
 
-// TASK-272 CU3: Claude Code expands `@path` imports of CLAUDE.md at startup, so any @-import of a
-// rules file would reload every rule at every chat start. Flags `@docs/rules/...` / `@./docs/rules/...`
-// anywhere (prose, code spans, lists), one problem per import.
+// TASK-272 CU3 (+M-1): Claude Code expands `@path` imports of CLAUDE.md at startup (and follows nested
+// imports), so ANY `@<path>.md` import in the core outside code spans/fences could reload the rules at
+// every chat start: relative, absolute, backslash, or indirect via another file. One problem per import.
 export function checkNoRulesImports(core) {
+  const prose = core.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
   const out = [];
-  for (const m of core.matchAll(/(?:^|[^\w@])@((?:\.\/)?(?:[\w.~-]+\/)*docs\/rules\/[\w./-]*)/g)) {
+  for (const m of prose.matchAll(/(?:^|[\s(])@([^\s)`'"]+\.md)/g)) {
     out.push(`IMPORT: CLAUDE.md @-imports ${m[1]}, which reloads the rules at every startup`);
   }
   return out;

@@ -23,7 +23,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
-import { claudeRulesText, TESTING_FILES, WORKFLOW_FILES } from './helpers/claudeRules.js';
+import { claudeRulesText, TESTING_FILES } from './helpers/claudeRules.js';
 
 // ---------------------------------------------------------------------------
 // File loaders

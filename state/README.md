@@ -138,7 +138,7 @@ silently attribute fresh subagent results to a stale, possibly-closed
 ticket, which is *worse* than `ticket: null`: `null` honestly says
 "unknown," while a stale ticket key confidently asserts something false —
 exactly the "absence of evidence rendered as evidence" failure class
-`CLAUDE.md`'s Empty-result contract section exists to prevent. Gating step 2
+`docs/rules/test-hygiene.md`'s Empty-result contract section exists to prevent. Gating step 2
 on `mode === 'loop'` confines `loop_state` reads to the one operating mode
 where the field is actually kept live.
 
