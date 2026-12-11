@@ -1,0 +1,85 @@
+{
+  "key": "TASK-272",
+  "title": "Partir CLAUDE.md en núcleo + docs/rules/ cargados a demanda (≤6k tokens al arrancar)",
+  "description": "Pedido del humano (2026-12-10): \"Partir CLAUDE.md\". Contexto: CLAUDE.md lo carga Claude Code entero al arrancar cada chat del repo halphy; mide 84,025 chars = 30,555 tokens reales (chars/2.75, calibrado contra /context), más que el tope de 20k de TASK-267 por sí solo. La sección Workflow sola pesa ~14.5k tokens. Mismo patrón que TASK-270 (núcleo + references/ con tabla de disparadores). Fuera de alcance: el bloque de routing que init escribe en el CLAUDE.md de proyectos consumidores (src/claude-md.js), reescribir reglas, y el bundle de sesión (TASK-268/269). Casos de uso pendientes de aprobación del humano.",
+  "acceptance_criteria": [
+    "CU1: Chat nuevo en este repo -> Claude Code carga un CLAUDE.md núcleo de <= 6k tokens reales (chars/2.75) que conserva textuales First-chat routing, RESUME FIRST, las tres obligaciones del flujo (pedido estructurado, casos aprobados antes del código, wargaming al final), human-in-the-loop, Repository Etiquette y una tabla de disparadores",
+    "CU2: A mitad del trabajo el orquestador necesita una regla situacional (Workflow paso a paso, cierre de ticket, wargaming/Wrecker, UAT y requires_uat, tier y budget de tests, qué comando correr, dangerous surface, empty-result, retiro de tests, modelos por agente) -> la tabla nombra el archivo de docs/rules/, lo lee en ese momento y aplica la regla igual que hoy",
+    "CU3: El núcleo vuelve a cargar al arrancar un archivo de docs/rules/ mediante @import -> un sensor del fast tier falla nombrando el import",
+    "CU4: Una sección se mueve fuera del núcleo sin disparador que la apunte, o un disparador apunta a un archivo que no existe -> el mismo sensor falla nombrando la sección huérfana o el disparador roto",
+    "CU5: Comparar antes y después -> ninguna regla se perdió (texto movido sin reescribir); los guards en código no cambian; los doc-lock specs que leen CLAUDE.md siguen verdes o se reapuntan al archivo nuevo",
+    "CU6: check:context-budget cuenta solo el núcleo de CLAUDE.md y no docs/rules/ -> la fila de CLAUDE.md baja de 30,555 a <= 6k tokens",
+    "CU7: Otros archivos (agents, skills, commands, docs) citan \"CLAUDE.md's X section\" -> la cita sigue llevando a la regla (reapuntada al archivo nuevo o el núcleo dice dónde quedó)"
+  ],
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "context-budget"
+  ],
+  "assignee": null,
+  "depends_on": [],
+  "linked_commits": [
+    "2c0bc70",
+    "0fa30be"
+  ],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:02:47.020Z",
+      "body": "Pedido completado (docs/PLANTILLA-PEDIDO.md), a partir de \"Partir CLAUDE.md\" (humano, 2026-12-10):\n1. Objetivo: que el CLAUDE.md que Claude Code carga al arrancar en este repo baje de 30,555 a <= 6k tokens reales, moviendo las reglas situacionales a docs/rules/ leídas a demanda, sin perder ninguna regla.\n2. Actor: el Orquestador (sesión principal) y, de rebote, Developer/Reviewer que citan secciones de CLAUDE.md.\n3. Problema: el arranque supera el tope de 20k (TASK-267) solo con CLAUDE.md; contexto lleno = peor calidad en proyectos largos.\n4. Caminos: (principal) chat nuevo carga solo el núcleo y RESUME FIRST funciona igual; (alternativo) en mitad del trabajo una regla situacional se lee del archivo que nombra la tabla de disparadores; (fallo) sección movida sin disparador, disparador roto, o @import que vuelve a cargar todo al arrancar -> un sensor falla nombrándolo.\n5. Hecho: núcleo <= 6k tokens medidos por check:context-budget; ninguna regla perdida; guards en código sin cambio; doc-locks verdes o reapuntados; citas \"CLAUDE.md's X section\" en otros archivos siguen llevando a la regla.\n6. Restricciones / fuera de alcance: no reescribir reglas (mover textual); no tocar src/claude-md.js (bloque de consumidores) ni el bundle (TASK-268/269); sin @import hacia docs/rules/ (Claude Code expande @imports al arrancar).\n7. Fuera de alcance: cambiar el contenido o la política de las reglas."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:03:41.897Z",
+      "body": "Casos de uso aprobados por el humano (2026-12-10), textual: \"Apruebo CU1-CU7\".\nCU1: Chat nuevo en este repo -> CLAUDE.md núcleo <= 6k tokens reales (chars/2.75) con First-chat routing, RESUME FIRST, las tres obligaciones del flujo, human-in-the-loop, Repository Etiquette (textuales) y tabla de disparadores.\nCU2: Regla situacional a mitad del trabajo -> la tabla nombra el archivo de docs/rules/, se lee en ese momento, la regla se aplica igual que hoy.\nCU3: @import desde el núcleo hacia docs/rules/ -> sensor fast tier falla nombrando el import.\nCU4: Sección movida sin disparador, o disparador a archivo inexistente -> el sensor falla nombrando sección huérfana / disparador roto.\nCU5: Antes vs después -> ninguna regla perdida (movida sin reescribir), guards en código sin cambio, doc-locks verdes o reapuntados.\nCU6: check:context-budget cuenta solo el núcleo -> fila CLAUDE.md de 30,555 a <= 6k.\nCU7: Citas \"CLAUDE.md's X section\" en agents/skills/commands/docs siguen llevando a la regla."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T02:16:25.416Z",
+      "body": "Review 1 (7b849b4..2c0bc70): APPROVE. Sin HIGH.\nCU1-CU7 se cumplen: núcleo 7650 chars / 2782 tokens; secciones de arranque verbatim (línea exacta); cada línea no vacía del CLAUDE.md viejo existe byte-idéntica en núcleo o docs/rules/; sin cambios en src/bin/dist/hooks/scripts; espejos idénticos; sensor de TASK-270 intacto; test:since 10 files/93 verde; npm test 115 files 1466 passed.\nMEDIUM M-1: checkNoRulesImports (tests/helpers/skillTriggerChecks.js:40) no detecta @ con ruta absoluta, con backslash, ni import indirecto (@docs/index.md que importa reglas).\nMEDIUM M-2: agents/skills distribuidos citan rutas docs/rules/... que no existen en un proyecto consumidor (14 líneas); no es regresión, pero la convención del repo es ${CLAUDE_PLUGIN_ROOT}/docs/...; package.json files omite docs/.\nLOW L-1: state/README.md:141 sigue citando la sección Empty-result de CLAUDE.md (src/ fuera de alcance). L-2: CLAUDE.md:29 \"gates below\" y :49 \"Todo lo demás en este documento\" quedaron colgando. L-3: CLAUDE.md:44 \"UAT if requires_uat\" omite la unión con uat-only. L-4: la fila de wargaming dice \"after a green review\" pero los marcadores FINDING-HIGH también se usan en review; workflow.md termina el paso 6 sin puntero a wargaming/UAT/paso 7. L-5: chequeo de sección huérfana por substring en ## (heredado). L-6: claudeRules.js:12 strip de \"## Testing: .*\" genérico; imports sin uso en reviewer-gate-contract.spec.js:55 y use-case-policy.spec.js:26. L-7: test 3 parcialmente duplicado, se mantiene."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:18:49.625Z",
+      "body": "Ronda de arreglos post-review 1 commiteada (0fa30be), verificada por el orquestador: M-1 (checkNoRulesImports marca cualquier @<path>.md fuera de code spans; absoluto/backslash/indirecto cubiertos en el test sintético existente, red-green reportado), M-2 (citas en agents/skills/commands/PLANTILLA-PEDIDO con ${CLAUDE_PLUGIN_ROOT}/docs/rules/... + dev-repo equivalent; grep sin rutas desnudas; espejos idénticos por cmp), L-1, L-2, L-3, L-4, L-6 resueltos; L-5 y L-7 se dejan (heredado / único ejecutor de opts). Tests: npm test 115 files 1466 passed; specs del sensor 8/8; e2e afectados (wargame-engine, init, close-procedure-doc-lock, claude-md-init) 4 files 30 tests verdes. Fila CLAUDE.md en check:context-budget: 7,793 chars / 2,834 tokens."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:20:09.939Z",
+      "body": "[WARGAMING] engine: wrecker (mode full, seed 272, version 0.2.1).\nAttacked (case + path): CU1 main, CU2 main, CU3 main, CU4 main + 1a (broken trigger), CU5 main, CU6 main, CU7 main. Las 7 specs (design/wargame/TASK-272/CU1..CU7.md, spec_version CUn-v1) con lint limpio (CU5 necesitó 1 corrección: los dos puntos en el name rompían el YAML); dry run seed 272: 100% de pasos, estados y transiciones en las 7; sesiones S-CUn-272-r1; record generado con --wrecker-record (design/wargame/TASK-272/record.json).\nAtacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main/1a), CU5 (main), CU6 (main), CU7 (main)\nNot attacked: roles de modelo (red player, planner, classifier, referee rung 3, analyst) y live anchor en los 7 casos; sesión de modelo omitida porque el dry run cubrió todas las transiciones.\nHIGH candidates opened: 0. Non-blocking questions for the spec owner: 8 (todas del mismo tipo, acción fuera de orden):\nQuestion for the spec owner (does not block): CU2 gaps en pasos 1-4 (W-CU2-a6270bc28942, W-CU2-afec5bebc9c1, W-CU2-e5bf02eb1f97, W-CU2-029c15dc1155): qué pasa si se aplica la regla antes de leer el archivo, o se lee sin consultar la tabla.\nQuestion for the spec owner (does not block): CU5 gaps en pasos 1-4 (W-CU5-27b89eef386f, W-CU5-04e5abdaeee5, W-CU5-dcf59d98b34a, W-CU5-add366a35b1d): orden de las comprobaciones antes/después.\nZero counterexamples proves nothing by itself: Wrecker verifica las specs, no el código. Evidencia que ejecuta código, corrida en este paso: e2e afectados nombrados por la review (wargame-engine, init, close-procedure-doc-lock, claude-md-init) 4 files / 30 tests verdes; sensor tests/claude-md-rules-split.spec.js + orchestrator-skill-triggers.spec.js 8/8 verdes; comparación línea a línea del CLAUDE.md viejo (195 líneas) contra núcleo + docs/rules/: 0 faltantes."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-11T02:22:13.090Z",
+      "body": "1. CU1: CLAUDE.md núcleo 7,793 chars / 2,834 tokens (<= 6k); First-chat routing, RESUME FIRST y Repository Etiquette con 0 líneas faltantes contra el texto viejo; Operating Principles idéntico salvo el puntero \"gates below\" -> \"gates in docs/rules/workflow.md\" (arreglo L-2 de la review); línea de las tres obligaciones presente; tabla de disparadores presente. Verified by Orchestrator at the human's request. Verdict: PASS\n2. CU2: 9 filas en la tabla, los 9 archivos de docs/rules/ existen; cubren Workflow, wargaming, cierre, UAT, tier/budget, comando de test, dangerous surface, empty-result, retiro de tests y modelos; instrucción de leer ANTES de actuar presente. Verified by Orchestrator at the human's request. Verdict: PASS\n3. CU3: sensor sobre el núcleo real sin problemas; con @docs/rules/uat.md agregado en memoria -> \"IMPORT: CLAUDE.md @-imports docs/rules/uat.md, which reloads the rules at every startup\". Verified by Orchestrator at the human's request. Verdict: PASS\n4. CU4: núcleo real sin problemas; fila de dangerous-surface quitada -> ORPHAN FILE; uat.md renombrado en la fila -> BROKEN TRIGGER; sección nueva en uat.md sin disparador -> ORPHAN SECTION. Verified by Orchestrator at the human's request. Verdict: PASS\n5. CU5: 195 líneas del CLAUDE.md viejo, 0 faltantes en núcleo + docs/rules/ (salvo el puntero L-2 corregido a propósito); 0 cambios en src/bin/dist/hooks/scripts/package.json; npm test 115 files, 1466 passed, 2 skipped. Verified by Orchestrator at the human's request. Verdict: PASS\n6. CU6: check:context-budget mide solo el núcleo: fila CLAUDE.md 7,793 chars / 2,834 tokens (era 30,555); docs/rules/ no aparece. Verified by Orchestrator at the human's request. Verdict: PASS\n7. CU7: grep sin citas viejas a secciones movidas en agents/skills/commands/docs/state/README.md; espejos agents/ y skills/orchestrator-routing/ idénticos a .claude/. Verified by Orchestrator at the human's request. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:22:13.652Z",
+      "body": "1. CASOS DE USO APROBADOS\n- CU1: Chat nuevo en este repo -> CLAUDE.md núcleo <= 6k tokens reales con First-chat routing, RESUME FIRST, las tres obligaciones del flujo, human-in-the-loop, Repository Etiquette (textuales) y tabla de disparadores. Estado: cumplido (2,834 tokens).\n- CU2: Regla situacional a mitad del trabajo -> la tabla nombra el archivo de docs/rules/, se lee en ese momento, la regla se aplica igual que hoy. Estado: cumplido (9 filas, 9 archivos).\n- CU3: @import desde el núcleo hacia docs/rules/ -> sensor fast tier falla nombrando el import. Estado: cumplido (incluye rutas absolutas, backslash e indirectas tras la review).\n- CU4: Sección movida sin disparador, o disparador a archivo inexistente -> el sensor falla nombrándolo. Estado: cumplido.\n- CU5: Antes vs después -> ninguna regla perdida, guards en código sin cambio, doc-locks verdes o reapuntados. Estado: cumplido (0 líneas faltantes; único cambio de texto: punteros \"below\"/\"en este documento\" corregidos a pedido de la review).\n- CU6: check:context-budget cuenta solo el núcleo -> fila CLAUDE.md de 30,555 a <= 6k. Estado: cumplido (2,834).\n- CU7: Citas a secciones de CLAUDE.md en agents/skills/commands/docs siguen llevando a la regla. Estado: cumplido.\n\n2. RESULTADO DE LA IMPLEMENTACIÓN\nEl CLAUDE.md que Claude Code carga al arrancar pasó de 84,025 a 7,823 bytes (~2.8k tokens). Las reglas situacionales viven, movidas sin reescribir, en docs/rules/ (workflow, wargaming, close-delivery, uat, testing-policy, dangerous-surface, test-commands, test-hygiene, visibility-models-knowledge), leídas a demanda según la tabla de disparadores del núcleo. Sensor nuevo tests/claude-md-rules-split.spec.js (helper de TASK-270 generalizado) que falla con IMPORT, ORPHAN FILE/SECTION y BROKEN TRIGGER; doc-locks reapuntados; citas en agents/skills/commands con ${CLAUDE_PLUGIN_ROOT}/docs/rules/... (dev-repo equivalent). Commits 2c0bc70 y 0fa30be. Quedó afuera a propósito: src/claude-md.js (bloque de consumidores), strings de runtime en src/ que citan secciones de CLAUDE.md, y el bundle de sesión (TASK-268/269). El sensor del repo sigue en FAIL (30,913 tokens) por el bundle (~19k). LOW L-5 (chequeo de huérfanas por substring) y L-7 se dejaron.\n\n3. WARGAMING\nEngine wrecker 0.2.1, mode full, seed 272. Atacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main/1a), CU5 (main), CU6 (main), CU7 (main). Lint limpio en las 7 specs (design/wargame/TASK-272/), dry run 100% de transiciones, 0 candidatos bloqueantes, 8 gaps no bloqueantes (acciones fuera de orden). Wrecker verifica las specs, no el código; ejecutados en este paso los e2e afectados (wargame-engine, init, close-procedure-doc-lock, claude-md-init: 4 files, 30 tests verdes) y el sensor (8/8). Veredicto: sobrevivió, sin HIGH.\n\n4. UAT\nUAT pedida (requires_uat). 7 pasos, CU1..CU7 PASS, verificados por el orquestador a pedido del humano (\"Verificalo vos\"). Overall PASS (comentario uat registrado)."
+    }
+  ],
+  "created_at": "2026-12-11T02:02:35.892Z",
+  "updated_at": "2026-12-11T02:22:13.652Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "source_tier": "T1",
+  "closed_at": "2026-12-11T02:22:13.652Z",
+  "linked_commits_verification": {
+    "at": "2026-12-11T02:22:13.652Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "2c0bc70",
+        "state": "verified"
+      },
+      {
+        "sha": "0fa30be",
+        "state": "verified"
+      }
+    ]
+  }
+}

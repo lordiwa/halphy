@@ -1,0 +1,499 @@
+{
+  "engine": "wrecker",
+  "version": "0.2.1",
+  "mode": "full",
+  "random_seed": 272,
+  "specs": [
+    {
+      "uc": "CU1",
+      "spec_path": "design/wargame/TASK-272/CU1.md",
+      "spec_version": "CU1-v1",
+      "spec_sha256": "712744157a25946562222ef8f6e229c50d6d2b1623de6da1f6a0e43541cba209",
+      "reused": false,
+      "session_id": "S-CU1-272-r1",
+      "coverage": {
+        "steps_reached": {
+          "reached": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "states": {
+          "visited": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "transitions": {
+          "visited": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "forbidden_pairs": {
+          "tried": 0,
+          "total": 4,
+          "pct": 0
+        }
+      },
+      "paths_attacked": [
+        {
+          "flow": "main",
+          "kind": "main",
+          "steps": 2,
+          "steps_reached": 2,
+          "reached": true,
+          "attacked": true,
+          "findings": 0
+        }
+      ],
+      "not_running": [
+        "naive red player (cheap tier, stage B)",
+        "per-profile planner (medium tier, stage C)",
+        "rung-2 classifier (cheap tier, stage B)",
+        "referee's rung 3 (medium tier, stage C)",
+        "analyst (strong tier, stage E)",
+        "live anchor (stage D: wargame_dry_run always runs on the text anchor)",
+        "model session skipped: the dry run covered every transition"
+      ],
+      "finished": true,
+      "stop_reason": "saturation",
+      "resumes": 0,
+      "findings": []
+    },
+    {
+      "uc": "CU2",
+      "spec_path": "design/wargame/TASK-272/CU2.md",
+      "spec_version": "CU2-v1",
+      "spec_sha256": "4847bd3e93be6c4c56fef8c505256654b2cf2c718b4fcf927e297ecac46d63f8",
+      "reused": false,
+      "session_id": "S-CU2-272-r1",
+      "coverage": {
+        "steps_reached": {
+          "reached": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "states": {
+          "visited": 5,
+          "total": 5,
+          "pct": 100
+        },
+        "transitions": {
+          "visited": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "forbidden_pairs": {
+          "tried": 16,
+          "total": 16,
+          "pct": 100
+        }
+      },
+      "paths_attacked": [
+        {
+          "flow": "main",
+          "kind": "main",
+          "steps": 4,
+          "steps_reached": 4,
+          "reached": true,
+          "attacked": true,
+          "findings": 4
+        }
+      ],
+      "not_running": [
+        "naive red player (cheap tier, stage B)",
+        "per-profile planner (medium tier, stage C)",
+        "rung-2 classifier (cheap tier, stage B)",
+        "referee's rung 3 (medium tier, stage C)",
+        "analyst (strong tier, stage E)",
+        "live anchor (stage D: wargame_dry_run always runs on the text anchor)",
+        "model session skipped: the dry run covered every transition"
+      ],
+      "finished": true,
+      "stop_reason": "saturation",
+      "resumes": 0,
+      "findings": [
+        {
+          "id": "W-CU2-afec5bebc9c1",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 2 (look_up_trigger) the spec does not say what happens to 2 actions done out of order: hit_situation, read_rule_file (1 finding folded; see wargame_findings).",
+          "step_cited": "2",
+          "folded_ids": [
+            "W-CU2-afec5bebc9c1"
+          ]
+        },
+        {
+          "id": "W-CU2-e5bf02eb1f97",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 3 (read_rule_file) the spec does not say what happens to 1 action done out of order: apply_rule (1 finding folded; see wargame_findings).",
+          "step_cited": "3",
+          "folded_ids": [
+            "W-CU2-e5bf02eb1f97"
+          ]
+        },
+        {
+          "id": "W-CU2-029c15dc1155",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 4 (apply_rule) the spec does not say what happens to 1 action done out of order: read_rule_file (1 finding folded; see wargame_findings).",
+          "step_cited": "4",
+          "folded_ids": [
+            "W-CU2-029c15dc1155"
+          ]
+        },
+        {
+          "id": "W-CU2-a6270bc28942",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 1 (hit_situation) the spec does not say what happens to 3 actions done out of order: look_up_trigger, read_rule_file, apply_rule (1 finding folded; see wargame_findings).",
+          "step_cited": "1",
+          "folded_ids": [
+            "W-CU2-a6270bc28942"
+          ]
+        }
+      ]
+    },
+    {
+      "uc": "CU3",
+      "spec_path": "design/wargame/TASK-272/CU3.md",
+      "spec_version": "CU3-v1",
+      "spec_sha256": "f5b2709a88a4db8ca74d45eedcc1d8dcc2c4be1f9e977d1ae663c4bb90ee0ed4",
+      "reused": false,
+      "session_id": "S-CU3-272-r1",
+      "coverage": {
+        "steps_reached": {
+          "reached": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "states": {
+          "visited": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "transitions": {
+          "visited": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "forbidden_pairs": {
+          "tried": 0,
+          "total": 4,
+          "pct": 0
+        }
+      },
+      "paths_attacked": [
+        {
+          "flow": "main",
+          "kind": "main",
+          "steps": 2,
+          "steps_reached": 2,
+          "reached": true,
+          "attacked": true,
+          "findings": 0
+        }
+      ],
+      "not_running": [
+        "naive red player (cheap tier, stage B)",
+        "per-profile planner (medium tier, stage C)",
+        "rung-2 classifier (cheap tier, stage B)",
+        "referee's rung 3 (medium tier, stage C)",
+        "analyst (strong tier, stage E)",
+        "live anchor (stage D: wargame_dry_run always runs on the text anchor)",
+        "model session skipped: the dry run covered every transition"
+      ],
+      "finished": true,
+      "stop_reason": "saturation",
+      "resumes": 0,
+      "findings": []
+    },
+    {
+      "uc": "CU4",
+      "spec_path": "design/wargame/TASK-272/CU4.md",
+      "spec_version": "CU4-v1",
+      "spec_sha256": "bfb22ddb43c7f002236bb4c06949fd8dd1c87f8b576b3c291b135bc175d826cf",
+      "reused": false,
+      "session_id": "S-CU4-272-r1",
+      "coverage": {
+        "steps_reached": {
+          "reached": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "states": {
+          "visited": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "transitions": {
+          "visited": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "forbidden_pairs": {
+          "tried": 0,
+          "total": 12,
+          "pct": 0
+        }
+      },
+      "paths_attacked": [
+        {
+          "flow": "main",
+          "kind": "main",
+          "steps": 2,
+          "steps_reached": 2,
+          "reached": true,
+          "attacked": true,
+          "findings": 0
+        },
+        {
+          "flow": "1a",
+          "kind": "exception",
+          "condition": "a trigger points to a docs/rules/ file that does not exist",
+          "steps": 2,
+          "steps_reached": 2,
+          "reached": true,
+          "attacked": true,
+          "findings": 0
+        }
+      ],
+      "not_running": [
+        "naive red player (cheap tier, stage B)",
+        "per-profile planner (medium tier, stage C)",
+        "rung-2 classifier (cheap tier, stage B)",
+        "referee's rung 3 (medium tier, stage C)",
+        "analyst (strong tier, stage E)",
+        "live anchor (stage D: wargame_dry_run always runs on the text anchor)",
+        "model session skipped: the dry run covered every transition"
+      ],
+      "finished": true,
+      "stop_reason": "saturation",
+      "resumes": 0,
+      "findings": []
+    },
+    {
+      "uc": "CU5",
+      "spec_path": "design/wargame/TASK-272/CU5.md",
+      "spec_version": "CU5-v1",
+      "spec_sha256": "4418475384d9603a7c53b7ad628ea72312a6c200c5f3ea74bb49e73d590ab17f",
+      "reused": false,
+      "session_id": "S-CU5-272-r1",
+      "coverage": {
+        "steps_reached": {
+          "reached": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "states": {
+          "visited": 5,
+          "total": 5,
+          "pct": 100
+        },
+        "transitions": {
+          "visited": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "forbidden_pairs": {
+          "tried": 16,
+          "total": 16,
+          "pct": 100
+        }
+      },
+      "paths_attacked": [
+        {
+          "flow": "main",
+          "kind": "main",
+          "steps": 4,
+          "steps_reached": 4,
+          "reached": true,
+          "attacked": true,
+          "findings": 4
+        }
+      ],
+      "not_running": [
+        "naive red player (cheap tier, stage B)",
+        "per-profile planner (medium tier, stage C)",
+        "rung-2 classifier (cheap tier, stage B)",
+        "referee's rung 3 (medium tier, stage C)",
+        "analyst (strong tier, stage E)",
+        "live anchor (stage D: wargame_dry_run always runs on the text anchor)",
+        "model session skipped: the dry run covered every transition"
+      ],
+      "finished": true,
+      "stop_reason": "saturation",
+      "resumes": 0,
+      "findings": [
+        {
+          "id": "W-CU5-04e5abdaeee5",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 2 (confirm_moved_not_deleted) the spec does not say what happens to 2 actions done out of order: compare_rules, confirm_guards_unchanged (1 finding folded; see wargame_findings).",
+          "step_cited": "2",
+          "folded_ids": [
+            "W-CU5-04e5abdaeee5"
+          ]
+        },
+        {
+          "id": "W-CU5-dcf59d98b34a",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 3 (confirm_guards_unchanged) the spec does not say what happens to 1 action done out of order: confirm_doc_locks (1 finding folded; see wargame_findings).",
+          "step_cited": "3",
+          "folded_ids": [
+            "W-CU5-dcf59d98b34a"
+          ]
+        },
+        {
+          "id": "W-CU5-add366a35b1d",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 4 (confirm_doc_locks) the spec does not say what happens to 1 action done out of order: confirm_guards_unchanged (1 finding folded; see wargame_findings).",
+          "step_cited": "4",
+          "folded_ids": [
+            "W-CU5-add366a35b1d"
+          ]
+        },
+        {
+          "id": "W-CU5-27b89eef386f",
+          "type": "gap",
+          "plausibility": "high",
+          "verified": false,
+          "explanation": "At step 1 (compare_rules) the spec does not say what happens to 3 actions done out of order: confirm_moved_not_deleted, confirm_guards_unchanged, confirm_doc_locks (1 finding folded; see wargame_findings).",
+          "step_cited": "1",
+          "folded_ids": [
+            "W-CU5-27b89eef386f"
+          ]
+        }
+      ]
+    },
+    {
+      "uc": "CU6",
+      "spec_path": "design/wargame/TASK-272/CU6.md",
+      "spec_version": "CU6-v1",
+      "spec_sha256": "77f3aa3043e37bdf6f68fc814f5abda30b13e69b20c4d103855f5dde293856cb",
+      "reused": false,
+      "session_id": "S-CU6-272-r1",
+      "coverage": {
+        "steps_reached": {
+          "reached": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "states": {
+          "visited": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "transitions": {
+          "visited": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "forbidden_pairs": {
+          "tried": 0,
+          "total": 4,
+          "pct": 0
+        }
+      },
+      "paths_attacked": [
+        {
+          "flow": "main",
+          "kind": "main",
+          "steps": 2,
+          "steps_reached": 2,
+          "reached": true,
+          "attacked": true,
+          "findings": 0
+        }
+      ],
+      "not_running": [
+        "naive red player (cheap tier, stage B)",
+        "per-profile planner (medium tier, stage C)",
+        "rung-2 classifier (cheap tier, stage B)",
+        "referee's rung 3 (medium tier, stage C)",
+        "analyst (strong tier, stage E)",
+        "live anchor (stage D: wargame_dry_run always runs on the text anchor)",
+        "model session skipped: the dry run covered every transition"
+      ],
+      "finished": true,
+      "stop_reason": "saturation",
+      "resumes": 0,
+      "findings": []
+    },
+    {
+      "uc": "CU7",
+      "spec_path": "design/wargame/TASK-272/CU7.md",
+      "spec_version": "CU7-v1",
+      "spec_sha256": "da6c6309fa9c7f84667d6468e1b4d68488c83a11b7be12482d6b8ca9c45a8c5a",
+      "reused": false,
+      "session_id": "S-CU7-272-r1",
+      "coverage": {
+        "steps_reached": {
+          "reached": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "states": {
+          "visited": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "transitions": {
+          "visited": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "forbidden_pairs": {
+          "tried": 0,
+          "total": 4,
+          "pct": 0
+        }
+      },
+      "paths_attacked": [
+        {
+          "flow": "main",
+          "kind": "main",
+          "steps": 2,
+          "steps_reached": 2,
+          "reached": true,
+          "attacked": true,
+          "findings": 0
+        }
+      ],
+      "not_running": [
+        "naive red player (cheap tier, stage B)",
+        "per-profile planner (medium tier, stage C)",
+        "rung-2 classifier (cheap tier, stage B)",
+        "referee's rung 3 (medium tier, stage C)",
+        "analyst (strong tier, stage E)",
+        "live anchor (stage D: wargame_dry_run always runs on the text anchor)",
+        "model session skipped: the dry run covered every transition"
+      ],
+      "finished": true,
+      "stop_reason": "saturation",
+      "resumes": 0,
+      "findings": []
+    }
+  ],
+  "mapping": {
+    "blocking": [],
+    "questions": [
+      "W-CU2-afec5bebc9c1",
+      "W-CU2-e5bf02eb1f97",
+      "W-CU2-029c15dc1155",
+      "W-CU2-a6270bc28942",
+      "W-CU5-04e5abdaeee5",
+      "W-CU5-dcf59d98b34a",
+      "W-CU5-add366a35b1d",
+      "W-CU5-27b89eef386f"
+    ]
+  }
+}

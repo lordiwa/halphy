@@ -1,0 +1,92 @@
+{
+  "key": "TASK-270",
+  "title": "Reglas en núcleo + referencias: skill orchestrator-routing (137 KB) en núcleo <= 6k tokens reales + references/",
+  "description": "Pedido del humano (2026-12-10), cuarto ticket del pedido de contexto inicial: mismo principio de referenciación aplicado a las REGLAS en vez de la historia. La skill orchestrator-routing (~34k tokens) sola ya supera el tope de 20k de TASK-267, así que sin esto no se llega. Idea: núcleo chico con tabla de disparadores ('antes de X, leé references/Y') y las secciones situacionales (worktrees, ticket-update protocol, autonomous loop, UAT, wargaming) en references/; CLAUDE.md con solo la regla vigente y la historia (fechas, TASK-xxx, residuales) en un documento aparte. El humano aprobó que este ticket exista con SUS PROPIOS casos de uso, que todavía NO están aprobados: no se despacha al Developer hasta que el humano apruebe la lista. Los criterios de abajo son el borrador a someter.",
+  "acceptance_criteria": [
+    "CU13: Chat nuevo del orquestador -> carga solo el núcleo de orchestrator-routing (<= 6k tokens reales, medido como chars/2.75) y ejecuta RESUME FIRST igual que hoy",
+    "CU14: A mitad de un ticket el orquestador necesita una regla situacional (worktrees, cierre de ticket, loop, UAT, wargaming, deep workflows) -> la tabla de disparadores del núcleo nombra el archivo de references/, lo lee en ese momento y aplica la regla igual que hoy",
+    "CU15: Una sección se mueve fuera del núcleo sin disparador que la apunte -> un sensor del fast tier falla nombrando la sección huérfana",
+    "CU16: Un disparador apunta a un archivo de references/ que no existe -> el mismo sensor falla nombrando el disparador roto",
+    "CU17: Comparar las reglas antes y después -> ninguna se perdió (se movieron, no se borraron); los guards en código no cambian; los doc-lock specs que leen la skill siguen verdes o se reapuntan a su nuevo archivo",
+    "CU18: skills/ y .claude/skills/ quedan idénticos incluido references/, y el plugin los distribuye",
+    "CU19: check:context-budget cuenta el núcleo y no references/"
+  ],
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "context-budget"
+  ],
+  "assignee": null,
+  "depends_on": [
+    "TASK-267"
+  ],
+  "linked_commits": [
+    "c01128f",
+    "82386ed"
+  ],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:08:24.682Z",
+      "body": "PEDIDO: ver el comentario de pedido completado en TASK-267 (compartido por TASK-267..270, confirmado por el humano 2026-12-10). El humano aprobó (2026-12-10, \"Apruebo\") que las reglas (skill orchestrator-routing y CLAUDE.md) vayan en este ticket aparte CON SUS PROPIOS casos de uso. Esos casos NO están aprobados todavía: los criterios marcados BORRADOR son la propuesta a someter. No despachar al Developer hasta la aprobación explícita."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:13:32.127Z",
+      "body": "PEDIDO completado (plantilla docs/PLANTILLA-PEDIDO.md), presentado al humano 2026-12-10:\n1. Objetivo: que el orquestador arranque con un núcleo chico de reglas y lea las situacionales solo cuando las necesita.\n2. Actor: el orquestador (sesión principal).\n3. Problema: skills/orchestrator-routing/SKILL.md = 136,626 chars ≈ 49.7k tokens reales (ratio medido 2.75 chars/token en /context, ver TASK-267); sola supera el tope de 20k. Las 4 secciones mayores (Workflow 29.2k chars, Worktree isolation 24.5k, Ticket-update protocol 20.6k, Autonomous loop 17.0k) = 67% y son situacionales.\n4. Caminos: principal (chat nuevo carga núcleo), alternativo (regla situacional bajo demanda vía disparador), fallo (sección huérfana; disparador roto).\n5. Hecho: núcleo <= 6k tokens reales y ninguna regla perdida.\n6. Fuera de alcance: reescribir CLAUDE.md (va a otro ticket).\nSUPUESTOS marcados al humano: tope 6k; CLAUDE.md fuera."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:13:32.275Z",
+      "body": "CASOS DE USO APROBADOS por el humano 2026-12-10 (\"si mejora ese nucleo\", en respuesta directa a la lista CU1..CU7 presentada; renumerados CU13..CU19 para no chocar con TASK-267 CU1..CU8 y TASK-271 CU9..CU12). Interpretación registrada: aprobación de la lista con los supuestos por defecto (núcleo <= 6k tokens reales; CLAUDE.md fuera de alcance) y orden TASK-270 antes de la ronda 3 de TASK-267. Lista: ver acceptance_criteria CU13..CU19."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T00:25:28.444Z",
+      "body": "Review 1 (commit c01128f): APPROVE, sin HIGH. CU13..CU19 cumplidos (núcleo 13,779 chars ≈ 5,011 tokens reales; RESUME-FIRST byte-idéntico; 16 secciones movidas verbatim a 11 references/; paridad por blob hash; check:context-budget lista solo el núcleo). test:since 21 files/279 verde; npm test 114/1460 verde.\nMEDIUM: M-1 locks negativos de v1 (orchestrator-skill-v2.spec.js:82-118, orchestrator-routing-skill.spec.js:89) ahora solo escanean el núcleo; M-2 knowledge-graph-scaffold.spec.js:39-41,220-235 pasa por la etiqueta de la tabla; M-3 la aserción CU19 no puede fallar (lector devuelve null fuera de SKILL.md); M-4 punteros viejos en CLAUDE.md:70, agents/developer.md:17,19, agents/reviewer.md:17, agents/security-reviewer.md:56 (+mirrors), commands/mode.md:24; M-5 bundle-compaction-doc-locks.spec.js:56 regex puede cruzar dos archivos; M-6 la aprobación de casos quedó registrada como interpretación (\"si mejora ese nucleo\") — confirmar con el humano, si no fue explícita es HIGH.\nLOW: L-1 sensor no verifica punteros en prosa del núcleo; L-2 punteros \"above/below\" entre archivos; L-3 primer it agrupa tres aserciones."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:26:10.261Z",
+      "body": "Aprobación EXPLÍCITA del humano 2026-12-10, palabras literales: \"Sí, apruebo CU13-CU19\" — en respuesta a la pregunta \"¿Apruebas explícitamente CU13 a CU19 (núcleo ≤ 6k tokens, CLAUDE.md fuera de alcance)?\". Cierra M-6 de la review 1: la lista aprobada es acceptance_criteria CU13..CU19 sin cambios. Nota de proceso: la implementación (c01128f) arrancó sobre la interpretación previa (\"si mejora ese nucleo\"); la lista no cambió entre ambas, así que el wargaming verifica contra la misma lista."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:30:16.003Z",
+      "body": "[WARGAMING] engine: wrecker (mode full, seed 270, version 0.2.1).\nAttacked (case + path): CU13 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU13-v1, sha256 2ea3bd8924f0fc5cd97af840adc1b6740404328c0e0605d901e74393499012c6); coverage 3/3 steps (100%); no session cut shown in not_running; 4 gap; spec design/wargame/TASK-270/CU13.md; session S-CU13-270-r1 | CU14 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU14-v1, sha256 306e13ad376b9f43a34c464517e3c9fa4b79cd668be042f0db15b11102d928bf); coverage 4/4 steps (100%); no session cut shown in not_running; 5 gap; spec design/wargame/TASK-270/CU14.md; session S-CU14-270-r1 | CU15 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU15-v1, sha256 63ff7aa497614e9f48cae44478dbd3071be087d2e824bcf34bb25a1fc0c93248); coverage 3/3 steps (100%); no session cut shown in not_running; 4 gap; spec design/wargame/TASK-270/CU15.md; session S-CU15-270-r1 | CU16 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU16-v1, sha256 6489776f92c0ccc203dce6f14c93d72c9fbe7682f8fef147aaf235fa6ab7b160); coverage 3/3 steps (100%); no session cut shown in not_running; 4 gap; spec design/wargame/TASK-270/CU16.md; session S-CU16-270-r1 | CU17 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU17-v1, sha256 002c8c2f354a4f03c5a2915eadf4cc1d227b43c7fa6d83c06c875d26a555b55d); coverage 3/3 steps (100%); no session cut shown in not_running; 4 gap; spec design/wargame/TASK-270/CU17.md; session S-CU17-270-r1 | CU18 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU18-v1, sha256 461e5509c7e87ab2bff791b3db8647633e82cd00639e343a15261a9eb1a9b454); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-270/CU18.md; session S-CU18-270-r1 | CU19 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU19-v1, sha256 98c376076c6c82ddfea1a03a7b9073967f185524504bf76e59c54faa9a874b73); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-270/CU19.md; session S-CU19-270-r1.\nAtacado: CU13 (main), CU14 (main), CU15 (main), CU16 (main), CU17 (main), CU18 (main), CU19 (main)\nNot attacked: for every case CU13..CU19: naive red player (stage B), per-profile planner (stage C), rung-2 classifier (stage B), referee's rung 3 (stage C), analyst (stage E), live anchor (stage D: dry run always runs on the text anchor), model session skipped (the dry run covered every transition). Full list in design/wargame/TASK-270/record.json.\nHIGH candidates opened: 0. Non-blocking questions for the spec owner: 21, all of the same kind — \"the spec does not say what happens to an action done out of order / after the end\" at each step of CU13..CU17 (ids W-CU13-03e3fec9bd3a, W-CU13-94edad98252b, W-CU13-80afe544b178, W-CU13-1f78f35daecd, W-CU14-a3d49cabe612, W-CU14-9160b47652f3, W-CU14-0cb38053e752, W-CU14-aabaea420ae6, W-CU14-300b7e2cb21c, W-CU15-27d3352a81a3, W-CU15-f6d6e989f05c, W-CU15-7260ba40cf6a, W-CU15-4cb1c3829d8b, W-CU16-75de77a03e79, W-CU16-ba37342b866c, W-CU16-2c762cea7c8b, W-CU16-8ff52d1e3f37, W-CU17-4c5c9c1ff506, W-CU17-30ecb01d3319, W-CU17-c709327697e5, W-CU17-743c786d537d). Question for the spec owner (does not block): do out-of-order or after-the-end actions in these linear cases need a defined outcome? Full text per id in design/wargame/TASK-270/record.json.\nZero counterexamples proves nothing by itself: read the coverage above.\nE2E afectados corridos en este paso (commit 82386ed): tests/e2e/close-procedure-doc-lock.spec.js, tests/e2e/wargame-engine.spec.js, tests/e2e/mcp-portable-package.spec.js -> 3 files / 12 tests verdes. Wrecker verificó la coherencia de los casos (dry run, ancla de texto); el código lo ejecutan los tests y estos e2e."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-11T00:31:41.978Z",
+      "body": "1. CU13: skills/orchestrator-routing/SKILL.md mide 13,779 chars (≈5,011 tokens reales a 2.75 chars/token, bajo 6k); la sección RESUME-FIRST es byte-idéntica a la de c01128f~1 (cmp). Verified by Orchestrator at the human's request. Verdict: PASS\n2. CU14: el núcleo tiene 11 filas de disparadores, una por cada uno de los 11 archivos de references/ (workflow, worktrees, briefing, developer-spawn-and-review, UAT, loop, ticket-update, ticket-close-knowledge, deep workflows, addon-packs, bundle-compaction). Verified by Orchestrator at the human's request. Verdict: PASS\n3. CU15: tests/orchestrator-skill-triggers.spec.js (fast tier, 5 tests verdes) cubre ORPHAN SECTION / ORPHAN FILE con el nombre; red-green plantado por el Developer (quitar la fila UAT -> ORPHAN FILE: references/uat-procedure.md). Verified by Orchestrator at the human's request. Verdict: PASS\n4. CU16: el mismo sensor reporta BROKEN TRIGGER nombrando el archivo inexistente (spec sintético verde; plantado: borrar deep-workflows.md -> BROKEN TRIGGER). Verified by Orchestrator at the human's request. Verdict: PASS\n5. CU17: c01128f y 82386ed no tocan src/, bin/ ni dist/ (los cambios de src/ en el rango son de 1504308, TASK-264); texto movido verbatim (review 1 lo confirmó por substring contiguo); doc-locks reapuntados sin aflojar; npm test 1462 verde. Verified by Orchestrator at the human's request. Verdict: PASS\n6. CU18: diff -r skills/orchestrator-routing .claude/skills/orchestrator-routing sin diferencias; npm pack --dry-run incluye los 11 archivos de references/. Verified by Orchestrator at the human's request. Verdict: PASS\n7. CU19: npm run check:context-budget lista skills/orchestrator-routing/SKILL.md a 13,779 chars y ningún archivo de references/. Verified by Orchestrator at the human's request. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:31:54.571Z",
+      "body": "1. CASOS DE USO APROBADOS (aprobación explícita del humano 2026-12-10: \"Sí, apruebo CU13-CU19\")\n- CU13: chat nuevo carga solo el núcleo (<= 6k tokens reales) y ejecuta RESUME FIRST igual — cumplido (13,779 chars ≈ 5,011 tokens; RESUME-FIRST byte-idéntico).\n- CU14: regla situacional vía tabla de disparadores -> references/ — cumplido (11 filas, 11 archivos).\n- CU15: sección huérfana hace fallar el sensor nombrándola — cumplido.\n- CU16: disparador roto hace fallar el sensor nombrándolo — cumplido.\n- CU17: ninguna regla perdida, guards en código sin cambio, doc-locks verdes o reapuntados — cumplido.\n- CU18: skills/ y .claude/skills/ idénticos con references/, el plugin los distribuye — cumplido.\n- CU19: check:context-budget cuenta el núcleo y no references/ — cumplido.\n\n2. RESULTADO DE LA IMPLEMENTACIÓN\nLa skill orchestrator-routing pasó de 136,626 chars (~49.7k tokens reales) a un núcleo de 13,779 chars (~5k) más 11 archivos en references/ que el orquestador lee solo cuando la tabla de disparadores lo indica. Texto movido verbatim; sensor nuevo tests/orchestrator-skill-triggers.spec.js (huérfanas, disparadores rotos, tamaño, CU19). Commits c01128f (división) y 82386ed (ronda de review: escaneos sobre núcleo+references, punteros viejos en CLAUDE.md/agents/commands, sensor endurecido). Fuera a propósito: CLAUDE.md (~24k tokens) sigue sobre el tope y va a otro ticket; comentarios en src/ que nombran SKILL.md quedan (evitar rebuild de dist/). check:context-budget sigue en FAIL por CLAUDE.md y el bundle (TASK-267/268), ya no por la skill.\n\n3. WARGAMING\nAtacado: CU13 (main), CU14 (main), CU15 (main), CU16 (main), CU17 (main), CU18 (main), CU19 (main)\nMotor wrecker 0.2.1, mode full, seed 270: lint limpio en los 7 specs, dry run 100% de transiciones, 0 candidatos HIGH, 21 gaps no bloqueantes (acciones fuera de orden/después del final). No corrió: sesión con modelos (cobertura ya completa) ni ancla viva. E2E afectados corridos en este paso: close-procedure-doc-lock, wargame-engine, mcp-portable-package -> 12 tests verdes. Veredicto: sobrevivió; Wrecker verificó la coherencia de los casos, el código lo ejecutan los tests y e2e.\n\n4. UAT\nSolicitado (requires_uat true). 7 pasos, todos PASS, verificados por el Orquestador a pedido del humano (\"Verificá vos todos\"); Overall result: PASS (comentario uat)."
+    }
+  ],
+  "created_at": "2026-12-10T23:08:07.247Z",
+  "updated_at": "2026-12-11T00:31:54.571Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "source_tier": "T1",
+  "closed_at": "2026-12-11T00:31:54.571Z",
+  "linked_commits_verification": {
+    "at": "2026-12-11T00:31:54.571Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "c01128f",
+        "state": "verified"
+      },
+      {
+        "sha": "82386ed",
+        "state": "verified"
+      }
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "key": "TASK-267",
+  "title": "Sensor de presupuesto de contexto al arrancar (≤20k tokens, no crece con el proyecto)",
+  "description": "Pedido del humano (2026-12-10): en proyectos largos (>3 meses, con clientes) el resume al iniciar sesión llena hasta 30% del contexto y baja la calidad del desarrollo. Tope aprobado: lo que halphy carga al arrancar (skill del orquestador + CLAUDE.md + lo que lee RESUME FIRST; no lo que inyecta Claude Code por su cuenta) <= 20k tokens (10% de 200k), medido con aproximación conservadora caracteres/3.5, sin llamar a ninguna API, y que NO crezca con tickets, decisiones ni antigüedad. Medición de hoy en este repo: ~55k tokens (SKILL.md 137 KB, CLAUDE.md 84 KB, session.json 53 KB). Este ticket solo construye el sensor (fast tier); se espera que dé rojo hasta que aterricen los tickets del almacén referenciado, la migración y las reglas en núcleo+referencias. Primero de 4 tickets del pedido.",
+  "acceptance_criteria": [
+    "CU1: Abrir una sesión nueva con sesión activa en un proyecto largo -> RESUME FIRST da el mismo resultado que hoy (4 pasos, restate de handoff_summary y next_action); lo cargado se mide y debe ser <= 20k tokens",
+    "CU2: Abrir una sesión sin sesión activa (puntero ausente o active_session_id null) -> igual que hoy: avisa idle y pide confirmación; lo cargado se mide y debe ser <= 20k tokens",
+    "CU5: El proyecto llega a 500 tickets y miles de decisiones -> la carga de arranque no pasa de su tope; un sensor falla (nombrando qué fuente creció y cuánto) si la carga crece con el proyecto"
+  ],
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "context-budget"
+  ],
+  "assignee": null,
+  "depends_on": [],
+  "linked_commits": [
+    "c345b24",
+    "f9aaffe",
+    "3d869fa",
+    "7b849b4"
+  ],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:08:24.240Z",
+      "body": "PEDIDO completado contra docs/PLANTILLA-PEDIDO.md (confirmado por el humano, 2026-12-10). Compartido por TASK-267..270.\n1. Objetivo: que la historia de un proyecto largo se guarde chica, por referenciación y no en archivos gigantes, y que una sesión nueva arranque con un contexto acotado.\n2. Actor: el Orquestador al arrancar sesión; detrás, el humano (tokens y calidad).\n3. Problema: en proyectos largos (>3 meses, con clientes) el resume al iniciar llena hasta 30% del contexto y baja la calidad de lo que se desarrolla. Medido en este repo: ~55k tokens (SKILL.md 137 KB, CLAUDE.md 84 KB, session.json 53 KB, crecen con cada ticket).\n4. Caminos: arrancar con sesión activa; arrancar sin sesión activa; consultar algo del pasado por referencia; registrar historia nueva; crecimiento del proyecto; referencia rota; migrar historia existente.\n5. Hecho: lo que carga halphy al arrancar <= 20k tokens (10% de 200k; chars/3.5), constante con el tamaño del proyecto.\n6. Restricciones: RESUME FIRST da el mismo resultado que hoy (sin regresión; 'Hivemind' = nombre anterior de halphy); ningún dato ni regla se pierde; guards en código sin cambios.\n7. Fuera de alcance: cambiar el flujo de trabajo; lo que inyecta Claude Code por su cuenta (herramientas, otros plugins)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:08:33.462Z",
+      "body": "CASOS DE USO APROBADOS por el humano (2026-12-10, respuesta literal: \"Apruebo\"). Lista completa del pedido CU1..CU8; este ticket cubre CU1, CU2, CU5 (en acceptance_criteria).\nCU1 (principal): sesión nueva con sesión activa en proyecto largo -> RESUME FIRST igual que hoy; solo índice raíz + handoff; total <= 20k tokens.\nCU2 (alternativo): sesión sin sesión activa -> igual que hoy (idle + confirmación); total <= 20k tokens.\nCU3 (alternativo): pregunta sobre el pasado -> se sigue la referencia del índice y se abre solo ese archivo chico.\nCU4 (principal, escritura): registrar decisión/resultado/cierre -> archivo chico nuevo + una línea en el índice; ningún archivo crece sin límite.\nCU5 (fallo): 500 tickets y miles de decisiones -> índice raíz no pasa su tope (enrollado por período); sensor falla si el arranque crece.\nCU6 (fallo): referencia rota -> un sensor la nombra; el orquestador dice 'no encuentro el detalle', nunca inventa.\nCU7 (alternativo): proyecto existente con historia gigante -> migración única a piezas referenciadas sin pérdida; RESUME FIRST igual antes y después.\nCU8 (negativo): comparar datos antes/después de la migración -> nada se perdió, todo accesible por referencia.\nSupuestos confirmados: carga medida = skill del orquestador + CLAUDE.md + lo que lee RESUME FIRST (no lo que inyecta Claude Code); tokens = caracteres/3.5."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:23:45.674Z",
+      "body": "Review 1 (reviewer, diff c345b24~1..c345b24): REQUEST-CHANGES.\n[FINDING-HIGH: R-1] El sensor pasa en vacío cuando faltan fuentes: un archivo ausente cuenta 0 y se omite (dir vacío => TOTAL 0, PASS, exit 0); idem bundle colgante, puntero JSON corrupto, active_task sin archivo. Clase del Empty-result contract (TASK-192).\n[FINDING-HIGH: R-2] El chequeo de crecimiento nunca puede dar verde con un ticket activo: infla a 3000 los acceptance_criteria/comments del ticket, que no crecen con el proyecto; el fixture \"proyecto sano\" lo oculta.\nMEDIUM a corregir en la misma ronda: M-1 (crecimiento solo detecta arrays top-level no vacíos: anidados, mapas por id, arrays vacíos hoy, strings crecientes y archivos índice referenciados pasan en verde), M-2 (el mensaje dice \"500 tickets\" sin simularlos). LOW a corregir: L-1 (base distinta entre TOTAL y GROWTH), L-3 (CU2 con active_session_id null sin cubrir).\nDescartado: M-4 (rama). Es falso que el humano pidiera rama nueva desde main: su respuesta literal fue \"Seguí en esta rama\". M-3: el hand-off del Developer sí existe (entregado al orquestador por canal de hand-back); se reenvía en la ronda de corrección."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:33:05.853Z",
+      "body": "Review 2 (reviewer, diff c345b24~1..f9aaffe): REQUEST-CHANGES.\n[FINDING-RESOLVED: R-1]\n[FINDING-RESOLVED: R-2]\n[FINDING-HIGH: R-3] El chequeo de crecimiento falla con todo bundle que halphy mismo escribe: siembra 3000 entradas en los []/{} vacíos (lifecycle.js:72-75 y migrate.js:92-95 escriben open_questions, blockers, decisions y subagent_results vacíos), infla arrays que el schema limita a maxItems 15, y toma como historia handoff_summary/next_action de 1000 caracteres o más. El fixture \"sano\" lo oculta y el spec fija el defecto (línea 59). Así ningún resultado de TASK-268 puede dar verde.\nDecisión del orquestador para la ronda 3: el crecimiento se ancla al schema. Lo que el schema acota (maxItems, maxLength) se simula solo hasta ese tope. No se siembran contenedores vacíos. handoff_summary y next_action no cuentan como historia. Tiene que haber un caso con planting rojo-verde en el que el bundle exacto que escribe lifecycle.js pase. Se corrigen también en esta ronda: M-5 (puntero o bundle con JSON válido pero forma incorrecta, y active_task que no es string: tienen que nombrarse como problema), M-6 (archivo de tarea que no parsea), M-1 residual (resuelto al anclar al schema) y L-4 (un total de 0 tokens nunca pasa)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:10:18.024Z",
+      "body": "Medición de contexto al resume (2026-12-10), sensor vs /context real de la misma sesión (claude-opus-5-5, 116.6k/400k al momento de medir).\n\n(a) npm run check:context-budget: skills/orchestrator-routing/SKILL.md 38,809; CLAUDE.md 23,945; bundle session.json 15,680; TASK-267.json 2,118; state/session.json 35. TOTAL 80,587 vs tope 20,000 -> FAIL. Crecimiento simulado 80.6k -> 3.34M (casi todo el bundle; es el síntoma de R-3).\n\n(b) /context: Memory files (CLAUDE.md) 30.5k; Skills 10k (todas las skills solo por descripción, orchestrator-routing ~120); Messages 17.5k; System prompt 10.5k; System tools 17.5k; MCP tools 25.9k; MCP server instructions 3.6k; Custom agents 1.2k.\n\nComparación:\n1. Estimador chars/3.5 subestima: CLAUDE.md 83,807 chars = 30.5k tokens reales -> 2.75 chars/token. El sensor dice 23.9k (-22%). Con el ratio real, el total del sensor sería ~102k, no 80.6k.\n2. orchestrator-routing SKILL.md (38.8k en el sensor) NO se carga al arrancar: solo entra su descripción (~120). Entra completo únicamente si se invoca la skill (su descripción dice \"Always load at the start\", pero en este resume no se invocó). El sensor modela el arranque según el protocolo, no lo que la app inyecta sola.\n3. Bundle y ticket no se inyectan: entran por lectura en el RESUME FIRST. En este resume se leyeron campos proyectados del bundle, no el archivo entero; Messages total = 17.5k.\n4. Fuera del alcance del sensor y del repo: ~58k (system prompt + tools + MCP de la app). Dentro de eso, halphy aparece DUPLICADO como dos servidores MCP (mcp__halphy__* ~6.9k y plugin_halphy_halphy-tasks ~5.7k): ~6k evitables.\n\nPregunta abierta para el humano (no la decide el orquestador): ¿se recalibra el estimador (chars/2.75 o tokenizador real) o se mantiene chars/3.5 como aproximación declarada?"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:34:13.036Z",
+      "body": "DECISIÓN del humano 2026-12-10, palabras literales: \"Sí, recalibrar\" — en respuesta a \"¿Recalibro el estimador a chars/2.75 en la ronda 3 de TASK-267?\". El estimador del sensor pasa de chars/3.5 a chars/2.75 (ratio medido: CLAUDE.md 83,807 chars = 30.5k tokens en /context). El tope sigue siendo 20k tokens; cambia solo cómo se cuentan, que ahora es más estricto. Entra en la ronda 3 junto con R-3, M-5, M-6 y L-4. Contexto: TASK-270 cerrado (núcleo de la skill ~5k tokens reales); el sensor da 46.0k tokens con chars/3.5 tras TASK-270."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T00:44:30.363Z",
+      "body": "Review 3 (3d869fa): REQUEST-CHANGES.\n[FINDING-RESOLVED: R-3]\nResuelto con prueba: el bundle de lifecycle.js:63-76 pasa; un bundle completo al tope del schema (15/15/15) pasa; las listas vacías no se siembran; handoff_summary/next_action no se cuentan; los arrays y mapas no acotados se nombran. M-5, M-6, L-4 y la recalibración a chars/2.75 (constante única en src/context-budget.js:26) también resueltos. test:since verde, npm test 1462 verde.\nNuevo: MEDIUM M-7 (una lista acotada que ya pasa su tope da PASS, por ejemplo 100 decisions; :100), M-8 (BOUNDED_LISTS es una tercera copia del tope, sin lock; :29), M-9 (el tope se aplica por nombre de clave y no por ruta; loop_state.decisions; :100). LOW L-5 (`in` recorre la cadena de prototipos), L-6 (el comentario de cabecera dice que artifacts crece y no crece), L-7 (residual en el loop_state libre), L-8 (un ticket que es JSON pero no objeto no se reporta), L-9 (active_session_id sin validar en la ruta). Observación: un open_questions con 1 entrada pone el sensor en rojo hasta TASK-268 (es consecuencia de la decisión de R-3)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T00:44:30.521Z",
+      "body": "[FINDING-HIGH: R-4] El baseline rellenado al tope del schema nunca se compara con el tope de 20k: un bundle con 1 decisión da TOTAL 4203 / GROWTH 26091 -> 26091 / PASS; la línea GROWTH no dice que el baseline está rellenado (src/context-budget.js:99-101, 131-139, 146-148, 157)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:50:48.513Z",
+      "body": "Decisión del humano sobre R-4 (2026-12-10), textual: \"Falla dura\". Regla resultante: si la proyección al tope del schema (listas acotadas rellenadas hasta su maxItems) supera el cap de 20,000 tokens, el sensor da FAIL nombrando el problema `OVER CAP AT SCHEMA BOUND`, no un aviso. Ronda 4 incluye además M-7, M-8, M-9, L-5..L-9 y renombrar la línea GROWTH para que diga que el baseline está rellenado."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T01:58:05.683Z",
+      "body": "Review 4 (3d869fa..7b849b4): APPROVE.\n[FINDING-RESOLVED: R-4]\nR-4: src/context-budget.js:168 compara el baseline rellenado contra el cap; 1 decisión de 4000 chars -> padded 24840, OVER CAP AT SCHEMA BOUND, FAIL (el módulo de 3d869fa daba ok=true con la misma entrada; el spec nuevo es rojo sin el arreglo). GROWTH relabel en :179.\nFixed: M-7 (OVER BOUND para decisions/subagent_results/beta_findings), M-8 (MAX_* importados de src/bundle-compaction.js), M-9 (topes por ruta), L-5 (Object.hasOwn), L-6 (header), L-8 (task no-objeto -> BAD SHAPE), L-9 (active_session_id validado contra traversal). CHARS_PER_TOKEN sigue 2.75.\nL-7: la lectura del developer (loop_state.note > 4000 -> OVER BOUND) es razonable y correcta; no se pudo confirmar contra el texto original de review 3.\nMEDIUM M-10 (condicional): hand-off no visible para el reviewer; spec nuevo = 1 bloque it (4 en el archivo); justificado en sustancia.\nLOW (no bloquean): L-10 mapas id-keyed en loop_state con valores no-objeto o <3 claves no crecen; L-11 el relleno cicla entradas (promedio, no peor caso); L-12 OVER CAP y OVER CAP AT SCHEMA BOUND duplicados con el mismo número cuando no hay relleno; L-13 rama loop_state.note sin assert; L-14 active_task sin validación de caracteres; L-15 clave __proto__ perdida en el relleno.\nTests: test:since 6 files/106 green; npm test 114 files, 1463 passed, 2 skipped. Sensor: FAIL esperado (59,366; CLAUDE.md solo ya pasa el cap)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:58:14.656Z",
+      "body": "M-10 (review 4): el hand-off de ronda 4 que recibió el orquestador declara 1 spec nuevo (un bloque it en tests/context-budget.spec.js, specs existentes intactos), dentro del cap min(3,3)=3, con línea de daño (\"un bundle chico hoy pero sobre el cap con las listas acotadas rellenadas pasaría verde, y una lista sobre su tope se escondería detrás del relleno\") y red-green plant reportado (sin la comparación R-4: expected true to be false; con match por nombre: expected '' to match /GROWS WITH PROJECT/). Los LOW L-10..L-15 quedan registrados como no bloqueantes."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:59:52.212Z",
+      "body": "[WARGAMING] engine: wrecker (mode full, seed 267, version 0.2.1).\nAttacked (case + path): CU1 path main/5a: lint clean (spec_version CU1-v1, sha256 ca2650f94bf4696500f9bb25309900d169cfef3d30f882615eb9e1cff98eda82); coverage 6/6 steps (100%); 5 gap; spec design/wargame/TASK-267/CU1.md; session S-CU1-267-r1 | CU2 path main/1a/4a: lint clean (spec_version CU2-v1, sha256 6501a4dabf7af6867990ff6e55b0f744dc2508e4242ef67bbf453480723494b7); coverage 6/6 steps (100%); 4 gap; spec design/wargame/TASK-267/CU2.md; session S-CU2-267-r1 | CU5 path main/2a: lint clean (spec_version CU5-v1, sha256 262371273faac19bc6f0b05b722ab665ebcf5865d36c5c54078a83a5d6d9a007); coverage 3/3 steps (100%); 1 gap; spec design/wargame/TASK-267/CU5.md; session S-CU5-267-r1.\nAtacado: CU1 (main/5a), CU2 (main/1a/4a), CU5 (main/2a)\nNot attacked: on all three cases, model roles (naive red player, planner, rung-2 classifier, referee rung 3, analyst) and the live anchor did not run; model session skipped because the dry run covered every transition. CU5: Director left 1 inject combination unplayed (startup_source_grows_with_project@2).\nHIGH candidates opened: 0. Non-blocking questions for the spec owner: 10, all of the same kind (action done out of order at a step):\nQuestion for the spec owner (does not block): CU1 gaps at steps 1-5 (W-CU1-816e8b2a94fa, W-CU1-44004f87bc5a, W-CU1-3902f3a4c499, W-CU1-d6aab37a46e2, W-CU1-fd74c5b7d589): the spec does not say what happens when a RESUME FIRST step or the measurement is attempted out of order.\nQuestion for the spec owner (does not block): CU2 gaps at steps 1-4 (W-CU2-4d975226cd26, W-CU2-533a28142529, W-CU2-249d36967b35, W-CU2-e08c0f9154db): same, for the idle path.\nQuestion for the spec owner (does not block): CU5 gap at step 2 (W-CU5-54edb6a8a68c): running the sensor before the project grew.\nZero counterexamples proves nothing by itself: Wrecker verifies the spec, not the code (CLAUDE.md, TASK-260). Code-executing evidence: tests/context-budget.spec.js (4 tests, incl. the R-4 lock verified red against 3d869fa by review 4); no tests/e2e spec covers this module, so no e2e was run here.\nEstado real en este repo (no oculto): el sensor sobre el repo da FAIL, 59,368 tokens > 20,000 (CLAUDE.md 30,555; bundle 19,385; núcleo skill 5,011; ticket 4,372). Es decir, el camino de éxito de CU1/CU2 (\"<= 20k\") NO se cumple hoy; se cumple el camino de falla (5a / 4a): se mide y el sensor falla nombrando OVER CAP. Bajar la carga depende de TASK-268 (store referenciado), TASK-269 (migración) y de partir CLAUDE.md."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-11T02:00:50.806Z",
+      "body": "1. CU1 sesión activa: npm run check:context-budget mide skill núcleo + CLAUDE.md + puntero + bundle + ticket; proyecto chico 5,125 tokens PASS exit 0; este repo 59,368 tokens FAIL exit 1 (rojo esperado según el ticket: solo construye el sensor); RESUME FIRST sin cambios. Verdict: PASS\n2. CU2 sin sesión activa: \"idle: no active session\", mide solo fuentes fijas; puntero ausente 5,018 tokens PASS; active_session_id null 5,048 tokens PASS. Verdict: PASS\n3. CU5 crecimiento: lista sin tope (open_questions) -> FAIL GROWS WITH PROJECT nombrando state/sessions/s1/session.json +10,905 tokens; 1 decisión de 4000 chars proyectada al tope -> 27,000 tokens FAIL OVER CAP AT SCHEMA BOUND, exit 1. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:01:05.382Z",
+      "body": "1. CASOS DE USO APROBADOS\n- CU1: Abrir una sesión nueva con sesión activa en un proyecto largo -> RESUME FIRST da el mismo resultado que hoy (4 pasos, restate de handoff_summary y next_action); lo cargado se mide y debe ser <= 20k tokens. Estado: cumplido en lo que este ticket construye (la carga se mide; RESUME FIRST sin cambios). En este repo el total es 59,368 > 20k y el sensor falla nombrando OVER CAP, que es el rojo esperado según el ticket hasta TASK-268/269 y la partición de CLAUDE.md.\n- CU2: Abrir una sesión sin sesión activa (puntero ausente o active_session_id null) -> igual que hoy: avisa idle y pide confirmación; lo cargado se mide y debe ser <= 20k tokens. Estado: cumplido (ambas formas de idle medidas, solo fuentes fijas).\n- CU5: El proyecto llega a 500 tickets y miles de decisiones -> la carga de arranque no pasa de su tope; un sensor falla (nombrando qué fuente creció y cuánto) si la carga crece con el proyecto. Estado: cumplido (GROWS WITH PROJECT con fuente y +tokens; OVER CAP AT SCHEMA BOUND por decisión del humano \"Falla dura\"; OVER BOUND para listas sobre su tope).\n\n2. RESULTADO DE LA IMPLEMENTACIÓN\n`npm run check:context-budget` (src/context-budget.js, scripts/check-context-budget.mjs) mide lo que halphy carga al arrancar (núcleo de orchestrator-routing, CLAUDE.md, puntero, bundle y ticket activo) con chars/2.75 (recalibrado contra /context, decisión del humano), sin API, compara con 20k y simula crecimiento: listas acotadas rellenadas hasta el maxItems del schema (topes importados de src/bundle-compaction.js, por ruta) y listas/mapas sin tope crecidos a 3000 entradas. Falla nombrando OVER CAP, OVER CAP AT SCHEMA BOUND, GROWS WITH PROJECT, OVER BOUND, BAD SHAPE, UNPARSEABLE JSON o ZERO TOKENS; valida active_session_id contra path traversal. Commits c345b24, f9aaffe, 3d869fa, 7b849b4 (4 rondas, R-1..R-4 resueltos). Quedó afuera a propósito: bajar la carga real (TASK-268, TASK-269, partir CLAUDE.md); LOW L-10..L-15 de review 4 registrados como no bloqueantes.\n\n3. WARGAMING\nEngine wrecker 0.2.1, mode full, seed 267. Atacado: CU1 (main/5a), CU2 (main/1a/4a), CU5 (main/2a). Lint limpio en las 3 specs (design/wargame/TASK-267/), dry run al 100% de transiciones, 0 candidatos bloqueantes, 10 gaps no bloqueantes (acciones fuera de orden). No corrieron roles de modelo ni live anchor (dry run cubrió todo). Wrecker verifica las specs, no el código; el código lo ejecutan tests/context-budget.spec.js (4 tests, incluido el lock de R-4 verificado rojo contra 3d869fa por review 4). Ningún spec e2e cubre este módulo. Veredicto: sobrevivió, sin HIGH abiertos.\n\n4. UAT\nUAT pedida (requires_uat). 3 pasos, veredicto del humano: CU1 PASS, CU2 PASS, CU5 PASS. Overall PASS (comentario uat registrado)."
+    }
+  ],
+  "created_at": "2026-12-10T23:07:37.273Z",
+  "updated_at": "2026-12-11T02:01:05.382Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "source_tier": "T1",
+  "closed_at": "2026-12-11T02:01:05.382Z",
+  "linked_commits_verification": {
+    "at": "2026-12-11T02:01:05.382Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "c345b24",
+        "state": "verified"
+      },
+      {
+        "sha": "f9aaffe",
+        "state": "verified"
+      },
+      {
+        "sha": "3d869fa",
+        "state": "verified"
+      },
+      {
+        "sha": "7b849b4",
+        "state": "verified"
+      }
+    ]
+  }
+}

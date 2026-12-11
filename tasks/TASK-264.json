@@ -1,11 +1,21 @@
 {
   "key": "TASK-264",
-  "title": "MCP portable: exponer pack-ctl y report-framework-bug como tools de halphy-mcp",
+  "title": "MCP portable: pack de diseño y reporte de bugs como tools de halphy-mcp, más limpieza de la distribución",
   "description": "Seguimiento de TASK-263 (decisión del humano 2026-12-10). El servidor portable dist/halphy-mcp.cjs no expone todavía las tools equivalentes a dist/pack-ctl.cjs (instalar el pack de diseño) ni a dist/report-framework-bug.cjs (reportar bugs de Halphy); hoy figuran como 'no cubiertas' en docs/MCP-PORTABLE.md y sus prompts son solo referencia. Antes de implementar: completar el pedido contra docs/PLANTILLA-PEDIDO.md y que el humano apruebe los casos de uso. Candidatos a considerar también (LOWs de la revisión de TASK-263): campo files en package.json para no instalar 18.5 MB por npx (L-7), quitar mcp_build_status del portable (L-5), entrada en CHANGELOG (L-9).",
   "acceptance_criteria": [
-    "Pendiente: los casos de uso se derivan del pedido y los aprueba el humano antes de implementar."
+    "CU1: Principal — en un proyecto inicializado, pack_plan muestra qué skills se instalarían, quitarían o reemplazarían; no se escribe nada.",
+    "CU2: Principal — pack_apply instala los skills en el proyecto, con lo mismo que mostró el plan.",
+    "CU3: Alternativo — pack_apply dos veces: la segunda no cambia nada.",
+    "CU4: Fallo — pack_plan o pack_apply en una carpeta sin PROJECT.md: error que dice que primero hay que inicializar; nada escrito.",
+    "CU5: Principal — report_framework_bug sin confirmar devuelve el texto del issue ya limpio de secretos; no sale nada a GitHub.",
+    "CU6: Principal — confirmar ese mismo reporte lo publica en lordiwa/halphy/issues y devuelve la URL del issue.",
+    "CU7: Alternativo — confirmar sin gh instalado o sin sesión guarda el reporte en .claude/framework-bug-reports/ del proyecto y dice dónde y por qué.",
+    "CU8: Fallo — confirmar con un texto distinto del de la vista previa se rechaza; hay que volver a pedir la vista previa.",
+    "CU9: Fallo — un reporte con un token o una clave muestra ese secreto tapado en la vista previa y en lo publicado.",
+    "CU10: Negativo — npx -y -p github:lordiwa/halphy halphy-mcp sigue funcionando con todo lo de TASK-263, con una descarga mucho más chica.",
+    "CU11: Negativo — init_project corrido desde halphy-mcp (npx) no escribe en .claude/settings.json del proyecto hooks ni statusLine que apunten a la cache temporal de npx; un proyecto inicializado así y abierto después en Claude Code no da errores de hooks."
   ],
-  "status": "todo",
+  "status": "in_review",
   "priority": "medium",
   "labels": [
     "mcp",
@@ -18,10 +28,227 @@
   ],
   "linked_commits": [],
   "linked_prs": [],
-  "comments": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T18:24:25.099Z",
+      "body": "PEDIDO (completado contra docs/PLANTILLA-PEDIDO.md, confirmado por el humano el 2026-12-10).\n1. Objetivo: desde un cliente MCP (Claude Desktop, Cursor) instalar el pack de diseño en el proyecto y reportar un bug de Halphy, sin Claude Code.\n2. Actor: el desarrollador que usa Halphy desde un cliente MCP (el mismo de TASK-263).\n3. Problema: design-pack y report-framework-bug son prompts solo-referencia en halphy-mcp porque dependen de correr node dist/pack-ctl.cjs y gh desde una terminal que esos clientes no tienen.\n4. Caminos: CU1..CU10.\n5. Hecho: \"Desde Claude Desktop veo qué instalaría el pack, lo aplico, y reporto un bug viendo antes exactamente qué se va a publicar.\"\n6. Restricciones: nada sale a GitHub sin confirmación explícita y sin vista previa del texto ya limpio de secretos; el pack solo escribe dentro de la carpeta del proyecto; el plugin de Claude Code no cambia.\n7. Fuera de alcance: assimilate (SUPUESTO aprobado: necesita revisor de seguridad aislado, imposible sin subagentes); herramientas externas de diseño (Impeccable, 21st.dev, etc.).\nIncluye las mejoras de la revisión de TASK-263: campo files en package.json (L-7), quitar mcp_build_status del portable (L-5), entrada en CHANGELOG (L-9)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T18:24:25.266Z",
+      "body": "CASOS DE USO APROBADOS por el humano el 2026-12-10 (\"si por favor dejalo arreglado todo evitemos errores\"), tal como están en acceptance_criteria: CU1 (pack_plan sin escrituras), CU2 (pack_apply instala lo del plan), CU3 (pack_apply idempotente), CU4 (sin PROJECT.md: error, nada escrito), CU5 (vista previa scrubbed sin egress), CU6 (confirmar publica y devuelve URL), CU7 (sin gh: fallback local con dónde y por qué), CU8 (confirmación que no coincide con la vista previa: rechazada), CU9 (secretos tapados en vista previa y en lo publicado), CU10 (npx desde GitHub sigue funcionando con descarga mucho más chica). Incluye los dos SUPUESTOS aprobados (assimilate fuera; confirmación atada a la vista previa). verification_tier tests-after; requires_uat true. El humano pidió explícitamente evitar errores: verificación completa antes de cada hand-off."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-10T18:52:21.779Z",
+      "body": "Review of e69e861 (main..feat/task-264-pack-bug-tools), runs on a scratch clone of the branch: REQUEST-CHANGES, 1 HIGH.\nHIGH R-1 src/pack-apply.js:530-537 (executeRemove via liveSkillDir :191, reached from src/mcp-portable.js:302): pack_apply rmSync(recursive) on join(root,'.claude','skills',<id>) with an unvalidated integrations.lock.json key; reproduced on the installed package: \"skill:../../../victim\" deleted a sibling dir outside the project. Violates restriction 6.\nMEDIUM R-2 src/mcp-portable.js:359-367 confirm not bound to a preview this server issued (pure hash; a fresh server accepted a foreign id and filed). R-3 :367-383 concurrent identical confirms file twice (filedByPreview set after await). R-4 bin/init.js:955 -> src/claude-settings.js: init_project from npx writes .claude/settings.json hooks into the ephemeral npx cache (predates; breaks Claude Code hooks once cache is cleared). R-5 4 new it's vs cap 3 — all justified (dangerous surface, distinct paths). R-6 src/framework-bug-report.js:20-70 scrubber misses password:, bare token=, JWT, AWS secret keys, npm_, glpat-, short ghp_ (predates).\nLOW L-1 body via argv fails on Windows for long bodies (ENAMETOOLONG); L-2 8 s spawnSync timeout can misreport a created issue as local and blocks the loop; L-3 wrong reason when gh auth status fails to spawn; L-4 collectContext project_name regex never matches generated PROJECT.md; L-5 omitTools single caller (acceptable).\nfiles list complete (isolated tarball install drove every tool, no missing file; 918.7 kB/104 files vs 4.67 MB/1104); plugin listTools deep-equal to main; dist byte-identical to fresh build.\nnpm test 1450 pass / 1 fail (baseline live-state); test:since 2628 pass / same 1 fail; 19 affected spec files 296/296."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T18:52:21.930Z",
+      "body": "[FINDING-HIGH: R-1] pack_apply rmSync escapes the project through an unvalidated integrations.lock.json resource id (src/pack-apply.js executeRemove)"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T19:32:48.163Z",
+      "body": "CASO DE USO ADICIONAL APROBADO por el humano el 2026-12-10 (hallazgo R-4 de la revisión, \"Sí, en TASK-264\"): CU11: Negativo — init_project corrido desde halphy-mcp (npx) no escribe en .claude/settings.json del proyecto hooks ni statusLine que apunten a la cache temporal de npx; un proyecto inicializado así y abierto después en Claude Code no da errores de hooks. Registrado en acceptance_criteria."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-10T19:56:23.989Z",
+      "body": "Re-review of c1f27dd (fresh clone, own npm ci): PASS, no HIGH. R-1 FIXED (original reproduced on e69e861 and on main's dist/pack-ctl.cjs; 34 traversal/junction/unicode/absolute/NUL scenarios at c1f27dd: victim intact, nothing created outside, unsafe ids in rejected, valid ids and orphan removal unchanged; plugin CLI contained and otherwise identical to main). R-2, R-3, R-6 (as specified), L-1..L-4 FIXED. CU11 FIXED: portable init writes no settings.json nor any install/npx path; plugin init byte-identical to main.\nMEDIUM N-1 src/framework-bug-report.js:79 quoted secret with spaces not masked (token: \"abc 123 def\"); env_secret :71 leaves tail of quoted value. N-2 AWS camelCase \"SecretAccessKey\" and PGPASSWORD= not masked. N-3 8 new it's vs cap 3, each with harm line and distinct path, none redundant; justification/hand-off not seen by reviewer.\nLOW N-4 scrubber quadratic on long unbroken tokens (160 KB ~20-27 s; fields unbounded); N-5 some over-masking of diagnostics; N-6 pack_plan doesn't flag junctioned .claude/skills (apply refuses) and docs say it does; N-7 CHANGELOG says 104 files, now 99; N-8 gh create via spawnSync blocks up to 60 s; N-9 Windows trailing-dot/NUL ids stay inside skills but alias dirs.\nCU1-CU11 PASS on isolated tarball install (909 kB / 99 files). 17 mutants all red. npm test 1453 pass / 1 fail (baseline live-state); test:all 2645, 1 fail (same); 33 affected spec files 486 pass."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T19:56:24.126Z",
+      "body": "[FINDING-RESOLVED: R-1] Fixed in 8cef925: ids validated as a single safe segment and real-path containment under <project>/.claude/skills before any rm/cp on install, remove and replace; verified by the re-review on c1f27dd across 34 attack scenarios (traversal, backslash, absolute, unicode look-alikes, NUL, junctions) with the victim intact, on both the portable server and the plugin CLI."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-10T20:27:13.989Z",
+      "body": "Focused review of eb74582 (c1f27dd..eb74582, scratch clone): REQUEST-CHANGES, no HIGH. N-1, N-2, N-6, N-7, N-8, N-9 fixed as described; async gh path robust (ENOENT, EPIPE, hung child, grandchild, double resolution, sync/async stubs; plugin CLI output identical to main in 6 gh modes).\nMEDIUM M-1 src/framework-bug-report.js:74,:82 regression vs c1f27dd: bounded \\s{0,16} and env \\w{0,64} unmask column-aligned \"password<17+ spaces>= x\", \"MY_TOKEN<17 spaces>=x\", 70-char \"_TOKEN=\" names; only kv prefix (:82) and URI scheme (:59) need bounds (worst case 51 ms with the rest unbounded).\nLOW L-1 :33 JWT pattern still quadratic ('eyJaaaaaaaa-' x13k: 7.4 s at 160 KB); L-2 unterminated/escaped quotes and multi-line quoted values leak (pre-existing); L-3 mypassword:/userPassword:/authToken:/curly quotes not masked (pre-existing); L-4 detectGh still sync (up to ~16 s); L-5 wall-clock assertions may flake; L-6 plugin CLI sends --title to gh unscrubbed (pre-existing on main).\nnpm test 1453 pass / 1 fail (baseline live-state); test:all 2645, 1 fail (same), twice; targeted 9 files 165 pass; dist fresh; 15 mutants, 14 red, 1 green (env \\w bound — unnecessary, see M-1)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-10T20:51:04.401Z",
+      "body": "Focused review of 5cb0883 (eb74582..5cb0883, scratch clone): REQUEST-CHANGES, 1 HIGH.\nHIGH R3-H1 tests/framework-bug-report.spec.js:1140 spawns the real CLI with PATH=dirname(process.execPath); where node and a logged-in gh share a bin dir (Homebrew, /usr/bin, scoop) every npm test files a real public issue on lordiwa/halphy. Latent (not observed here).\nMEDIUM M-1 src/framework-bug-report.js:86 curly-quoted values that c1f27dd/eb74582 masked now leak (<4 chars in curly quotes; curly after :=, =>, ==); validated fix: append bare class |[^\\s\"',;&]{4,}. M-2 :33 JWT right after '-' now leaks (lookbehind excludes '-'); needs a linear alternative. M-3 nothing pins async detection wiring in fileFrameworkBug (:401 revert stays green).\nLOW L-1 JWT timing bound thin on red side (5 s vs 6.3 s reverted); L-2 mcp-portable.spec.js:137 stubDone assertion can't fail for its reason; L-3 new over-masking: unterminated-quote-to-EOL eats `token: 'tis...`/`El token: \"no configurado...`, trailing backslash `\"C:\\secrets\\\"`, OLDPWD=/home/me masked.\nDifferential 1.5M kv + 10,140 token cases vs c1f27dd and eb74582: only M-1/M-2 leak. 10,085 adversarial 160 KB inputs: max 178.7 ms. Async detect and CLI parity vs main OK. npm test 1453 pass / 1 fail (baseline live-state); test:all 2645, 1 fail (same)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T20:51:04.525Z",
+      "body": "[FINDING-HIGH: R3-H1] tests/framework-bug-report.spec.js:1140 spawns the real report-framework-bug CLI with PATH=dirname(process.execPath); on machines where node and a logged-in gh share a bin directory, npm test would file a real public issue on lordiwa/halphy."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-10T22:16:37.010Z",
+      "body": "Focused review 5cb0883..b390f1c (fresh clone, own npm ci; no real gh called — none on PATH, logging fake used). Verdict: REQUEST-CHANGES.\nVerification: npm test 1453 pass / 1 fail (baseline live-state.spec.js); test:all 2559+73 pass / 1 fail (same baseline); test:since 5cb0883 4 files 97 pass; dist fresh after build:plugin.\nR3-H1 closed: static scan + gh tripwire (fake gh first on PATH) logged nothing; reverting to PATH=dirname(execPath) logged `issue create --repo lordiwa/halphy` and went red.\nHIGH R4-H1: kv_secret `(?<![A-Za-z])pwd` lets letter-prefixed pwd keys leak again (dbPwd=, userPwd:, adminpwd=, -Dpwd=, DBPWD=) — ~950 inputs masked by 5cb0883 now leak.\nHIGH R4-H2: JWT segment bounds {8,2048}/{8,8192} — a bare JWT with header >2048 or payload >8192 chars leaks whole (masked by c1f27dd/eb74582/5cb0883), e.g. as cookie: sess=<jwt>.\nMEDIUM M-1: second-separator group `(?:[=>:]\\s*)?` not pinned (removal stays green; := => == : = with straight/bare values leak). MEDIUM M-2: 'eyJ-'.repeat(40000) 423 ms, mixed -eyJ/.eyJ block 722 ms on 160 KB (CLI uncapped; 78 ms at MCP 20k cap) — new in this range. MEDIUM M-3: unrealistic curly-quote/malformed-quote shapes leak vs older versions (Orchestrator decides).\nLOW: settled assertion in mcp-portable.spec.js:136-139 cannot fail; PEM quadratic (pre-existing); stale comments framework-bug-report.js:72-75, CLI test leaves temp dirs."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T22:16:37.160Z",
+      "body": "[FINDING-RESOLVED: R3-H1] Verified closed by the focused review of 5cb0883..b390f1c: gh tripwire logged nothing with the fix and logged a real issue-create attempt with the fix reverted."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T22:16:37.301Z",
+      "body": "[FINDING-HIGH: R4-H1] kv_secret pwd guard `(?<![A-Za-z])pwd` lets letter-prefixed pwd keys (dbPwd=, userPwd:, -Dpwd=, DBPWD=) leak; masked by 5cb0883."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T22:16:37.438Z",
+      "body": "[FINDING-HIGH: R4-H2] JWT pattern segment caps {8,2048}/{8,8192} let an oversize bare JWT leak whole (header >2048 or payload >8192); masked by c1f27dd/eb74582/5cb0883."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-10T23:38:20.892Z",
+      "body": "Focused review b390f1c..2c0bfba (fresh clone, own npm ci; no gh on PATH, none called). Verdict: REQUEST-CHANGES.\nVerification: npm test 1 fail (baseline live-state.spec.js); test:since b390f1c 4 files pass; framework-bug-report.spec.js run directly pass; test:all 237 files 2645 tests 1 failed (baseline); build:plugin leaves dist unchanged. R3-H1 not regressed.\nClosed: R4-H1 (dbPwd/userPwd/-Dpwd/DBPWD/sqlPwd masked), R4-H2 (maskJwts linear run-scan: 2,000,000 random strings 0 diffs vs uncapped reference; 352 targeted shapes 0 leaks), M-1 (separator pinned), M-2 (-eyJ/eyJ-/_eyJ x40000 6/6/65 ms).\nHIGH R7-H1: the new glue-after-quote clause ([^\\s\"']* env / [^\\s\"',;&]* kv) swallows the next key, so the second secret leaks — A_TOKEN=\"abcd1\",B_TOKEN=\"defg2\" -> [REDACTED:env_secret]\"defg2\" (masked by all five older versions incl. b390f1c); 14,752 of 45,472 two-key probes; also over-masks 15/72 diagnostic lines.\nHIGH R7-H2: (?<!old)pwd under /i exempts oldPwd, oldpwd=…&newpwd=, myoldpwd, goldpwd, thresholdpwd (masked by 5cb0883); only uppercase shell OLDPWD is the accepted exception.\nMEDIUM R7-M1: malformed-quote multi-key lines leak (pre-existing in b390f1c; masked by eb74582/5cb0883), 31 inputs. MEDIUM R7-M2: pem_private_key quadratic on repeated BEGIN without END (160 KB 423 ms, 320 KB 2 s) — pre-existing on main. MEDIUM R7-M3: lpwd/spwd/chpwd/getpwd now masked (follows from R4-H1, same as 5cb0883).\nLOW: multiple JWTs per run and alnum-before-eyJ rule unpinned (mutants survive); tight 300 ms test margin."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:38:21.031Z",
+      "body": "[FINDING-RESOLVED: R4-H1] Verified closed by the review of b390f1c..2c0bfba (letter-prefixed pwd keys masked; the oldpwd over-exemption is tracked separately as R7-H2)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:38:21.155Z",
+      "body": "[FINDING-RESOLVED: R4-H2] Verified closed by the review of b390f1c..2c0bfba: linear JWT run-scan, 0 differences from the uncapped reference over 2,000,000 random strings and 0 leaks on 352 targeted shapes."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:38:21.297Z",
+      "body": "[FINDING-HIGH: R7-H1] Glue-after-quote clause swallows the following key: A_TOKEN=\"abcd1\",B_TOKEN=\"defg2\" leaks the second secret, masked by every older version including b390f1c."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:38:21.429Z",
+      "body": "[FINDING-HIGH: R7-H2] (?<!old)pwd under /i exempts oldPwd/oldpwd/myoldpwd/goldpwd keys (masked by 5cb0883); the accepted exception is only the exact uppercase shell variable OLDPWD."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T23:38:21.547Z",
+      "body": "ORCHESTRATOR DECISION (round 6), to stop the regex whack-a-mole: the round-4/5 attempts to also cover unrealistic quote shapes (curly quote glued after the closing quote, a malformed/mismatched quote on an earlier key swallowing the next key — prior M-3, now R7-M1) are what produced R7-H1, a realistic regression. Ruling: (1) the glue-after-quote clauses are removed; a key/value pair is never allowed to consume a following key; (2) the R7-M1 / M-3 shape class (malformed or mismatched quotes, text glued after a curly closing quote) is accepted as a documented residual and NOT part of the \"nothing masked by an older version may leak\" rule — realistic config/log lines do not produce it, and every attempt to cover it with regex broke a realistic case; (3) OLDPWD exemption = exact, case-sensitive uppercase OLDPWD not preceded by [A-Za-z0-9_]; oldPwd/oldpwd/myoldpwd are masked; (4) R7-M3 over-masking of lpwd/spwd/chpwd is accepted (same as 5cb0883; erring toward masking); (5) R7-M2 PEM quadratic is fixed in this ticket (bounded scan), since rule 2 (<=300 ms) applies to the whole scrubber. Rule 1 now reads: nothing masked by an older version may leak, except the accepted residuals (uppercase OLDPWD, quoted tails past 256 chars, the malformed/curly-glued quote class)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T00:08:58.801Z",
+      "body": "Focused review 2c0bfba..0a6deeb, TASK-264 files only (c345b24/f9aaffe are TASK-267, not reviewed). Fresh clone, own npm ci; no gh on PATH, none called. Verdict: REQUEST-CHANGES.\nVerification: npm test 1456 pass / 1 fail (live-state.spec.js — still fails at the committed tree; it passes in H:/halphy only because of an uncommitted edit to the session bundle, unrelated to this diff); test:since 2c0bfba same single failure; framework-bug-report.spec.js direct 89/89; test:all 238 files 2648 tests 1 failed (same); build:plugin leaves dist clean. Rule 3 holds.\nClosed: R7-H1 (600,000 quoted multi-key inputs, 0 leaks; well-formed curly two-key lines masked — the curly classification hid no real case), R7-H2 (oldPwd/oldpwd/myoldpwd/goldpwd/XOLDPWD masked; exact OLDPWD exempt), R7-M2 (PEM shapes max 31 ms at 160 KB). Perf: 10,085-input corpus max 230.9 ms, 0 over 300 ms.\nHIGH R8-H1: the OLDPWD exemption returns the whole match unmasked after the value already consumed the next key — OLDPWD=\\ntoken=defg2 and OLDPWD= secret=defg2 leak (masked by five older versions). Fix: manual exec loop, on exact OLDPWD set lastIndex = offset+1 and continue.\nHIGH R8-H2: maskPemBlocks 16 KB window — a complete key with body >16 KB leaves ~8.6 KB plus END visible; a header mention followed within ~16 KB by a full key leaves up to 1,558 of 1,600 key chars visible (head.lastIndex = end skips the second BEGIN). Masked whole by all six older versions.\nMEDIUM R8-M1: no-END masks the next 16 KB, erasing error lines that only quote the PEM header. MEDIUM R8-M2: a bare (unquoted) value still consumes the following key (PGPASSWORD=abcd1,JWT_SECRET=\"defg2\"; dbPwd=\\ntoken: defg2) — pre-existing since eb74582/5cb0883 depending on key; 850 of 300,000 multi-key inputs; needs a ruling.\nLOW: left-boundary OLDPWD check and second PEM block unpinned; stale comment line 134."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:08:58.938Z",
+      "body": "[FINDING-RESOLVED: R7-H1] Verified closed by the review of 2c0bfba..0a6deeb: 600,000 quoted multi-key inputs (straight and well-formed curly) with 0 leaks."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:08:59.061Z",
+      "body": "[FINDING-RESOLVED: R7-H2] Verified closed by the review of 2c0bfba..0a6deeb: oldPwd/oldpwd/myoldpwd/goldpwd/XOLDPWD masked, only exact uppercase OLDPWD exempt. The exemption's key-swallowing side effect is tracked as R8-H1."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:08:59.182Z",
+      "body": "[FINDING-HIGH: R8-H1] The exact-OLDPWD exemption returns the whole kv match unmasked after its value consumed the next key: OLDPWD=\\ntoken=defg2 leaks, masked by five older versions."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:08:59.300Z",
+      "body": "[FINDING-HIGH: R8-H2] maskPemBlocks 16 KB window leaves part of a real key visible (body over 16 KB, or a full key shortly after an earlier header mention); all six older versions masked the whole block."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T00:08:59.422Z",
+      "body": "ORCHESTRATOR DECISION (round 7). R8-H1 and R8-H2: fix as the reviewer proposed (validated in scratchpad/rv8b/fbr-fix.mjs). PEM: no window — global END search from each BEGIN's body; if no END exists, no later BEGIN can have one, so stop; a BEGIN with no END masks only the contiguous base64 run directly after the header (bounded), never the following prose (closes R8-M1). R8-M2 is FIXED, not accepted: (i) the whitespace after a key's separator must not cross a newline, so an empty value (dbPwd=\\n, OLDPWD=\\n) never takes the next line's key; (ii) a bare value stops at a [,;&|/] or whitespace that is immediately followed by another key and separator (word chars then optional spaces then = or :), via a bounded lookahead; a bare value with a comma that is NOT followed by key+separator stays whole. Residuals stay exactly as in round 6, plus the informational A_TOKEN=>\"abcd1\" shape (leaks in all seven versions, not a rule-1 matter)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T01:12:15.357Z",
+      "body": "Focused review of 1504308 (TASK-264 files only; parent c01128f is TASK-270). Fresh clone, own npm ci; no gh on PATH, none called. Verdict: REQUEST-CHANGES.\nVerification: npm test 1459 pass / 1 fail (live-state.spec.js, committed-bundle failure unrelated to this diff); test:since 0a6deeb 21 files 279 pass (5 TASK-264, 16 from TASK-270); framework-bug-report.spec.js direct 89/89; test:all 239 files 2651 tests 1 failed (same); build:plugin leaves dist clean; standard perf corpus max 205.7 ms.\nClosed as written: R8-H1, R8-H2, R8-M1, R8-M2. Everything PEM with an END is masked whole (all key types, CRLF, encrypted, nested, two keys, 25 KB body).\nHIGH R9-H1: the new bare-value stop at [,;&|/]+word+[:=] cuts base64 secrets at \"/xxx=\" padding — JWT_SECRET=6SBkQNFpH/fVcjEMals2hKXw8GxGNTtDvknpVTyuRN8= leaks the tail; 18-34% of padded base64 secrets leak (masked by all seven older versions). The developer's \"curly\" classification of the 240 single-key regressions was a mis-attribution.\nHIGH R9-H2: a value on the line after the separator (password:\\n  hunter2, DB_PASSWORD=\\nhunter2) is no longer masked; masked by c1f27dd..0a6deeb.\nHIGH R9-H3: orphan PEM (no END) masks only strict contiguous base64 lines — indented, JSON-escaped, blank-line, encrypted Proc-Type/DEK-Info and one-line bodies leak (41 regressions vs 0a6deeb).\nHIGH R9-H4: the manual OLDPWD skip is quadratic — 160 KB of repeated OLDPWD= takes 9.9 s (0a6deeb: 11 ms).\nLOW: header-mention-then-key assertion too weak; 4 more unpinned behaviours; stale comment :171; orphan PEM eats the next line's first 8+ letter word.\nReviewer validated a combined candidate fix in scratchpad/rv9/candidate-fix-framework-bug-report.js: repo spec 89/89, base64 tail leaks 0 of 200,000, regressions vs b390f1c 0 single + 4 multi (class c), PEM matrix 0 regressions, perf max 146 ms, OLDPWD max 48 ms."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:12:15.480Z",
+      "body": "[FINDING-RESOLVED: R8-H1] Verified closed by the review of 1504308 (OLDPWD=\\ntoken=… masks the following key). Its quadratic side effect is tracked as R9-H4."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:12:15.605Z",
+      "body": "[FINDING-RESOLVED: R8-H2] Verified closed by the review of 1504308: every PEM block with an END is masked whole (all key types, 25 KB body, mention-then-key, two keys). The no-END case is tracked as R9-H3."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:12:15.731Z",
+      "body": "[FINDING-HIGH: R9-H1] Bare-value stop at delimiter+word+[:=] cuts base64 secrets at \"/xxx=\" padding; 18-34% of padded base64 secrets leak their tail (masked by all older versions)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:12:15.847Z",
+      "body": "[FINDING-HIGH: R9-H2] A value on the line after the separator (password:\\n  hunter2, DB_PASSWORD=\\nhunter2) is no longer masked; masked by c1f27dd through 0a6deeb."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:12:15.973Z",
+      "body": "[FINDING-HIGH: R9-H3] Orphan PEM (no END) masks only strict base64 lines; indented, escaped, blank-line, Proc-Type/DEK-Info and one-line bodies leak (41 regressions vs 0a6deeb)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:12:16.092Z",
+      "body": "[FINDING-HIGH: R9-H4] The manual OLDPWD skip in maskKv is quadratic: 160 KB of repeated OLDPWD= takes 9.9 s (rule 2: <=300 ms)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T01:12:16.212Z",
+      "body": "ORCHESTRATOR DECISION (round 8). R9-H1 was caused by my round-7 ruling (ii) (stop a bare value at any delimiter+key) and R9-H2 by ruling (i) (never cross a newline); both rulings are narrowed to the reviewer's validated rules: (i') after the separator allow exactly one \\r?\\n plus indentation unless the next line's first token is a secret keyword followed by [:=]; (ii') a bare value stops at delimiter+key only when the next key's value opens with a quote, or the next key is itself a secret keyword followed by >=4 value chars or a newline. R9-H3: orphan run also accepts \\r?\\n / literal \\n separators with indentation and Proc-Type/DEK-Info lines. R9-H4: head-only scan, OLDPWD test at the head, then the full regex sticky at that offset. The developer applies the reviewer's candidate (scratchpad/rv9/candidate-fix-framework-bug-report.js) as the starting point and owns it; a fresh reviewer verifies."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T02:11:01.547Z",
+      "body": "Focused review of 683ea14 (TASK-264 files only; parent 3d869fa is TASK-267). Fresh clone, own npm ci; no gh on PATH, none called. Verdict: REQUEST-CHANGES — rule 1 does not hold; rules 2 and 3 hold.\nVerification: npm test 1461 pass / 1 fail (live-state.spec.js, committed-bundle failure, not this diff); test:since 1504308 10 files 168/168 (4 TASK-264, 6 TASK-267/270); spec direct 89/89; test:all 239 files 2653 tests 1 failed (same); build:plugin dist clean. Perf: corpus max 115.6 ms; OLDPWD shapes max 37 ms; PEM 13 ms at 160 KB. Head-only+sticky scan equivalent to replace (0 diffs / 400,000).\nClosed: R9-H4. attr.mjs measured nothing on this commit (stale input file); real: 0 of the 240 single-key inputs leak, 4 multi, all class (c). diff3 completed: every tag in residuals (a)/(b)/(c).\nHIGH R10-H1: base64 tail still leaks when the bare value is followed by a quote (\"JWT_SECRET=…/…=\", docker -e \"…\", JSON string) — 26-27% of padded base64 secrets in quote contexts; masked by all seven versions main..0a6deeb.\nHIGH R10-H2: the bare-value stop keyword set is wider than what is masked — password=hunter2&key=xyz98765 leaks &key=…; password=Tr0ub4dor&3key=horsebattery new leak vs all eight earlier versions.\nHIGH R10-H3: next-line value dropped when that line later contains a secret key (TOKEN:\\n  m8t6d0,GITHUB_TOKEN:…); 757 of the 804 wf.mjs leaks.\nHIGH R10-H4: orphan PEM with trailing blanks or space-joined body leaks whole (masked by 0a6deeb).\nMEDIUM R10-M1: last partial line of a truncated key leaks 8-48 chars. MEDIUM R10-M2: orphan PEM in per-line containers (> prefix, timestamps, JSON array of lines) — proposed as a new accepted residual. MEDIUM R10-M3: 11 of 42 mutants survive.\nValidated candidate fix: scratchpad/rv10/fbr-fix12.mjs — spec 89/89, wf.mjs 17 leaking (all c), wf2.mjs 0 of 200,000, base64 in quote contexts 0, diff3 no tag worse, perf max 221 ms."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:02.307Z",
+      "body": "[FINDING-RESOLVED: R9-H4] Verified closed by the review of 683ea14: OLDPWD shapes at 160 KB max 37 ms."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:02.523Z",
+      "body": "[FINDING-RESOLVED: R9-H1] Closed for the inputs as written (b64.mjs 0 leaks with nothing after the value); the quote-context variant is tracked as R10-H1."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:02.738Z",
+      "body": "[FINDING-RESOLVED: R9-H2] Closed for the inputs as written (password:\\n  hunter2 and the listed shapes masked); the glued-next-key variant is tracked as R10-H3."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:02.953Z",
+      "body": "[FINDING-RESOLVED: R9-H3] Closed for the listed shapes (8 key types x 25 transforms, 0 regressions); trailing-blank and space-joined orphans are tracked as R10-H4."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:03.165Z",
+      "body": "[FINDING-HIGH: R10-H1] Base64 secret tail leaks when the bare value is followed by a quote (\"JWT_SECRET=…/…=\", JSON strings, docker -e); 26-27% of padded base64 secrets in quote contexts."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:03.343Z",
+      "body": "[FINDING-HIGH: R10-H2] Bare-value stop keyword set is wider than what is masked: password=hunter2&key=xyz98765 and password=Tr0ub4dor&3key=horsebattery leak their tail."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:03.532Z",
+      "body": "[FINDING-HIGH: R10-H3] A next-line value is left unmasked when that line later contains a secret key (TOKEN:\\n  m8t6d0,GITHUB_TOKEN:…); masked by c1f27dd..0a6deeb."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T02:11:03.708Z",
+      "body": "[FINDING-HIGH: R10-H4] Orphan PEM (no END) with trailing blanks or a space-joined body leaks the whole truncated body; masked by 0a6deeb."
+    }
+  ],
   "created_at": "2026-12-10T17:14:08.388Z",
-  "updated_at": "2026-12-10T17:14:08.388Z",
+  "updated_at": "2026-12-11T02:11:03.708Z",
   "jira_key": null,
   "verification_tier": "tests-after",
-  "source_tier": "T1"
+  "source_tier": "T1",
+  "requires_uat": true
 }

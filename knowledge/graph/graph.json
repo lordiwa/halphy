@@ -242,6 +242,12 @@
       "label": "Eliminar el gate de manifiestos previo al codigo; los seis manifiestos quedan como herramienta opcional"
     },
     {
+      "id": "decision-20261210-referenced-history-store-design",
+      "type": "decision",
+      "ref": "tasks/TASK-268.json",
+      "label": "History stored by reference: bounded root index + atomic detail files + period roll-up (human-approved 2026-12-10)"
+    },
+    {
       "id": "ke-a-format-sensor-authoritative-schema",
       "type": "knowledge_entry",
       "ref": "knowledge/entries/a-format-sensor-must-be-checked-against-the-authoritative-schema.md",
@@ -1896,6 +1902,30 @@
       "type": "task",
       "ref": "tasks/TASK-263.json",
       "label": "MCP portable: usar Halphy desde cualquier cliente MCP (Claude Desktop, Cursor), conviviendo con el plugin"
+    },
+    {
+      "id": "task-267",
+      "type": "task",
+      "ref": "tasks/TASK-267.json",
+      "label": "Sensor de presupuesto de contexto al arrancar (≤20k tokens, no crece con el proyecto)"
+    },
+    {
+      "id": "task-268",
+      "type": "task",
+      "ref": "tasks/TASK-268.json",
+      "label": "Almacén de historia referenciado: índice raíz acotado + detalle atómico + enrollado por período"
+    },
+    {
+      "id": "task-270",
+      "type": "task",
+      "ref": "tasks/TASK-270.json",
+      "label": "Reglas en núcleo + referencias: skill orchestrator-routing (137 KB) en núcleo <= 6k tokens reales + references/"
+    },
+    {
+      "id": "task-272",
+      "type": "task",
+      "ref": "tasks/TASK-272.json",
+      "label": "Partir CLAUDE.md en núcleo + docs/rules/ cargados a demanda (≤6k tokens al arrancar)"
     }
   ],
   "edges": [
@@ -2537,6 +2567,11 @@
     {
       "from": "task-230",
       "to": "decision-20260916-eliminar-gate-de-manifiestos",
+      "relation": "produced-by"
+    },
+    {
+      "from": "task-268",
+      "to": "decision-20261210-referenced-history-store-design",
       "relation": "produced-by"
     }
   ]

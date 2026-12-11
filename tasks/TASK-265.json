@@ -1,0 +1,27 @@
+{
+  "key": "TASK-265",
+  "title": "Limpiador de secretos: reducir el sobre-enmascarado de diagnósticos en los reportes de bugs",
+  "description": "Seguimiento de TASK-264 (revisión de 5cb0883, 2026-12-10). El limpiador de src/framework-bug-report.js tapa texto que no es secreto y le quita sentido al reporte: `Unexpected token: export` -> `token: [REDACTED]`; `token: undefined/null/expired`; `pwd: /home/me/project`; `sort_key=name&order=asc`, `PRIMARY_KEY=id`; `const token = getToken(req);`; `Authorization: required for this endpoint`; `The bearer token was rejected`. Todo preexistente (antes de TASK-264). Restricción dura: ningún cambio puede destapar un secreto que hoy se tapa (diferencial contra la versión vigente). Antes de implementar: pedido contra docs/PLANTILLA-PEDIDO.md y casos de uso aprobados por el humano.",
+  "acceptance_criteria": [
+    "Pendiente: los casos de uso se derivan del pedido y los aprueba el humano antes de implementar."
+  ],
+  "status": "todo",
+  "priority": "low",
+  "labels": [
+    "scrubber",
+    "bug-report",
+    "follow-up"
+  ],
+  "assignee": null,
+  "depends_on": [
+    "TASK-264"
+  ],
+  "linked_commits": [],
+  "linked_prs": [],
+  "comments": [],
+  "created_at": "2026-12-10T20:51:11.027Z",
+  "updated_at": "2026-12-10T20:51:11.027Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "source_tier": "T1"
+}

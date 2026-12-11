@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T18:19:27.206Z",
+  "generated_at": "2026-12-11T03:29:31.694Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1551,7 +1551,67 @@
     },
     {
       "key": "TASK-264",
-      "title": "MCP portable: exponer pack-ctl y report-framework-bug como tools de halphy-mcp",
+      "title": "MCP portable: pack de diseño y reporte de bugs como tools de halphy-mcp, más limpieza de la distribución",
+      "status": "in_review",
+      "priority": "medium"
+    },
+    {
+      "key": "TASK-265",
+      "title": "Limpiador de secretos: reducir el sobre-enmascarado de diagnósticos en los reportes de bugs",
+      "status": "todo",
+      "priority": "low"
+    },
+    {
+      "key": "TASK-266",
+      "title": "Web de Halphy en halphy.web.app: arte propio (fondo animado y logo), contenido al día y publicación",
+      "status": "in_progress",
+      "priority": "medium"
+    },
+    {
+      "key": "TASK-267",
+      "title": "Sensor de presupuesto de contexto al arrancar (≤20k tokens, no crece con el proyecto)",
+      "status": "done",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-268",
+      "title": "Almacén de historia referenciado: índice raíz acotado + detalle atómico + enrollado por período",
+      "status": "done",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-269",
+      "title": "Migración única de la historia existente al almacén referenciado, sin pérdida",
+      "status": "todo",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-270",
+      "title": "Reglas en núcleo + referencias: skill orchestrator-routing (137 KB) en núcleo <= 6k tokens reales + references/",
+      "status": "done",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-271",
+      "title": "Pausa automática por contexto como parte de halphy (umbral 35%), también en la app de escritorio",
+      "status": "todo",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-272",
+      "title": "Partir CLAUDE.md en núcleo + docs/rules/ cargados a demanda (≤6k tokens al arrancar)",
+      "status": "done",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-273",
+      "title": "Índice de reglas en grafo generado desde docs/rules/ (consulta por situación + sensores regla→guard/spec)",
+      "status": "todo",
+      "priority": "low"
+    },
+    {
+      "key": "TASK-274",
+      "title": "El archivo del ticket activo crece sin límite y rompe el tope de 20k del arranque",
       "status": "todo",
       "priority": "medium"
     }

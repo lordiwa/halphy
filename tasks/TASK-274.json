@@ -1,0 +1,23 @@
+{
+  "key": "TASK-274",
+  "title": "El archivo del ticket activo crece sin límite y rompe el tope de 20k del arranque",
+  "description": "Hallazgo del UAT de TASK-268 (2026-12-10), ticket pedido por el humano (\"All PASS, ticket for growth\"). RESUME FIRST paso 3 carga tasks/<active_task>.json entero, y los tickets crecen con cada comentario (review, re-review, wargaming, UAT): medido TASK-264 32,218 chars, TASK-268 28,839, TASK-267 21,239. En un fixture con historia de 500 registros, el arranque da 12,233 tokens con un ticket típico (TASK-269, 3k chars) pero 21,539 con TASK-268 como ticket activo, sobre el tope de 20k de TASK-267; el exceso viene solo del archivo del ticket (10,406 tokens). TASK-268 acota la historia y TASK-269 migra el bundle viejo; ninguno cubre el crecimiento de los archivos de ticket. Superficie peligrosa probable: forma de tasks/*.json y del flujo de lectura de RESUME FIRST. Los casos de uso se derivan y se aprueban en el paso 2 antes de cualquier código.",
+  "acceptance_criteria": [
+    "Pendiente: completar el pedido contra docs/PLANTILLA-PEDIDO.md y derivar los casos de uso (CU<n>) para aprobación del humano antes de implementar. Punto de partida medido: con un ticket activo de ~29k chars el arranque supera 20k tokens aunque la historia esté acotada."
+  ],
+  "status": "todo",
+  "priority": "medium",
+  "labels": [],
+  "assignee": null,
+  "depends_on": [
+    "TASK-268"
+  ],
+  "linked_commits": [],
+  "linked_prs": [],
+  "comments": [],
+  "created_at": "2026-12-11T03:28:31.777Z",
+  "updated_at": "2026-12-11T03:28:31.777Z",
+  "jira_key": null,
+  "marker": "[EXPLICIT]",
+  "source_tier": "T1"
+}

@@ -1,0 +1,26 @@
+{
+  "key": "TASK-273",
+  "title": "Índice de reglas en grafo generado desde docs/rules/ (consulta por situación + sensores regla→guard/spec)",
+  "description": "Pedido del humano (2026-12-10): \"sera que nuestro nucleo puede ser un grafo\" -> acordado: el núcleo de CLAUDE.md sigue siendo texto; el grafo es un índice de docs/rules/ generado desde el markdown (que sigue siendo la fuente de verdad), en knowledge/graph/ vía src/knowledge-graph.js. Nodos: regla, situación-disparador, guard en código, spec que la bloquea. Usos: (1) el orquestador consulta por situación (kb_graph_query) y recibe solo las reglas relevantes en vez del archivo entero; (2) sensores: regla sin guard ni spec, regla duplicada entre CLAUDE.md / skill / agents. Depende de TASK-272. Antes de construir: medir cuántos tokens se leen por situación con docs/rules/ por archivo; si no es caro, este ticket puede cerrarse como no necesario. Casos de uso pendientes de pedido completado y aprobación del humano.",
+  "acceptance_criteria": [
+    "Casos de uso pendientes de pedido completado y aprobación del humano (se reemplazan por CU<n> al aprobarse)"
+  ],
+  "status": "todo",
+  "priority": "low",
+  "labels": [
+    "context-budget"
+  ],
+  "assignee": null,
+  "depends_on": [
+    "TASK-272"
+  ],
+  "linked_commits": [],
+  "linked_prs": [],
+  "comments": [],
+  "created_at": "2026-12-11T02:06:44.423Z",
+  "updated_at": "2026-12-11T02:06:44.423Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "source_tier": "T1"
+}

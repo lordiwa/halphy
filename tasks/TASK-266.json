@@ -1,0 +1,42 @@
+{
+  "key": "TASK-266",
+  "title": "Web de Halphy en halphy.web.app: arte propio (fondo animado y logo), contenido al día y publicación",
+  "description": "Pedido del humano (2026-12-10): hacer para Halphy la misma web que tenía hivemind (docs/index.html, skills.html, releases.html, publicada con Firebase Hosting), con su propio arte de fondo y logo, que el humano delegó (\"crealo tú, haz todo tú\"). Sitio de hosting nuevo 'halphy' creado dentro del proyecto Firebase hivemind-ef84a (la cuenta llegó al cupo de proyectos de Google Cloud; el humano eligió reusar el proyecto de hivemind). firebase.json/.firebaserc deben apuntar a project hivemind-ef84a, site halphy (el rebrand los había dejado en un halphy-ef84a inexistente). El sitio de hivemind ya fue deshabilitado a pedido del humano (devuelve 404).",
+  "acceptance_criteria": [
+    "CU1: Al abrir https://halphy.web.app carga la web de Halphy con el arte nuevo como fondo animado y un logo pixel junto al título; no queda rastro del monitor con tentáculos de hivemind.",
+    "CU2: Al cambiar el idioma EN/ES, las dos versiones dicen Halphy y funcionan igual.",
+    "CU3: skills.html y releases.html cargan con la misma identidad y los links entre páginas funcionan.",
+    "CU4: La pestaña del navegador muestra el favicon y el título de Halphy.",
+    "CU5: Las instrucciones de instalación apuntan a lordiwa/halphy y funcionan tal como están escritas, e incluyen una sección corta para usarlo desde Claude Desktop / Cursor con el snippet npx del MCP portable.",
+    "CU6: El sitio de hivemind (hivemind-ef84a.web.app) queda dado de baja (cambiado por el humano el 2026-12-10: 'borralo tú de una vez')."
+  ],
+  "status": "in_progress",
+  "priority": "medium",
+  "labels": [
+    "web",
+    "brand",
+    "firebase"
+  ],
+  "assignee": null,
+  "depends_on": [],
+  "linked_commits": [],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T22:04:26.797Z",
+      "body": "PEDIDO (completado contra docs/PLANTILLA-PEDIDO.md, confirmado por el humano el 2026-12-10).\n1. Objetivo: que https://halphy.web.app muestre la web de Halphy con arte propio (fondo y logo) en el mismo estilo retro pixel, con contenido al día.\n2. Actor: un visitante que llega a la web para conocer e instalar Halphy.\n3. Problema: la web copiada de hivemind ya dice Halphy en el texto, pero conserva el arte de hivemind (monitor con tentáculos) y no está publicada en ningún lado; el ID de Firebase del rebrand no existe.\n4. Caminos: CU1..CU6.\n5. Hecho: \"Abro halphy.web.app y veo la web de Halphy con su arte, en EN y ES, y las instrucciones funcionan.\"\n6. Restricciones: mismo estilo (Press Start 2P / VT323, naranja #ff9a1f, violeta #b07fff, fondo oscuro); sin cambiar la estructura del sitio.\n7. Fuera de alcance: dominio propio.\nSUPUESTOS aprobados: arte dibujado por código como pixel art (mascota robot con visor, 8 cuadros animados que reemplazan al monitor; logo = su cabeza, también favicon); sección corta de MCP portable con el snippet npx."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-10T22:04:26.940Z",
+      "body": "CASOS DE USO APROBADOS por el humano el 2026-12-10 (\"sí, aprobado, dale\"), CU1..CU6 tal como están en acceptance_criteria; CU6 cambiado por el humano en la misma aprobación (\"6 bórralo tú de una vez\"): el sitio de hivemind se dio de baja con firebase hosting:disable (hivemind-ef84a.web.app devuelve 404, verificado). verification_tier uat-only; requires_uat true."
+    }
+  ],
+  "created_at": "2026-12-10T22:04:16.537Z",
+  "updated_at": "2026-12-10T22:04:27.108Z",
+  "jira_key": null,
+  "verification_tier": "uat-only",
+  "requires_uat": true,
+  "source_tier": "T1"
+}
