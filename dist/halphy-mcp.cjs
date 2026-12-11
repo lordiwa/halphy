@@ -32904,7 +32904,8 @@ ${comments.map((_, i) => inlineFull(i)).join("\n")}` : null;
   const acItems = ac.map((x) => `- ${x}`);
   const compose = (shrink) => {
     const bud = budget - shrink;
-    const avail = Math.max(300, bud - fixedLen - 4);
+    const listMin = total ? listHead.length + invoke.length + key.length + HEAD_RC + 200 : 0;
+    const avail = Math.max(300, bud - fixedLen - 4 - listMin);
     const acBlock = fitBlock(acHead, acItems, avail, "acceptance criteria", `tasks/${key}.json "acceptance_criteria"`);
     const descRoom = Math.max(160, avail - acBlock.length - 2);
     let descBlock = descFull;
@@ -32966,10 +32967,12 @@ ${inline.reverse().join("\n")}`);
     return o.join("\n\n");
   };
   let t = compose(0);
-  for (let shrink = 0, n = 0; t.length > maxChars && n < 8; n++) {
+  for (let shrink = 0, n = 0; t.length > maxChars && n < 400; n++) {
     shrink += t.length - maxChars + 20;
     t = compose(shrink);
   }
+  if (t.length > maxChars) t = `${cut(t, maxChars - 90).trimEnd()}
+[TRUNCATED: brief cut at the cap; open tasks/${key}.json parts with ${invoke} ${cmd("<N>")}]`;
   return { ok: true, text: t, chars: t.length, tokens: tok2(t.length) };
 }
 

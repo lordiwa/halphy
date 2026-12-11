@@ -53,6 +53,23 @@ describe('task brief (TASK-274)', () => {
     expect(fits.text).not.toMatch(/SHORTENED|OMITTED/);
     expect(BRIEF_CPT).toBe(CHARS_PER_TOKEN);
 
+    // CU3: a small ticket shows every comment complete; CU6: missing / broken ticket is named, nothing invented
+    const small = buildBrief(mk([{ author: 'a', body: 'first\nsecond line' }, { author: 'b', body: 'last' }]), 'TASK-9');
+    expect(small.text).toContain('second line');
+    expect(small.text).not.toContain('SHORTENED');
+    for (const bad of [null, '{not json', '[1]']) {
+      const m = buildBrief(bad, 'TASK-77');
+      expect(m.ok).toBe(false);
+      expect(m.text).toContain('TASK-77');
+      expect(m.text).not.toMatch(/status:|TASK BRIEF TASK-77/);
+    }
+    // core (header + ACs + description) nearly fills the cap while comments exist: the mandatory list markers must still fit
+    const twenty = Array.from({ length: 20 }, (_, i) => ({ author: 'orchestrator', at: 't', body: `comment ${i} first line\n${'x'.repeat(800)}` }));
+    for (const d of [6088, 6093, 6098]) {
+      const near = buildBrief(mk(twenty, { acceptance_criteria: Array.from({ length: 7 }, (_, i) => `CU${i + 1}: ${'a'.repeat(585)}`), description: 'd'.repeat(d) }), 'TASK-9');
+      expect(near.chars).toBeLessThanOrEqual(BRIEF_MAX_CHARS);
+    }
+
     // N-2: the full numbered list wins over inline bodies at ordinary sizes (no entry omitted), and N-1 / CLI layer
     const r1 = buildBrief(shapes[0], 'TASK-9').text;
     expect(r1).not.toMatch(/OMITTED: comments/);

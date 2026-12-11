@@ -8,7 +8,8 @@
 // the numbered comment list (widest first-line width that fits, then narrower, then newest entries only with an OMITTED
 // marker), then the newest comments inline with whatever is left. Acceptance criteria / description are shortened only when
 // they alone, with header + findings, do not fit. Nothing disappears without a visible [SHORTENED]/[OMITTED] marker
-// saying how to open it whole. Comment numbers are 1-based array positions.
+// saying how to open it whole. The description (and, only if needed, the ACs) can also be trimmed to make room for the
+// mandatory list markers when comments exist. Comment numbers are 1-based array positions.
 
 import { collectFindingMarkerState, blankQuotedAndFencedSpans } from './finding-markers.js';
 
@@ -17,7 +18,6 @@ export const CHARS_PER_TOKEN = 2.75; // must equal context-budget.js CHARS_PER_T
 export const BRIEF_MAX_CHARS = Math.floor(BRIEF_MAX_TOKENS * CHARS_PER_TOKEN);
 export const DEFAULT_INVOKE = 'node bin/init.js';
 
-const HEADER_CAP = 900;
 const FINDINGS_CAP = 2400;
 const FINDINGS_HARD_CAP = 4500; // only the compact id@comment list may use this much
 const FINDING_EXCERPT_CAP = 450;
@@ -197,7 +197,9 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
   const acItems = ac.map((x) => `- ${x}`);
   const compose = (shrink) => {
     const bud = budget - shrink;
-    const avail = Math.max(300, bud - fixedLen - 4);
+    // with comments, the list heading + OMITTED marker + RECENT heading are mandatory: reserve them before sizing AC/description
+    const listMin = total ? listHead.length + invoke.length + key.length + HEAD_RC + 200 : 0;
+    const avail = Math.max(300, bud - fixedLen - 4 - listMin);
     const acBlock = fitBlock(acHead, acItems, avail, 'acceptance criteria', `tasks/${key}.json "acceptance_criteria"`);
     const descRoom = Math.max(160, avail - acBlock.length - 2);
     let descBlock = descFull;
@@ -240,6 +242,8 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
     return o.join('\n\n');
   };
   let t = compose(0);
-  for (let shrink = 0, n = 0; t.length > maxChars && n < 8; n++) { shrink += t.length - maxChars + 20; t = compose(shrink); }
+  // converge unconditionally: cut the measured overshoot from the lowest-priority blocks each round
+  for (let shrink = 0, n = 0; t.length > maxChars && n < 400; n++) { shrink += t.length - maxChars + 20; t = compose(shrink); }
+  if (t.length > maxChars) t = `${cut(t, maxChars - 90).trimEnd()}\n[TRUNCATED: brief cut at the cap; open tasks/${key}.json parts with ${invoke} ${cmd('<N>')}]`;
   return { ok: true, text: t, chars: t.length, tokens: tok(t.length) };
 }
