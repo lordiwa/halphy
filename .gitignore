@@ -63,3 +63,6 @@ tasks/*.tmp.*
 tasks/.mutate.lock
 tasks/.mutate.lock.stale.*
 .firebase/
+
+# TASK-268: advisory lock of the history store root index (runtime-only)
+state/history/index.lock

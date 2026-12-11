@@ -27,7 +27,9 @@ theirs until TASK-269 migrates them).
 
 "Why was X decided?" / "what did the session of October 2 do?": find the line in the root index's
 `recent`; if it is older, open the matching month's `periods[].ref` index, find the line, then open
-ONLY that entry's `ref` file. Do not open other detail files. Quote the file; never reconstruct.
+ONLY that entry's `ref` file. If it is older than the 24 months in `periods`, it is inside the `older` span
+(`older.from`..`older.to`): there is no `ref` for it in the root index, so open `state/history/<YYYY-MM>/index.json`
+for the month you need (the directories stay on disk), find the line, then open that entry's `ref`. Do not open other detail files. Quote the file; never reconstruct.
 
 ### Missing detail (CU6)
 

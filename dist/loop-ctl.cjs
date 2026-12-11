@@ -11597,7 +11597,7 @@ var import_ajv_formats = __toESM(require_dist(), 1);
 var bundleStateSchema = {
   $id: "https://halphy.local/state/sessions/bundle.schema.json",
   title: "BundleSession",
-  description: "TASK-268: new-shape bundles keep decisions/subagent_results EMPTY and record history through the referenced store (state/history/index.json bounded root index + one small detail file per entry; src/history-store.js). The fat arrays below stay valid for bundles written before TASK-268 (migration is TASK-269). Per-session orchestrator state living inside a portable bundle at state/sessions/<id>/session.json. Per resolved Q #8 the version field is named schema_version (matching the pointer file). The length caps that lived on next_action and subagent_results[].summary in the v1 schema were removed: in practice the orchestrator writes multi-paragraph handoff text and 2-4 paragraph subagent summaries, and capping those at 300/1000 characters caused the live bundle to fail validation. Those free-text fields (next_action, handoff_summary, subagent_results[].summary) stay deliberately uncapped for that reason. TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle reached 83 decisions / 63 subagent_results / 260KB) with no replacing sensor after the length caps were removed, so decisions and subagent_results now carry maxItems caps \u2014 the enforced size sensor. src/bundle-compaction.js rotates entries beyond the cap into an append-only archive.jsonl inside the bundle dir (no data loss) BEFORE writeBundleSession (src/bundle.js) is called again; writeBundleSession itself validates every payload against this schema before the atomic write and throws a typed E_BUNDLE_INVALID with the ajv error paths on any violation, including these maxItems caps. subagent_results items also declare two optional fields the orchestrator uses (`task`: free-text label for the run, `agentId`: SendMessage continuation handle) \u2014 they are typed explicitly rather than waved through with additionalProperties: true, so the schema still documents the full payload shape.",
+  description: "TASK-268: new-shape bundles keep decisions/subagent_results EMPTY and record history through the referenced store (state/history/index.json bounded root index + one small detail file per entry; src/history-store.js). The fat arrays below stay valid for bundles written before TASK-268 (migration is TASK-269). Per-session orchestrator state living inside a portable bundle at state/sessions/<id>/session.json. Per resolved Q #8 the version field is named schema_version (matching the pointer file). The length caps that lived on next_action and subagent_results[].summary in the v1 schema were removed: in practice the orchestrator writes multi-paragraph handoff text and 2-4 paragraph subagent summaries, and capping those at 300/1000 characters caused the live bundle to fail validation. Those free-text fields (next_action, handoff_summary, subagent_results[].summary) were left uncapped for that reason; TASK-268 re-caps next_action and handoff_summary at 2000 chars (startup budget) - a value over the cap that is already on disk and unchanged is inherited by lifecycle writes (src/bundle.js writeBundleSession) and migrated by TASK-269; a NEW over-cap value fails E_BUNDLE_INVALID naming the remedy. subagent_results[].summary stays uncapped. TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle reached 83 decisions / 63 subagent_results / 260KB) with no replacing sensor after the length caps were removed, so decisions and subagent_results now carry maxItems caps \u2014 the enforced size sensor. src/bundle-compaction.js rotates entries beyond the cap into an append-only archive.jsonl inside the bundle dir (no data loss) BEFORE writeBundleSession (src/bundle.js) is called again; writeBundleSession itself validates every payload against this schema before the atomic write and throws a typed E_BUNDLE_INVALID with the ajv error paths on any violation, including these maxItems caps. subagent_results items also declare two optional fields the orchestrator uses (`task`: free-text label for the run, `agentId`: SendMessage continuation handle) \u2014 they are typed explicitly rather than waved through with additionalProperties: true, so the schema still documents the full payload shape.",
   type: "object",
   required: [
     "schema_version",
@@ -11787,18 +11787,39 @@ function getBundleStateValidator() {
   _validateBundleState = ajv.compile(bundleStateSchema);
   return _validateBundleState;
 }
-function validateBundleStateOrThrow(payload) {
+var CAPPED_BUNDLE_FIELDS = ["handoff_summary", "next_action"];
+var BUNDLE_FIELD_CAP = 2e3;
+function exemptInherited(payload, existing) {
+  if (!existing || typeof payload !== "object" || payload === null) return payload;
+  let out = payload;
+  for (const f of CAPPED_BUNDLE_FIELDS) {
+    const v = payload[f];
+    if (typeof v === "string" && v.length > BUNDLE_FIELD_CAP && existing[f] === v) {
+      if (out === payload) out = { ...payload };
+      out[f] = v.slice(0, BUNDLE_FIELD_CAP);
+    }
+  }
+  return out;
+}
+function validateBundleStateOrThrow(payload, existing) {
   const validate = getBundleStateValidator();
-  const ok = validate(payload);
+  const ok = validate(exemptInherited(payload, existing));
   if (ok) return;
   const errors = validate.errors || [];
   const msg = errors.map((e) => `${e.instancePath || "/"} ${e.message}`).join("; ");
-  const err = makeErr2("E_BUNDLE_INVALID", `bundle session payload failed schema validation: ${msg}`);
+  const capped = CAPPED_BUNDLE_FIELDS.filter((f) => typeof payload?.[f] === "string" && payload[f].length > BUNDLE_FIELD_CAP);
+  const remedy = capped.length ? ` (${capped.join(", ")} exceed${capped.length === 1 ? "s" : ""} ${BUNDLE_FIELD_CAP} chars: shorten the text and move the full body to a history detail via \`node bin/init.js --record-history\`; values already on disk over the cap are inherited and do not fail)` : "";
+  const err = makeErr2("E_BUNDLE_INVALID", `bundle session payload failed schema validation: ${msg}${remedy}`);
   err.errors = errors;
   throw err;
 }
 async function writeBundleSession(repoRoot, sessionId, payload) {
-  validateBundleStateOrThrow(payload);
+  let existing = null;
+  try {
+    existing = JSON.parse((0, import_node_fs4.readFileSync)(bundleSessionPath(repoRoot, sessionId), "utf8"));
+  } catch {
+  }
+  validateBundleStateOrThrow(payload, existing);
   const dir = bundleDirFor(repoRoot, sessionId);
   if (!(0, import_node_fs4.existsSync)(dir)) (0, import_node_fs4.mkdirSync)(dir, { recursive: true });
   const target = bundleSessionPath(repoRoot, sessionId);

@@ -101,3 +101,31 @@ describe('history store (disk)', () => {
     expect(readdirSync(join(root, 'state', 'history')).length).toBeGreaterThan(0);
   });
 });
+
+describe('history store review fixes (TASK-268)', () => {
+  // Harm: two same-kind same-second records overwrite one "written once" detail (silent history loss, sensor green),
+  // and deleting a folded month's detail+index passes the sensor.
+  it('R: no id collision overwrites a detail; a deleted month index folded into older is reported', async () => {
+    const root = makeTmpDir('hist-fix');
+    const refs = new Set();
+    for (let i = 0; i < 40; i++) refs.add((await H.recordHistory({ repoRoot: root, kind: 'decision', line: `d${i}`, at: '2026-12-10T10:00:00Z' })).ref);
+    expect(refs.size).toBe(40);
+    expect(readdirSync(join(root, 'state', 'history', '2026-12')).filter((f) => f !== 'index.json').length).toBe(40);
+    // fold 2026-12 into older: fabricate an index whose periods are full, then roll
+    for (let m = 1; m <= 26; m++) {
+      const at = `2020-${String((m % 12) + 1).padStart(2, '0')}-01T00:00:00Z`;
+      for (let k = 0; k < 16; k++) await H.recordHistory({ repoRoot: root, kind: 'close', line: `c${m}-${k}`, at: `${2000 + m}-01-01T00:00:${String(k).padStart(2, '0')}Z` });
+    }
+    expect(idx(root).older).toBeTruthy();
+    expect(H.verifyHistory(root).ok).toBe(true);
+    const from = idx(root).older.from;
+    rmSync(join(root, 'state', 'history', from), { recursive: true, force: true });
+    const v = H.verifyHistory(root);
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toMatch(/older/);
+    // a line over 120 chars keeps its tail in the detail
+    const long = 'x'.repeat(150) + 'TAIL';
+    const r = await H.recordHistory({ repoRoot: root, kind: 'session', line: long, at: '2026-12-11T00:00:00Z' });
+    expect(JSON.parse(readFileSync(join(root, ...r.ref.split('/')), 'utf8')).line.endsWith('TAIL')).toBe(true);
+  }, 120000);
+});

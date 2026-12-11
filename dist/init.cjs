@@ -7861,7 +7861,7 @@ function hostFingerprint() {
 var bundleStateSchema = {
   $id: "https://halphy.local/state/sessions/bundle.schema.json",
   title: "BundleSession",
-  description: "TASK-268: new-shape bundles keep decisions/subagent_results EMPTY and record history through the referenced store (state/history/index.json bounded root index + one small detail file per entry; src/history-store.js). The fat arrays below stay valid for bundles written before TASK-268 (migration is TASK-269). Per-session orchestrator state living inside a portable bundle at state/sessions/<id>/session.json. Per resolved Q #8 the version field is named schema_version (matching the pointer file). The length caps that lived on next_action and subagent_results[].summary in the v1 schema were removed: in practice the orchestrator writes multi-paragraph handoff text and 2-4 paragraph subagent summaries, and capping those at 300/1000 characters caused the live bundle to fail validation. Those free-text fields (next_action, handoff_summary, subagent_results[].summary) stay deliberately uncapped for that reason. TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle reached 83 decisions / 63 subagent_results / 260KB) with no replacing sensor after the length caps were removed, so decisions and subagent_results now carry maxItems caps \u2014 the enforced size sensor. src/bundle-compaction.js rotates entries beyond the cap into an append-only archive.jsonl inside the bundle dir (no data loss) BEFORE writeBundleSession (src/bundle.js) is called again; writeBundleSession itself validates every payload against this schema before the atomic write and throws a typed E_BUNDLE_INVALID with the ajv error paths on any violation, including these maxItems caps. subagent_results items also declare two optional fields the orchestrator uses (`task`: free-text label for the run, `agentId`: SendMessage continuation handle) \u2014 they are typed explicitly rather than waved through with additionalProperties: true, so the schema still documents the full payload shape.",
+  description: "TASK-268: new-shape bundles keep decisions/subagent_results EMPTY and record history through the referenced store (state/history/index.json bounded root index + one small detail file per entry; src/history-store.js). The fat arrays below stay valid for bundles written before TASK-268 (migration is TASK-269). Per-session orchestrator state living inside a portable bundle at state/sessions/<id>/session.json. Per resolved Q #8 the version field is named schema_version (matching the pointer file). The length caps that lived on next_action and subagent_results[].summary in the v1 schema were removed: in practice the orchestrator writes multi-paragraph handoff text and 2-4 paragraph subagent summaries, and capping those at 300/1000 characters caused the live bundle to fail validation. Those free-text fields (next_action, handoff_summary, subagent_results[].summary) were left uncapped for that reason; TASK-268 re-caps next_action and handoff_summary at 2000 chars (startup budget) - a value over the cap that is already on disk and unchanged is inherited by lifecycle writes (src/bundle.js writeBundleSession) and migrated by TASK-269; a NEW over-cap value fails E_BUNDLE_INVALID naming the remedy. subagent_results[].summary stays uncapped. TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle reached 83 decisions / 63 subagent_results / 260KB) with no replacing sensor after the length caps were removed, so decisions and subagent_results now carry maxItems caps \u2014 the enforced size sensor. src/bundle-compaction.js rotates entries beyond the cap into an append-only archive.jsonl inside the bundle dir (no data loss) BEFORE writeBundleSession (src/bundle.js) is called again; writeBundleSession itself validates every payload against this schema before the atomic write and throws a typed E_BUNDLE_INVALID with the ajv error paths on any violation, including these maxItems caps. subagent_results items also declare two optional fields the orchestrator uses (`task`: free-text label for the run, `agentId`: SendMessage continuation handle) \u2014 they are typed explicitly rather than waved through with additionalProperties: true, so the schema still documents the full payload shape.",
   type: "object",
   required: [
     "schema_version",
@@ -8040,18 +8040,39 @@ function getBundleStateValidator() {
   _validateBundleState = ajv.compile(bundleStateSchema);
   return _validateBundleState;
 }
-function validateBundleStateOrThrow(payload) {
+var CAPPED_BUNDLE_FIELDS = ["handoff_summary", "next_action"];
+var BUNDLE_FIELD_CAP = 2e3;
+function exemptInherited(payload, existing) {
+  if (!existing || typeof payload !== "object" || payload === null) return payload;
+  let out = payload;
+  for (const f of CAPPED_BUNDLE_FIELDS) {
+    const v = payload[f];
+    if (typeof v === "string" && v.length > BUNDLE_FIELD_CAP && existing[f] === v) {
+      if (out === payload) out = { ...payload };
+      out[f] = v.slice(0, BUNDLE_FIELD_CAP);
+    }
+  }
+  return out;
+}
+function validateBundleStateOrThrow(payload, existing) {
   const validate = getBundleStateValidator();
-  const ok = validate(payload);
+  const ok = validate(exemptInherited(payload, existing));
   if (ok) return;
   const errors = validate.errors || [];
   const msg = errors.map((e) => `${e.instancePath || "/"} ${e.message}`).join("; ");
-  const err = makeErr("E_BUNDLE_INVALID", `bundle session payload failed schema validation: ${msg}`);
+  const capped = CAPPED_BUNDLE_FIELDS.filter((f) => typeof payload?.[f] === "string" && payload[f].length > BUNDLE_FIELD_CAP);
+  const remedy = capped.length ? ` (${capped.join(", ")} exceed${capped.length === 1 ? "s" : ""} ${BUNDLE_FIELD_CAP} chars: shorten the text and move the full body to a history detail via \`node bin/init.js --record-history\`; values already on disk over the cap are inherited and do not fail)` : "";
+  const err = makeErr("E_BUNDLE_INVALID", `bundle session payload failed schema validation: ${msg}${remedy}`);
   err.errors = errors;
   throw err;
 }
 async function writeBundleSession(repoRoot, sessionId, payload) {
-  validateBundleStateOrThrow(payload);
+  let existing = null;
+  try {
+    existing = JSON.parse((0, import_node_fs3.readFileSync)(bundleSessionPath(repoRoot, sessionId), "utf8"));
+  } catch {
+  }
+  validateBundleStateOrThrow(payload, existing);
   const dir = bundleDirFor(repoRoot, sessionId);
   if (!(0, import_node_fs3.existsSync)(dir)) (0, import_node_fs3.mkdirSync)(dir, { recursive: true });
   const target = bundleSessionPath(repoRoot, sessionId);
@@ -12085,7 +12106,11 @@ function fail(code, message) {
 var emptyIndex = () => ({ schema_version: 1, recent: [], periods: [] });
 var oneLine2 = (s, max) => {
   const t = String(s).replace(/\s+/g, " ").trim();
-  return t.length <= max ? t : `${t.slice(0, max - 1)}\u2026`;
+  if (t.length <= max) return t;
+  let cut = max - 1;
+  const c = t.charCodeAt(cut - 1);
+  if (c >= 55296 && c <= 56319) cut--;
+  return `${t.slice(0, cut)}\u2026`;
 };
 var periodOf = (at) => at.slice(0, 7);
 function countsLine(period, counts, max) {
@@ -12106,17 +12131,19 @@ function validateIndex(idx, rel = INDEX_REL) {
   }
   const str = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max && !/[\r\n]/.test(v);
   const refOk = (r) => typeof r === "string" && r.length <= MAX_REF && REF_RE.test(r);
+  const keysIs = (e, keys) => Object.keys(e).length === keys.length && keys.every((k) => Object.hasOwn(e, k));
   for (const e of Array.isArray(idx.recent) ? idx.recent : []) {
-    const ok = isPlain(e) && str(e.id, MAX_ID) && typeof e.at === "string" && ISO_RE.test(e.at) && KINDS.includes(e.kind) && str(e.line, MAX_LINE) && refOk(e.ref);
+    const ok = isPlain(e) && keysIs(e, ["id", "at", "kind", "line", "ref"]) && str(e.id, MAX_ID) && typeof e.at === "string" && ISO_RE.test(e.at) && KINDS.includes(e.kind) && str(e.line, MAX_LINE) && refOk(e.ref);
     if (!ok) p.push(`BAD ENTRY: ${rel} recent entry ${isPlain(e) ? JSON.stringify(e.id) : "?"} violates id<=${MAX_ID}, ISO at, kind, one-line <=${MAX_LINE} chars, or ref under state/history/`);
   }
   for (const e of Array.isArray(idx.periods) ? idx.periods : []) {
-    const ok = isPlain(e) && typeof e.period === "string" && PERIOD_RE.test(e.period) && str(e.line, MAX_PERIOD_LINE) && refOk(e.ref);
+    const ok = isPlain(e) && keysIs(e, ["period", "line", "ref"]) && typeof e.period === "string" && PERIOD_RE.test(e.period) && str(e.line, MAX_PERIOD_LINE) && refOk(e.ref);
     if (!ok) p.push(`BAD ENTRY: ${rel} period entry ${isPlain(e) ? JSON.stringify(e.period) : "?"} violates YYYY-MM, one-line <=${MAX_PERIOD_LINE} chars, or ref under state/history/`);
   }
   if (idx.older !== void 0) {
     const o = idx.older;
-    if (!(isPlain(o) && PERIOD_RE.test(o.from ?? "") && PERIOD_RE.test(o.to ?? "") && isPlain(o.counts) && str(o.line, MAX_PERIOD_LINE * 2))) p.push(`BAD ENTRY: ${rel} older is malformed`);
+    const countsOk = isPlain(o) && isPlain(o.counts) && Object.entries(o.counts).every(([k, n]) => KINDS.includes(k) && Number.isInteger(n) && n >= 0);
+    if (!(isPlain(o) && keysIs(o, ["from", "to", "counts", "line"]) && PERIOD_RE.test(o.from ?? "") && PERIOD_RE.test(o.to ?? "") && countsOk && str(o.line, MAX_PERIOD_LINE * 2))) p.push(`BAD ENTRY: ${rel} older is malformed`);
   }
   return p;
 }
@@ -12216,6 +12243,8 @@ async function rollUp(repoRoot, idx, overflow) {
     await atomicWriteFile(abs(repoRoot, ref), JSON.stringify(pi, null, 1) + "\n");
     if (idx.older && period <= idx.older.to) {
       for (const [k, n] of Object.entries(tally(added))) idx.older.counts[k] = (idx.older.counts[k] ?? 0) + n;
+      if (period < idx.older.from) idx.older.from = period;
+      olderLine(idx.older);
     } else {
       idx.periods = idx.periods.filter((x) => x.period !== period);
       idx.periods.push({ period, line: countsLine(period, pi.counts, MAX_PERIOD_LINE), ref });
@@ -12228,9 +12257,12 @@ async function rollUp(repoRoot, idx, overflow) {
     const o = idx.older ?? { from: gone.period, to: gone.period, counts: {} };
     o.to = gone.period;
     for (const [k, n] of Object.entries(counts)) o.counts[k] = (o.counts[k] ?? 0) + n;
-    o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(" (state/history/<period>/index.json)").slice(0, MAX_PERIOD_LINE * 2);
+    olderLine(o);
     idx.older = o;
   }
+}
+function olderLine(o) {
+  o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(" (state/history/<period>/index.json)").slice(0, MAX_PERIOD_LINE * 2);
 }
 function readPeriodIndexSafe(repoRoot, period) {
   try {
@@ -12247,16 +12279,23 @@ async function recordHistory({ repoRoot, kind, line, detail = {}, ticket, at }) 
   if (ticket !== void 0 && !/^TASK-\d{3,}$/.test(ticket)) throw fail("E_HISTORY_INPUT", "ticket must look like TASK-123");
   const when = at ?? (/* @__PURE__ */ new Date()).toISOString();
   if (typeof when !== "string" || !ISO_RE.test(when) || Number.isNaN(Date.parse(when))) throw fail("E_HISTORY_INPUT", "at must be an ISO-8601 UTC timestamp ending in Z");
-  const id = `${kind}-${compactTs(when)}-${(0, import_node_crypto6.randomBytes)(2).toString("hex")}`;
+  const newId = () => `${kind}-${compactTs(when)}-${(0, import_node_crypto6.randomBytes)(4).toString("hex")}`;
   const period = periodOf(when);
-  const ref = `${HISTORY_DIR_REL}/${period}/${id}.json`;
   const short = oneLine2(line, MAX_LINE);
-  const body = JSON.stringify({ id, kind, at: when, ...ticket ? { ticket } : {}, line: short, detail }, null, 2) + "\n";
+  const bodyFor = (id) => JSON.stringify({ id, kind, at: when, ...ticket ? { ticket } : {}, line: line.trim(), detail }, null, 2) + "\n";
+  const body = bodyFor(newId());
   if (body.length > MAX_DETAIL_CHARS) throw fail("E_HISTORY_DETAIL_TOO_LARGE", `detail file would be ${body.length} chars > ${MAX_DETAIL_CHARS}; keep it small (summarize, reference artifacts by path)`);
   return withLock(repoRoot, async () => {
     const idx = readIndex(repoRoot);
     (0, import_node_fs15.mkdirSync)(abs(repoRoot, `${HISTORY_DIR_REL}/${period}`), { recursive: true });
-    await atomicWriteFile(abs(repoRoot, ref), body);
+    let id = newId();
+    let ref = `${HISTORY_DIR_REL}/${period}/${id}.json`;
+    for (let n = 0; (0, import_node_fs15.existsSync)(abs(repoRoot, ref)); n++) {
+      if (n >= 20) throw fail("E_HISTORY_ID_COLLISION", "could not allocate a free detail id after 20 tries");
+      id = newId();
+      ref = `${HISTORY_DIR_REL}/${period}/${id}.json`;
+    }
+    await atomicWriteFile(abs(repoRoot, ref), bodyFor(id));
     idx.recent.push({ id, at: when, kind, line: short, ref });
     idx.recent.sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1));
     const overflow = idx.recent.splice(0, Math.max(0, idx.recent.length - MAX_RECENT));
@@ -12282,19 +12321,38 @@ function verifyHistory(repoRoot) {
     if (typeof ref !== "string" || !REF_RE.test(ref) || !(0, import_node_fs15.existsSync)(abs(repoRoot, ref))) problems.push(`MISSING DETAIL: ${ref} (named by ${who}) - the file does not exist or moved`);
   };
   for (const e of Array.isArray(idx?.recent) ? idx.recent : []) if (isPlain(e)) need(e.ref, `${INDEX_REL} recent entry ${e.id}`);
+  const seenMonths = /* @__PURE__ */ new Set();
+  const walkMonth = (rel, who) => {
+    if (seenMonths.has(rel)) return null;
+    seenMonths.add(rel);
+    let pi;
+    try {
+      pi = JSON.parse((0, import_node_fs15.readFileSync)(abs(repoRoot, rel), "utf8"));
+    } catch {
+      problems.push(`UNPARSEABLE JSON: ${rel}`);
+      return null;
+    }
+    for (const x of Array.isArray(pi?.entries) ? pi.entries : []) need(x?.ref, `${rel} entry ${x?.id}`);
+    return Array.isArray(pi?.entries) ? pi.entries.length : 0;
+  };
   for (const e of Array.isArray(idx?.periods) ? idx.periods : []) {
     if (!isPlain(e)) continue;
     need(e.ref, `${INDEX_REL} period ${e.period}`);
     if (typeof e.ref === "string" && REF_RE.test(e.ref) && (0, import_node_fs15.existsSync)(abs(repoRoot, e.ref))) {
-      let pi;
-      try {
-        pi = JSON.parse((0, import_node_fs15.readFileSync)(abs(repoRoot, e.ref), "utf8"));
-      } catch {
-        problems.push(`UNPARSEABLE JSON: ${e.ref}`);
-        continue;
-      }
-      for (const x of Array.isArray(pi?.entries) ? pi.entries : []) need(x?.ref, `${e.ref} entry ${x?.id}`);
+      walkMonth(e.ref);
     }
+  }
+  const histDir = abs(repoRoot, HISTORY_DIR_REL);
+  const onDisk = /* @__PURE__ */ new Map();
+  for (const d of (0, import_node_fs15.existsSync)(histDir) ? (0, import_node_fs15.readdirSync)(histDir) : []) {
+    const rel = `${HISTORY_DIR_REL}/${d}/index.json`;
+    if (PERIOD_RE.test(d) && (0, import_node_fs15.existsSync)(abs(repoRoot, rel))) onDisk.set(d, walkMonth(rel));
+  }
+  if (isPlain(idx?.older) && isPlain(idx.older.counts) && PERIOD_RE.test(idx.older.from ?? "") && PERIOD_RE.test(idx.older.to ?? "")) {
+    const counted = Object.values(idx.older.counts).reduce((a, n) => a + (Number.isInteger(n) ? n : 0), 0);
+    let found = 0;
+    for (const [d, n] of onDisk) if (d >= idx.older.from && d <= idx.older.to && n) found += n;
+    if (found < counted) problems.push(`MISSING PERIOD INDEX: older (${idx.older.from}..${idx.older.to}) counts ${counted} entries but only ${found} are listed in the month indexes on disk (a state/history/<YYYY-MM>/index.json is missing or truncated)`);
   }
   return { ok: problems.length === 0, problems, checked };
 }
@@ -13111,7 +13169,27 @@ async function runInit({
   }
   if (parsed.recordHistory !== null) {
     const raw = parsed.recordHistory === "-" ? (0, import_node_fs18.readFileSync)(0, "utf8") : (0, import_node_fs18.readFileSync)(parsed.recordHistory, "utf8");
-    const result = await recordHistory({ repoRoot, ...JSON.parse(raw) });
+    let input2;
+    try {
+      input2 = JSON.parse(raw);
+    } catch {
+      const e = new Error("--record-history input is not valid JSON");
+      e.code = "E_HISTORY_INPUT";
+      throw e;
+    }
+    if (input2 === null || typeof input2 !== "object" || Array.isArray(input2)) {
+      const e = new Error("--record-history input must be a JSON object");
+      e.code = "E_HISTORY_INPUT";
+      throw e;
+    }
+    const unknown = Object.keys(input2).filter((k) => !["kind", "line", "detail", "ticket", "at"].includes(k));
+    if (unknown.length) {
+      const e = new Error(`--record-history: unknown field(s) ${unknown.join(", ")} (allowed: kind, line, detail, ticket, at; repoRoot is set by the CLI)`);
+      e.code = "E_HISTORY_INPUT";
+      throw e;
+    }
+    const { kind, line, detail, ticket, at } = input2;
+    const result = await recordHistory({ repoRoot, kind, line, detail, ticket, at });
     console.log(JSON.stringify({ ok: true, ...result }));
     return { state: "history_recorded", projectMdPath, sessionId: null, result };
   }

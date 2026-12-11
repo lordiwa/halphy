@@ -1154,7 +1154,13 @@ export async function runInit({
   // ---- Branch 0a''': --record-history / --check-history (TASK-268) ----
   if (parsed.recordHistory !== null) {
     const raw = parsed.recordHistory === '-' ? readFileSync(0, 'utf8') : readFileSync(parsed.recordHistory, 'utf8');
-    const result = await recordHistory({ repoRoot, ...JSON.parse(raw) });
+    let input;
+    try { input = JSON.parse(raw); } catch { const e = new Error('--record-history input is not valid JSON'); e.code = 'E_HISTORY_INPUT'; throw e; }
+    if (input === null || typeof input !== 'object' || Array.isArray(input)) { const e = new Error('--record-history input must be a JSON object'); e.code = 'E_HISTORY_INPUT'; throw e; }
+    const unknown = Object.keys(input).filter((k) => !['kind', 'line', 'detail', 'ticket', 'at'].includes(k));
+    if (unknown.length) { const e = new Error(`--record-history: unknown field(s) ${unknown.join(', ')} (allowed: kind, line, detail, ticket, at; repoRoot is set by the CLI)`); e.code = 'E_HISTORY_INPUT'; throw e; }
+    const { kind, line, detail, ticket, at } = input;
+    const result = await recordHistory({ repoRoot, kind, line, detail, ticket, at });
     // eslint-disable-next-line no-console
     console.log(JSON.stringify({ ok: true, ...result }));
     return { state: 'history_recorded', projectMdPath, sessionId: null, result };

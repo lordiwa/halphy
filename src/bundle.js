@@ -159,15 +159,40 @@ function getBundleStateValidator() {
  * human/reviewer can see exactly which field(s) failed without inspecting
  * `.errors` directly.
  */
-function validateBundleStateOrThrow(payload) {
+// TASK-268 R-1: handoff_summary / next_action are capped (bundle schema maxLength) so RESUME FIRST stays in
+// budget. A bundle written BEFORE the cap may carry a longer value; lifecycle writes (pause, loop-auth,
+// loop-checkpoint, operating-mode, compaction) spread the existing bundle, so they must not start failing
+// on a value the caller did not change. Defined path: an over-cap value IDENTICAL to the one already on
+// disk is inherited and exempt (the context-budget sensor still flags it until TASK-269 migrates the
+// history); an over-cap value the caller WRITES NEW fails E_BUNDLE_INVALID with the remedy named.
+export const CAPPED_BUNDLE_FIELDS = ['handoff_summary', 'next_action'];
+const BUNDLE_FIELD_CAP = 2000;
+function exemptInherited(payload, existing) {
+  if (!existing || typeof payload !== 'object' || payload === null) return payload;
+  let out = payload;
+  for (const f of CAPPED_BUNDLE_FIELDS) {
+    const v = payload[f];
+    if (typeof v === 'string' && v.length > BUNDLE_FIELD_CAP && existing[f] === v) {
+      if (out === payload) out = { ...payload };
+      out[f] = v.slice(0, BUNDLE_FIELD_CAP);
+    }
+  }
+  return out;
+}
+
+function validateBundleStateOrThrow(payload, existing) {
   const validate = getBundleStateValidator();
-  const ok = validate(payload);
+  const ok = validate(exemptInherited(payload, existing));
   if (ok) return;
   const errors = validate.errors || [];
   const msg = errors
     .map((e) => `${e.instancePath || '/'} ${e.message}`)
     .join('; ');
-  const err = makeErr('E_BUNDLE_INVALID', `bundle session payload failed schema validation: ${msg}`);
+  const capped = CAPPED_BUNDLE_FIELDS.filter((f) => typeof payload?.[f] === 'string' && payload[f].length > BUNDLE_FIELD_CAP);
+  const remedy = capped.length
+    ? ` (${capped.join(', ')} exceed${capped.length === 1 ? 's' : ''} ${BUNDLE_FIELD_CAP} chars: shorten the text and move the full body to a history detail via \`node bin/init.js --record-history\`; values already on disk over the cap are inherited and do not fail)`
+    : '';
+  const err = makeErr('E_BUNDLE_INVALID', `bundle session payload failed schema validation: ${msg}${remedy}`);
   err.errors = errors;
   throw err;
 }
@@ -181,7 +206,9 @@ function validateBundleStateOrThrow(payload) {
  * already used by src/task-store.js and src/knowledge-graph.js.
  */
 export async function writeBundleSession(repoRoot, sessionId, payload) {
-  validateBundleStateOrThrow(payload);
+  let existing = null;
+  try { existing = JSON.parse(readFileSync(bundleSessionPath(repoRoot, sessionId), 'utf8')); } catch { /* new bundle or unreadable: no inherited values */ }
+  validateBundleStateOrThrow(payload, existing);
   const dir = bundleDirFor(repoRoot, sessionId);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   const target = bundleSessionPath(repoRoot, sessionId);

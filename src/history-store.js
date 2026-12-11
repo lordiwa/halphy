@@ -13,7 +13,7 @@
 // maxLength bounds below (checked by validateIndex and by the TASK-267 sensor in context-budget.js).
 
 import {
-  existsSync, mkdirSync, readFileSync, openSync, closeSync, unlinkSync, statSync,
+  existsSync, mkdirSync, readFileSync, openSync, closeSync, unlinkSync, statSync, readdirSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -46,7 +46,11 @@ function fail(code, message) {
 export const emptyIndex = () => ({ schema_version: 1, recent: [], periods: [] });
 const oneLine = (s, max) => {
   const t = String(s).replace(/\s+/g, ' ').trim();
-  return t.length <= max ? t : `${t.slice(0, max - 1)}…`;
+  if (t.length <= max) return t;
+  let cut = max - 1;
+  const c = t.charCodeAt(cut - 1);
+  if (c >= 0xd800 && c <= 0xdbff) cut--; // never split a surrogate pair
+  return `${t.slice(0, cut)}…`;
 };
 const periodOf = (at) => at.slice(0, 7);
 
@@ -67,17 +71,19 @@ export function validateIndex(idx, rel = INDEX_REL) {
   }
   const str = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max && !/[\r\n]/.test(v);
   const refOk = (r) => typeof r === 'string' && r.length <= MAX_REF && REF_RE.test(r);
+  const keysIs = (e, keys) => Object.keys(e).length === keys.length && keys.every((k) => Object.hasOwn(e, k));
   for (const e of Array.isArray(idx.recent) ? idx.recent : []) {
-    const ok = isPlain(e) && str(e.id, MAX_ID) && typeof e.at === 'string' && ISO_RE.test(e.at) && KINDS.includes(e.kind) && str(e.line, MAX_LINE) && refOk(e.ref);
+    const ok = isPlain(e) && keysIs(e, ['id', 'at', 'kind', 'line', 'ref']) && str(e.id, MAX_ID) && typeof e.at === 'string' && ISO_RE.test(e.at) && KINDS.includes(e.kind) && str(e.line, MAX_LINE) && refOk(e.ref);
     if (!ok) p.push(`BAD ENTRY: ${rel} recent entry ${isPlain(e) ? JSON.stringify(e.id) : '?'} violates id<=${MAX_ID}, ISO at, kind, one-line <=${MAX_LINE} chars, or ref under state/history/`);
   }
   for (const e of Array.isArray(idx.periods) ? idx.periods : []) {
-    const ok = isPlain(e) && typeof e.period === 'string' && PERIOD_RE.test(e.period) && str(e.line, MAX_PERIOD_LINE) && refOk(e.ref);
+    const ok = isPlain(e) && keysIs(e, ['period', 'line', 'ref']) && typeof e.period === 'string' && PERIOD_RE.test(e.period) && str(e.line, MAX_PERIOD_LINE) && refOk(e.ref);
     if (!ok) p.push(`BAD ENTRY: ${rel} period entry ${isPlain(e) ? JSON.stringify(e.period) : '?'} violates YYYY-MM, one-line <=${MAX_PERIOD_LINE} chars, or ref under state/history/`);
   }
   if (idx.older !== undefined) {
     const o = idx.older;
-    if (!(isPlain(o) && PERIOD_RE.test(o.from ?? '') && PERIOD_RE.test(o.to ?? '') && isPlain(o.counts) && str(o.line, MAX_PERIOD_LINE * 2))) p.push(`BAD ENTRY: ${rel} older is malformed`);
+    const countsOk = isPlain(o) && isPlain(o.counts) && Object.entries(o.counts).every(([k, n]) => KINDS.includes(k) && Number.isInteger(n) && n >= 0);
+    if (!(isPlain(o) && keysIs(o, ['from', 'to', 'counts', 'line']) && PERIOD_RE.test(o.from ?? '') && PERIOD_RE.test(o.to ?? '') && countsOk && str(o.line, MAX_PERIOD_LINE * 2))) p.push(`BAD ENTRY: ${rel} older is malformed`);
   }
   return p;
 }
@@ -151,6 +157,8 @@ async function rollUp(repoRoot, idx, overflow) {
     await atomicWriteFile(abs(repoRoot, ref), JSON.stringify(pi, null, 1) + '\n'); // before the root: no dangling period line
     if (idx.older && period <= idx.older.to) { // backdated into an already-folded span
       for (const [k, n] of Object.entries(tally(added))) idx.older.counts[k] = (idx.older.counts[k] ?? 0) + n;
+      if (period < idx.older.from) idx.older.from = period;
+      olderLine(idx.older);
     } else {
       idx.periods = idx.periods.filter((x) => x.period !== period);
       idx.periods.push({ period, line: countsLine(period, pi.counts, MAX_PERIOD_LINE), ref });
@@ -163,9 +171,12 @@ async function rollUp(repoRoot, idx, overflow) {
     const o = idx.older ?? { from: gone.period, to: gone.period, counts: {} };
     o.to = gone.period;
     for (const [k, n] of Object.entries(counts)) o.counts[k] = (o.counts[k] ?? 0) + n;
-    o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(' (state/history/<period>/index.json)').slice(0, MAX_PERIOD_LINE * 2);
+    olderLine(o);
     idx.older = o;
   }
+}
+function olderLine(o) {
+  o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(' (state/history/<period>/index.json)').slice(0, MAX_PERIOD_LINE * 2);
 }
 function readPeriodIndexSafe(repoRoot, period) {
   try { return readPeriodIndex(repoRoot, period).counts ?? {}; } catch { return {}; }
@@ -185,17 +196,26 @@ export async function recordHistory({ repoRoot, kind, line, detail = {}, ticket,
   if (ticket !== undefined && !/^TASK-\d{3,}$/.test(ticket)) throw fail('E_HISTORY_INPUT', 'ticket must look like TASK-123');
   const when = at ?? new Date().toISOString();
   if (typeof when !== 'string' || !ISO_RE.test(when) || Number.isNaN(Date.parse(when))) throw fail('E_HISTORY_INPUT', 'at must be an ISO-8601 UTC timestamp ending in Z');
-  const id = `${kind}-${compactTs(when)}-${randomBytes(2).toString('hex')}`;
+  const newId = () => `${kind}-${compactTs(when)}-${randomBytes(4).toString('hex')}`;
   const period = periodOf(when);
-  const ref = `${HISTORY_DIR_REL}/${period}/${id}.json`;
   const short = oneLine(line, MAX_LINE);
-  const body = JSON.stringify({ id, kind, at: when, ...(ticket ? { ticket } : {}), line: short, detail }, null, 2) + '\n';
+  // the detail keeps the FULL original line (the index keeps the short one): nothing is lost to truncation
+  const bodyFor = (id) => JSON.stringify({ id, kind, at: when, ...(ticket ? { ticket } : {}), line: line.trim(), detail }, null, 2) + '\n';
+  const body = bodyFor(newId());
   if (body.length > MAX_DETAIL_CHARS) throw fail('E_HISTORY_DETAIL_TOO_LARGE', `detail file would be ${body.length} chars > ${MAX_DETAIL_CHARS}; keep it small (summarize, reference artifacts by path)`);
 
   return withLock(repoRoot, async () => {
     const idx = readIndex(repoRoot); // throws on a corrupt index BEFORE anything is written
     mkdirSync(abs(repoRoot, `${HISTORY_DIR_REL}/${period}`), { recursive: true });
-    await atomicWriteFile(abs(repoRoot, ref), body); // 1. detail first
+    // details are written ONCE: under the lock, pick an id whose file does not exist yet (never overwrite)
+    let id = newId();
+    let ref = `${HISTORY_DIR_REL}/${period}/${id}.json`;
+    for (let n = 0; existsSync(abs(repoRoot, ref)); n++) {
+      if (n >= 20) throw fail('E_HISTORY_ID_COLLISION', 'could not allocate a free detail id after 20 tries');
+      id = newId();
+      ref = `${HISTORY_DIR_REL}/${period}/${id}.json`;
+    }
+    await atomicWriteFile(abs(repoRoot, ref), bodyFor(id)); // 1. detail first
     idx.recent.push({ id, at: when, kind, line: short, ref });
     idx.recent.sort((a, b) => (Date.parse(a.at) - Date.parse(b.at)) || (a.id < b.id ? -1 : 1));
     const overflow = idx.recent.splice(0, Math.max(0, idx.recent.length - MAX_RECENT));
@@ -222,14 +242,34 @@ export function verifyHistory(repoRoot) {
     if (typeof ref !== 'string' || !REF_RE.test(ref) || !existsSync(abs(repoRoot, ref))) problems.push(`MISSING DETAIL: ${ref} (named by ${who}) - the file does not exist or moved`);
   };
   for (const e of Array.isArray(idx?.recent) ? idx.recent : []) if (isPlain(e)) need(e.ref, `${INDEX_REL} recent entry ${e.id}`);
+  const seenMonths = new Set();
+  const walkMonth = (rel, who) => {
+    if (seenMonths.has(rel)) return null;
+    seenMonths.add(rel);
+    let pi;
+    try { pi = JSON.parse(readFileSync(abs(repoRoot, rel), 'utf8')); } catch { problems.push(`UNPARSEABLE JSON: ${rel}`); return null; }
+    for (const x of Array.isArray(pi?.entries) ? pi.entries : []) need(x?.ref, `${rel} entry ${x?.id}`);
+    return Array.isArray(pi?.entries) ? pi.entries.length : 0;
+  };
   for (const e of Array.isArray(idx?.periods) ? idx.periods : []) {
     if (!isPlain(e)) continue;
     need(e.ref, `${INDEX_REL} period ${e.period}`);
     if (typeof e.ref === 'string' && REF_RE.test(e.ref) && existsSync(abs(repoRoot, e.ref))) {
-      let pi;
-      try { pi = JSON.parse(readFileSync(abs(repoRoot, e.ref), 'utf8')); } catch { problems.push(`UNPARSEABLE JSON: ${e.ref}`); continue; }
-      for (const x of Array.isArray(pi?.entries) ? pi.entries : []) need(x?.ref, `${e.ref} entry ${x?.id}`);
+      walkMonth(e.ref);
     }
+  }
+  // spans folded into `older`: walk every month index on disk, then check the counted entries are all still there
+  const histDir = abs(repoRoot, HISTORY_DIR_REL);
+  const onDisk = new Map();
+  for (const d of existsSync(histDir) ? readdirSync(histDir) : []) {
+    const rel = `${HISTORY_DIR_REL}/${d}/index.json`;
+    if (PERIOD_RE.test(d) && existsSync(abs(repoRoot, rel))) onDisk.set(d, walkMonth(rel));
+  }
+  if (isPlain(idx?.older) && isPlain(idx.older.counts) && PERIOD_RE.test(idx.older.from ?? '') && PERIOD_RE.test(idx.older.to ?? '')) {
+    const counted = Object.values(idx.older.counts).reduce((a, n) => a + (Number.isInteger(n) ? n : 0), 0);
+    let found = 0;
+    for (const [d, n] of onDisk) if (d >= idx.older.from && d <= idx.older.to && n) found += n;
+    if (found < counted) problems.push(`MISSING PERIOD INDEX: older (${idx.older.from}..${idx.older.to}) counts ${counted} entries but only ${found} are listed in the month indexes on disk (a state/history/<YYYY-MM>/index.json is missing or truncated)`);
   }
   return { ok: problems.length === 0, problems, checked };
 }

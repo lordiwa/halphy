@@ -50,7 +50,10 @@ export const bundleStateSchema = {
     'handoff text and 2-4 paragraph subagent summaries, and capping those ' +
     'at 300/1000 characters caused the live bundle to fail validation. Those ' +
     'free-text fields (next_action, handoff_summary, subagent_results[].summary) ' +
-    'stay deliberately uncapped for that reason. ' +
+    'were left uncapped for that reason; TASK-268 re-caps next_action and handoff_summary at 2000 chars ' +
+    '(startup budget) - a value over the cap that is already on disk and unchanged is inherited by lifecycle writes ' +
+    '(src/bundle.js writeBundleSession) and migrated by TASK-269; a NEW over-cap value fails E_BUNDLE_INVALID naming the remedy. ' +
+    'subagent_results[].summary stays uncapped. ' +
     'TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle ' +
     'reached 83 decisions / 63 subagent_results / 260KB) with no replacing ' +
     'sensor after the length caps were removed, so decisions and ' +

@@ -23,12 +23,16 @@ mechanically via `canonicalIdPattern`/`isCanonicalId`/`deriveCanonicalId` in
 distinguishing word to the `<slug>` rather than reusing or overloading the
 existing id.
 
-1. For each significant decision recorded in the session bundle's `decisions`
-   array, ensure a node of type `decision` exists in the graph (add it with
+1. For each significant decision of the ticket, read the decisions from the
+   referenced history store (TASK-268: `kind: decision` lines in
+   `state/history/index.json` `recent`, or the month index; open the detail file
+   only when the line is not enough). Fallback for an OLD-shape bundle that
+   still carries a `decisions` array (not yet migrated by TASK-269): read that
+   array instead. Ensure a node of type `decision` exists in the graph (add it with
    `addNode` if absent; id = `decision-<YYYYMMDD>-<slug>` derived from the
    decision's date and a short slug of its description — see
    `deriveCanonicalId` in `src/graph-id-migration.js` for the exact mechanical
-   rule; ref = the session bundle path, label = a short description of the
+   rule; ref = the decision's detail file (or the session bundle path for the old-shape fallback), label = a short description of the
    decision).
 2. Ensure a node of type `task` exists for the ticket being closed (add with
    `addNode` if absent; id = `task-<digits>` e.g. `task-104` — lowercase, NOT
