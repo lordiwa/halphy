@@ -52,6 +52,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
+import { claudeRulesText, TESTING_FILES, WORKFLOW_FILES } from './helpers/claudeRules.js';
 
 function loadFile(relPath) {
   return readFileSync(join(REPO_ROOT, relPath), 'utf8');
@@ -112,7 +113,7 @@ describe('TASK-081 (i) — package.json declares test:since', () => {
 // ===========================================================================
 describe('TASK-081 (ii) — CLAUDE.md per-ticket gate row requires test:since + npm test', () => {
   it('per_ticket_hand_off_gate_row_names_both_test_since_and_npm_test', () => {
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(['test-commands.md']); // TASK-272: the section moved out of CLAUDE.md
     const row = text.split('\n').find((l) => l.includes('Per-ticket hand-off gate'));
     expect(row, 'CLAUDE.md must have a "Per-ticket hand-off gate" table row').toBeTruthy();
     expect(row).toMatch(/test:since/);
@@ -121,7 +122,7 @@ describe('TASK-081 (ii) — CLAUDE.md per-ticket gate row requires test:since + 
   });
 
   it('rules_section_states_npm_test_is_mandatory_at_the_per_ticket_gate', () => {
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(['test-commands.md']); // TASK-272: the section moved out of CLAUDE.md
     const section = sliceSection(text, '### Rules');
     expect(section, 'CLAUDE.md must contain a "### Rules" section').not.toBeNull();
     expect(section).toMatch(/test:since/);
@@ -129,7 +130,7 @@ describe('TASK-081 (ii) — CLAUDE.md per-ticket gate row requires test:since + 
   });
 
   it('which_command_when_section_treats_a_zero_specs_result_as_a_gate_failure', () => {
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(['test-commands.md']); // TASK-272: the section moved out of CLAUDE.md
     const section = sliceSection(text, '### Which command, when');
     expect(section, 'CLAUDE.md must contain a "### Which command, when" section').not.toBeNull();
     expect(section).toMatch(/zero-specs result from `test:since` is a gate FAILURE/);
@@ -138,7 +139,7 @@ describe('TASK-081 (ii) — CLAUDE.md per-ticket gate row requires test:since + 
   // TASK-109 — the third (computed-dynamic-import) blind-spot class, distinct
   // from the fs-read blind spot this same section already documents.
   it('which_command_when_section_documents_the_computed_dynamic_import_blind_spot', () => {
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(['test-commands.md']); // TASK-272: the section moved out of CLAUDE.md
     const section = sliceSection(text, '### Which command, when');
     expect(section, 'CLAUDE.md must contain a "### Which command, when" section').not.toBeNull();
     expect(section).toMatch(/computed dynamic import/i);

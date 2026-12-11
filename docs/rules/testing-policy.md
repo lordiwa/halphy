@@ -1,0 +1,53 @@
+<!-- Moved verbatim out of CLAUDE.md (TASK-272). Loaded on demand: CLAUDE.md's trigger table names this file. "above"/"below" in this file may name a section that now lives in another file; see CLAUDE.md's trigger table. -->
+
+## Testing
+
+The suite is split into two tiers **by directory** (see `vitest.config.js` for the rationale):
+
+- **Fast tier** — `tests/*.spec.js`: pure logic, no real disk I/O (~2s test-execution; ~7s wall-clock once process startup and collect are counted — collect scales with spec-file count).
+- **Slow tier** — `tests/e2e/**`: real `mkdtemp` disk I/O and process spawns.
+
+### Verification tier rubric
+
+**The gates are no longer process gates (2026-09-16 human decision).** `verification_tier` no longer decides *when* verification happens — it only sizes how much regression locking a change earns once it already works. Verification of record happens at the end, in the wargaming pass (the Wargaming step under Workflow step 6). Read the two tiers below in that light: neither is a hoop to jump before code, and neither is evidence that a change was verified.
+
+The `verification_tier` field on a ticket controls how much the Developer locks after implementing. Assign the **lightest defensible tier**:
+
+- `tests-after` — the DEFAULT for behavior provable by running the code with low edge-risk — including security-sensitive logic, parsing, and schema/state-schema changes. Implement first, then add a minimal set of regression locks.
+- `uat-only` — glue, config, docs, prototypes. No new specs; verified via conversational UAT (see the UAT step in Workflow step 4).
+
+Absent `verification_tier` defaults to `tests-after` (backward-compatible).
+
+**Retired tier — `tdd` (TASK-212, 2026-08-13 human decision).** A third tier, `tdd`, used to exist: tests-first, single-commit discipline (write failing tests, capture the red-run evidence, then implement). It is retired and can no longer be assigned to a ticket — the measured reason: tests-first as a ticket-ordering discipline did not catch the failure modes it was meant to catch (see TASK-211/TASK-212 for the argument). The ~101 tickets closed as `tdd` before the retirement keep that value on their task file as a historical record; it is never rewritten retroactively, and the value is rejected by the schema for any new write. What tests-first actually protected against — a test that cannot fail for the right reason — is still fully enforced and, since TASK-212, applies more broadly: see `agents/developer.md`'s "Red-green planting" section, which every new test/spec/lock must satisfy, not only `tdd`-tier work.
+
+**TDD is ELIMINATED, not merely retired as a tier (2026-09-16 human decision).** TASK-212 removed `tdd` from the tier enum; this decision removes tests-first from the process entirely and says what replaces it. No ticket is verified before it works, by any mechanism and under any tier name. The work order is: define the use cases and the paths of use → implement → tests-after → wargaming → UAT if asked for or needed (see the Workflow section's "Verification flow"). Nothing in this repo may reintroduce a tests-first gate under another name. The historical `tdd` values on already-closed tickets are untouched by this and stay exactly as TASK-212 ruled — a record of how those tickets were verified, never rewritten retroactively; that is also why `tasks/schema.json` keeps accepting the stored value while the two write surfaces (`src/task-store.js`'s `VERIFICATION_TIERS`, `src/mcp-server.js`'s zod `VERIFICATION_TIER`) reject it for any new assignment. As of 2026-09-16 there are zero non-`done` tickets carrying `tdd`, so "re-tier the existing tdd tickets" is a no-op on live work: 100 `tdd` tickets exist and all 100 are closed.
+
+### E2E runs after wargaming (2026-09-16 human decision)
+
+E2E specs are `tests-after` specs like any other — the tier is unchanged. What changed is **when they execute**: only after the wargaming pass (the Wargaming step under Workflow step 6), never as an early automatic gate. The reason is the one the whole policy rests on: an automatic early e2e gate spends real wall-clock re-proving specs that were already proven, and its green result was being read as "this change is verified" when nothing adversarial had touched it yet. Deferring execution to the wargaming step puts the expensive run where it can actually be informed — the adversary names what to attack, and the affected e2e specs are run against that.
+
+This narrows the per-ticket gate in "Which command, when" below: `npm run test:changed` / `npm run test:since` plus `npm test` (the ~3s fast tier, the only sensor for fs-read-coupled specs) still run at hand-off and at review as a smoke check; the named affected `tests/e2e/**` specs move to the wargaming step. `npm run test:all` is unchanged — it stays the release / milestone / publish gate, and it stays mandatory for any ticket touching test infrastructure or `tasks/schema.json`.
+
+### Three rules against empty tests (TASK-213, 2026-08-13 human decision)
+
+Retiring `tdd` did not fix the root defect: a test written by the same agent that wrote the implementation, checked against its own code, confirms what that agent believed — not what the ticket asked for. That is where empty tests come from. Three rules close that gap; the operational detail (escalation mechanics, severities) lives in `agents/developer.md` and `agents/reviewer.md` (with their plugin-root mirrors) — summarized here so all three live in one place a reader can start from:
+
+- **Regla 1 — cases come from the ticket, not the code.** The Orchestrator derives a short plain-text list of "do X, expect Y" cases from the acceptance criteria, before dispatching to the Developer (Workflow step 2). The Developer programs against this list. The SAME list is reused unchanged as the UAT script at close when `requires_uat: true` — one artifact, two moments, not two lists that can drift. A case changed by the Developer without escalating to the human is a HIGH finding at review.
+- **Regla 2 — every new test names the harm it prevents.** One line, in the test or the hand-off, naming the concrete harm (e.g. "prevents a half-written state from being persisted"). A new test without that line is a MEDIUM finding at review.
+- **Regla 3 — a per-ticket cap on new tests.** New specs may not exceed `min(acceptance-criterion count, 3)` without explicit justification in the hand-off (revised by TASK-260), and a test that only restates a case Wrecker already attacks on the spec is unnecessary. See "New-test budget" below for the severities.
+
+### What Wrecker verifies in this repo, and what it does not (TASK-260, 2026-12-10)
+
+Measured on the `[WARGAMING]` records of the 8 tickets closed with Wrecker (TASK-228, 245, 250, 254, 255, 256, 258, 259; specs and raw output in `design/wargame/TASK-*/`): every case became one spec, every spec linted clean, and **every dry run reached 100% step coverage**, so 44 of the 45 specs were dry-run only; TASK-258 CU1 ran one cheap-tier (stage B) model session on the text anchor; no run used the live anchor, so none executed the code (`not_running` reads "live anchor (stage D: wargame_dry_run always runs on the text anchor)" and "model session skipped: the dry run covered every transition"; all eight outputs list the red player and planner as not run, except TASK-258 CU1, where the red player ran). What that means:
+
+- **Wrecker verifies** the written case: its lint (well-formed spec) and the dry run's coverage of its steps and transitions with code-only plays, reporting `gap` (a question for the spec owner), `dead_end`, `contradiction` and `counterexample` on the SPEC. That is the consistency and completeness of the approved cases.
+- **Wrecker does not verify the code.** In this repo no run executed `bin/`, `src/` or any hook. A green Wrecker record says the cases are coherent, not that the implementation does what they say. The only sensors that execute the code are the tests (tests-after) and the e2e specs run at the wargaming step.
+- **Live anchor (`anchor.target`, stage D): evaluated and discarded for this repo (TASK-260 CU4).** Judged from reading Wrecker's docs (README, SPEC-GUIDE, `skills/wargame/SKILL.md`), not measured by running it. It needs a running target (`http` adapter with `design/anchors/<UC>.translation.json`, or the Chromium `runner` adapter with `<UC>.runner.json`) plus a per-case translation of every action, and it only re-runs `counterexample` candidates against the target; none of these 8 tickets' attacked specs produced a counterexample, so there would have been nothing to re-run. Almost all of this repo is CLI scripts, a stdio MCP server and file-store logic with no URL to point it at; only `src/task-board.js` serves HTTP. Revisit it only for a ticket that changes the board and whose dry run yields a counterexample.
+
+Consequence for tests: Wrecker does not replace a test that executes code; it only makes a test that merely restates a case redundant (see the budget below).
+
+### New-test budget (Regla 3 — capped, not only qualitative; revised by TASK-260)
+
+A new spec is justified only if it protects something Wrecker's wargaming does **not** execute: real code behaviour (the code does what the case says), a real regression, or a named harm (Regla 2, above). A test is **unnecessary** when it exercises no code path, state or output of its own that nothing else exercises (typically it only restates an approved case Wrecker already attacks on the spec). A test that executes code is never unnecessary merely because the case also has a Wrecker spec; a real regression or named harm keeps a test only if the test also executes something.
+
+**Cap (Regla 3, revised):** new specs per ticket may not exceed `min(acceptance-criterion count, 3)`, and a criterion that changes only docs or prose, with no executable path, earns no spec (a doc-lock spec stays allowed when the wording it locks is a contract another component or agent depends on). Why: the old cap (= criterion count) let the suite grow 1:1 with tickets (TASK-227), while the measured records show Wrecker (spec-level only) verifies case consistency, so the specs a ticket needs are the few that execute the risky code. Exceeding it requires explicit justification in the hand-off (typically dangerous surface, see above), or it is a MEDIUM finding at review. Reviewer severities (`agents/reviewer.md`): unnecessary test = **LOW** if a harm line exists but the test still executes nothing new, **MEDIUM** otherwise; over-cap without justification = **MEDIUM**; a redundant spec within the cap stays **LOW**.

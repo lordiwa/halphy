@@ -36,9 +36,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
+import { claudeRulesText, WORKFLOW_FILES } from './helpers/claudeRules.js';
 
 const SKILL_PATH = join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'SKILL.md');
-const CLAUDE_MD_PATH = join(REPO_ROOT, 'CLAUDE.md');
 
 function load(path) {
   return readFileSync(path, 'utf8');
@@ -169,7 +169,7 @@ describe('AC1 (TASK-099) — SKILL.md: Ticket source / Tools / Workflow step 6 n
 // ---------------------------------------------------------------------------
 describe('AC1 (TASK-099) — CLAUDE.md Workflow step 7 names the MCP write path', () => {
   it('workflow_step_7_calls_close_task_not_a_bare_status_transition', () => {
-    const text = load(CLAUDE_MD_PATH);
+    const text = claudeRulesText(WORKFLOW_FILES); // TASK-272: step 7 moved to docs/rules/
     const section = sliceSection(text, '## Workflow');
     expect(section, 'CLAUDE.md must contain a "## Workflow" section').not.toBeNull();
 

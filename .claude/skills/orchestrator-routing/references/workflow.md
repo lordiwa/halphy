@@ -8,7 +8,7 @@ ELIMINATED, not merely reduced, and no gate is a *process* gate anymore. The ord
 minimum necessary) -> wargaming -> UAT if asked for or needed.** The real verification is the
 adversarial wargaming pass at the END, and what it verifies against is the use cases the human
 approved. E2E specs are `tests-after` and execute only after wargaming, never as an early automatic
-gate. CLAUDE.md § Workflow "Verification flow" is the canonical copy.
+gate. docs/rules/workflow.md § Workflow "Verification flow" is the canonical copy.
 
 **The use cases MUST be created — this is not optional.** Every ticket's definition (step 2 below)
 produces a written list of use cases / paths of use before any implementation exists. A ticket
@@ -27,7 +27,7 @@ again: it goes back to the human, never resolved between the Orchestrator and th
 **Entrada y salida del flujo — las dos puntas reforzadas (2026-09-16, Mato: "vamos a reforzar la
 entrada del pedido y la salida, y vamos a dejar un poco más libre movimiento dentro del desarrollo
 mismo").** Con TDD eliminado, todo el peso cae en dos artefactos, uno en cada extremo. Los dos
-tienen forma escrita en el repo, y CLAUDE.md § Workflow "Entrada y salida del flujo" es la copia
+tienen forma escrita en el repo, y docs/rules/workflow.md § Workflow "Entrada y salida del flujo" es la copia
 canónica:
 
 - **ENTRADA — `${CLAUDE_PLUGIN_ROOT}/docs/PLANTILLA-PEDIDO.md`** (dev-repo equivalent
@@ -64,7 +64,7 @@ arriba prohíbe. Los seis manifiestos `impl-*` y su verificador (`manifest-verif
 generarlos y verificarlos cuando le sirva, pero ningún tier los exige antes del código y ningún
 hand-off se bloquea por su ausencia. La afirmación de que "the reviewer treats a missing required
 manifest as a HIGH finding" era falsa (nunca estuvo cableada en `agents/reviewer.md` ni en
-`reviews/REVIEWER-CHECKLIST.md`) y fue retirada. CLAUDE.md § Workflow es la copia canónica de este
+`reviews/REVIEWER-CHECKLIST.md`) y fue retirada. docs/rules/workflow.md § Workflow es la copia canónica de este
 registro.
 
 1. **Fetch ticket.** Read the task JSON from `tasks/<KEY>.json` (or pick the next
@@ -83,7 +83,7 @@ registro.
    a person can observe? Set `requires_uat: true` if yes, `false` if no. Absent
    defaults to `false` (backward-compatible; see `tasks/schema.json`'s
    `requires_uat` description and `src/task-store.js`'s `requiresUat(task)`
-   helper, the single place that default is read from). See CLAUDE.md's
+   helper, the single place that default is read from). See docs/rules/uat.md's
    "Observable-by-a-person criterion" section (TASK-214) for what concretely
    counts, with qualifying/non-qualifying examples, so two different sessions
    reach the same verdict on the same ticket. Use `TaskCreate` to record

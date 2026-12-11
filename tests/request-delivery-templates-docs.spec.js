@@ -125,7 +125,7 @@ describe('TASK-229 — the request template (the flow INPUT)', () => {
     // Block 5 of PLANTILLA-PEDIDO.md cites this CLAUDE.md section by name; a
     // rename over there would leave a dangling citation here with nothing to
     // catch it unless this file also pins the target's existence.
-    const claudeText = read(CLAUDE_MD);
+    const claudeText = read(CLAUDE_MD) + read(join(REPO_ROOT, 'docs', 'rules', 'uat.md')); // TASK-272: the section moved to docs/rules/uat.md; the free-movement rule stays in the core
     expect(claudeText).toMatch(/^## Observable-by-a-person criterion/m);
     expect(claudeText).toContain('Movimiento libre en el desarrollo');
   });

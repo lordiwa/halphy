@@ -2,7 +2,7 @@
 
 ## UAT procedure (triggered by `requires_uat: true`, TASK-214)
 
-See CLAUDE.md's "UAT step" (Workflow step 4) for why this step exists, the
+See docs/rules/uat.md's "UAT step" (Workflow step 4) for why this step exists, the
 full `checkUatGuard` union-trigger explanation, and the retired "mandatory
 for uat-only; mandatory for tests-after when ACs are human-observable"
 phrasing — not repeated here, to avoid the two copies drifting apart (a HIGH
@@ -10,7 +10,7 @@ finding already caught them disagreeing once). In short: this step runs
 whenever `requires_uat: true`, independently of `verification_tier`, AND it
 never skips for a `uat-only` ticket regardless of that ticket's own
 `requires_uat` value, because the real gate is a union of the two signals.
-See also CLAUDE.md's "Observable-by-a-person criterion" section (TASK-214)
+See also docs/rules/uat.md's "Observable-by-a-person criterion" section (TASK-214)
 for what concretely counts as human-observable when assigning `requires_uat`
 at Workflow step 2 above.
 

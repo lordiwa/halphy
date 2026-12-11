@@ -31,7 +31,7 @@ import { REPO_ROOT } from './helpers/repoRoot.js';
 import { validateTiers } from '../src/calibration.js';
 import { canonicalIdPattern } from '../src/graph-id-migration.js';
 
-const CLAUDE_MD_PATH = join(REPO_ROOT, 'CLAUDE.md');
+const CLAUDE_MD_PATH = join(REPO_ROOT, 'docs', 'rules', 'close-delivery.md'); // TASK-272: Workflow step 7 moved out of CLAUDE.md
 const ORCHESTRATOR_SKILL_PATHS = [
   // TASK-270: the section moved to references/ticket-close-knowledge.md (Gate 5 text: see below).
   join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'ticket-close-knowledge.md'),

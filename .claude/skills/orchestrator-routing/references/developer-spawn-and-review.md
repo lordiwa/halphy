@@ -72,7 +72,7 @@ The Reviewer's former tier-audit (E2, `agents/reviewer.md`) is unaffected by
 the depth retirement itself — it already ran regardless of depth, and still
 runs on every review, unconditionally. TASK-218 (2026-08-13 human decision)
 separately rewrote it into the Dangerous-surface gate: it no longer compares
-against the ticket's declared tier at all (see CLAUDE.md's "Dangerous
+against the ticket's declared tier at all (see docs/rules/dangerous-surface.md's "Dangerous
 surface" section for why a tier comparison stopped being a usable signal once
 `tests-after` became the default tier for all real work), it judges the real
 diff against the four dangerous-surface categories directly.

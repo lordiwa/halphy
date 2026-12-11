@@ -42,6 +42,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
+import { claudeRulesText, TESTING_FILES, WORKFLOW_FILES } from './helpers/claudeRules.js';
 
 // ---------------------------------------------------------------------------
 // File loaders
@@ -108,7 +109,7 @@ describe('AC1 — schema: acceptance_criteria description no longer mandates at-
 // ===========================================================================
 describe('AC2 — CLAUDE.md: Testing section has tier rubric + scaled gate', () => {
   it('testing_section_contains_both_live_tier_names', () => {
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(TESTING_FILES);
     const section = sliceSection(text, '## Testing');
     expect(
       section,
@@ -126,7 +127,7 @@ describe('AC2 — CLAUDE.md: Testing section has tier rubric + scaled gate', () 
   // read as a currently-assignable tier. If a future edit drops the
   // "retired" framing while still naming `tdd`, this goes red.
   it('testing_section_marks_tdd_as_retired_not_assignable', () => {
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(TESTING_FILES);
     const section = sliceSection(text, '## Testing');
     expect(section).not.toBeNull();
 
@@ -143,7 +144,7 @@ describe('AC2 — CLAUDE.md: Testing section has tier rubric + scaled gate', () 
     // gate, not reserved for release/milestone/publish points.
     // TARGET: test:changed is the per-ticket gate; test:all is reserved for
     // release / milestone / publish.
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(TESTING_FILES);
     const section = sliceSection(text, '## Testing');
     expect(section).not.toBeNull();
 
@@ -158,7 +159,7 @@ describe('AC2 — CLAUDE.md: Testing section has tier rubric + scaled gate', () 
   it('workflow_section_assigns_tier_at_ticket_read_time', () => {
     // RED: Workflow step 4 currently says "Tests first" unconditionally, with
     // no mention of the tier.
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(WORKFLOW_FILES);
     const section = sliceSection(text, '## Workflow');
     expect(
       section,
@@ -347,7 +348,7 @@ describe('TASK-213 Regla 1 — observable-case list derived before dispatch (CLA
     // tests-after tickets regress to Developer-authored-and-Developer-checked
     // tests with no independent case source — the exact defect TASK-213 exists
     // to close.
-    const claudeSection = sliceSection(loadFile('CLAUDE.md'), '## Workflow');
+    const claudeSection = sliceSection(claudeRulesText(WORKFLOW_FILES), '## Workflow');
     expect(claudeSection, 'CLAUDE.md must contain a "## Workflow" section').not.toBeNull();
     expect(claudeSection).toMatch(/Regla 1, TASK-213/);
     expect(claudeSection).toMatch(/never the Developer, and never from reading the code/);

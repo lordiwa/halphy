@@ -23,6 +23,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
+import { claudeRulesText, TESTING_FILES, WORKFLOW_FILES } from './helpers/claudeRules.js';
 
 // ---------------------------------------------------------------------------
 // File loaders
@@ -113,7 +114,7 @@ describe('AC3 — CLAUDE.md: use-case suite is part of the release gate', () => 
   it('claude_md_mentions_use_case_suite_in_testing_section', () => {
     // AC3: CLAUDE.md Testing section must mention the use-case suite as part of
     // the release gate. RED: no such mention yet.
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(TESTING_FILES);
     const section = sliceSection(text, '## Testing');
     expect(section, 'CLAUDE.md must contain a "## Testing" section').not.toBeNull();
 
@@ -127,7 +128,7 @@ describe('AC3 — CLAUDE.md: use-case suite is part of the release gate', () => 
   it('claude_md_testing_section_has_modify_only_when_use_case_changes_rule', () => {
     // AC3: the rule "tickets modify the suite only when a use case changes".
     // RED: CLAUDE.md does not yet carry this rule.
-    const text = loadFile('CLAUDE.md');
+    const text = claudeRulesText(TESTING_FILES);
     const section = sliceSection(text, '## Testing');
     expect(section).not.toBeNull();
 

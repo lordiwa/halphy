@@ -122,7 +122,7 @@ describe('TASK-031/TASK-032 — AC3: orchestrator agent file is absent', () => {
  * bounded by the next '## ' heading (or end of file).
  */
 function readPerAgentModelSection() {
-  const text = readFileSync(join(REPO_ROOT, 'CLAUDE.md'), 'utf8');
+  const text = readFileSync(join(REPO_ROOT, 'docs', 'rules', 'visibility-models-knowledge.md'), 'utf8'); // TASK-272: moved out of CLAUDE.md
   const headingRegex = /^## Per-Agent Model Assignment\s*$/m;
   const headingMatch = text.match(headingRegex);
   if (!headingMatch) return null;
@@ -133,7 +133,7 @@ function readPerAgentModelSection() {
 
 describe('TASK-031 — AC4: CLAUDE.md Per-Agent Model Assignment section documents model strategy', () => {
   it('section_heading_exists', () => {
-    const text = readFileSync(join(REPO_ROOT, 'CLAUDE.md'), 'utf8');
+    const text = readFileSync(join(REPO_ROOT, 'docs', 'rules', 'visibility-models-knowledge.md'), 'utf8'); // TASK-272: moved out of CLAUDE.md
     expect(
       text,
       'CLAUDE.md must contain a "## Per-Agent Model Assignment" heading',

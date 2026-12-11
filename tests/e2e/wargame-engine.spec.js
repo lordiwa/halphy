@@ -128,7 +128,7 @@ describe('TASK-240 CU1 — wargame_engine', () => {
   // TASK-259 CU5. Harm: an Orchestrator facing a disconnected Wrecker finds no install steps, or reads a stale "ask when unset" rule.
   it('docs_state_wrecker_default_and_install_commands', () => {
     const root = join(import.meta.dirname, '..', '..');
-    for (const f of ['CLAUDE.md', 'skills/orchestrator-routing/references/workflow.md', '.claude/skills/orchestrator-routing/references/workflow.md']) {
+    for (const f of ['docs/rules/wargaming.md', 'skills/orchestrator-routing/references/workflow.md', '.claude/skills/orchestrator-routing/references/workflow.md']) {
       const s = readFileSync(join(root, f), 'utf8');
       expect(s, f).toContain('/plugin marketplace add lordiwa/wrecker');
       expect(s, f).toContain('/plugin install wrecker@wrecker-marketplace');
