@@ -13,20 +13,24 @@
 //   the session bundle is.
 // - Growth is anchored to the bundle schema (state/bundle.schema.json): what the schema bounds is
 //   simulated only up to its bound (BOUNDED_LISTS = maxItems 15: decisions, subagent_results,
-//   loop_state.beta_findings; loop_state.note maxLength 4000 is never grown). EMPTY lists/objects are
+//   loop_state.beta_findings, matched by full path; loop_state.note maxLength 4000 is never grown). A bounded list
+//   or note already OVER its bound is a named problem (OVER BOUND), and the projection with every bounded list
+//   filled to its bound is compared to the cap too (OVER CAP AT SCHEMA BOUND: a hard failure). EMPTY lists/objects are
 //   NOT seeded (a fresh bundle written by lifecycle.js has them empty and must pass), and
 //   handoff_summary / next_action are not history (a single overwritten field, not a list). Only
-//   NON-EMPTY unbounded arrays (open_questions, blockers, artifacts, unknown fields) and id-keyed maps
+//   NON-EMPTY unbounded arrays (open_questions, blockers, unknown fields; `artifacts` is not grown: it is not a list the bundle accumulates) and id-keyed maps
 //   (objects with >= 3 keys whose values are all objects) are grown to GROWN_ENTRIES.
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { MAX_DECISIONS, MAX_SUBAGENT_RESULTS, MAX_BETA_FINDINGS, MAX_NOTE_LENGTH } from './bundle-compaction.js';
 
 export const TOKEN_CAP = 20000;
 export const CHARS_PER_TOKEN = 2.75; // measured: CLAUDE.md 83,807 chars = 30.5k tokens in /context (human decision 2026-12-10)
 export const GROWTH_TOLERANCE = 0.05; // grown load may exceed baseline by 5% before it counts as growth
 export const GROWN_ENTRIES = 3000;
-export const BOUNDED_LISTS = { decisions: 15, subagent_results: 15, beta_findings: 15 }; // schema maxItems
+// single source: the constants bundle-compaction.js keeps in lock-step with the schema; keyed by full path
+export const BOUNDED_LISTS = { 'decisions': MAX_DECISIONS, 'subagent_results': MAX_SUBAGENT_RESULTS, 'loop_state.beta_findings': MAX_BETA_FINDINGS };
 
 export const SKILL_REL = 'skills/orchestrator-routing/SKILL.md';
 export const CLAUDE_REL = 'CLAUDE.md';
@@ -63,6 +67,7 @@ export function collectSources(read, { pluginRead = null } = {}) {
   try { pointer = JSON.parse(pointerText); } catch { problems.push('UNPARSEABLE JSON: state/session.json'); return { sources, problems, idle }; }
   if (!isPlain(pointer)) { problems.push('BAD SHAPE: state/session.json is not a JSON object'); return { sources, problems, idle }; }
   const id = pointer.active_session_id;
+  if (typeof id === 'string' && (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || id.includes('..'))) { problems.push('BAD SHAPE: state/session.json active_session_id is not a plain session id (path separators, "..", or odd characters)'); return { sources, problems, idle }; }
   if (id !== null && (typeof id !== 'string' || !id)) { problems.push('BAD SHAPE: state/session.json active_session_id must be a non-empty string or null'); return { sources, problems, idle }; }
   if (id === null) return { sources, problems, idle: true };
   const bundleRel = `state/sessions/${id}/session.json`;
@@ -80,7 +85,7 @@ export function collectSources(read, { pluginRead = null } = {}) {
   if (taskText == null) problems.push(`MISSING SOURCE: ${taskRel} (named by the bundle's active_task)`);
   else {
     sources.push({ source: taskRel, text: taskText });
-    try { JSON.parse(taskText); } catch { problems.push(`UNPARSEABLE JSON: ${taskRel}`); }
+    try { if (!isPlain(JSON.parse(taskText))) problems.push(`BAD SHAPE: ${taskRel} is not a JSON object`); } catch { problems.push(`UNPARSEABLE JSON: ${taskRel}`); }
   }
   return { sources, problems, idle };
 }
@@ -93,17 +98,17 @@ export function measure(read, { cap = TOKEN_CAP, pluginRead = null } = {}) {
 }
 
 
-function growValue(v, n, key = '') {
+function growValue(v, n, path = '') {
   if (Array.isArray(v)) {
     if (!v.length) return v; // empty lists are not growth points (R-3)
     // schema-bounded lists are filled to their bound in BOTH baseline and grown runs, so reaching the bound is not growth
-    const len = Math.max(key in BOUNDED_LISTS ? BOUNDED_LISTS[key] : n, v.length);
+    const len = Math.max(Object.hasOwn(BOUNDED_LISTS, path) ? BOUNDED_LISTS[path] : n, v.length);
     return Array.from({ length: len }, (_, i) => growValue(structuredClone(v[i % v.length]), 0));
   }
   if (isPlain(v)) {
     const keys = Object.keys(v);
     const out = {};
-    for (const k of keys) out[k] = growValue(v[k], n, k);
+    for (const k of keys) out[k] = growValue(v[k], n, path ? `${path}.${k}` : k);
     if (keys.length >= 3 && keys.every((k) => isPlain(v[k]))) {
       for (let i = 0; i < n; i++) out[`synthetic-${i}`] = structuredClone(v[keys[i % keys.length]]);
     }
@@ -117,6 +122,21 @@ function growJson(text, n) {
   let obj;
   try { obj = JSON.parse(text); } catch { return text; }
   return JSON.stringify(growValue(obj, n), null, 2);
+}
+
+// Bounded lists / note already past their schema bound (the baseline pads up to the bound and would hide it).
+export function boundProblems(bundleRel, text) {
+  let b;
+  try { b = JSON.parse(text); } catch { return []; }
+  if (!isPlain(b)) return [];
+  const out = [];
+  for (const [path, max] of Object.entries(BOUNDED_LISTS)) {
+    const v = path.split('.').reduce((o, k) => (isPlain(o) && Object.hasOwn(o, k) ? o[k] : undefined), b);
+    if (Array.isArray(v) && v.length > max) out.push(`OVER BOUND: ${bundleRel} ${path} has ${v.length} entries > schema maxItems ${max}`);
+  }
+  const note = isPlain(b.loop_state) && Object.hasOwn(b.loop_state, 'note') ? b.loop_state.note : undefined;
+  if (typeof note === 'string' && note.length > MAX_NOTE_LENGTH) out.push(`OVER BOUND: ${bundleRel} loop_state.note has ${note.length} chars > schema maxLength ${MAX_NOTE_LENGTH}`);
+  return out;
 }
 
 // Reader over a synthetic grown project: only the session bundle (project history) is grown.
@@ -145,6 +165,8 @@ export function runBudgetCheck(read, opts = {}) {
   const problems = [...m.problems];
   if (m.totalTokens === 0) problems.push('ZERO TOKENS: nothing was measured, so the result proves nothing');
   if (m.totalTokens > m.cap) problems.push(`OVER CAP: ${m.totalTokens} tokens > ${m.cap}`);
+  if (g.baseTokens > m.cap) problems.push(`OVER CAP AT SCHEMA BOUND: ${g.baseTokens} tokens projected with every bounded list filled to its schema maxItems > ${m.cap}`);
+  for (const src of m.sources) if (/^state\/sessions\/[^/]+\/session\.json$/.test(src.source)) problems.push(...boundProblems(src.source, read(src.source) ?? ''));
   for (const x of g.growers) problems.push(`GROWS WITH PROJECT: ${x.source} ${x.before} -> ${x.after} tokens (+${x.delta}) when the session bundle gains ${g.entries} history entries`);
   return { measure: m, growth: g, problems, ok: problems.length === 0 };
 }
@@ -154,7 +176,7 @@ export function formatReport(r) {
   for (const s of r.measure.sources) lines.push(s.source.padEnd(58) + String(s.chars).padStart(9) + String(s.tokens).padStart(9));
   if (r.measure.idle) lines.push('idle: no active session (only fixed sources are loaded)');
   lines.push(`TOTAL (as stored on disk): ${r.measure.totalTokens} tokens vs cap ${r.measure.cap}`);
-  lines.push(`GROWTH (same basis, both re-serialized; bundle gains ${r.growth.entries} entries): ${r.growth.baseTokens} -> ${r.growth.grownTokens} tokens`);
+  lines.push(`GROWTH (baseline PADDED to the schema bound, not the current total; bundle then gains ${r.growth.entries} entries): ${r.growth.baseTokens} -> ${r.growth.grownTokens} tokens`);
   for (const p of r.problems) lines.push(p);
   lines.push(r.ok ? 'CONTEXT BUDGET: PASS' : 'CONTEXT BUDGET: FAIL');
   return lines.join('\n');

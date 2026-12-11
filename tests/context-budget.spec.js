@@ -74,4 +74,19 @@ describe('context budget sensor', () => {
     for (const b of [fresh, capped]) expect(runBudgetCheck(withBundle(b)).problems).toEqual([]);
     expect(runBudgetCheck(withBundle({ ...fresh, decisions: [d] })).problems).toEqual([]); // 1 -> cap 15 is bounded, not growth
   });
+
+  // Harm: a bundle small today whose bounded lists, filled to the schema bound, blow the cap passes green and later breaks startup context (R-4); an over-bound list hides behind the padding (M-7).
+  it('fails hard at the schema bound and on over-bound lists; path-matched bounds; rejects a path-like session id and non-object task (R-4, M-7, M-9, L-8, L-9)', () => {
+    const big = { at: 'x', decision: 'x'.repeat(4000), rationale: 'y' };
+    const r = runBudgetCheck(withBundle({ decisions: [big] }));
+    expect(r.ok).toBe(false);
+    expect(r.problems.join('\n')).toMatch(/OVER CAP AT SCHEMA BOUND: \d+ tokens/);
+    expect(r.problems.join('\n')).not.toMatch(/^OVER CAP:/m);
+    const over = runBudgetCheck(withBundle({ decisions: Array(100).fill({ at: 'x', decision: 'x', rationale: 'y' }) }));
+    expect(over.problems.join('\n')).toMatch(/OVER BOUND: .*decisions has 100/);
+    expect(runBudgetCheck(withBundle({ loop_state: { decisions: ['a'] } })).problems.join('\n')).toMatch(/GROWS WITH PROJECT/);
+    const bad = runBudgetCheck(healthy({ 'state/session.json': JSON.stringify({ active_session_id: '../../x' }) }));
+    expect(bad.problems.join('\n')).toMatch(/BAD SHAPE: state\/session\.json active_session_id is not a plain/);
+    expect(runBudgetCheck(healthy({ 'tasks/TASK-1.json': '[]' })).problems.join('\n')).toMatch(/BAD SHAPE: tasks\/TASK-1\.json/);
+  });
 });
