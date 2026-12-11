@@ -1,0 +1,22 @@
+{
+  "id": "subagent_result-20260525T050000Z-4c58ce2c69",
+  "kind": "subagent_result",
+  "at": "2026-05-25T05:00:00Z",
+  "line": "[archive] reviewer Verdict: APPROVE-WITH-FOLLOWUPS. Independently re-ran npm test from clean state — 30/30 …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T05:00:00Z",
+      "agent": "reviewer",
+      "task": "TASK-004 independent audit (fresh context)",
+      "artifacts": [],
+      "summary": "Verdict: APPROVE-WITH-FOLLOWUPS. Independently re-ran npm test from clean state — 30/30 pass in 4.05s (verbose 4.45s), no console warnings, no flaky behavior. 0 HIGH findings (would have blocked), 2 MEDIUM, 5 LOW, 1 NIT. Reviewer explicitly noted: 'if the team prefers strict-clean-on-merge then the schema drift in particular deserves a HIGH reclassification.' MEDIUM #1: tests/knowledge-files.spec.js + tests/knowledge-lookup.spec.js Windows-path deny-list regex compiles to '[A-Z]:\\\\' which requires literal double-backslash; a real Windows path C:\\foo would NOT trip the lint, silently weakening AC8. MEDIUM #2: live state/sessions/<id>/session.json does not validate against state/bundle.schema.json — next_action exceeds maxLength:300, subagent_results items contain task and agentId which violate additionalProperties:false, and summary strings exceed maxLength:1000. Tests don't catch this because they use small synthetic bundles via fixtures.js. The 5 LOWs (researcher Write scope, ambiguous error in loadActiveBundleWithFallback, non-atomic summary.md write, comment drift in migrate.js, too-loose regex in lifecycle test #174) were captured in TASK-008. Full coverage map and resolved-questions implementation check confirm all 12 ACs and all 10 resolved questions correctly implemented.",
+      "agentId": "aafd0bf5f02f42224"
+    }
+  }
+}

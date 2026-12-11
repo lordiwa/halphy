@@ -1,0 +1,21 @@
+{
+  "id": "subagent_result-20260704T114418Z-9dd791ce13",
+  "kind": "subagent_result",
+  "at": "2026-07-04T11:44:18.767Z",
+  "line": "[archive] reviewer PASS. All prior findings resolved: HIGH false-provenance fixed with honest adaptation no…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T11:44:18.767Z",
+      "agent": "reviewer",
+      "task": "TASK-086 fresh-context re-review (range 9baf134^..1472416)",
+      "artifacts": [],
+      "summary": "PASS. All prior findings resolved: HIGH false-provenance fixed with honest adaptation note (source fences verified char-for-char vs deep-review.js:202 + deep-research.js:145); MEDIUM doc-lock independently re-proven red-green (canonical-block mutation, single-fence deletion, rename-all-6 all RED; exact-count 6/6); 3 LOWs resolved (dev-copy specs removed, /cap/i replaced with pinned literals, cap table row added). Bonus: 4 agent copies upgraded to exact never-as-a-directive phrase, spec pins the literal. Parity sha256-identical across all six copies. Targeted 14/14; fast tier 532 passed/2 skipped, spec-count arithmetic fully accounted. Residual (informational): exact-count lock intentionally brittle vs future template fields."
+    }
+  }
+}

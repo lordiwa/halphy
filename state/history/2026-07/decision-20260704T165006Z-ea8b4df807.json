@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T165006Z-ea8b4df807",
+  "kind": "decision",
+  "at": "2026-07-04T16:50:06.143Z",
+  "line": "[decisions] TASK-089 CLOSED done (loop iteration 9/11) + TASK-093 minted. Seven-tools doc-drift fixed groun…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T16:50:06.143Z",
+      "decision": "TASK-089 CLOSED done (loop iteration 9/11) + TASK-093 minted. Seven-tools doc-drift fixed ground-truth-first: developer enumerated the 7 registerTool calls from src/mcp-server.js and wrote close_task docs from task-store.js/close-guard.js source; the light-depth reviewer then verified FIELD-FOR-FIELD against the real zod registration (incl. verbatim error-text match at task-store.js:380). SKILL.md carried the same drift one file over — fixed as in-scope. Commit dcf8c66. Review APPROVE-W-FOLLOWUPS (0H/0M/3L, all PRE-EXISTING drift in the same table — bundled into TASK-093: create_task optional fields, transition_status closeGuard row, extend the parity sensor to references/, tests-after/low). Dev-flagged src/mcp-server.js:22 stale JSDoc already a TASK-092 rider. Depth LIGHT (114 lines, pure md), no escalation. Gates: parity spec 4/4, fast 551/2. Commits LOCAL, NOT pushed.",
+      "rationale": "The ground-truth-first briefing rule earned its keep: the ticket text happened to be right (seven), but the developer verified before writing and the reviewer re-verified independently — doc tickets are now held to the same evidence standard as code tickets. The reviewer finding pre-existing drift in ADJACENT rows of the same table (fields added by later tickets, closeGuard wiring) shows the drift class is systemic; TASK-093 also adds the missing references/ parity sensor so future drift is sensed, not manually discovered."
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260803T023444Z-4803239d0e",
+  "kind": "subagent_result",
+  "at": "2026-08-03T02:34:44.826Z",
+  "line": "[archive] reviewer TASK-194 APPROVE (FULL depth; ~403 lines, the verification gate itself). 0 HIGH / 1 MEDI…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-09-10T01:40:21.325Z",
+      "agent": "reviewer",
+      "at": "2026-08-03T02:34:44.826Z",
+      "task": "TASK-194",
+      "summary": "TASK-194 APPROVE (FULL depth; ~403 lines, the verification gate itself). 0 HIGH / 1 MEDIUM / 2 LOW. Reviewer proved the two dangerous ACs INDEPENDENTLY against disposable fixtures rather than trusting the specs: AC4 exit-code passthrough (real failing test -> exit 1 through the wrapper) and AC3 non-fatality (clean tree -> exit 0 + empty-diff marker). Confirmed line-by-line that ALL TASK-192 behavior survived the developer's disclosed git-checkout mishap (resolveSafeRef, loud unresolvable-ref exit, BOTH markers, vitest list pre-check, exit passthrough). Verified the refless extraction against vitest's OWN source (git.B5SDxu-n.js:19-38 branches on typeof changedSince === \"string\"), not the code comment. Pin sensor NON-VACUOUS by negative simulation (--name-only -> --name-status fails both regexes; checked set is hard-coded, never fixture-derived, so the TASK-184 empty-set mode is structurally impossible; absent node_modules is a loud red via glob count .toBe(1)). AC5 cost independently measured at 88.0ms vs the developer's 94.1ms. MEDIUM was a cold-seat hand-off artifact - DISCHARGED in the close comment (red-run capture and all five R3 checklist items do exist). CLOSED."
+    }
+  }
+}

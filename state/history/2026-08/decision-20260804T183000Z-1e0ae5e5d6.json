@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260804T183000Z-1e0ae5e5d6",
+  "kind": "decision",
+  "at": "2026-08-04T18:30:00.000Z",
+  "line": "[archive] Cut v0.20.0 with TASK-198 deliberately left in_progress, deferring its 3 residual review items (2…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-16T16:17:28.643Z",
+      "at": "2026-08-04T18:30:00.000Z",
+      "decision": "Cut v0.20.0 with TASK-198 deliberately left in_progress, deferring its 3 residual review items (2 MEDIUM + 1 LOW) to the next version. Human directive under credit pressure ('how crucial are them ... maybe we can do a version cut here if they are not crucial'). Release commit 97a3bf5 + annotated tag v0.20.0, LOCAL ONLY - nothing pushed. Recorded the deferral as a detailed DEFERRAL RECORD comment on TASK-198 rather than only in session state, so it survives independently of the bundle.",
+      "rationale": "Deferral is defensible on exposure, not on severity hand-waving: all three items live in removeMergedWorktree, reachable only when disposing a worktree, and the standing safety constraint forbids worktree-isolated spawns until TASK-198 closes - so the path is not exercised at all. The one item with real teeth (MEDIUM-2's bare catch failing open on a data-loss path) needs a transient EPERM/EBUSY to fire, and its damage is recoverable (npm ci) and loud (next build fails); it fired twice on 2026-08-03/04 and was caught both times. MEDIUM-1 the reviewer itself graded residual-not-a-regression (no framework path creates a nested node_modules junction; this repo's npm install produces zero node_modules symlinks). The LOW is a factually wrong comment with zero functional impact. Cutting the release anyway is sound because 0cd42d7 - the verified HIGH fix, reproduced in BOTH directions - is already committed on main, so the release ships it regardless; what remains outstanding on TASK-198 is local environment config (.claude/settings.json is not shipped to consumers) and a verification step, NOT shipped bytes. Gate 4 (version bump) is a hard stop with auto_version_bump_on_milestone false, so the human's explicit instruction was the authorization. Push was NOT bundled into that authorization (Gate 1, auto_push_after_close false) and is left as the first human action next session. No ticket was minted for the release: it is a session-level milestone operation, and minting one would have incurred a graph-freshness node obligation for no traceability gain over the tag + CHANGELOG + this decision."
+    }
+  }
+}

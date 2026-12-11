@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T035000Z-9a5a71fb0e",
+  "kind": "decision",
+  "at": "2026-06-12T03:50:00Z",
+  "line": "[archive] RELEASED plugin v0.2.0 (commit d962ffe, tag v0.2.0 pushed). Human picked publish over Jira-unbloc…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T03:50:00Z",
+      "decision": "RELEASED plugin v0.2.0 (commit d962ffe, tag v0.2.0 pushed). Human picked publish over Jira-unblock or live-E2E. Release = version bump (plugin.json + publish-config.spec.js EXPECTED_VERSION pin) + full release gate (npm run test:all 488 passed / 4 skipped + claude plugin validate PASS) + annotated-by-message tag. The make-template scrub was NOT applied to main: dry-run showed it would delete the entire dev task history (TASK-001..036) and session bundle — it preps a clean TEMPLATE, and running it on the live dev repo would destroy the working state this session depends on. Precedent honored: 0.1.0 and 0.1.1 also shipped without scrubbing main, and user projects are protected by the init-time framework-history archiver (TASK-015).",
+      "rationale": "Principle #4 (human approval for irreversible ops) + the dry-run evidence made not-scrubbing the obvious call; if a residue-free distribution is ever wanted, the safe shape is a separate release branch or clone where bin/make-template.js --yes runs against a copy. The release gate doubled as the epic's milestone test:all (the scaled-gate policy's own requirement)."
+    }
+  }
+}

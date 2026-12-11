@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260815T174800Z-a99f9e581e",
+  "kind": "subagent_result",
+  "at": "2026-08-15T17:48:00.000Z",
+  "line": "[archive] researcher Reconocimiento de codigo para TASK-219. (1) La premisa del ticket sale de UNA linea: S…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-09-16T17:04:33.471Z",
+      "agent": "researcher",
+      "at": "2026-08-15T17:48:00.000Z",
+      "task": "TASK-219",
+      "summary": "Reconocimiento de codigo para TASK-219. (1) La premisa del ticket sale de UNA linea: SKILL.md:62 de claude-code-context-monitor es la unica definicion del payload de hook en el repo y dice 'and optionally agent_id/agent_type', sin calificar. La evidencia empirica la contradice (4 de 4 capturas los traen), asi que la doc se corrige dentro de AC1. (2) La tabla de eventos (:84) no tiene columna de matcher: el repo nunca dijo nada sobre matcher para ningun evento. Esa fila si dice 'Can block? Yes' para SubagentStop, cierto y no hay que contradecirlo, solo documentar que se eligio no usarlo. (3) Ningun script del repo lee hoy transcript_path, agent_id, agent_type ni hook_event_name; los tres hooks de context-monitor/ consumen solo session_id + cwd. El script nuevo es el primero que va mas alla, sin precedente. Util: tests/plugin-hooks-format.spec.js ya valida hooks/hooks.json y su validador compartido es agnostico del nombre de evento, asi que SubagentStop no lo rompe. PROCESO: este subagente quedo idle SIN entregar dos veces; el reporte llego a la tercera, tras indicarle que llamara a SendMessage. Reproduccion en vivo del defecto que el ticket arregla."
+    }
+  }
+}

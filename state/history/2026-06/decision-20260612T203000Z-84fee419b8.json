@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T203000Z-84fee419b8",
+  "kind": "decision",
+  "at": "2026-06-12T20:30:00Z",
+  "line": "[archive] DEEP-WORKFLOWS EPIC-LET COMPLETE + reviewer model migrated off Fable. Closed this session: TASK-0…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T20:30:00Z",
+      "decision": "DEEP-WORKFLOWS EPIC-LET COMPLETE + reviewer model migrated off Fable. Closed this session: TASK-037 (deep-review workflow + workflows/ materializer), TASK-039 (deep-review hardening: injection guards + vacuity-lock fixes via 1 RC loop), TASK-038 (deep-research workflow), TASK-041 (deep-research fence-cap: declared-not-silent truncation), TASK-040 (--apply-workflows retrofit flag + plugin command), TASK-042 (reviewer model fable->inherit, account lost Fable 5 access mid-session). Both workflows live-proven multiple times: deep-review found 16 findings on its own diff; deep-research produced TASK-003 Jira intel and its critic correctly flagged its own truncation. OPEN FOLLOW-UPS (all minted, none started): TASK-043 (doc-drift: wizard help text still says reviewer=fable, uat-only/low), TASK-044 (--apply-models twin of the TASK-040 false-stdout-epilogue bug, tests-after/medium), TASK-003 (Jira, still blocked on Atlassian creds; now carries deep-research intel: Rovo MCP GA Feb-2026, /v1/mcp endpoint, /v1/sse dies 2026-06-30).",
+      "rationale": "Standout lessons this session: (1) live UAT of the REAL binary caught a false-stdout defect in --apply-workflows (printFriendlyOutcome missing the applied_workflows case) that BOTH the fresh-context review and the full e2e suite missed — because no spec asserted CLI stdout. Confirms UAT is a distinct sensor from code review + green tests, not redundant with them. Fixed + stdout-locked + twin (044) minted. (2) The doubly-vacuous parse lock in TASK-039 (toThrow message-contains + new Function rejecting top-level await) reinforced the red-green-plant standing practice for every new static lock. (3) The parallelism the human originally asked about got used for real: dev-040 ran while research-038 ran, zero file conflicts — but the value of Workflows turned out to be the deterministic fan-out (deep-review/deep-research), not the overlap. (4) Mid-session Fable lockout handled by migrating reviewer to inherit (tracks Opus 4.8 default); the migration review itself ran on Opus, proving the transition."
+    }
+  }
+}

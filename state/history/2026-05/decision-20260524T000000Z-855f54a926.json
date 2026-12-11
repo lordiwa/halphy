@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260524T000000Z-855f54a926",
+  "kind": "decision",
+  "at": "2026-05-24T00:00:00Z",
+  "line": "[archive] Plan session management as TASK-004 ahead of TASK-001. Augment Claude Code's native transcript ha…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-24T00:00:00Z",
+      "decision": "Plan session management as TASK-004 ahead of TASK-001. Augment Claude Code's native transcript handling rather than replace it; introduce portable per-session bundles under state/sessions/<id>/ and a portable knowledge/ lessons-learned KB consulted by the Researcher before web research.",
+      "rationale": "User needs cross-machine session portability and cross-project lesson reuse. Building this before the task-store wiring (TASK-001) means every subsequent task immediately benefits from continuity + KB lookups."
+    }
+  }
+}

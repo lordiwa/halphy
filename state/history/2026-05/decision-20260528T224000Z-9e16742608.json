@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260528T224000Z-9e16742608",
+  "kind": "decision",
+  "at": "2026-05-28T22:40:00Z",
+  "line": "[archive] TASK-020 spike closed (done, doc committed bd252d3). Minted the 7-ticket plugin packaging chain T…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-28T22:40:00Z",
+      "decision": "TASK-020 spike closed (done, doc committed bd252d3). Minted the 7-ticket plugin packaging chain TASK-021..027 from the spike's §F. Three human decisions locked into the chain: (1) mint all 7 phases; (2) EXCLUDE bin/make-template.js from the shipped plugin bin/ (publish-time dev script only) — baked into TASK-021 AC4; (3) /init-project writes the project CLAUDE.md routing via PROMPT-ONCE-then-marker-merge, never silent/clobber — baked into TASK-025 ACs 1-2. Chain critical path: P1(021)→P2(022)→P3(023)→P4(024)→P5(025)→P7(027); P6(026, MCP) branches off P3 and is the deferrable 'broaden later' seam.",
+      "rationale": "Spike delivered all 6 ACs with the retargeting blast radius shown to be small (3 bin/ shells + 1 dep-location bug; all src/ already repoRoot-clean). AC4 proof-of-load executed by the orchestrator as a sensor: validate/install/details/uninstall via a relative-path local marketplace, agent+command registered, zero residue — and the `claude plugin` CLI is non-interactive so it's reusable for chain verification. Two load-bearing findings shaped the chain: (a) a plugin-root CLAUDE.md is NOT loaded as context, forcing orchestrator activation via a generated/merged project CLAUDE.md + backstop skill (TASK-025); (b) agents/orchestrator.md still documents the v1 single-file session model and MUST be reconciled before shipping or every user project inherits the wrong contract (TASK-025 AC4 — flagged by the spike as the highest-risk correctness item). Dev-repo self-use preservation (don't break the agents we build WITH while relocating them to plugin layout) baked into TASK-021 AC5. Deferred publish decisions (marketplace hosting/name, explicit version) parked in TASK-027 to be resolved with implementation context rather than guessed up front. (Extends the 2026-05-28T22:10 plugin-direction decision below.)"
+    }
+  }
+}

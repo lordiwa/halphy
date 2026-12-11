@@ -1,0 +1,32 @@
+{
+  "id": "subagent_result-20260529T065000Z-4696c36ea6",
+  "kind": "subagent_result",
+  "at": "2026-05-29T06:50:00Z",
+  "line": "[archive] developer Impl commit 2447977. Full suite 339 passed / 4 skipped, zero regressions. @modelcontext…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T06:50:00Z",
+      "agent": "developer",
+      "task": "TASK-026 implementation (impl phase)",
+      "artifacts": [
+        "src/mcp-server.js",
+        ".mcp.json",
+        ".claude-plugin/plugin.json",
+        ".claude-plugin/shipped-bin.json",
+        "scripts/build-plugin.mjs",
+        "package.json",
+        "dist/mcp-server.cjs",
+        ".claude/skills/mcp-server/",
+        "skills/mcp-server/"
+      ],
+      "summary": "Impl commit 2447977. Full suite 339 passed / 4 skipped, zero regressions. @modelcontextprotocol/sdk@^1.29.0 + zod@^3.25.0 as devDeps (esbuild-inlined, runtime deps empty). src/mcp-server.js: createServer({repoRoot}) factory + main() (repoRoot from CLAUDE_PROJECT_DIR ?? cwd), six registerTool tools with raw-zod-shape inputSchema; get_task inline with /^TASK-\\d{3,}$/ guard before read, null on ENOENT. Repo-root .mcp.json (stdio node ${CLAUDE_PLUGIN_ROOT}/dist/mcp-server.cjs, env CLAUDE_PROJECT_DIR). plugin.json re-added mcpServers './.mcp.json'. Third esbuild entry → dist/mcp-server.cjs (754kb), added to shipped-bin.json. Committed the researcher's mcp-server skill (both dirs). `claude plugin validate .` PASS. dist deterministic (empty git diff after fresh build). Smoke: require() doesn't auto-run main (guard correct); spawned bundle prints banner to stderr only, clean stdout. esbuild [empty-import-meta] warnings benign (same as init.js). No shebang (run via node). Dual ESM/CJS entrypoint guard works.",
+      "agentId": "acd3da2df23422d82"
+    }
+  }
+}

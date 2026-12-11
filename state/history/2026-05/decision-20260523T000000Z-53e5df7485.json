@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260523T000000Z-53e5df7485",
+  "kind": "decision",
+  "at": "2026-05-23T00:00:00Z",
+  "line": "[archive] One JSON file per task plus a regenerable index.json.",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-23T00:00:00Z",
+      "decision": "One JSON file per task plus a regenerable index.json.",
+      "rationale": "Cleaner diffs, easier per-task migration to Jira than a single monolithic JSON."
+    }
+  }
+}

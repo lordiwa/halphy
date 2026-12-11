@@ -1,0 +1,19 @@
+{
+  "id": "subagent_result-20260704T163904Z-5fd0b447f3",
+  "kind": "subagent_result",
+  "at": "2026-07-04T16:39:04.026Z",
+  "line": "[subagent_results] reviewer APPROVE-W-FOLLOWUPS. HIGH: E2 tier-audit — tier misassignment per the bright li…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T16:39:04.026Z",
+      "agent": "reviewer",
+      "task": "TASK-088 fresh-context review (207bf91^..df5c1ec, depth FULL, resumed post session-limit)",
+      "artifacts": [],
+      "summary": "APPROVE-W-FOLLOWUPS. HIGH: E2 tier-audit — tier misassignment per the bright line, remedy = retroactive tdd reclassification w/ existing locks as evidence (no re-do); done-transition blocked until the record fix (applied). All 3 ACs PASS w/ line evidence (freeze behavioral locks incl. on-disk poison-immunity; E_BUNDLE_MISSING correctly scoped — null-pointer pre-handled, SyntaxError rethrown raw, message path provably identical to the read path; fixture hex-valid). Caller analysis verified: close-guard swallows, lifecycle existsSync+own-typed-errors, findMostRecentBundle cannot ENOENT. Locks non-vacuous via static analysis at 207bf91^. Dist: loop-auth unreachable from all 6 entrypoints (traced mcp-server->close-guard hop — comments only); parity meaningful. LOWs: raw-ENOENT twins one seam over (-> TASK-092); redundant isFrozen structural lock; ASIDE dist-parity title says four not six. Counts: 40/40 touched, 551/2 fast, 2/2 parity."
+    }
+  }
+}

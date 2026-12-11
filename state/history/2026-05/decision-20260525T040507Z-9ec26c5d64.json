@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260525T040507Z-9ec26c5d64",
+  "kind": "decision",
+  "at": "2026-05-25T04:05:07Z",
+  "line": "[archive] Run liftV1ToV2 on the live state/session.json after the phase-3a code commit (05b2818). The v1 pa…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T04:05:07Z",
+      "decision": "Run liftV1ToV2 on the live state/session.json after the phase-3a code commit (05b2818). The v1 payload is now preserved verbatim inside the new bundle 20260524T000000Z-65fa92c6, and state/session.json is the v2 pointer. From this point forward, all orchestrator state edits go to state/sessions/<id>/session.json, not state/session.json.",
+      "rationale": "Phase 3a delivered the lift function but explicitly left the live state untouched (per orchestrator scope contract). Running the lift unlocks test #1 (pointer_v2_shape_minimal) and exercises the migration path end-to-end against real data instead of fixtures. The bundle id YYYYMMDDTHHMMSSZ format used the v1 updated_at (2026-05-24T00:00:00Z) so chronology is preserved as designed."
+    }
+  }
+}

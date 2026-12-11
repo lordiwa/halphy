@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T180500Z-e65c14b562",
+  "kind": "decision",
+  "at": "2026-06-12T18:05:00Z",
+  "line": "[archive] TASK-037 closed APPROVE-WITH-FOLLOWUPS + UAT 3/3 PASS (steps 2-3 delegated to orchestrator, verif…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T18:05:00Z",
+      "decision": "TASK-037 closed APPROVE-WITH-FOLLOWUPS + UAT 3/3 PASS (steps 2-3 delegated to orchestrator, verified live: materializer e2e 7/7 + byte-parity). THE FIRST LIVE /deep-review RUN IS THE HEADLINE: runtime accepted the script (resolving the reviewer MEDIUM exactly as designed), 24 agents / 2 phases, 16 confirmed findings (0H/5M/11L) on its own commit — including 2 prompt-injection MEDIUMs in the workflow itself, a vacuous idempotency assertion, and zero dist-path coverage that BOTH the developer suite and the fresh-context reviewer missed. Rolled forward as TASK-039 (hardening, tests-after). ALSO minted TASK-040 (--apply-workflows retrofit flag + command, tests-after) from a human request: already-initialized projects never receive new workflows (already_initialized skips the materializer); TASK-036 --apply-models is the exact precedent. Sequencing locked: 039 -> 038 -> 040 (039 hardens the prompt patterns and directory-wide parity BEFORE 038 pattern-copies them into deep-research; 040 rides 039 fixes).",
+      "rationale": "The multi-agent fan-out caught real findings the single-context sensors missed, on its very first run — empirical validation of the complements-not-replaces design. Process learning recorded in the 037 close comment: the developer affected-e2e list was mis-scoped on the load-bearing seam (included irrelevant bundle-shape, omitted plugin-deps which guards import.meta-under-bundling) — the import graph cannot see import(PROD.init) dynamic coupling, so grep-derived named lists stay mandatory and the reviewer expansion authority keeps earning its keep."
+    }
+  }
+}

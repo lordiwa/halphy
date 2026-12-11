@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T185500Z-47b694f692",
+  "kind": "decision",
+  "at": "2026-06-12T18:55:00Z",
+  "line": "[archive] TASK-039 closed APPROVE after one REQUEST-CHANGES loop (c51b4a2 + 726e332). RC HIGH: the whole-bo…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T18:55:00Z",
+      "decision": "TASK-039 closed APPROVE after one REQUEST-CHANGES loop (c51b4a2 + 726e332). RC HIGH: the whole-body parse lock was doubly vacuous (toThrow message-contains + new Function vs top-level await) - a green sensor that could never fire, caught by the reviewer planting a syntax error. Fix: AsyncFunction constructor, red-green verified by both roles independently. In-band LOW ruling: GIT_REF_RE accepts ~ and ^ (HEAD~1/HEAD^). Deferred: fence-spoof hardening, skip-vs-respected spec ambiguity.",
+      "rationale": "Fifth RC of the framework era and the pattern is now law: every RC HIGH lives in an unspecced path - here the lock ITSELF was the unspecced path (nobody specced that the lock must be able to fail). The red-green plant protocol (prove the sensor fires before trusting it) enters standing practice for any new static lock; consider folding into reviewer.md/developer.md prose on a future docs ticket."
+    }
+  }
+}

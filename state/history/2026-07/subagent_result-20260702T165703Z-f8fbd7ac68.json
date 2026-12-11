@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T165703Z-f8fbd7ac68",
+  "kind": "subagent_result",
+  "at": "2026-07-02T16:57:03.295Z",
+  "line": "[archive] developer TEST commit 80b7413: 32 specs across tests/loop-auth.spec.js (13), tests/e2e/loop-auth.…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "developer",
+      "task": "TASK-075",
+      "at": "2026-07-02T16:57:03.295Z",
+      "summary": "TEST commit 80b7413: 32 specs across tests/loop-auth.spec.js (13), tests/e2e/loop-auth.spec.js (13), tests/loop-auth-schema.spec.js (6; 3 pass by design). 29 failing for the right reason (module absent; auto_consolidate missing from both schema copies). Seam contract: src/loop-auth.js exporting LOOP_AUTH_SWITCHES (5 names, no gate-3 name), UNATTENDED_PRESET (3 true / 2 false), setLoopAuth validate-before-IO plain-Error /unknown|invalid/i, no-active-session error, atomic merge touching only loop_auth+updated_at; grantUnattended(optIns) over the preset. Schema: auto_consolidate boolean default false in BOTH copies, additionalProperties:false preserved. Docs are IMPL-phase."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260701T212037Z-9be5d92f79",
+  "kind": "decision",
+  "at": "2026-07-01T21:20:37.785Z",
+  "line": "[archive] NEW DIRECTION (human, 2026-07-01, repo now lordiwa/halphy): (1) REMOVE the Agentic OS web console…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-01T21:20:37.785Z",
+      "decision": "NEW DIRECTION (human, 2026-07-01, repo now lordiwa/halphy): (1) REMOVE the Agentic OS web console entirely (chat bridge, skill buttons, status bar, preview panel, launchers, the console and preview plugin commands) -> TASK-074 (tests-after, high); kanban board task-status view and loop/mode/lock core KEPT; TASK-072 becomes obsolete when 074 lands. (2) The loop must run UNSUPERVISED -> TASK-075 (tdd, high): unattended preset writing loop_auth switches in one up-front grant; Gate 3 never liftable; push/version-bump stay opt-in. (3) TASK-070 confirmed as next driven ticket. (4) Human also requested an AGILITY REVIEW: how to cut tdd/review turnaround without losing reliability - orchestrator delivers analysis + recommendations this session. ALSO: fresh win32 clone has a RED BASELINE - tests/brain-launch.spec.js hard-codes POSIX separators vs path.join backslashes (4 fails) -> TASK-073 (tests-after, high) minted and driven FIRST since it blocks every gate on Windows. Session grants recorded: auto_close_on_green_review=true, uat_delegated_to_orchestrator=true (human said the loop should run without supervision); auto_push remains false - commits stay local until the human asks to push.",
+      "rationale": "Human message (es): quitar la consola del agentic os; que el loop corra sin supervision; 070 esta bien; revisar como quitar tiempo de revision del tdd sin perder fiabilidad. The console was the v0.5-0.7 flagship but the human now wants a leaner, fully-autonomous harness - the loop IS the product surface, not the browser UI. Windows portability fix goes first because a red fast tier invalidates every downstream verification gate on this machine."
+    }
+  }
+}

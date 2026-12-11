@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260708T210500Z-0792066e09",
+  "kind": "subagent_result",
+  "at": "2026-07-08T21:05:00.000Z",
+  "line": "[archive] reviewer TASK-125 APPROVE (FULL depth; inputs ~1008 changed lines + new core tdd-tier logic surfa…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-08-06T20:15:24.674Z",
+      "agent": "reviewer",
+      "at": "2026-07-08T21:05:00.000Z",
+      "summary": "TASK-125 APPROVE (FULL depth; inputs ~1008 changed lines + new core tdd-tier logic surface). Verified spec fidelity in-code vs docs/design/design-profile-spec.md §1-§5/§8: all 6 worked examples reproduce (incl design_heavy=no short-circuit + 6a/6b tie-break); tier gate is fHigh&&bHigh/fHigh||bHigh/else, score=F+B descriptive-only (static-source guard test non-vacuous); §5.1 step + §5.2/§8 resource activation incl §8.1 canvas exclusion; DESIGN_PROFILE_QUESTIONS passes runQuestionnaire validation with forward-only when; deriveProfileFields comma/brace guard throws (discharges TASK-124 LOW); round-trip preserves tier+perfil_proyecto; question-library.js byte-unchanged. tdd two-commit verified (ff11dfd<9dbbff1), red-run reproduced independently. Gate: test:since -- f75ff94 = 565 passed/1 skip; npm test = 802 passed/2 skip. Findings: 1 HIGH (calibration source_tier missing on task file — Orchestrator fixed with source_tier: T2, no code loop-back), 0 MEDIUM, 1 LOW (benign test overlap). CLOSED.",
+      "task": "TASK-125"
+    }
+  }
+}

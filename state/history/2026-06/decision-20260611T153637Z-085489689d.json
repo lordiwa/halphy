@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T153637Z-085489689d",
+  "kind": "decision",
+  "at": "2026-06-11T15:36:37Z",
+  "line": "[archive] REFINEMENT EPIC minted (TASK-028..033) after interactive scoping with the human (session resumed …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T15:36:37Z",
+      "decision": "REFINEMENT EPIC minted (TASK-028..033) after interactive scoping with the human (session resumed 2026-06-11). Six locked decisions: (1) Testing policy v2 — tiered-by-risk verification_tier {tdd, tests-after, uat-only} replaces tests-first-always; per-ticket gate becomes test:changed + affected e2e; test:all reserved for release/milestone/publish points only (TASK-028, HIGH). (2) Use-case regression suite seeded from PROJECT.md primary_use_cases — grows with product surface, not ticket count (TASK-029). (3) Conversational UAT step for uat-only/tests-after tiers, outcome recorded as ticket comment (TASK-030). (4) Per-agent model assignment: reviewer → Fable 5, developer + researcher → Sonnet (TASK-031, HIGH, independent quick win). (5) Orchestrator demoted to main-thread-plus-skills; the orchestrator.md subagent is removed and its content folds into the skill layer (TASK-032). (6) Retroactive test-debt consolidation of this repo's 358 specs under the new new-test budget (TASK-033). Audience reconfirmed as 'me + a few devs' — speed and predictability over hand-holding.",
+      "rationale": "Driven by the human's field experience across many uses: the process 'over-makes tests' and verification takes longer every ticket — suite hit 343 specs / ~26s serial, which the human mitigated out-of-band by splitting fast/e2e tiers (beebb5b) and bumping the plugin to 0.1.1 (e89c946). The tier split treats the symptom; the structural cause is that TDD-always plus a full-suite per-ticket gate makes verification cost grow monotonically with project age. The tiered policy caps growth at the source (fewer specs minted), the scaled gate caps it at verification time (test:all only at release points), the use-case suite + conversational UAT keep verification real without spec accretion, and TASK-033 pays down the existing debt. Model tiering cuts spend on the high-volume roles (developer/researcher → Sonnet) while keeping the independent quality gate (reviewer) on the strongest model; the orchestrator was always the main thread in practice — the duplicate agent file drifted (needed a v1→v2 reconcile in TASK-025) and ships confusion to user projects, so it becomes skills. Dependencies: 029/030/033 depend on 028; 031/032 independent. Suggested order: 031 (cheap, immediate cost relief) → 028 → 033 → 029/030, 032 anytime."
+    }
+  }
+}

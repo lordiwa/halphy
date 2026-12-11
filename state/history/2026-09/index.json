@@ -1,0 +1,137 @@
+{
+ "schema_version": 1,
+ "period": "2026-09",
+ "counts": {
+  "decision": 5,
+  "session": 1,
+  "subagent_result": 12
+ },
+ "entries": [
+  {
+   "id": "decision-20260909T172100Z-5d06f93a0c",
+   "at": "2026-09-09T17:21:00.012Z",
+   "kind": "decision",
+   "line": "[decisions] Desbloqueados los dos bloqueos que el analisis adversarial encontro en la propuesta de arreglo …",
+   "ref": "state/history/2026-09/decision-20260909T172100Z-5d06f93a0c.json"
+  },
+  {
+   "id": "session-20260909T172100Z-c62b5d593f",
+   "at": "2026-09-09T17:21:00.012Z",
+   "kind": "session",
+   "line": "[lifecycle] resume idle->idle",
+   "ref": "state/history/2026-09/session-20260909T172100Z-c62b5d593f.json"
+  },
+  {
+   "id": "decision-20260909T214224Z-77cdb280de",
+   "at": "2026-09-09T21:42:24.495Z",
+   "kind": "decision",
+   "line": "[decisions] REFUTADA la hipotesis heredada sobre los 3 fallos e2e. NO los causa el subagent-log.jsonl sin t…",
+   "ref": "state/history/2026-09/decision-20260909T214224Z-77cdb280de.json"
+  },
+  {
+   "id": "decision-20260909T235010Z-d8ac1d6f65",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "decision",
+   "line": "[decisions] Ante el servidor MCP sin permisos, se decidio NO hand-editear los JSON de tickets (que es lo qu…",
+   "ref": "state/history/2026-09/decision-20260909T235010Z-d8ac1d6f65.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-1d7cccb050",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer TASK-223 tests-after, commit c112bf6, 6 archivos 787+. src/uat-audit.js (logic…",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-1d7cccb050.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-3da6e2e431",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer TASK-224 APPROVE parcial (LIGHT, 54 lineas). 0 HIGH / 1 MEDIUM de proceso / 3 L…",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-3da6e2e431.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-54cee688af",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer TASK-226 tests-after, commit aeb5e82, 2 archivos 13+/4-. Quito la barra final …",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-54cee688af.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-6efc26c79b",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer TASK-226 APPROVE (LIGHT, 17 lineas, 2 spec files). 0 HIGH / 1 LOW. Reprodujo AM…",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-6efc26c79b.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-9b98a804ea",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer TASK-224 uat-only, commit 6527561, .github/workflows/ci.yml, 54 lineas. Un wor…",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-9b98a804ea.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-ad4d36391a",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer TASK-223 APPROVE (FULL; 787 lineas). 0 HIGH / 0 MEDIUM confirmado / 3 LOW. RESO…",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-ad4d36391a.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-e69e0b8be9",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer TASK-222 APPROVE (FULL; 633 lineas, close-guard + task-store + 2 bundles de dis…",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-e69e0b8be9.json"
+  },
+  {
+   "id": "subagent_result-20260909T235010Z-f633621abb",
+   "at": "2026-09-09T23:50:10.757Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer TASK-225 tests-after, commit d89a335, 8 archivos 692+/15-. bin/ci-uat-gate.js …",
+   "ref": "state/history/2026-09/subagent_result-20260909T235010Z-f633621abb.json"
+  },
+  {
+   "id": "decision-20260910T014121Z-a4af6f34f2",
+   "at": "2026-09-10T01:41:21.609Z",
+   "kind": "decision",
+   "line": "[decisions] Producir la evidencia roja de CI en una rama efimera descartable (ci-evidence/task-224-225) en …",
+   "ref": "state/history/2026-09/decision-20260910T014121Z-a4af6f34f2.json"
+  },
+  {
+   "id": "subagent_result-20260910T014121Z-7e5fba9829",
+   "at": "2026-09-10T01:41:21.609Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer Rama efimera ci-evidence/task-224-225, commit 66966b7, pusheada y nunca mergea…",
+   "ref": "state/history/2026-09/subagent_result-20260910T014121Z-7e5fba9829.json"
+  },
+  {
+   "id": "subagent_result-20260910T014121Z-7f15dad6c4",
+   "at": "2026-09-10T01:41:21.609Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer TASK-220 uat-only. Aplico verbatim a agents/reviewer.md el texto que estaba gu…",
+   "ref": "state/history/2026-09/subagent_result-20260910T014121Z-7f15dad6c4.json"
+  },
+  {
+   "id": "decision-20260910T015306Z-ea94d0f3e2",
+   "at": "2026-09-10T01:53:06.722Z",
+   "kind": "decision",
+   "line": "[decisions] Cerrado TASK-220 con el espejo ya aplicado por el operador, accionando antes del cierre el MEDI…",
+   "ref": "state/history/2026-09/decision-20260910T015306Z-ea94d0f3e2.json"
+  },
+  {
+   "id": "subagent_result-20260910T015306Z-f41fec2e37",
+   "at": "2026-09-10T01:53:06.722Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer TASK-220 APPROVE (LIGHT, 6 lineas, 2 archivos de doc de agente). 0 HIGH / 2 MED…",
+   "ref": "state/history/2026-09/subagent_result-20260910T015306Z-f41fec2e37.json"
+  },
+  {
+   "id": "subagent_result-20260911T005235Z-d58dd6aa14",
+   "at": "2026-09-11T00:52:35.339Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer TASK-217 APPROVE en contexto fresco. 0 HIGH / 0 MEDIUM / 3 LOW. NO acepto el ha…",
+   "ref": "state/history/2026-09/subagent_result-20260911T005235Z-d58dd6aa14.json"
+  }
+ ]
+}

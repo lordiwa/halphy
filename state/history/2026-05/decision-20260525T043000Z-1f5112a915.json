@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260525T043000Z-1f5112a915",
+  "kind": "decision",
+  "at": "2026-05-25T04:30:00Z",
+  "line": "[archive] TASK-004 implementation is functionally complete; all 30 tests pass on the first run of phase 3b …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T04:30:00Z",
+      "decision": "TASK-004 implementation is functionally complete; all 30 tests pass on the first run of phase 3b with no test edits and no phase-3a regressions.",
+      "rationale": "Two-phase split (3a lifecycle/state-plumbing, 3b KB/summary/inspection/docs) gave clear review boundaries and let the Orchestrator run the live-state lift between phases. Final commit history is 12 commits ending in 0894227. Per CLAUDE.md §Workflow item 6 the next required step is the Reviewer subagent in a fresh context."
+    }
+  }
+}

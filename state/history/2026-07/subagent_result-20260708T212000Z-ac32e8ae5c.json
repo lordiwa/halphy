@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260708T212000Z-ac32e8ae5c",
+  "kind": "subagent_result",
+  "at": "2026-07-08T21:20:00.000Z",
+  "line": "[archive] developer TASK-125 DONE, awaiting review. src/design-profile.js (new): DESIGN_PROFILE_QUESTIONS (…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-08-06T20:15:24.674Z",
+      "agent": "developer",
+      "at": "2026-07-08T21:20:00.000Z",
+      "summary": "TASK-125 DONE, awaiting review. src/design-profile.js (new): DESIGN_PROFILE_QUESTIONS (design_heavy gate + 10-Q interview), scoreComplexity, pipelineSteps, resourceActivations, deriveProfileFields. Commits ff11dfd (test, red-run captured: module-not-found for right reason) + 9dbbff1 (impl). Fast tier 802 passed/2 skipped; new specs tests/design-profile.spec.js (17) + tests/e2e/design-profile-round-trip.spec.js (3) green. perfil_proyecto = flat string map {score,functionality,beauty,design_heavy,framework,is_canvas,ui_outside_canvas,motion_required,motion_layer,needs_research,assets,assets_list}; null/empty values omitted; assets_list joined with '+' not ','; comma/brace guard throws. src/question-library.js byte-unchanged (AC7). No dist rebuild (module not bundled). Affected-e2e for reviewer: design-profile-round-trip, design-profile-frontmatter, project-md.",
+      "task": "TASK-125"
+    }
+  }
+}

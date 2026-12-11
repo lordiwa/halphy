@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260701T215136Z-1d6b918e45",
+  "kind": "subagent_result",
+  "at": "2026-07-01T21:51:36.113Z",
+  "line": "[archive] developer TEST commit 850b9f7: 8 specs added to tests/e2e/session-lock.spec.js, 4 failing for the…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "developer",
+      "task": "TASK-070",
+      "at": "2026-07-01T21:51:36.113Z",
+      "summary": "TEST commit 850b9f7: 8 specs added to tests/e2e/session-lock.spec.js, 4 failing for the right reason (holder-id matching missing), 2 back-compat locks already-green by design, 10 pre-existing green. Seam contract: optional holder option on acquire/renew/release; record gains holder_id only when supplied; match by holder_id when present else pid+hostname; staleness math untouched; no holder_id key when omitted."
+    }
+  }
+}

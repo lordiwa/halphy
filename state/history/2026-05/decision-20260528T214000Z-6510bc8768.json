@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260528T214000Z-6510bc8768",
+  "kind": "decision",
+  "at": "2026-05-28T21:40:00Z",
+  "line": "[archive] TASK-019 closed APPROVE on first review pass (human-authorized close per principle #4). New bin/m…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-28T21:40:00Z",
+      "decision": "TASK-019 closed APPROVE on first review pass (human-authorized close per principle #4). New bin/make-template.js delivers a safe-by-default upstream template-prep command — fixes clone distribution residue at the source rather than leaning on the runtime archiveFrameworkHistory safety net. Spawned from a live end-to-end clone test (clone → npm install → node bin/init.js) that proved the created-branch flow works but leaves two pieces of residue the runtime archiver does not clean: (1) TASK-* .md sidecars survive (archiver regex only matches TASK-NNN.json), (2) the dev session bundle lingers in state/sessions/. Out-of-scope runtime-archiver hardening deliberately NOT folded in — noted in the ticket description for a possible follow-up to keep this ticket single-concern.",
+      "rationale": "Cleanest possible review: 0 HIGH / 0 MEDIUM / 0 LOW / 2 cosmetic NITs, 206/206 vitest specs deterministic across two reviewer runs. Two-commit cadence preserved tests-first discipline (0d7ce87 test = 15 failing specs across all 7 ACs; 153a8f0 impl = bin/make-template.js + README 'Preparing a distribution' note; git diff over tests/ between them is empty). Key design wins the reviewer verified: (a) computeTargets() is the single source of truth — the dry-run plan and the apply loop consume the same arrays so the printed plan can never drift from what --yes executes; (b) apply:false performs ZERO filesystem mutation (early return + byte-identity snapshot test), so a careless invocation cannot destroy the live dev repo — the central safety guarantee of a destructive tool; (c) both JSON rewrites are exact-byte via atomicWriteFile. The 2 NITs (TASK_RESIDUE_RE=/^TASK-/ breadth vs the archiver's stricter pattern — safe because tasks/ ships empty; README prose softer than naming base-agent files) deferred without a follow-up ticket per the TASK-013/015/016 close pattern. Net new tests +15 (191 → 206). Also corrected an earlier orchestrator error in-flight: init is NOT runnable on a bare clone (dep chain backlog-seeder → task-store → ajv needs npm install) — now documented in the README via AC7."
+    }
+  }
+}

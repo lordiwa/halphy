@@ -1,0 +1,26 @@
+{
+  "id": "subagent_result-20260704T124438Z-b61ae8512f",
+  "kind": "subagent_result",
+  "at": "2026-07-04T12:44:38.568Z",
+  "line": "[archive] developer Commits 5deede8 (test) + e155c22 (docs). src/task-board.js deliberately UNCHANGED (guar…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:44:38.568Z",
+      "agent": "developer",
+      "task": "TASK-087 IMPL (single spawn, tests-after) — board 413/traversal regression locks + doc fixes",
+      "artifacts": [
+        "tests/e2e/create-task-routes.spec.js",
+        "tests/e2e/task-board.spec.js",
+        "commands/mode.md",
+        "skills/orchestrator-routing/SKILL.md"
+      ],
+      "summary": "Commits 5deede8 (test) + e155c22 (docs). src/task-board.js deliberately UNCHANGED (guards existed; only coverage missing). 413 lock extends create-task-routes.spec.js (sibling of the 415 lock); traversal lock extends task-board.spec.js. STANDOUT: developer identified that a naive traversal-404 assertion would be VACUOUS (KEY_RE 404 and transitionStatus unknown-key 404 share an identical response shape — the spec would stay green with the guard deleted) and designed around it: traversal key + INVALID status value — guard active: KEY_RE rejects pre-body -> 404; guard absent: status-enum validation fires first -> 400. Both plants run honestly: cap 64KiB->64MiB gave predicted 400-not-413 failure; KEY_RE loosened to /^.*$/ gave predicted 400-not-404; both reverted, src diff empty. mode.md stale GET /api/session ref dropped (no mirror exists — Glob-verified); carried SKILL.md AC-verify clause landed, pair byte-identical. Counts: affected e2e 16/16, doc-locks 15/15+20/20, fast tier 547/2. Checklist dogfooded: 5/5 outcomes (1 done — traced transitionStatus write path proving traversal strings never reach a filesystem join; 2 done; 3 n/a; 4 done; 5 n/a)."
+    }
+  }
+}

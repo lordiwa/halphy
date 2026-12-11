@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260815T185000Z-fb7891d19e",
+  "kind": "decision",
+  "at": "2026-08-15T18:50:00.000Z",
+  "line": "[decisions] Cortado y PUBLICADO v0.22.0. Bump en .claude-plugin/plugin.json (unica fuente de verdad de vers…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-08-15T18:50:00.000Z",
+      "decision": "Cortado y PUBLICADO v0.22.0. Bump en .claude-plugin/plugin.json (unica fuente de verdad de version; package.json dice 0.0.0 y no se usa), entrada de CHANGELOG, commit de release 63aa59c y tag anotado v0.22.0. Pusheados main Y el tag a github.com/lordiwa/halphy. Autorizacion explicita del humano en el momento de actuar para Gate 4 (bump) y Gate 1 (push); ambos switches siguen en false, no se concedio autorizacion permanente.",
+      "rationale": "Minor bump y no patch porque TASK-219 agrega superficie nueva (un hook del manifiesto del plugin y un formato de log nuevo), que bajo SemVer es feature. Se corrio el gate de release completo ANTES de tocar la version — npm run test:all, 202 archivos / 2334 tests verde, incluyendo dist-parity — y se re-verifico dist-parity DESPUES del bump; el bump no toca src/ ni bin/, asi que no hizo falta rebuild. El corte se separo en dos commits siguiendo la etiqueta del repo: 6ea637e con el registro de cierre (ticket, grafo, borradores de conocimiento, bundle) y 63aa59c con el release propiamente dicho. PUNTO IMPORTANTE que se le advirtio al humano antes de pushear: el push arrastraba tambien los dos commits sin pushear de la sesion anterior, o sea que hizo publicos los 8 tickets del cambio de metodologia (TASK-212..219), incluidos los sin arrancar y el marcado NO ARRANCAR. Es el estado real del repo y el humano lo confirmo sabiendolo. El push es lo que hace que el hook de TASK-219 exista para los consumidores, porque el plugin se instala desde main via marketplace; un install existente todavia necesita /plugin update para tomarlo. Con esto el caveat de AC6 queda parcialmente saldado: el canal del plugin ya es alcanzable, aunque el disparo real por ese canal sigue sin verificarse en este repo hasta que se actualice el plugin instalado."
+    }
+  }
+}

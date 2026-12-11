@@ -1,0 +1,22 @@
+{
+  "id": "subagent_result-20260529T060000Z-f22fb5e7cf",
+  "kind": "subagent_result",
+  "at": "2026-05-29T06:00:00Z",
+  "line": "[archive] reviewer Verdict APPROVE-WITH-FOLLOWUPS. 0 HIGH / 0 MEDIUM / 1 LOW / 1 NIT. Full suite 317 passed…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T06:00:00Z",
+      "agent": "reviewer",
+      "task": "TASK-027 independent audit (fresh context)",
+      "artifacts": [],
+      "summary": "Verdict APPROVE-WITH-FOLLOWUPS. 0 HIGH / 0 MEDIUM / 1 LOW / 1 NIT. Full suite 317 passed / 3 skipped DETERMINISTIC across two runs; 3 skips are documented manual CLI sensors (e2e-install AC1, init-command, plugin-scaffold). dist unchanged. AC2/AC3/AC4 fully met. KEY SCRUTINY cleared: (a) removing dangling mcpServers is CORRECT — .mcp.json absent, nothing else expects it (the only other mcpServers ref is .claude/settings.json dev runtime config, unrelated). (b) the two plugin-scaffold flips are LEGITIMATE superseded-decision updates (TASK-021 manifest comments anticipated the flip; strict version value lives in publish-config.spec.js so scaffold keeps only the weaker exists-check — net coverage UP), not weakening. (c) new publish-config guard (mcpServers present → file must exist) sound + non-tautological. (d) no inconsistency left for P6/TASK-026 to re-add .mcp.json + key. Could NOT independently re-run `claude plugin validate` (denied under read-only sandbox) so the dev-reported PASS stands unverified by the review. LOW: AC1 live agent-loop drive + recorded observations still pending (inherently manual). NIT: publish-config semver assertion collapses typeof+regex into one boolean.",
+      "agentId": "aeaaa6de1edfab7f0"
+    }
+  }
+}

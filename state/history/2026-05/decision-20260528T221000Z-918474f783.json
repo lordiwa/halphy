@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260528T221000Z-918474f783",
+  "kind": "decision",
+  "at": "2026-05-28T22:10:00Z",
+  "line": "[archive] New strategic direction: distribute the framework as a Claude Code PLUGIN (primary vehicle), with…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-28T22:10:00Z",
+      "decision": "New strategic direction: distribute the framework as a Claude Code PLUGIN (primary vehicle), with a bundled MCP server designed in as the seam to broaden to non-Code clients later. Target surface chosen by the human: 'devs now, broaden later'. Spawned TASK-020 as an architecture SPIKE (not impl) to produce the design + a phased impl ticket chain before any plugin code is written.",
+      "rationale": "Verdict was MCP is the WRONG primary vehicle: claude-code-guide confirmed (cited docs) that the Agent-tool subagent orchestration — the framework's core value — is exclusive to Claude Code and CANNOT be carried by an MCP server (subagents are file-based .claude/agents/ constructs). Plugins, by contrast, bundle agents+skills+commands+hooks+MCP as one `/plugin install`-able, versioned, auto-discovered unit — mapping almost exactly onto the human's 'install and go' vision. Corrected two overclaims in the human's framing: there is nothing to 'train' (agents are prompt definitions; agent-generator already CONFIGURES them per project type), and the framework gets a user 'ready to develop anything' (scaffolded + configured + backlog-seeded + orchestrated with human-in-the-loop gates) — NOT a one-shot autonomous product generator, by deliberate design. Sequenced as a spike because repoRoot-retargeting (today everything assumes the framework's own repo is the project; as a plugin it must operate on the user's project) and orchestrator ship/activation in an arbitrary project are genuine unknowns that must be designed before minting impl tickets. Most src/ functions already take repoRoot as a param, so retargeting is tractable repackaging rather than a rewrite — but the CLI shells, state/+tasks/ layout, and CLAUDE.md routing co-location are the open questions the spike resolves."
+    }
+  }
+}

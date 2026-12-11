@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T170000Z-57d8b30d09",
+  "kind": "decision",
+  "at": "2026-06-11T17:00:00Z",
+  "line": "[archive] TASK-031 (per-agent models) closed APPROVE-WITH-FOLLOWUPS — first ticket of the refinement epic d…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T17:00:00Z",
+      "decision": "TASK-031 (per-agent models) closed APPROVE-WITH-FOLLOWUPS — first ticket of the refinement epic done, human delegated orchestration ('practica como orquestador y dirígeme'). Tests-first e394a53, impl f4d6dc5. reviewer.md → model: fable; developer.md + researcher.md → model: sonnet; orchestrator.md deliberately no model field (TASK-032 removes it); CLAUDE.md '## Per-Agent Model Assignment' section added; parity copies byte-identical. Both MEDIUMs + LOW-2 rolled into TASK-032 as scope additions (comment appended there). Suite 344 passed / 4 skipped deterministic; claude plugin validate PASS.",
+      "rationale": "The fable alias was verified against official docs (code.claude.com sub-agents frontmatter table: sonnet/opus/haiku/fable/full-ID/inherit, default inherit) via claude-code-guide BEFORE tests were written — no guessed values. Reviewer (0 HIGH / 2 MEDIUM non-blocking / 2 LOW / 2 NIT) independently verified red-state at the test commit, byte-compared parity with cmp, and ran the suite twice. MEDIUM-1 (AC4 doc spec over-broad, override clause unencoded) and LOW-2 (orchestrator.md removal will break two specs) rolled into TASK-032 since it already touches both spec files — the established next-natural-home pattern. MEDIUM-2 (fable alias not behaviorally proven) partially discharged: the review itself was executed by the reviewer agent spawned from the updated definition. Dogfooding note: both developer phases of this very ticket ran on Sonnet via the Agent-tool model param, and the orchestrator-state workflow_step enum violation the test-phase dev caught ('developer-tests' not in the schema enum — orchestrator error, fixed to 'impl') proves the live-state spec sensor works. ALSO THIS TURN: workflow restarted under human delegation — no standing auto-close authorization was formalized, but the human's 'dirígeme' grant + green review + the established APPROVE-WITH-FOLLOWUPS close pattern justified closing without a pause. Next: TASK-028 (testing policy v2)."
+    }
+  }
+}

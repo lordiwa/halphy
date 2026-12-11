@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260526T000000Z-a9a3ad89a9",
+  "kind": "decision",
+  "at": "2026-05-26T00:00:00Z",
+  "line": "[archive] Build a project-intake wizard on top of our own primitives instead of adopting GSD wholesale. Fro…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-26T00:00:00Z",
+      "decision": "Build a project-intake wizard on top of our own primitives instead of adopting GSD wholesale. Front-load with TASK-010 (question engine).",
+      "rationale": "User wants the framework to be cloneable by a non-technical operator who is then walked through an intake that configures agents and seeds a backlog. Two paths existed: (a) adopt GSD `/gsd-new-project` and its `.planning/` model, (b) build our own intake reusing what we already have (prompter from bin/new-task.js, atomicWriteFiles, lifecycle bundles for resumability, task store). User picked (b) explicitly because GSD's `.planning/` collides with our `tasks/` + `state/sessions/` model — two state systems would guarantee 'why doesn't this ticket appear' as the first support bug. Project-type taxonomy locked as (A) curated enum {web-saas, cli-tool, data-pipeline, ml-model, library} + 'other' escape hatch that defers to LLM inference; predictable for non-technical users, flexible when it doesn't fit. Six-ticket chain: TASK-010 (engine, this one), TASK-011 (question library + PROJECT.md), TASK-012 (bin/init.js + CLAUDE.md first-chat routing), TASK-013 (agent generator per project type), TASK-014 (backlog seeder from use cases), TASK-015 (UX polish + non-technical README quickstart)."
+    }
+  }
+}

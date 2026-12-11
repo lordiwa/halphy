@@ -1,0 +1,21 @@
+{
+  "id": "subagent_result-20260704T124753Z-9fd5d32709",
+  "kind": "subagent_result",
+  "at": "2026-07-04T12:47:53.847Z",
+  "line": "[archive] reviewer APPROVE (0H/0M/1L), stayed light — no escalation. All 3 ACs + carried item PASS. Non-vac…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:47:53.847Z",
+      "agent": "reviewer",
+      "task": "TASK-087 fresh-context review (5deede8^..e155c22, declared depth: LIGHT)",
+      "artifacts": [],
+      "summary": "APPROVE (0H/0M/1L), stayed light — no escalation. All 3 ACs + carried item PASS. Non-vacuousness verified statically: cap removed -> oversized body reaches JSON.parse -> 400 not 413; KEY_RE removed -> store validates status before key lookup (task-store.js:408 vs :417) -> 400 not 404 — developer's disambiguation reasoning independently confirmed against handler order (task-board.js:1326->1336->1345->readBody->status->transitionStatus). Gates reproduced: e2e 16/16, fast 547/2/0, doc-locks 35/35. Five-class sweep clean. Tier-audit sound. LOW: spec comment references the ephemeral hand-off doc (task-board.spec.js:256-258) — drop on next touch."
+    }
+  }
+}

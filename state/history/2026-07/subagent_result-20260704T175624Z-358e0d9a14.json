@@ -1,0 +1,19 @@
+{
+  "id": "subagent_result-20260704T175624Z-358e0d9a14",
+  "kind": "subagent_result",
+  "at": "2026-07-04T17:56:24.296Z",
+  "line": "[subagent_results] reviewer APPROVE-W-FOLLOWUPS (0H/1M/2L/1INFO). tdd contract PASS (red-run mechanically v…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T17:56:24.296Z",
+      "agent": "reviewer",
+      "task": "TASK-091 fresh-context review (bab6924^..9910c10, depth FULL)",
+      "artifacts": [],
+      "summary": "APPROVE-W-FOLLOWUPS (0H/1M/2L/1INFO). tdd contract PASS (red-run mechanically verified vs parent). AC1 RULING: ACs satisfied by the spec-proven mechanism; the blocked live apply was CORRECT escalation, parity intact, nothing half-applied — but the human-authorized apply run must be tracked (doc-vs-reality gap: SKILL.md documents the boundary while this repo's developer still holds bare Bash). SECURITY (load-bearing): NOT an injection sink — closed hasOwnProperty lookup against frozen STACK_BASH_ADDITIONS; output composed exclusively from frozen constants; user tokens only lookup keys; proto-chain keys rejected; case/whitespace variants fail closed; regex replacement hBcsafe. M1: no over-grant sensor (grant-everything mutant passes the whole suite) — 2 exact-string assertions fix. L1: patchAgentToolsContent malformed-frontmatter branch unspecced (sibling coverage locks a different impl). L2: dangling separator on zero-change stdout (truthful per TASK-044 standard, just untidy). INFO: absent dev_stack -> core-only is fail-restrictive (no footgun); wizard never auto-applies (future ticket candidate). Counts self-run: named 42/42 + 47/47, fast 567/2, test:all 1130/4 — matches dev exactly."
+    }
+  }
+}

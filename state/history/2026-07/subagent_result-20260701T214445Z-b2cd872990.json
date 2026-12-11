@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260701T214445Z-b2cd872990",
+  "kind": "subagent_result",
+  "at": "2026-07-01T21:44:45.834Z",
+  "line": "[archive] developer TASK-073 CLOSED on green review. Developer commit 5ee473e (single tests-after IMPL phas…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "developer",
+      "task": "TASK-073",
+      "at": "2026-07-01T21:44:45.834Z",
+      "summary": "TASK-073 CLOSED on green review. Developer commit 5ee473e (single tests-after IMPL phase): buildLaunchPlan probes .venv/bin then .venv/Scripts(.exe) via injected exists(); specs rebuilt with join()/resolve() semantics; +1 non-vacuous Scripts-layout spec; dist rebuilt. Reviewer PASS 0H/0M/1L on the affected win32 box: npm test 620/2 green baseline restored, dist-parity 2/2, affected-e2e list confirmed sufficient. LOW (python3 fallback not on Windows PATH) minted as TASK-079 (low). Bookkeeping commit a609cc2."
+    }
+  }
+}

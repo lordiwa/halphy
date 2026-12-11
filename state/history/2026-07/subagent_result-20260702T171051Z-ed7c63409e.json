@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T171051Z-ed7c63409e",
+  "kind": "subagent_result",
+  "at": "2026-07-02T17:10:51.256Z",
+  "line": "[archive] reviewer TASK-075 review PASS 0H/0M/3L (32/32 targeted, fast tier 489/2 green, tdd discipline ver…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "reviewer",
+      "task": "TASK-075",
+      "at": "2026-07-02T17:10:51.256Z",
+      "summary": "TASK-075 review PASS 0H/0M/3L (32/32 targeted, fast tier 489/2 green, tdd discipline verified, validation-before-IO proven, schema parity spec non-vacuous, SKILL.md copies byte-identical with FIVE gates + unattended preset, loop.md defers to SKILL.md). CLOSED with commits 80b7413/fd0fe1e/d1f9b53/1311ef3. LOWs -> TASK-088. UNATTENDED MODE IS NOW OPERATIONAL: grantUnattended({repoRoot, optIns}) = the single up-front human grant. Next: TASK-081 (reviewer re-verification gate repair)."
+    }
+  }
+}

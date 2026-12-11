@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260910T015306Z-ea94d0f3e2",
+  "kind": "decision",
+  "at": "2026-09-10T01:53:06.722Z",
+  "line": "[decisions] Cerrado TASK-220 con el espejo ya aplicado por el operador, accionando antes del cierre el MEDI…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-09-10T01:53:06.722Z",
+      "decision": "Cerrado TASK-220 con el espejo ya aplicado por el operador, accionando antes del cierre el MEDIUM-1 del review (source_tier T1) en vez de dejarlo enterrar por la exencion de done. Borrada la rama remota ci-evidence/task-224-225 y pusheados los commits locales a origin/main.",
+      "rationale": "SOBRE LA VERIFICACION: la instruccion de esta sesion afirmaba que el espejo estaba aplicado y la paridad verde. Esta vez era cierto, pero se verifico en el orden correcto y no al reves — primero que el TEXTO NUEVO este presente en las dos copias (grep de la frase del disparador da 1 por copia, grep del condicional viejo da 0 en agents/, .claude/agents/ y tests/) y solo despues la paridad byte a byte. Ese orden es la leccion de la sesion anterior, donde dos copias byte-identicas contenian el texto VIEJO porque el cp sincronizo un fuente revertido: la paridad es condicion necesaria y no suficiente, y confundirlas costo una sesion entera. SOBRE EL MEDIUM-1: el reviewer encontro source_tier ausente, violacion preexistente e identica en HEAD, pero nombro el filo que la hacia accionable ahora y no despues — isExemptTierSurface indulta el archivo en cuanto el status pasa a done, asi que cerrar habria convertido en silencio una violacion viva en una exencion con el tier nunca registrado. Se agrego T1 (las afirmaciones de la descripcion estan verificadas por lectura contra el repo) y check:calibration paso de un BLOCKER a cero. Se declaro ademas el alcance real del hueco en vez de dar la impresion de haberlo cerrado: los seis hermanos 221-226 tampoco lo tienen y al estar done quedan exentos. SOBRE EL LOW-1 NO ACCIONADO: la oracion sobre uat-only del texto nuevo esta mal redactada; no se toco porque reescribirla sin criterio que lo exija es contrabando de alcance, y porque TASK-216 reescribe ese mismo archivo y es el momento barato. Quedo escrito en el comentario de cierre para que no se pierda. SOBRE LA RAMA: ci-evidence/task-224-225 existia solo como evidencia (un spec que falla a proposito mas el ticket sintetico TASK-999) y el humano autorizo borrarla; los logs de los runs 34425368201, 34425797836 y 34426539940 sobreviven al borrado, que es lo que hace el borrado reversible en lo que importa. SOBRE LO QUE SIGUE SIN OBSERVARSE: el job full del CI solo lo dispara un pull request contra main y nunca se lo vio corriendo; queda escrito igual que en TASK-224 en vez de leerse despues como observado."
+    }
+  }
+}

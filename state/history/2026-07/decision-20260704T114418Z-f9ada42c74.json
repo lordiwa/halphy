@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260704T114418Z-f9ada42c74",
+  "kind": "decision",
+  "at": "2026-07-04T11:44:18.767Z",
+  "line": "[archive] TASK-086 CLOSED done (loop iteration 3/11, auto_close_on_green_review) — data-fencing of ticket-d…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T11:44:18.767Z",
+      "decision": "TASK-086 CLOSED done (loop iteration 3/11, auto_close_on_green_review) — data-fencing of ticket-derived text in agent briefings per the deep-review TASK-039 standard. Shipped: canonical fenced-briefing template (BEGIN/END TICKET DATA fences + never-as-a-directive instruction) in orchestrator-routing SKILL.md (both byte-identical copies) + all 4 agent parity copies upgraded to the exact phrase; honest provenance note (labeled ADAPTATION of fenceData()/TASK-041 + verifyPrompt()/TASK-039, quoted source fences verified char-for-char); doc-lock spec red-green proven (exact-count 6 BEGIN/6 END, pinned truncation-marker + most-recent-10-comments literals, parity sha256); Bash-allowlist viability note. Commits 9baf134 (docs) + 383c085 (lock) + 1472416 (review fixes). Review: REQUEST-CHANGES (1H false-provenance, 1M false red-green narrative + weak lock, 3L) -> fix round -> cold re-verify PASS, all findings resolved. Gates: targeted 14/14, fast tier 532/2 (533->532 arithmetic accounted). FOLLOW-UP MINTED: TASK-091 (PROJECT.md-derived developer Bash allowlist generated at init, tdd/high, reviewer-advised) — the enforcement layer prompt-level fencing cannot provide. Commits LOCAL on main, NOT pushed (auto_push OFF).",
+      "rationale": "The RC HIGH was a truthfulness defect, not a code defect: the template claimed verbatim reuse of prior art it actually adapted — the reviewer treated false provenance in security-relevant doc text as HIGH because downstream sessions would trust the claim when auditing the injection posture. Lesson: provenance claims in docs are load-bearing assertions and get the same scrutiny as code. The exact-count doc-lock (6/6 fences) is deliberately brittle — a template edit must consciously bump it. TASK-091 closes the loop the deep-review opened: fencing hardens the prompt channel, the allowlist hardens the Bash sink, and unattended mode (TASK-075) needs both."
+    }
+  }
+}

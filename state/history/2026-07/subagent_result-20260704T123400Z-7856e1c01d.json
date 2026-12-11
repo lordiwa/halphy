@@ -1,0 +1,21 @@
+{
+  "id": "subagent_result-20260704T123400Z-7856e1c01d",
+  "kind": "subagent_result",
+  "at": "2026-07-04T12:34:00.127Z",
+  "line": "[archive] reviewer APPROVE (0H/0M/1L). All 3 ACs + all 4 carried items PASS with file:line evidence. Indepe…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:34:00.127Z",
+      "agent": "reviewer",
+      "task": "TASK-078 fresh-context review (b04f197^..6f267af, declared depth: full)",
+      "artifacts": [],
+      "summary": "APPROVE (0H/0M/1L). All 3 ACs + all 4 carried items PASS with file:line evidence. Independent lock-vacuousness assessment: non-vacuous — git-blob counterfactuals vs b04f197^ show >=7 assertions flip on revert; the one weak substring matcher is paired with a negative assertion making the pair revert-sensitive; no toThrow traps; live-file reads. Parity blob-identical (fc20ed1/cfe0767/939c77e). Collateral counts unchanged (6/6 fences; never-as-a-directive 2x per SKILL copy as the lock pins, 1x per agent copy). Tier-audit: uat-only sound. Checklist contract self-consistent (reviewer.md binds severity; deliberate broader incomplete-case). LOW-1: SKILL.md:343 light summary missing the verify-each-AC clause (reviewer.md binds, non-blocking). Counts: targeted 49/49, fast 547/2."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260704T124753Z-c78b427e77",
+  "kind": "decision",
+  "at": "2026-07-04T12:47:53.847Z",
+  "line": "[archive] TASK-087 CLOSED done (loop iteration 7/11, auto_close_on_green_review) — board hardening locks re…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:47:53.847Z",
+      "decision": "TASK-087 CLOSED done (loop iteration 7/11, auto_close_on_green_review) — board hardening locks restored + FIRST LIGHT REVIEW of the R2 era. 413 body-cap regression lock (coverage lost with TASK-074's console specs) + KEY_RE traversal 404 lock with the invalid-status disambiguation (naive assertion would be vacuous — KEY_RE 404 vs unknown-key 404 share shape; guard-absent provably yields 400 via status-enum-before-key-lookup) + mode.md stale-route fix + carried 078 LOW-1 SKILL.md clause. Commits 5deede8+e155c22. Depth computed LIGHT per the hard rubric (94 lines < 150, zero mandatory-FULL surfaces); reviewer stayed light (no escalation), verified both sensors non-vacuous via static handler-order analysis against source, and reproduced all gates green (e2e 16/16, fast 547/2, doc-locks 35/35). Both developer plants had PREDICTED failure modes. Tracked follow-up: dead hand-off pointer comment in task-board.spec.js:256-258. Commits LOCAL on main, NOT pushed.",
+      "rationale": "R2 validated end-to-end on its first light candidate: the rubric computed light objectively (hard threshold + surface list), the briefing declared depth + inputs, the reviewer exercised the one-way-escalation judgment and found no reason to escalate, and light-depth static verification still caught the load-bearing question (sensor vacuousness) — at a fraction of full-depth cost. The developer's unprompted vacuity analysis on the traversal spec is the R3 checklist working as prevention (the vacuous-sensor class caught BEFORE review). Prevention stack + risk-scaled depth are now both empirically live, not just documented."
+    }
+  }
+}

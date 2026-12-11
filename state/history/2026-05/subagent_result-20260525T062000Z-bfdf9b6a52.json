@@ -1,0 +1,25 @@
+{
+  "id": "subagent_result-20260525T062000Z-bfdf9b6a52",
+  "kind": "subagent_result",
+  "at": "2026-05-25T06:20:00Z",
+  "line": "[archive] developer Implemented src/task-store.js with the three exports the suite pins (listTodos, transit…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T06:20:00Z",
+      "agent": "developer",
+      "task": "TASK-001 task-store implementation (impl phase)",
+      "artifacts": [
+        "src/task-store.js",
+        "src/atomic-write.js"
+      ],
+      "summary": "Implemented src/task-store.js with the three exports the suite pins (listTodos, transitionStatus, appendComment), each routed through atomic writes and each regenerating tasks/index.json after a mutation. Hard-coded STATUSES constant mirroring tasks/schema.json with a one-line comment pointing at the schema as source of truth. Key design move: added a new additive export `atomicWriteFiles` (two-phase commit) to src/atomic-write.js to satisfy the writes_go_through_atomic_write spec's invariant max(fsync.callOrder) < min(rename.callOrder). Two-phase recipe: open+write+fsync+close ALL tmps first, then rename ALL. Shares the same EBUSY/EPERM retry loop as the single-file primitive. Both mutators (transitionStatus, appendComment) now read all per-task files once, mutate in-memory, then batch-write [task.json, index.json] together — the index payload reflects the same snapshot as the task write. After npm test: 43/43 pass in ~3.3s, no regressions to any of the 32 pre-existing specs. Commit 9bfb956.",
+      "agentId": "aea078e9eaabde612"
+    }
+  }
+}

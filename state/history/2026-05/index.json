@@ -1,0 +1,410 @@
+{
+ "schema_version": 1,
+ "period": "2026-05",
+ "counts": {
+  "decision": 31,
+  "subagent_result": 25,
+  "session": 1
+ },
+ "entries": [
+  {
+   "id": "decision-20260523T000000Z-53e5df7485",
+   "at": "2026-05-23T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] One JSON file per task plus a regenerable index.json.",
+   "ref": "state/history/2026-05/decision-20260523T000000Z-53e5df7485.json"
+  },
+  {
+   "id": "decision-20260523T000000Z-6301ee2f1e",
+   "at": "2026-05-23T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Use a local JSON task store under tasks/ as the interim ticket source before Jira is wired up.",
+   "ref": "state/history/2026-05/decision-20260523T000000Z-6301ee2f1e.json"
+  },
+  {
+   "id": "decision-20260524T000000Z-4f667db138",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Persist Orchestrator session state to state/session.json with atomic writes on every meaningful t…",
+   "ref": "state/history/2026-05/decision-20260524T000000Z-4f667db138.json"
+  },
+  {
+   "id": "decision-20260524T000000Z-60249046d2",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Resolved all 10 open design questions for TASK-004 (full text in tasks/TASK-004.json comment date…",
+   "ref": "state/history/2026-05/decision-20260524T000000Z-60249046d2.json"
+  },
+  {
+   "id": "decision-20260524T000000Z-66b3cabfb3",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Keep state-of-record as files (JSON + Markdown) rather than migrating to a SQL or NoSQL database …",
+   "ref": "state/history/2026-05/decision-20260524T000000Z-66b3cabfb3.json"
+  },
+  {
+   "id": "decision-20260524T000000Z-797b55251f",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Remove the fork-bomb entry from .claude/settings.json permissions.deny.",
+   "ref": "state/history/2026-05/decision-20260524T000000Z-797b55251f.json"
+  },
+  {
+   "id": "decision-20260524T000000Z-855f54a926",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Plan session management as TASK-004 ahead of TASK-001. Augment Claude Code's native transcript ha…",
+   "ref": "state/history/2026-05/decision-20260524T000000Z-855f54a926.json"
+  },
+  {
+   "id": "subagent_result-20260524T000000Z-36fbc653b5",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Wrote the full failing test suite across 10 spec files mapping 1:1 to research §H's 26 …",
+   "ref": "state/history/2026-05/subagent_result-20260524T000000Z-36fbc653b5.json"
+  },
+  {
+   "id": "subagent_result-20260524T000000Z-73514a2801",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] researcher Delivered the full design contract for TASK-004: bundle layout, pointer-file schema wi…",
+   "ref": "state/history/2026-05/subagent_result-20260524T000000Z-73514a2801.json"
+  },
+  {
+   "id": "subagent_result-20260524T000000Z-a73fc81cf5",
+   "at": "2026-05-24T00:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Proposed Node.js (≥20) + Vitest as the test runtime. Decisive reason: Vitest can mock n…",
+   "ref": "state/history/2026-05/subagent_result-20260524T000000Z-a73fc81cf5.json"
+  },
+  {
+   "id": "decision-20260525T040507Z-9ec26c5d64",
+   "at": "2026-05-25T04:05:07Z",
+   "kind": "decision",
+   "line": "[archive] Run liftV1ToV2 on the live state/session.json after the phase-3a code commit (05b2818). The v1 pa…",
+   "ref": "state/history/2026-05/decision-20260525T040507Z-9ec26c5d64.json"
+  },
+  {
+   "id": "subagent_result-20260525T040507Z-3cc5b3b63e",
+   "at": "2026-05-25T04:05:07Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Implemented the lifecycle/state-plumbing half of TASK-004. 9 src/ modules cover atomic …",
+   "ref": "state/history/2026-05/subagent_result-20260525T040507Z-3cc5b3b63e.json"
+  },
+  {
+   "id": "session-20260525T040507Z-ee4b28eccf",
+   "at": "2026-05-25T04:05:07.452Z",
+   "kind": "session",
+   "line": "[lifecycle] migrate_v1 test->test",
+   "ref": "state/history/2026-05/session-20260525T040507Z-ee4b28eccf.json"
+  },
+  {
+   "id": "decision-20260525T043000Z-1f5112a915",
+   "at": "2026-05-25T04:30:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-004 implementation is functionally complete; all 30 tests pass on the first run of phase 3b …",
+   "ref": "state/history/2026-05/decision-20260525T043000Z-1f5112a915.json"
+  },
+  {
+   "id": "decision-20260525T043000Z-d1865aeb95",
+   "at": "2026-05-25T04:30:00Z",
+   "kind": "decision",
+   "line": "[archive] Claude Code transcript directory on Windows confirmed at ~/.claude/projects/<encoded-repo-path>/ …",
+   "ref": "state/history/2026-05/decision-20260525T043000Z-d1865aeb95.json"
+  },
+  {
+   "id": "subagent_result-20260525T043000Z-583b7c9b03",
+   "at": "2026-05-25T04:30:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Implemented the remaining 13 tests on the first run with no test edits. New: src/summar…",
+   "ref": "state/history/2026-05/subagent_result-20260525T043000Z-583b7c9b03.json"
+  },
+  {
+   "id": "subagent_result-20260525T050000Z-4c58ce2c69",
+   "at": "2026-05-25T05:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer Verdict: APPROVE-WITH-FOLLOWUPS. Independently re-ran npm test from clean state — 30/30 …",
+   "ref": "state/history/2026-05/subagent_result-20260525T050000Z-4c58ce2c69.json"
+  },
+  {
+   "id": "subagent_result-20260525T054200Z-13561a4069",
+   "at": "2026-05-25T05:42:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Fixed both MEDIUM findings. M1: replaced the buggy [A-Z]:\\\\ regex pattern in both knowl…",
+   "ref": "state/history/2026-05/subagent_result-20260525T054200Z-13561a4069.json"
+  },
+  {
+   "id": "subagent_result-20260525T061000Z-d438808557",
+   "at": "2026-05-25T06:10:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Wrote 11 failing specs across 4 describe blocks (AC1 listTodos ×3, AC2 transitionStatus…",
+   "ref": "state/history/2026-05/subagent_result-20260525T061000Z-d438808557.json"
+  },
+  {
+   "id": "decision-20260525T061500Z-1668330170",
+   "at": "2026-05-25T06:15:00Z",
+   "kind": "decision",
+   "line": "[archive] Add `atomicWriteFiles` (two-phase commit batched primitive) to src/atomic-write.js rather than in…",
+   "ref": "state/history/2026-05/decision-20260525T061500Z-1668330170.json"
+  },
+  {
+   "id": "subagent_result-20260525T062000Z-bfdf9b6a52",
+   "at": "2026-05-25T06:20:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Implemented src/task-store.js with the three exports the suite pins (listTodos, transit…",
+   "ref": "state/history/2026-05/subagent_result-20260525T062000Z-bfdf9b6a52.json"
+  },
+  {
+   "id": "subagent_result-20260525T062500Z-fa15088f27",
+   "at": "2026-05-25T06:25:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer Verdict: **APPROVE**. 0 HIGH, 0 MEDIUM, 5 LOW, 2 NIT. Independently re-ran npm test from…",
+   "ref": "state/history/2026-05/subagent_result-20260525T062500Z-fa15088f27.json"
+  },
+  {
+   "id": "decision-20260525T063000Z-3cb985f37d",
+   "at": "2026-05-25T06:30:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-001 closed APPROVE on the first review pass. 5 LOWs spun out as TASK-009 (hardening) rather …",
+   "ref": "state/history/2026-05/decision-20260525T063000Z-3cb985f37d.json"
+  },
+  {
+   "id": "subagent_result-20260525T070500Z-615eb3bd3d",
+   "at": "2026-05-25T07:05:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Wrote 15 failing specs across two new files: 11 for the createTask core (key derivation…",
+   "ref": "state/history/2026-05/subagent_result-20260525T070500Z-615eb3bd3d.json"
+  },
+  {
+   "id": "decision-20260525T071500Z-d1a77ed514",
+   "at": "2026-05-25T07:15:00Z",
+   "kind": "decision",
+   "line": "[archive] Orchestrator authorized the impl developer to fix a one-line `import Ajv from 'ajv'` -> `'ajv/dis…",
+   "ref": "state/history/2026-05/decision-20260525T071500Z-d1a77ed514.json"
+  },
+  {
+   "id": "subagent_result-20260525T072000Z-ed971f12c2",
+   "at": "2026-05-25T07:20:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Implemented `createTask` + `deriveNextKey` privately inside src/task-store.js (no helpe…",
+   "ref": "state/history/2026-05/subagent_result-20260525T072000Z-ed971f12c2.json"
+  },
+  {
+   "id": "subagent_result-20260525T072500Z-349ec4f7ca",
+   "at": "2026-05-25T07:25:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer Verdict: **APPROVE-WITH-FOLLOWUPS**. 0 HIGH, 1 MEDIUM, 2 LOW, 1 NIT. Independently re-ra…",
+   "ref": "state/history/2026-05/subagent_result-20260525T072500Z-349ec4f7ca.json"
+  },
+  {
+   "id": "decision-20260525T073000Z-60d4541578",
+   "at": "2026-05-25T07:30:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-002 closed APPROVE-WITH-FOLLOWUPS. MEDIUM lexical-sort finding rolled into TASK-009 (AC6) ra…",
+   "ref": "state/history/2026-05/decision-20260525T073000Z-60d4541578.json"
+  },
+  {
+   "id": "decision-20260526T000000Z-a9a3ad89a9",
+   "at": "2026-05-26T00:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Build a project-intake wizard on top of our own primitives instead of adopting GSD wholesale. Fro…",
+   "ref": "state/history/2026-05/decision-20260526T000000Z-a9a3ad89a9.json"
+  },
+  {
+   "id": "decision-20260526T010000Z-b25cfc1d49",
+   "at": "2026-05-26T01:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-010 closed APPROVE-WITH-FOLLOWUPS. 3-phase engine invocation in bin/new-task.js. MEDIUM dead…",
+   "ref": "state/history/2026-05/decision-20260526T010000Z-b25cfc1d49.json"
+  },
+  {
+   "id": "decision-20260526T020000Z-7f9fddc747",
+   "at": "2026-05-26T02:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-011 closed APPROVE-WITH-FOLLOWUPS. Per-branch namespacing applied to ALL id collisions (not …",
+   "ref": "state/history/2026-05/decision-20260526T020000Z-7f9fddc747.json"
+  },
+  {
+   "id": "decision-20260526T030000Z-e628557e3e",
+   "at": "2026-05-26T03:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-012 closed APPROVE-WITH-FOLLOWUPS. Dropped `hostname` parameter from runInit entirely after …",
+   "ref": "state/history/2026-05/decision-20260526T030000Z-e628557e3e.json"
+  },
+  {
+   "id": "decision-20260527T003001Z-4fafa2e417",
+   "at": "2026-05-27T00:30:01Z",
+   "kind": "decision",
+   "line": "[archive] TASK-016 closed APPROVE-WITH-FOLLOWUPS. 3 LOW + 2 NIT findings from the reviewer deferred without…",
+   "ref": "state/history/2026-05/decision-20260527T003001Z-4fafa2e417.json"
+  },
+  {
+   "id": "decision-20260527T013001Z-b6c7bc7213",
+   "at": "2026-05-27T01:30:01Z",
+   "kind": "decision",
+   "line": "[archive] TASK-013 closed APPROVE-WITH-FOLLOWUPS. Generator wired into resumed branch (not just created/for…",
+   "ref": "state/history/2026-05/decision-20260527T013001Z-b6c7bc7213.json"
+  },
+  {
+   "id": "decision-20260527T023002Z-120b359e32",
+   "at": "2026-05-27T02:30:02Z",
+   "kind": "decision",
+   "line": "[archive] TASK-014 closed APPROVE-WITH-FOLLOWUPS. 3 MEDIUMs split between two hardening tickets: TASK-009 a…",
+   "ref": "state/history/2026-05/decision-20260527T023002Z-120b359e32.json"
+  },
+  {
+   "id": "decision-20260528T000001Z-8677484b01",
+   "at": "2026-05-28T00:00:01Z",
+   "kind": "decision",
+   "line": "[archive] TASK-015 closed APPROVE-WITH-FOLLOWUPS. Wizard chain milestone — all 6 of 6 tickets complete. Fra…",
+   "ref": "state/history/2026-05/decision-20260528T000001Z-8677484b01.json"
+  },
+  {
+   "id": "decision-20260528T033001Z-bfb7530d69",
+   "at": "2026-05-28T03:30:01Z",
+   "kind": "decision",
+   "line": "[archive] Session sweep: TASK-005 + hardening sprint (TASK-009 + TASK-008 + TASK-017) all closed sequential…",
+   "ref": "state/history/2026-05/decision-20260528T033001Z-bfb7530d69.json"
+  },
+  {
+   "id": "decision-20260528T151500Z-38c41d50fb",
+   "at": "2026-05-28T15:15:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-018 closed APPROVE on first review pass. countFrameworkHistory aligned with backlog-seeder A…",
+   "ref": "state/history/2026-05/decision-20260528T151500Z-38c41d50fb.json"
+  },
+  {
+   "id": "decision-20260528T214000Z-6510bc8768",
+   "at": "2026-05-28T21:40:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-019 closed APPROVE on first review pass (human-authorized close per principle #4). New bin/m…",
+   "ref": "state/history/2026-05/decision-20260528T214000Z-6510bc8768.json"
+  },
+  {
+   "id": "decision-20260528T221000Z-918474f783",
+   "at": "2026-05-28T22:10:00Z",
+   "kind": "decision",
+   "line": "[archive] New strategic direction: distribute the framework as a Claude Code PLUGIN (primary vehicle), with…",
+   "ref": "state/history/2026-05/decision-20260528T221000Z-918474f783.json"
+  },
+  {
+   "id": "decision-20260528T224000Z-9e16742608",
+   "at": "2026-05-28T22:40:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-020 spike closed (done, doc committed bd252d3). Minted the 7-ticket plugin packaging chain T…",
+   "ref": "state/history/2026-05/decision-20260528T224000Z-9e16742608.json"
+  },
+  {
+   "id": "subagent_result-20260529T040000Z-08edb2dfb2",
+   "at": "2026-05-29T04:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Impl commit 46a8478 on top of tests-first de5c58f. runInit gained optional `answers`: w…",
+   "ref": "state/history/2026-05/subagent_result-20260529T040000Z-08edb2dfb2.json"
+  },
+  {
+   "id": "subagent_result-20260529T040500Z-0d81329aa4",
+   "at": "2026-05-29T04:05:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer Verdict: APPROVE-WITH-FOLLOWUPS. 0 HIGH / 0 MEDIUM / 1 LOW / 1 NIT. Full suite 270 passe…",
+   "ref": "state/history/2026-05/subagent_result-20260529T040500Z-0d81329aa4.json"
+  },
+  {
+   "id": "decision-20260529T041000Z-eb5da4e55a",
+   "at": "2026-05-29T04:10:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-024 (plugin chain P4) closed APPROVE-WITH-FOLLOWUPS — auto-closed per standing plugin-chain …",
+   "ref": "state/history/2026-05/decision-20260529T041000Z-eb5da4e55a.json"
+  },
+  {
+   "id": "subagent_result-20260529T043000Z-03b9de2a27",
+   "at": "2026-05-29T04:30:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Commit 5d5c403. 4 new spec files + PROD-map entry claudeMd. New specs: 24 failed / 4 pa…",
+   "ref": "state/history/2026-05/subagent_result-20260529T043000Z-03b9de2a27.json"
+  },
+  {
+   "id": "subagent_result-20260529T045500Z-1695c2bc75",
+   "at": "2026-05-29T04:55:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Impl commit 715abc4. Full suite 298 passed / 2 skipped, zero regressions; dist diff emp…",
+   "ref": "state/history/2026-05/subagent_result-20260529T045500Z-1695c2bc75.json"
+  },
+  {
+   "id": "decision-20260529T050000Z-38632555c4",
+   "at": "2026-05-29T05:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-025 (plugin chain P5: orchestrator ship + activation) closed APPROVE-WITH-FOLLOWUPS — auto-c…",
+   "ref": "state/history/2026-05/decision-20260529T050000Z-38632555c4.json"
+  },
+  {
+   "id": "subagent_result-20260529T050000Z-b955d71427",
+   "at": "2026-05-29T05:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer Verdict APPROVE-WITH-FOLLOWUPS. 0 HIGH / 0 MEDIUM / 2 LOW / 1 NIT. Full suite 298 passed…",
+   "ref": "state/history/2026-05/subagent_result-20260529T050000Z-b955d71427.json"
+  },
+  {
+   "id": "subagent_result-20260529T053000Z-55cd8a2dde",
+   "at": "2026-05-29T05:30:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Commit 9236e99. 4 spec files. New specs in isolation: 5 failed / 13 passed / 1 skipped.…",
+   "ref": "state/history/2026-05/subagent_result-20260529T053000Z-55cd8a2dde.json"
+  },
+  {
+   "id": "subagent_result-20260529T055000Z-7d910aa868",
+   "at": "2026-05-29T05:50:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Impl commit 2b0be23. Full suite 317 passed / 3 skipped. Added plugin.json version '0.1.…",
+   "ref": "state/history/2026-05/subagent_result-20260529T055000Z-7d910aa868.json"
+  },
+  {
+   "id": "decision-20260529T060000Z-b2183cca36",
+   "at": "2026-05-29T06:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-027 (plugin chain P7: E2E + quickstart + publish prep) closed APPROVE-WITH-FOLLOWUPS — auto-…",
+   "ref": "state/history/2026-05/decision-20260529T060000Z-b2183cca36.json"
+  },
+  {
+   "id": "subagent_result-20260529T060000Z-f22fb5e7cf",
+   "at": "2026-05-29T06:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer Verdict APPROVE-WITH-FOLLOWUPS. 0 HIGH / 0 MEDIUM / 1 LOW / 1 NIT. Full suite 317 passed…",
+   "ref": "state/history/2026-05/subagent_result-20260529T060000Z-f22fb5e7cf.json"
+  },
+  {
+   "id": "subagent_result-20260529T061500Z-3cc02c7409",
+   "at": "2026-05-29T06:15:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] researcher Produced implementation-ready MCP SDK guidance + created the reusable mcp-server skill…",
+   "ref": "state/history/2026-05/subagent_result-20260529T061500Z-3cc02c7409.json"
+  },
+  {
+   "id": "subagent_result-20260529T063000Z-234eb933a8",
+   "at": "2026-05-29T06:30:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Commit bb1a663 (test files only). 11 failing for right reasons: mcp-server.spec.js fail…",
+   "ref": "state/history/2026-05/subagent_result-20260529T063000Z-234eb933a8.json"
+  },
+  {
+   "id": "subagent_result-20260529T065000Z-4696c36ea6",
+   "at": "2026-05-29T06:50:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Impl commit 2447977. Full suite 339 passed / 4 skipped, zero regressions. @modelcontext…",
+   "ref": "state/history/2026-05/subagent_result-20260529T065000Z-4696c36ea6.json"
+  },
+  {
+   "id": "decision-20260529T070000Z-a88b06cf5d",
+   "at": "2026-05-29T07:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-026 (plugin chain P6: MCP task-store server) closed APPROVE — auto-closed per standing autho…",
+   "ref": "state/history/2026-05/decision-20260529T070000Z-a88b06cf5d.json"
+  },
+  {
+   "id": "subagent_result-20260529T070000Z-4b3b8fac0b",
+   "at": "2026-05-29T07:00:00Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer Verdict APPROVE — 0 HIGH / 0 MEDIUM / 0 LOW / 1 NIT (cleanest of the chain). Full suite …",
+   "ref": "state/history/2026-05/subagent_result-20260529T070000Z-4b3b8fac0b.json"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260706T231000Z-3efb77a7f6",
+  "kind": "decision",
+  "at": "2026-07-06T23:10:00.000Z",
+  "line": "[decisions] DEEP-REVIEW SWEEP #2 COMPLETE (workflow halphy-improvement-review-2, run wf_f4d841a0-e91): 60 a…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-06T23:10:00.000Z",
+      "decision": "DEEP-REVIEW SWEEP #2 COMPLETE (workflow halphy-improvement-review-2, run wf_f4d841a0-e91): 60 agents, ~4.07M subagent tokens, 51 findings -> 50 adversarially confirmed (only 1 refuted), deduped to 29 roadmap items (4 HIGH / 18 MEDIUM / 7 LOW). Synthesis at artifacts/deep-review-synthesis-2026-07-06.md. THREE DOMINANT THEMES: (1) the unattended loop is not reliably executable/enforceable outside the dev repo — listReady->selectNextTicket strands every dep-bearing goal, loop.md/mode.md reference bare src/ paths that don't exist on plugin installs (Gate-1 close guard unarmed, crash-resume unreachable for plugin users), Gates 2/4 are prose-only; (2) deterministic enforcement is porous — close guard fires on 1 of 3 write paths, calibration tier-ceiling gate structurally dead (missing source_tier -> FLAG -> exit 0), fail-open defaults; (3) state/knowledge accretes without lifecycle — 260KB bundle rewritten whole per checkpoint (~65K tokens per resume), KB capture dead (3 entries/92 tickets, unattended preset auto-skips the only capture checkpoint), graph split into unjoinable TASK-*/task-* namespaces. Suggested 8-ticket cut leads with the 4 HIGHs; KB trio (R16 capture / R17 graph-ids / R18 kb_lookup) next in line. PRESENTED TO HUMAN with recommendation to mint 8 + KB trio = 11; awaiting verdict.",
+      "rationale": "Second framework-wide sweep, human-approved full depth. Verified-findings-only discipline held again (50/51 survival). The KB trio is elevated into the presented cut because the human separately ordered the Obsidian evaluation (verdict: stay, fix process) — these three ARE the process fixes that evaluation recommended."
+    }
+  }
+}

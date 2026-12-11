@@ -1,0 +1,26 @@
+{
+  "id": "subagent_result-20260704T214647Z-473a979365",
+  "kind": "subagent_result",
+  "at": "2026-07-04T21:46:47.490Z",
+  "line": "[subagent_results] developer Commits 7f8b62e (test) + d998257 (feat), two-commit discipline held after clea…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T21:46:47.490Z",
+      "agent": "developer",
+      "task": "TASK-092 tdd (resumed post session-limit) — readBundleSessionOrThrow + ENOENT-twin migrations",
+      "artifacts": [
+        "src/bundle.js",
+        "src/loop-auth.js",
+        "src/loop-checkpoint.js",
+        "src/operating-mode.js",
+        "src/mcp-server.js",
+        "tests/e2e/bundle.spec.js"
+      ],
+      "summary": "Commits 7f8b62e (test) + d998257 (feat), two-commit discipline held after clean from-scratch restart (verified no prior work had landed). Additive readBundleSessionOrThrow in bundle.js (readBundleSession unchanged); setLoopAuth migrated w/ message text preserved VERBATIM so existing loop-auth locks needed zero changes (AC3 exactly as specified); writeLoopCheckpoint + setMode migrated w/ callerLabels; getMode untouched + NEW spec proving its swallow-default behavior unchanged. Riders: isFrozen lock removed (fast tier 569->568 accounted), dist-parity titles now derive from BUNDLE_NAMES.length, mcp-server.js:22 six->seven JSDoc. Verbatim red: 4 failed for the right reasons (ENOENT-not-E_BUNDLE_MISSING x3, not-a-function x1). dist: rebuilt, all 6 bundles sha256-identical (esbuild strips the comment — as the parity spec header predicted), nothing to commit. Counts: named 63/0, fast 568/2, test:all 1140/4. Affected-e2e grepped-not-remembered (10 files, all green in test:all). Quarantine respected. Checklist 5/5."
+    }
+  }
+}

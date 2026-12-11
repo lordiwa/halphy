@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260803T053238Z-7eb99737a8",
+  "kind": "subagent_result",
+  "at": "2026-08-03T05:32:38.779Z",
+  "line": "[archive] reviewer TASK-196 APPROVE, 0 findings at any severity, after 2 RC rounds. Definitive answer to th…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-09-10T01:40:21.325Z",
+      "agent": "reviewer",
+      "at": "2026-08-03T05:32:38.779Z",
+      "task": "TASK-196",
+      "summary": "TASK-196 APPROVE, 0 findings at any severity, after 2 RC rounds. Definitive answer to the ticket's premise: EVERY claim in the documented UAT convention now corresponds to what src/close-guard.js implements, in MECHANISM as well as outcome - verified claim-by-claim across SKILL.md:458-476/492-500/502-513/818-835 and CLAUDE.md. Three doc-vs-code errors were found and fixed over the rounds ((both modes) AC-count claim = HIGH; PASS/FAIL verdict-word overstatement; Overall: FAIL tolerance), ALL in prose written from intent rather than source. Durable deliverable: tests/uat-doc-example-lock.spec.js extracts the published example verbatim from SKILL.md and runs it through the LIVE guard, so a future tightening not mirrored in docs breaks the lock; CLAUDE.md duplicate replaced by a pointer leaving ZERO unlocked copies. CLOSED."
+    }
+  }
+}

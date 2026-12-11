@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260701T213625Z-7cb7deb2b2",
+  "kind": "decision",
+  "at": "2026-07-01T21:36:25.900Z",
+  "line": "[archive] AGILITY TICKETS MINTED (human approved: \"dale, minta los tickets de R1+R2+R3\"): TASK-076 (R1 sing…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-01T21:36:25.900Z",
+      "decision": "AGILITY TICKETS MINTED (human approved: \"dale, minta los tickets de R1+R2+R3\"): TASK-076 (R1 single developer spawn for tdd with two-commit discipline, uat-only, high), TASK-077 (R2 risk-scaled review depth light|full with one-way escalation, uat-only, high, dep 076), TASK-078 (R3 mandatory pre-hand-off prevention checklist covering the 5 recurring HIGH classes, uat-only, high, dep 077). Chained via depends_on because all three edit the same process docs (developer.md / reviewer.md / orchestrator-routing SKILL.md / CLAUDE.md). Full analysis at artifacts/agility-review-2026-07-01.md. Queue: TASK-073 (in progress, win32 baseline fix) -> 070 -> 074 -> 075 -> 076 -> 077 -> 078.",
+      "rationale": "The agility review identified duplicated cold-context acquisition (two developer spawns per tdd ticket), uniform full-depth review regardless of diff risk, and RC loops (all historical HIGHs in 5 known classes) as the three biggest cost drivers. R1-R3 attack all three while explicitly preserving the load-bearing sensors: fresh-context reviewer, red-green plant, parity gates, loop Gate 3."
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "subagent_result-20260525T040507Z-3cc5b3b63e",
+  "kind": "subagent_result",
+  "at": "2026-05-25T04:05:07Z",
+  "line": "[archive] developer Implemented the lifecycle/state-plumbing half of TASK-004. 9 src/ modules cover atomic …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T04:05:07Z",
+      "agent": "developer",
+      "task": "TASK-004 phase 3a implementation (lifecycle, atomic-write, bundle, pointer-v2)",
+      "artifacts": [
+        "src/atomic-write.js",
+        "src/bundle.js",
+        "src/host.js",
+        "src/lifecycle.js",
+        "src/migrate.js",
+        "src/pointer.js",
+        "src/recovery.js",
+        "src/schemas.js",
+        "src/transcript.js",
+        "state/bundle.schema.json",
+        "state/session.schema.json"
+      ],
+      "summary": "Implemented the lifecycle/state-plumbing half of TASK-004. 9 src/ modules cover atomic temp+rename with EBUSY/EPERM retry, orphan-tmp recovery sweep, bundle directory layout with YYYYMMDDTHHMMSSZ-<8hex> ids, v2 pointer read/write, the v1→v2 lift refusing re-lift when state/sessions/ non-empty (Q #10), CLAUDE_CODE_TRANSCRIPT_DIR env-var-driven transcript snapshot copier (Q #3 punted), lifecycle ops with idempotent noops and snapshot-on-every-pause+end (Q #2), pending_human_confirmation preserved across pause (Q #7), and SHA-256-hostname fingerprint (Q #9). state/session.schema.json rewritten to v2 pointer shape; state/bundle.schema.json added. Three test edits — over-eager writeFileSync trap removed, async expect for lift, PROD map switched to file:// URLs computed from import.meta.url for Vite resolver compatibility. After commit (05b2818) and the orchestrator-run live-state lift, npm test reports 17 passed / 13 failed / 30 total — exactly the phase-3a/3b split. Three cosmetic concerns flagged for phase 3b: $id formatting glitch in src/schemas.js, placeholder summary.md write on end (3b must replace), dual schema_version dimensions (pointer/bundle vs manifest bundle-layout).",
+      "agentId": "afc8241302c944868"
+    }
+  }
+}

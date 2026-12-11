@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T210000Z-4a6d275929",
+  "kind": "decision",
+  "at": "2026-06-11T21:00:00Z",
+  "line": "[archive] TASK-033 (test-debt consolidation) closed APPROVE-WITH-FOLLOWUPS. Commits e88cccb (map) + 7d91fb0…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T21:00:00Z",
+      "decision": "TASK-033 (test-debt consolidation) closed APPROVE-WITH-FOLLOWUPS. Commits e88cccb (map) + 7d91fb0 (apply, tests/ only) + 8d4cac4 (rolled-in TASK-028 items incl. three-source enum drift guard). HEADLINE: the 51-file audit found the suite essentially LEAN — 0 deletable specs, one 3→1 it.each merge — and the reviewer independently spot-checked 12+ specs in the highest-duplication-risk pockets and agreed with every KEEP. Conclusion recorded: the human's over-testing pain is a GROWTH-RATE problem (fixed by TASK-028's tiered policy), not accumulated debt; this audit certifies the baseline. Orchestrator ruled on both review MEDIUMs at close: AC3 closed honestly as 'no measurable wall-time reduction — nothing to recover; the map's ~12% claim was measurement noise' (accepted AC deviation; fast tier 1.50s satisfies its half); AC1 file-level mapping accepted as meeting intent. 3 LOWs + 1 NIT deferred without follow-up ticket (long-tail pattern). Post-state: 364 it() blocks / 366 runtime tests / 362 passed + 4 skipped deterministic. ALSO: TASK-036 minted mid-flight from a new human request — configurable per-agent models via an agent_models map in PROJECT.md + optional wizard question + frontmatter applier + re-apply CLI (depends TASK-031, tier tdd).",
+      "rationale": "First ticket run under the live tiered policy: orchestrator assigned tier tests-after (the deliverable IS tests; failing-first is meaningless) with the full test:all gate still applying via the policy's test-infra clause — both recorded as a ticket comment at plan time, which is the new required pattern. The commit-structure ruling (AC4 'tests/ only' scoped to the consolidation commit, rolled-in agent-file items in a separate labeled commit) kept the AC auditable while honoring the rolled-in scope. The honest-AC3 close matters beyond this ticket: recording a noise-based ~14.9s as a win would have set a precedent for unfalsifiable performance claims in close comments. TASK-036's design (PROJECT.md as the knob, applier patches only the model: frontmatter line, defaults = shipped values so absence is a no-op) keeps model config as project configuration rather than framework internals, consistent with the existing project-md/agent-generator architecture."
+    }
+  }
+}

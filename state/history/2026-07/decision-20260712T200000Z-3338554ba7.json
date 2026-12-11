@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260712T200000Z-3338554ba7",
+  "kind": "decision",
+  "at": "2026-07-12T20:00:00.000Z",
+  "line": "[archive] Simplify tdd for developer velocity (human directive): (1) narrow the tier-assignment rubric to t…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-10T01:40:21.325Z",
+      "at": "2026-07-12T20:00:00.000Z",
+      "decision": "Simplify tdd for developer velocity (human directive): (1) narrow the tier-assignment rubric to the LIGHTEST DEFENSIBLE tier — tdd reserved for security/parsing/schema/state-mutation, tests-after the default, uat-only for glue/docs (src/ absent-tier default stays tdd); (2) collapse the two-commit discipline to a SINGLE test+impl commit, KEEPING the captured red-run evidence as the tests-first proof and having the reviewer reproduce red by reverting/stashing impl hunks instead of checking out a prior test-only commit. Applied permanently across CLAUDE.md + orchestrator-routing SKILL.md + developer.md + reviewer.md (TASK-148, commit 912f32a) and used for every subsequent tdd ticket this run (141/143/149/150). Graph: decision-20260712-simplify-tdd-single-commit; task-148 produced-by it.",
+      "rationale": "The red-run evidence (proof the tests failed for the right reason before impl) is the load-bearing anti-test-laundering signal and is preserved; the separate test:-before-impl commit was ceremony whose only extra value (a clean checkpoint to re-run red at) the reviewer already achieves by stashing the impl. The rubric narrowing is the bigger velocity lever — it uses the existing tests-after/uat-only tiers more, with zero rigor loss where tdd still applies. Human chose 'both simplifications, permanent' after being shown the tradeoff. The reviewer flagged (TASK-144) that a validation seam assigned tests-after would now be tdd under the narrowed rubric — recorded for future tier calls; coverage was tdd-equivalent so no risk materialized. Graph: decision-20260712-simplify-tdd-single-commit; task-148 produced-by it."
+    }
+  }
+}

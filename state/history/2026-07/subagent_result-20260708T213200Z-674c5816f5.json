@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260708T213200Z-674c5816f5",
+  "kind": "subagent_result",
+  "at": "2026-07-08T21:32:00.000Z",
+  "line": "[archive] reviewer TASK-127 APPROVE (FULL). src/pack-hooks.js: collectPackQuestions appends after core with…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-08-06T20:15:24.674Z",
+      "agent": "reviewer",
+      "at": "2026-07-08T21:32:00.000Z",
+      "summary": "TASK-127 APPROVE (FULL). src/pack-hooks.js: collectPackQuestions appends after core with pack-attributed id-collision guard (earlier than engine dup-throw); applyProjectMdContributions asserts derived keys ⊆ descriptor.project_md_contribution BEFORE merge (all-or-nothing, load-bearing isolation invariant), non-vacuous via rogue-pack stub; zero-pack no-ops; pure + exercised against REAL DESIGN_PROFILE_QUESTIONS/deriveProfileFields. ActivePack {descriptor,module} adapter binds Option C allowlist to code. tdd two-commit + red-run verified. Gate 14 passed / 829 fast tier. 0 HIGH/0 MED/1 LOW. Closed.",
+      "task": "TASK-127"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260528T033001Z-bfb7530d69",
+  "kind": "decision",
+  "at": "2026-05-28T03:30:01Z",
+  "line": "[archive] Session sweep: TASK-005 + hardening sprint (TASK-009 + TASK-008 + TASK-017) all closed sequential…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-28T03:30:01Z",
+      "decision": "Session sweep: TASK-005 + hardening sprint (TASK-009 + TASK-008 + TASK-017) all closed sequentially. 7 closes total this session. Net new tests +32 (155 → 187). 1 follow-up spawned (TASK-018 for countFrameworkHistory corruption-policy alignment).",
+      "rationale": "After the wizard chain landed (TASK-015 done), the user pushed 'keep going' which sequenced through TASK-005 (quick npm audit win via overrides — avoided 2.x→4.x vitest breaking bump), then TASK-009 (7-AC task-store hardening — biggest of the hardening tickets, sets up TASK-017's DRY import via newly-exported TASK_FILENAME_RE), then TASK-008 (5 TASK-004 LOWs — split loadActiveBundle into pause-strict vs end-fallback so error codes are distinct), then TASK-017 (6→7 ACs after the TASK-009 review folded a 7th in mid-flight). Three reviewer-flagged items got new follow-up homes: TASK-009 AC7 absorbed TASK-014 mkdir-wrong-layer MEDIUM, TASK-017 absorbed TASK-009 LOW about readAllTasksSync filter divergence, TASK-018 absorbed TASK-017 MEDIUM about countFrameworkHistory swallow-vs-propagate divergence. Pattern: cross-ticket reviewer findings flow forward into the next-natural-home rather than spawning fragmented one-finding tickets."
+    }
+  }
+}

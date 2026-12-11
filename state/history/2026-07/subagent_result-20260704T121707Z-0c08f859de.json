@@ -1,0 +1,21 @@
+{
+  "id": "subagent_result-20260704T121707Z-0c08f859de",
+  "kind": "subagent_result",
+  "at": "2026-07-04T12:17:07.327Z",
+  "line": "[archive] reviewer APPROVE-WITH-FOLLOWUPS (0H/2M/2L). All 5 ACs PASS with file:line evidence; both TASK-076…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:17:07.327Z",
+      "agent": "reviewer",
+      "task": "TASK-077 fresh-context review (5c3cc74, declared depth: full)",
+      "artifacts": [],
+      "summary": "APPROVE-WITH-FOLLOWUPS (0H/2M/2L). All 5 ACs PASS with file:line evidence; both TASK-076 carried items RESOLVED. Parity by git hash-object (SKILL 8db0d88, reviewer 3c55868, developer 812951f untouched). Safety-of-knob check clean: light cannot bypass uat done-gate (rides Process step 2), parity sensors (npm test in scaled gate), or tier-audit (both depths). TASK-086/076 collateral counts identical before/after. Tier-audit dogfood: pure-.md diff, uat-only correct. M1: rubric determinism gap (approximate threshold, subjective core-tdd, pathless security surface). M2: no doc-lock on the new load-bearing rubric prose. L3: CLAUDE.md steps 6-7 lack depth obligations. L4: light AC-compliance bullet literally reads as restate-only. Counts: targeted 34/34, fast 532/2/0."
+    }
+  }
+}

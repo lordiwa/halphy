@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260803T032635Z-15ad57b6a0",
+  "kind": "subagent_result",
+  "at": "2026-08-03T03:26:35.187Z",
+  "line": "[archive] reviewer TASK-186 round 3 APPROVE (FULL). 0 HIGH / 1 MEDIUM (relay artifact, discharged) / 3 LOW.…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-09-10T01:40:21.325Z",
+      "agent": "reviewer",
+      "at": "2026-08-03T03:26:35.187Z",
+      "task": "TASK-186",
+      "summary": "TASK-186 round 3 APPROVE (FULL). 0 HIGH / 1 MEDIUM (relay artifact, discharged) / 3 LOW. 35 probes, 5 through the real mcp-server composition — ZERO surprises. Class closed STRUCTURALLY: rounds 1-2 were blocklists that trusted the complement, round 3 requires the body to parse IN FULL as <step-block>+ <overall-line> with every component anchored at both ends. Reviewer attacked the complement directly (duplicate/misplaced/decoy overall lines, boundary-shaped non-boundaries, CR/zero-width/full-width smuggling, multi-line overall, empty blocks, steps after the terminator) and found no unchecked region. Residual is now SEMANTIC (prose inside a component ending in a bare Verdict: PASS), not structural — accurate for the first time in the ticket. Orchestrator's two regex concerns resolved as non-defects: the overall line IS trimmed (:221) and whitespace-normalized (:319), split(/\\r?\\n/) strips \\r, and probe P7 proves CRLF bodies are ACCEPTED (no Windows fail-closed). Red run reproduced independently; corpus zero flips; dist byte-parity with zero remaining OVERALL_PASS_RE hits. CLOSED."
+    }
+  }
+}

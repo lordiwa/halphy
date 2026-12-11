@@ -1,0 +1,28 @@
+{
+  "id": "subagent_result-20260525T054200Z-13561a4069",
+  "kind": "subagent_result",
+  "at": "2026-05-25T05:42:00Z",
+  "line": "[archive] developer Fixed both MEDIUM findings. M1: replaced the buggy [A-Z]:\\\\ regex pattern in both knowl…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T05:42:00Z",
+      "agent": "developer",
+      "task": "TASK-004 MEDIUM fixes from Reviewer audit",
+      "artifacts": [
+        "tests/live-state.spec.js",
+        "tests/knowledge-files.spec.js",
+        "tests/knowledge-lookup.spec.js",
+        "state/bundle.schema.json",
+        "src/schemas.js"
+      ],
+      "summary": "Fixed both MEDIUM findings. M1: replaced the buggy [A-Z]:\\\\ regex pattern in both knowledge spec files with a pattern that matches real Windows paths (C:\\Users\\foo and \\\\?\\C:\\Users\\foo); added a deny_list_matches_real_paths regression self-test to prove the lint enforces AC8. M2: relaxed state/bundle.schema.json + src/schemas.js — removed maxLength caps on next_action and subagent_results[].summary, declared task and agentId as explicit optional properties on subagent_results items (the rigorous path; rejected additionalProperties:true so future drift still gets flagged). Added tests/live-state.spec.js that validates the live pointer + bundle session.json against their schemas on every test run, with full ajv errors dumped on failure. npm test now reports 32 passed / 0 failed / 32 total in ~5s; previous 30 still pass with zero regressions. Committed in d196308.",
+      "agentId": "afc8241302c944868"
+    }
+  }
+}

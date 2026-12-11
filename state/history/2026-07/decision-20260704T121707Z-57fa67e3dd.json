@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260704T121707Z-57fa67e3dd",
+  "kind": "decision",
+  "at": "2026-07-04T12:17:07.327Z",
+  "line": "[archive] TASK-077 CLOSED done (loop iteration 5/11, auto_close_on_green_review) — agility R2 live: review_…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:17:07.327Z",
+      "decision": "TASK-077 CLOSED done (loop iteration 5/11, auto_close_on_green_review) — agility R2 live: review_depth rubric (light|full) with objective inputs (~150-line threshold + 7-surface mandatory-FULL list), LIGHT protocol (AC-compliance + scaled gate + five recurring HIGH classes), one-way escalation, and the E2 reviewer tier-audit (HIGH tier-misassignment when uat-only/tests-after diffs touch source/state/parsing/schema; orthogonal to depth, runs at both). Orchestrator obligations: compute depth pre-spawn, state depth+inputs in the reviewer briefing, record in the close comment — DOGFOODED on this very ticket (186 lines > 150 -> full, declared in rev-077 briefing + close comment). Both TASK-076 carried items resolved in-band. Commit 5c3cc74 (5 files +154/-32, docs-only, no spec changes — none claimed). Review: APPROVE-W-FOLLOWUPS (0H/2M/2L). Gates: 34/34 targeted, fast tier 532/2. CARRIED INTO TASK-078: M1 rubric determinism (hard threshold + concrete security-surface/core-tdd definitions), M2 doc-lock the R2 rubric prose (alongside R3 checklist lock), L3 CLAUDE.md steps 6-7 depth obligation, L4 light AC-compliance wording (verify vs restate). Commits LOCAL on main, NOT pushed.",
+      "rationale": "Second agility ticket closed under the fenced-briefing protocol, and the first review ever run at a DECLARED depth — the rubric was applied to its own delivery (full, by line count). The reviewer confirmed the safety property that mattered most: no wording lets a light review skip the uat done-gate, parity sensors, or tier-audit. The two MEDIUMs are genuine but deliberately deferred to 078 (same files, last ticket of the trio) rather than an RC loop: neither is a defect in what shipped (M1 fuzziness is inherited verbatim from the AC text; M2 is a missing lock the ACs did not demand under the uat-only no-new-specs default). The carried-constraint chain 076->077->078 is now the standing shape for multi-ticket doc epics."
+    }
+  }
+}

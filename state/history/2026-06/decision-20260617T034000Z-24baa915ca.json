@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260617T034000Z-24baa915ca",
+  "kind": "decision",
+  "at": "2026-06-17T03:40:00Z",
+  "line": "[archive] GOAL `goal-app-preview` PLANNED + MINTED (human-directed, 2026-06-17) — the NEXT beta-test dogfoo…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-17T03:40:00Z",
+      "decision": "GOAL `goal-app-preview` PLANNED + MINTED (human-directed, 2026-06-17) — the NEXT beta-test dogfood-drive target, to run via /halphy-beta:loop AFTER a context clear. Feature: a console APP-PREVIEW SCREEN that renders the product being built when displayable (web app / Phaser-canvas game live in an iframe) and otherwise STARTS the process and streams its output. Scope locked via AskUserQuestion (3 recommended options chosen): (1) MECHANISM = iframe live + logs fallback (web/canvas → iframe of the spawned dev server; non-web → start + stream stdout/stderr); (2) START = configured (optional PROJECT.md preview block: preview_command + preview_url/preview_port + preview_mode) with package.json inference fallback (dev>start>serve + port heuristic); (3) TEST TARGET = tiny OFFLINE fixture sample apps (a minimal web page + a minimal canvas/Phaser page under tests/fixtures) so the UAT previews a real web app AND a game without conflating with the framework itself. 5 tickets minted on `beta` (branch-local id space, continues from 064): TASK-065 (tdd) preview-config resolver + PROJECT.md schema extension; TASK-066 (tdd) preview process manager (spawn/stop/restart + bounded log buffer + URL detection); TASK-067 (tests-after, dep 065+066) board-server routes start/stop/restart/status + SSE; TASK-068 (tests-after + UAT, dep 067) console Preview panel (iframe/log view + controls) + the sample fixtures — the human-observable payoff; TASK-069 (uat-only, dep 068) /halphy-beta:preview command + orchestrator-routing docs. Tier mix re-exercises all gates (close-to-done on 065/066, UAT verdict on 068/069). selectNextTicket -> TASK-065 first. zero-dep constraint honored (iframe of a separately-spawned localhost dev server; offline fixtures; reuse orchestrator-bridge spawn discipline + existing board-server hardening).",
+      "rationale": "Human asked to PLAN this goal to a ready-to-drive point and then /clear context so the actual loop drive runs fresh (RESUME-FIRST reloads this bundle). Recorded so the post-clear chat drives from this scope rather than re-deriving it. The 3 scoping forks were genuine gray areas (mechanism / start-resolution / test-target) — resolved by the human before any ticket was minted, per discovery-first. Decomposition rationale: 065 (config) + 066 (process mgr) are independent pure-logic/state modules (tdd) buildable in parallel; 067 wires both behind hardened routes (tests-after); 068 is the UI payoff that also lands the UAT fixtures (tests-after + mandatory UAT); 069 is command+docs (uat-only). Loop_auth reset to all-false so the new drive starts conservative and re-confirms switches with the human. OPEN from the prior drive (goal-mode-switch, complete): beta findings not yet ticketed — lock pid-identity (acquire/renew/release all break under ephemeral driver pids → candidate TASK-061 follow-up), loop-checkpoint workflow_step enum-mapping, and the optional poll-test-seam hardening; plus the 6 goal-mode-switch commits are LOCAL on beta, NOT pushed. The human deferred those to redirect onto app-preview."
+    }
+  }
+}

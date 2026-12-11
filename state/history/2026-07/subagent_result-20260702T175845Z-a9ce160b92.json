@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T175845Z-a9ce160b92",
+  "kind": "subagent_result",
+  "at": "2026-07-02T17:58:45.754Z",
+  "line": "[archive] developer TEST commit f59ade1: 23 specs across task-store-close-guards (fast, 4 fail), e2e/close-…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "developer",
+      "task": "TASK-082",
+      "at": "2026-07-02T17:58:45.754Z",
+      "summary": "TEST commit f59ade1: 23 specs across task-store-close-guards (fast, 4 fail), e2e/close-guard (7 fail module-not-found), e2e/mcp-close-task (4 fail via InMemoryTransport). Seam contract: UatGuardError (code UAT_GUARD_REQUIRED) thrown in transitionStatus on uat-only->done without author-uat comment; optional injectable closeGuard param (task-store stays bundle-free); new src/close-guard.js loopModeCloseGuard reading mode+loop_auth (LoopCloseGuardError, LOOP_CLOSE_GUARD_DENIED); closeTask single validate-then-atomic export (COMMIT_SHA_RE, all-or-nothing); MCP layer composes the guard into transition_status + registers close_task as 7th tool."
+    }
+  }
+}

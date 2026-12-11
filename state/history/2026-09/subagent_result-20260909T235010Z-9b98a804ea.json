@@ -1,0 +1,18 @@
+{
+  "id": "subagent_result-20260909T235010Z-9b98a804ea",
+  "kind": "subagent_result",
+  "at": "2026-09-09T23:50:10.757Z",
+  "line": "[subagent_results] developer TASK-224 uat-only, commit 6527561, .github/workflows/ci.yml, 54 lineas. Un wor…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "developer",
+      "task": "TASK-224",
+      "summary": "TASK-224 uat-only, commit 6527561, .github/workflows/ci.yml, 54 lineas. Un workflow, dos jobs por github.event_name: fast (npm test en push) y full (test:all en PR contra main). Node 22 + npm ci, coherente con engines >=20 y el lockfile. Sin continue-on-error, sin || true, sin passWithNoTests. Comentario en el YAML explicando por que NO hay gate de board (con referencia a TASK-225), para que la ausencia se lea como deliberada. Valido el YAML parseandolo con js-yaml. AC5/AC6 quedan pendientes del push, declarado explicitamente sin inventar evidencia de CI.",
+      "at": "2026-09-09T23:50:10.757Z"
+    }
+  }
+}

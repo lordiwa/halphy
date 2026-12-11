@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T171500Z-ababf0f969",
+  "kind": "decision",
+  "at": "2026-06-12T17:15:00Z",
+  "line": "[archive] NEW WORK STARTED (human-directed, post-v0.2.0): deep-workflows pair minted — TASK-037 (deep-revie…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T17:15:00Z",
+      "decision": "NEW WORK STARTED (human-directed, post-v0.2.0): deep-workflows pair minted — TASK-037 (deep-review workflow + generic workflows/ materializer in bin/init.js, tier tests-after) and TASK-038 (deep-research workflow, depends on 037, tier uat-only). Research basis (claude-code-guide, docs cited in ticket): saved workflows live in project .claude/workflows/; plugins CANNOT ship workflows first-class, so distribution = init-materialization (our established pattern); Workflow runs need explicit human approval (>=2.1.154) which maps onto Principle #4 (orchestrator OFFERS, human approves). Design locked: plugin-root workflows/ as source dir (future-proof name), byte-parity dogfood copies in .claude/workflows/, deep-review complements (never replaces) the per-ticket reviewer, deep-research sits BEHIND the KB-first contract. ALSO this session: installed plugin updated 0.1.1 -> 0.2.0 (the missing /task-status command was a stale-install issue, not a bug); session MCP server still 0.1.1-era so tier fields were set via direct JSON edit + store appendComment.",
+      "rationale": "Prior turn analysis (human accepted): parallelism alone does not need Workflows (Agent tool + run_in_background covers overlap); Workflows add value where there is deterministic homogeneous fan-out — exactly the review-gate (dimensions x adversarial verify) and broad-research (multi-angle sweep) shapes. The core per-ticket loop stays sequential and human-gated; these are opt-in amplifiers at release gates / unfamiliar territory. No standing auto-close authorization granted for this pair yet."
+    }
+  }
+}

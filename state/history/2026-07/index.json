@@ -1,0 +1,571 @@
+{
+ "schema_version": 1,
+ "period": "2026-07",
+ "counts": {
+  "decision": 32,
+  "subagent_result": 43,
+  "session": 5
+ },
+ "entries": [
+  {
+   "id": "decision-20260701T212037Z-9be5d92f79",
+   "at": "2026-07-01T21:20:37.785Z",
+   "kind": "decision",
+   "line": "[archive] NEW DIRECTION (human, 2026-07-01, repo now lordiwa/halphy): (1) REMOVE the Agentic OS web console…",
+   "ref": "state/history/2026-07/decision-20260701T212037Z-9be5d92f79.json"
+  },
+  {
+   "id": "decision-20260701T213625Z-7cb7deb2b2",
+   "at": "2026-07-01T21:36:25.900Z",
+   "kind": "decision",
+   "line": "[archive] AGILITY TICKETS MINTED (human approved: \"dale, minta los tickets de R1+R2+R3\"): TASK-076 (R1 sing…",
+   "ref": "state/history/2026-07/decision-20260701T213625Z-7cb7deb2b2.json"
+  },
+  {
+   "id": "subagent_result-20260701T214445Z-b2cd872990",
+   "at": "2026-07-01T21:44:45.834Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TASK-073 CLOSED on green review. Developer commit 5ee473e (single tests-after IMPL phas…",
+   "ref": "state/history/2026-07/subagent_result-20260701T214445Z-b2cd872990.json"
+  },
+  {
+   "id": "subagent_result-20260701T215136Z-1d6b918e45",
+   "at": "2026-07-01T21:51:36.113Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TEST commit 850b9f7: 8 specs added to tests/e2e/session-lock.spec.js, 4 failing for the…",
+   "ref": "state/history/2026-07/subagent_result-20260701T215136Z-1d6b918e45.json"
+  },
+  {
+   "id": "subagent_result-20260702T022127Z-3bf79b9f5e",
+   "at": "2026-07-02T02:21:27.269Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-070 review PASS 0H/1M/3L (session-lock e2e 18/18, fast tier 620/2 green, tdd discip…",
+   "ref": "state/history/2026-07/subagent_result-20260702T022127Z-3bf79b9f5e.json"
+  },
+  {
+   "id": "decision-20260702T164133Z-2ffe23e8a2",
+   "at": "2026-07-02T16:41:33.605Z",
+   "kind": "decision",
+   "line": "[archive] DEEP-REVIEW COMPLETE + TICKET CUT MINTED (human approved: Si, los 6). Workflow halphy-improvement…",
+   "ref": "state/history/2026-07/decision-20260702T164133Z-2ffe23e8a2.json"
+  },
+  {
+   "id": "subagent_result-20260702T165148Z-a126d4e780",
+   "at": "2026-07-02T16:51:48.475Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-074 review PASS 0H/1M/2L: console fully removed (4 commits, task-board.js rewritten…",
+   "ref": "state/history/2026-07/subagent_result-20260702T165148Z-a126d4e780.json"
+  },
+  {
+   "id": "subagent_result-20260702T165703Z-f8fbd7ac68",
+   "at": "2026-07-02T16:57:03.295Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TEST commit 80b7413: 32 specs across tests/loop-auth.spec.js (13), tests/e2e/loop-auth.…",
+   "ref": "state/history/2026-07/subagent_result-20260702T165703Z-f8fbd7ac68.json"
+  },
+  {
+   "id": "subagent_result-20260702T171051Z-ed7c63409e",
+   "at": "2026-07-02T17:10:51.256Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-075 review PASS 0H/0M/3L (32/32 targeted, fast tier 489/2 green, tdd discipline ver…",
+   "ref": "state/history/2026-07/subagent_result-20260702T171051Z-ed7c63409e.json"
+  },
+  {
+   "id": "subagent_result-20260702T172945Z-bc7ba5a227",
+   "at": "2026-07-02T17:29:45.847Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-081 review BLOCK (1 HIGH, 1 MEDIUM). HIGH: test:since silently drops all-digit refs…",
+   "ref": "state/history/2026-07/subagent_result-20260702T172945Z-bc7ba5a227.json"
+  },
+  {
+   "id": "subagent_result-20260702T175035Z-71129b5108",
+   "at": "2026-07-02T17:50:35.681Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-081 re-review PASS 0H/0M/1L after one RC loop. HIGH (test:since dropped all-digit r…",
+   "ref": "state/history/2026-07/subagent_result-20260702T175035Z-71129b5108.json"
+  },
+  {
+   "id": "subagent_result-20260702T175845Z-a9ce160b92",
+   "at": "2026-07-02T17:58:45.754Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TEST commit f59ade1: 23 specs across task-store-close-guards (fast, 4 fail), e2e/close-…",
+   "ref": "state/history/2026-07/subagent_result-20260702T175845Z-a9ce160b92.json"
+  },
+  {
+   "id": "subagent_result-20260702T214715Z-168991770e",
+   "at": "2026-07-02T21:47:15.448Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-082 review PASS 0H/2M/3L; both MEDIUMs (missing locks for guard self-satisfaction +…",
+   "ref": "state/history/2026-07/subagent_result-20260702T214715Z-168991770e.json"
+  },
+  {
+   "id": "subagent_result-20260702T215406Z-e3ff2d01af",
+   "at": "2026-07-02T21:54:06.127Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TEST commit 142c3f7: 4 failing-first specs across recovery-wiring (resumeFromPointer mu…",
+   "ref": "state/history/2026-07/subagent_result-20260702T215406Z-e3ff2d01af.json"
+  },
+  {
+   "id": "subagent_result-20260702T220807Z-bdc3e9c777",
+   "at": "2026-07-02T22:08:07.151Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-083 review PASS 0H/1M/3L (test:all 1024/4; recovery wired at all 3 seams; gitignore…",
+   "ref": "state/history/2026-07/subagent_result-20260702T220807Z-bdc3e9c777.json"
+  },
+  {
+   "id": "subagent_result-20260702T221406Z-d9495dfa17",
+   "at": "2026-07-02T22:14:06.523Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TEST commit b2e1676: 29 failing specs (loop-checkpoint fast 18, e2e 8, autonomous-drive…",
+   "ref": "state/history/2026-07/subagent_result-20260702T221406Z-d9495dfa17.json"
+  },
+  {
+   "id": "decision-20260704T014931Z-fd68bf4632",
+   "at": "2026-07-04T01:49:31.928Z",
+   "kind": "decision",
+   "line": "[archive] TASK-084 CLOSED done (crash-resumed drive, 2026-07-03) + TASK-071 CLOSED as SUBSUMED. The prior s…",
+   "ref": "state/history/2026-07/decision-20260704T014931Z-fd68bf4632.json"
+  },
+  {
+   "id": "decision-20260704T114418Z-f9ada42c74",
+   "at": "2026-07-04T11:44:18.767Z",
+   "kind": "decision",
+   "line": "[archive] TASK-086 CLOSED done (loop iteration 3/11, auto_close_on_green_review) — data-fencing of ticket-d…",
+   "ref": "state/history/2026-07/decision-20260704T114418Z-f9ada42c74.json"
+  },
+  {
+   "id": "subagent_result-20260704T114418Z-9dd791ce13",
+   "at": "2026-07-04T11:44:18.767Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer PASS. All prior findings resolved: HIGH false-provenance fixed with honest adaptation no…",
+   "ref": "state/history/2026-07/subagent_result-20260704T114418Z-9dd791ce13.json"
+  },
+  {
+   "id": "subagent_result-20260704T115731Z-fec7751583",
+   "at": "2026-07-04T11:57:31.661Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Commits a45808c (docs) + 5f82d3b (spec lock-update). Rewrote tdd protocol to single-spa…",
+   "ref": "state/history/2026-07/subagent_result-20260704T115731Z-fec7751583.json"
+  },
+  {
+   "id": "decision-20260704T120153Z-1acbc9ca79",
+   "at": "2026-07-04T12:01:53.012Z",
+   "kind": "decision",
+   "line": "[archive] TASK-076 CLOSED done (loop iteration 4/11, auto_close_on_green_review) — agility R1 live: tdd tie…",
+   "ref": "state/history/2026-07/decision-20260704T120153Z-1acbc9ca79.json"
+  },
+  {
+   "id": "subagent_result-20260704T120153Z-349f694300",
+   "at": "2026-07-04T12:01:53.012Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer APPROVE (0H/0M/1L/1N). All 5 ACs PASS with file:line evidence. Parity verified by blob h…",
+   "ref": "state/history/2026-07/subagent_result-20260704T120153Z-349f694300.json"
+  },
+  {
+   "id": "subagent_result-20260704T121229Z-aad5e8ef01",
+   "at": "2026-07-04T12:12:29.855Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Single commit 5c3cc74 (5 files, +154/-32), docs-only, no spec changes needed (no red-gr…",
+   "ref": "state/history/2026-07/subagent_result-20260704T121229Z-aad5e8ef01.json"
+  },
+  {
+   "id": "decision-20260704T121707Z-57fa67e3dd",
+   "at": "2026-07-04T12:17:07.327Z",
+   "kind": "decision",
+   "line": "[archive] TASK-077 CLOSED done (loop iteration 5/11, auto_close_on_green_review) — agility R2 live: review_…",
+   "ref": "state/history/2026-07/decision-20260704T121707Z-57fa67e3dd.json"
+  },
+  {
+   "id": "subagent_result-20260704T121707Z-0c08f859de",
+   "at": "2026-07-04T12:17:07.327Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer APPROVE-WITH-FOLLOWUPS (0H/2M/2L). All 5 ACs PASS with file:line evidence; both TASK-076…",
+   "ref": "state/history/2026-07/subagent_result-20260704T121707Z-0c08f859de.json"
+  },
+  {
+   "id": "subagent_result-20260704T122819Z-f44ba7d49f",
+   "at": "2026-07-04T12:28:19.377Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Commits b04f197 (docs) + 6f267af (lock spec). 5-item pre-hand-off checklist in develope…",
+   "ref": "state/history/2026-07/subagent_result-20260704T122819Z-f44ba7d49f.json"
+  },
+  {
+   "id": "decision-20260704T123400Z-6b6262c942",
+   "at": "2026-07-04T12:34:00.127Z",
+   "kind": "decision",
+   "line": "[archive] 🎉 AGILITY TRIO COMPLETE — TASK-078 CLOSED done (loop iteration 6/11, auto_close_on_green_review)…",
+   "ref": "state/history/2026-07/decision-20260704T123400Z-6b6262c942.json"
+  },
+  {
+   "id": "subagent_result-20260704T123400Z-7856e1c01d",
+   "at": "2026-07-04T12:34:00.127Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer APPROVE (0H/0M/1L). All 3 ACs + all 4 carried items PASS with file:line evidence. Indepe…",
+   "ref": "state/history/2026-07/subagent_result-20260704T123400Z-7856e1c01d.json"
+  },
+  {
+   "id": "subagent_result-20260704T124438Z-b61ae8512f",
+   "at": "2026-07-04T12:44:38.568Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Commits 5deede8 (test) + e155c22 (docs). src/task-board.js deliberately UNCHANGED (guar…",
+   "ref": "state/history/2026-07/subagent_result-20260704T124438Z-b61ae8512f.json"
+  },
+  {
+   "id": "decision-20260704T124753Z-c78b427e77",
+   "at": "2026-07-04T12:47:53.847Z",
+   "kind": "decision",
+   "line": "[archive] TASK-087 CLOSED done (loop iteration 7/11, auto_close_on_green_review) — board hardening locks re…",
+   "ref": "state/history/2026-07/decision-20260704T124753Z-c78b427e77.json"
+  },
+  {
+   "id": "subagent_result-20260704T124753Z-9fd5d32709",
+   "at": "2026-07-04T12:47:53.847Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer APPROVE (0H/0M/1L), stayed light — no escalation. All 3 ACs + carried item PASS. Non-vac…",
+   "ref": "state/history/2026-07/subagent_result-20260704T124753Z-9fd5d32709.json"
+  },
+  {
+   "id": "subagent_result-20260704T163113Z-b8015ce28e",
+   "at": "2026-07-04T16:31:13.625Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer Commits 207bf91 (fix) + df5c1ec (test). AC2 design: wrapped at the setLoopAuth call sit…",
+   "ref": "state/history/2026-07/subagent_result-20260704T163113Z-b8015ce28e.json"
+  },
+  {
+   "id": "decision-20260704T163904Z-54cd3353d0",
+   "at": "2026-07-04T16:39:04.026Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-088 CLOSED done (loop iteration 8/11) + FIRST LIVE E2 TIER-AUDIT FIRING + TASK-092 minted …",
+   "ref": "state/history/2026-07/decision-20260704T163904Z-54cd3353d0.json"
+  },
+  {
+   "id": "subagent_result-20260704T163904Z-5fd0b447f3",
+   "at": "2026-07-04T16:39:04.026Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer APPROVE-W-FOLLOWUPS. HIGH: E2 tier-audit — tier misassignment per the bright li…",
+   "ref": "state/history/2026-07/subagent_result-20260704T163904Z-5fd0b447f3.json"
+  },
+  {
+   "id": "subagent_result-20260704T164650Z-a185e31241",
+   "at": "2026-07-04T16:46:50.025Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer Commit dcf8c66, doc-only, 6 files (3 parity pairs). Ground-truth-first as brie…",
+   "ref": "state/history/2026-07/subagent_result-20260704T164650Z-a185e31241.json"
+  },
+  {
+   "id": "decision-20260704T165006Z-ea8b4df807",
+   "at": "2026-07-04T16:50:06.143Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-089 CLOSED done (loop iteration 9/11) + TASK-093 minted. Seven-tools doc-drift fixed groun…",
+   "ref": "state/history/2026-07/decision-20260704T165006Z-ea8b4df807.json"
+  },
+  {
+   "id": "subagent_result-20260704T165006Z-ca8212c558",
+   "at": "2026-07-04T16:50:06.143Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer APPROVE-W-FOLLOWUPS (0H/0M/3L), stayed light. Both ACs PASS against ground trut…",
+   "ref": "state/history/2026-07/subagent_result-20260704T165006Z-ca8212c558.json"
+  },
+  {
+   "id": "subagent_result-20260704T170307Z-6ec7cc17ce",
+   "at": "2026-07-04T17:03:07.553Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer Two-commit discipline held: test b4e415d (spec-only, 3 red specs) strictly bef…",
+   "ref": "state/history/2026-07/subagent_result-20260704T170307Z-6ec7cc17ce.json"
+  },
+  {
+   "id": "subagent_result-20260704T171226Z-4dc53d9d39",
+   "at": "2026-07-04T17:12:26.050Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer REQUEST-CHANGES (0H/1M/3L/1nit). tdd contract PASS both legs: commit order/puri…",
+   "ref": "state/history/2026-07/subagent_result-20260704T171226Z-4dc53d9d39.json"
+  },
+  {
+   "id": "subagent_result-20260704T172703Z-20fdbb24bb",
+   "at": "2026-07-04T17:27:03.319Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer Commits 1b3be39 (red spec, spec-only) + 17b2622 (fix, src-only) — two-commit d…",
+   "ref": "state/history/2026-07/subagent_result-20260704T172703Z-20fdbb24bb.json"
+  },
+  {
+   "id": "decision-20260704T173127Z-b922123e5e",
+   "at": "2026-07-04T17:31:27.396Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-090 CLOSED done after 1 RC loop (loop iteration 10/11) + TASK-094 minted. FIRST R1-era tdd…",
+   "ref": "state/history/2026-07/decision-20260704T173127Z-b922123e5e.json"
+  },
+  {
+   "id": "subagent_result-20260704T173127Z-b38c0e20a2",
+   "at": "2026-07-04T17:31:27.396Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer APPROVE, all findings resolved. tdd contract PASS on the new pair; red-run mech…",
+   "ref": "state/history/2026-07/subagent_result-20260704T173127Z-b38c0e20a2.json"
+  },
+  {
+   "id": "subagent_result-20260704T174945Z-516cd59f8b",
+   "at": "2026-07-04T17:49:45.266Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer Commits bab6924 (test, 29 red for the right reasons: not-a-function / unknown-…",
+   "ref": "state/history/2026-07/subagent_result-20260704T174945Z-516cd59f8b.json"
+  },
+  {
+   "id": "subagent_result-20260704T175624Z-358e0d9a14",
+   "at": "2026-07-04T17:56:24.296Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer APPROVE-W-FOLLOWUPS (0H/1M/2L/1INFO). tdd contract PASS (red-run mechanically v…",
+   "ref": "state/history/2026-07/subagent_result-20260704T175624Z-358e0d9a14.json"
+  },
+  {
+   "id": "decision-20260704T181132Z-336a709266",
+   "at": "2026-07-04T18:11:32.361Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-091 CLOSED done (loop iteration 11) — the ENFORCEMENT LAYER for the ticket-text injection …",
+   "ref": "state/history/2026-07/decision-20260704T181132Z-336a709266.json"
+  },
+  {
+   "id": "subagent_result-20260704T181132Z-684a09cbe3",
+   "at": "2026-07-04T18:11:32.361Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer APPROVE, all three findings closed, no new findings. Commit purity/order PASS a…",
+   "ref": "state/history/2026-07/subagent_result-20260704T181132Z-684a09cbe3.json"
+  },
+  {
+   "id": "decision-20260704T214558Z-b52ee21c9f",
+   "at": "2026-07-04T21:45:58.920Z",
+   "kind": "decision",
+   "line": "[decisions] HUMAN DECISIONS EXECUTED (2026-07-04): (1) PROVENANCE RESOLVED + LIVE APPLY COMMITTED — human c…",
+   "ref": "state/history/2026-07/decision-20260704T214558Z-b52ee21c9f.json"
+  },
+  {
+   "id": "subagent_result-20260704T214647Z-473a979365",
+   "at": "2026-07-04T21:46:47.490Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer Commits 7f8b62e (test) + d998257 (feat), two-commit discipline held after clea…",
+   "ref": "state/history/2026-07/subagent_result-20260704T214647Z-473a979365.json"
+  },
+  {
+   "id": "decision-20260704T215309Z-5f65b64b4e",
+   "at": "2026-07-04T21:53:09.541Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-092 CLOSED done (loop iteration 12, clean APPROVE 0H/0M/1L/1INFO). Shared readBundleSessio…",
+   "ref": "state/history/2026-07/decision-20260704T215309Z-5f65b64b4e.json"
+  },
+  {
+   "id": "subagent_result-20260704T215309Z-c8f5b483ac",
+   "at": "2026-07-04T21:53:09.541Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer APPROVE (0H/0M/1L/1INFO). tdd contract PASS, red mechanically verified vs paren…",
+   "ref": "state/history/2026-07/subagent_result-20260704T215309Z-c8f5b483ac.json"
+  },
+  {
+   "id": "subagent_result-20260704T215955Z-82f209d713",
+   "at": "2026-07-04T21:59:55.284Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] developer Commits f4ea7ca (docs) + 1600d90 (sensor). Ground-truth-first: create_task opt…",
+   "ref": "state/history/2026-07/subagent_result-20260704T215955Z-82f209d713.json"
+  },
+  {
+   "id": "decision-20260704T220341Z-6837ed46ed",
+   "at": "2026-07-04T22:03:41.696Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-093 CLOSED done (iteration 13, clean APPROVE 0H/0M/2L at LIGHT depth). Tool-contract drift…",
+   "ref": "state/history/2026-07/decision-20260704T220341Z-6837ed46ed.json"
+  },
+  {
+   "id": "subagent_result-20260704T220341Z-1faa539e45",
+   "at": "2026-07-04T22:03:41.696Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] reviewer APPROVE 0H/0M/2L, no escalation. AC1 field-for-field vs zod registration + task…",
+   "ref": "state/history/2026-07/subagent_result-20260704T220341Z-1faa539e45.json"
+  },
+  {
+   "id": "decision-20260704T221351Z-c435df913d",
+   "at": "2026-07-04T22:13:51.533Z",
+   "kind": "decision",
+   "line": "[decisions] SESSION RESUMED after /clear (RESUME-FIRST, run from the retired agentic-framework repo at the …",
+   "ref": "state/history/2026-07/decision-20260704T221351Z-c435df913d.json"
+  },
+  {
+   "id": "decision-20260704T223904Z-8a12e14d81",
+   "at": "2026-07-04T22:39:04.955Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-094 CLOSED done (iteration 14, clean APPROVE on cold re-verify after 1 in-band LOW fix rou…",
+   "ref": "state/history/2026-07/decision-20260704T223904Z-8a12e14d81.json"
+  },
+  {
+   "id": "decision-20260704T224132Z-f3155da481",
+   "at": "2026-07-04T22:41:32.849Z",
+   "kind": "decision",
+   "line": "[decisions] PUSHED origin/main e28f099..3f199c7 (human-approved, fetched-first per two-writer discipline, n…",
+   "ref": "state/history/2026-07/decision-20260704T224132Z-f3155da481.json"
+  },
+  {
+   "id": "decision-20260704T230822Z-b5f2a1fb8b",
+   "at": "2026-07-04T23:08:22.750Z",
+   "kind": "decision",
+   "line": "[decisions] RELEASED halphy v0.10.0 (human-approved). Two-site bump 0.9.0->0.10.0, release commit d677106, …",
+   "ref": "state/history/2026-07/decision-20260704T230822Z-b5f2a1fb8b.json"
+  },
+  {
+   "id": "decision-20260706T000000Z-9e655c5ec1",
+   "at": "2026-07-06T00:00:00.000Z",
+   "kind": "decision",
+   "line": "[decisions] DEEP-REVIEW SWEEP #2 LAUNCHED (2026-07-06, human chose FULL multi-agent sweep via AskUserQuesti…",
+   "ref": "state/history/2026-07/decision-20260706T000000Z-9e655c5ec1.json"
+  },
+  {
+   "id": "subagent_result-20260706T003000Z-00c5326208",
+   "at": "2026-07-06T00:30:00.000Z",
+   "kind": "subagent_result",
+   "line": "[subagent_results] researcher RECOMMENDATION: STAY on the current JSON+markdown KB; do NOT migrate to an Ob…",
+   "ref": "state/history/2026-07/subagent_result-20260706T003000Z-00c5326208.json"
+  },
+  {
+   "id": "decision-20260706T224500Z-4fd6b6c739",
+   "at": "2026-07-06T22:45:00.000Z",
+   "kind": "decision",
+   "line": "[decisions] HUMAN RULED: NO Obsidian migration — the KB stays on the current JSON+markdown mechanism (knowl…",
+   "ref": "state/history/2026-07/decision-20260706T224500Z-4fd6b6c739.json"
+  },
+  {
+   "id": "decision-20260706T231000Z-3efb77a7f6",
+   "at": "2026-07-06T23:10:00.000Z",
+   "kind": "decision",
+   "line": "[decisions] DEEP-REVIEW SWEEP #2 COMPLETE (workflow halphy-improvement-review-2, run wf_f4d841a0-e91): 60 a…",
+   "ref": "state/history/2026-07/decision-20260706T231000Z-3efb77a7f6.json"
+  },
+  {
+   "id": "decision-20260706T233000Z-1a34930bb6",
+   "at": "2026-07-06T23:30:00.000Z",
+   "kind": "decision",
+   "line": "[decisions] TICKET CUT MINTED (human approved 'Mintar los 11' via AskUserQuestion): TASK-096 (R1 loop selec…",
+   "ref": "state/history/2026-07/decision-20260706T233000Z-1a34930bb6.json"
+  },
+  {
+   "id": "session-20260707T184559Z-82160a9728",
+   "at": "2026-07-07T18:45:59.428Z",
+   "kind": "session",
+   "line": "[lifecycle] end idle->idle",
+   "ref": "state/history/2026-07/session-20260707T184559Z-82160a9728.json"
+  },
+  {
+   "id": "session-20260708T154259Z-1415eada13",
+   "at": "2026-07-08T15:42:59.794Z",
+   "kind": "session",
+   "line": "[lifecycle] start ->idle",
+   "ref": "state/history/2026-07/session-20260708T154259Z-1415eada13.json"
+  },
+  {
+   "id": "session-20260708T184928Z-5eb8c2aea6",
+   "at": "2026-07-08T18:49:28.605Z",
+   "kind": "session",
+   "line": "[lifecycle] pause idle->idle",
+   "ref": "state/history/2026-07/session-20260708T184928Z-5eb8c2aea6.json"
+  },
+  {
+   "id": "decision-20260708T193000Z-1520196310",
+   "at": "2026-07-08T19:30:00.000Z",
+   "kind": "decision",
+   "line": "[archive] License is decision-support only, not a safety gate: every third-party skill needs a mandatory, l…",
+   "ref": "state/history/2026-07/decision-20260708T193000Z-1520196310.json"
+  },
+  {
+   "id": "subagent_result-20260708T204500Z-ac1b22af65",
+   "at": "2026-07-08T20:45:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-124 APPROVE (full depth), no HIGH. perfil_proyecto/tier frontmatter wired symmetric…",
+   "ref": "state/history/2026-07/subagent_result-20260708T204500Z-ac1b22af65.json"
+  },
+  {
+   "id": "subagent_result-20260708T210000Z-3106d4786c",
+   "at": "2026-07-08T21:00:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-126 APPROVE (FULL). src/pack-registry.js: HOOK_API_VERSION=1.0.0 + pure resolver ad…",
+   "ref": "state/history/2026-07/subagent_result-20260708T210000Z-3106d4786c.json"
+  },
+  {
+   "id": "subagent_result-20260708T210500Z-0792066e09",
+   "at": "2026-07-08T21:05:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-125 APPROVE (FULL depth; inputs ~1008 changed lines + new core tdd-tier logic surfa…",
+   "ref": "state/history/2026-07/subagent_result-20260708T210500Z-0792066e09.json"
+  },
+  {
+   "id": "subagent_result-20260708T212000Z-ac32e8ae5c",
+   "at": "2026-07-08T21:20:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TASK-125 DONE, awaiting review. src/design-profile.js (new): DESIGN_PROFILE_QUESTIONS (…",
+   "ref": "state/history/2026-07/subagent_result-20260708T212000Z-ac32e8ae5c.json"
+  },
+  {
+   "id": "subagent_result-20260708T213200Z-674c5816f5",
+   "at": "2026-07-08T21:32:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-127 APPROVE (FULL). src/pack-hooks.js: collectPackQuestions appends after core with…",
+   "ref": "state/history/2026-07/subagent_result-20260708T213200Z-674c5816f5.json"
+  },
+  {
+   "id": "decision-20260708T213500Z-83c3e7a8d3",
+   "at": "2026-07-08T21:35:00.000Z",
+   "kind": "decision",
+   "line": "[archive] Phase D pack registration hook (addon-packs.md open issue #4) adopts Option C (hybrid): the pack …",
+   "ref": "state/history/2026-07/decision-20260708T213500Z-83c3e7a8d3.json"
+  },
+  {
+   "id": "decision-20260709T002000Z-748fcb5e24",
+   "at": "2026-07-09T00:20:00.000Z",
+   "kind": "decision",
+   "line": "[archive] Phase F scope (design-power pack usable end-to-end): discovery = Option C (design-power ships as …",
+   "ref": "state/history/2026-07/decision-20260709T002000Z-748fcb5e24.json"
+  },
+  {
+   "id": "session-20260709T014759Z-17bd3fa181",
+   "at": "2026-07-09T01:47:59.966Z",
+   "kind": "session",
+   "line": "[lifecycle] pause idle->idle",
+   "ref": "state/history/2026-07/session-20260709T014759Z-17bd3fa181.json"
+  },
+  {
+   "id": "decision-20260709T050933Z-ce78e59fc3",
+   "at": "2026-07-09T05:09:33.895Z",
+   "kind": "decision",
+   "line": "[archive] Phase G (addon surface & wiring): build the wired surface the design docs intended over the alrea…",
+   "ref": "state/history/2026-07/decision-20260709T050933Z-ce78e59fc3.json"
+  },
+  {
+   "id": "decision-20260712T000000Z-ba2fe1bf4f",
+   "at": "2026-07-12T00:00:00.000Z",
+   "kind": "decision",
+   "line": "[archive] Wargame the two newest surfaces (assimilate supply-chain pipeline + design-profile/design-pack) u…",
+   "ref": "state/history/2026-07/decision-20260712T000000Z-ba2fe1bf4f.json"
+  },
+  {
+   "id": "decision-20260712T040000Z-87d27f9e24",
+   "at": "2026-07-12T04:00:00.000Z",
+   "kind": "decision",
+   "line": "[archive] Ran halphy-adversarial-improve against the bin/init.js intake trust boundary (attacker-controlled…",
+   "ref": "state/history/2026-07/decision-20260712T040000Z-87d27f9e24.json"
+  },
+  {
+   "id": "decision-20260712T200000Z-3338554ba7",
+   "at": "2026-07-12T20:00:00.000Z",
+   "kind": "decision",
+   "line": "[archive] Simplify tdd for developer velocity (human directive): (1) narrow the tier-assignment rubric to t…",
+   "ref": "state/history/2026-07/decision-20260712T200000Z-3338554ba7.json"
+  },
+  {
+   "id": "session-20260713T010507Z-68ad8cc78e",
+   "at": "2026-07-13T01:05:07.922Z",
+   "kind": "session",
+   "line": "[lifecycle] pause update->update",
+   "ref": "state/history/2026-07/session-20260713T010507Z-68ad8cc78e.json"
+  },
+  {
+   "id": "decision-20260713T032305Z-0b2ab14775",
+   "at": "2026-07-13T03:23:05.000Z",
+   "kind": "decision",
+   "line": "[archive] Make the self-improvement capability run on Fable 5 WITHOUT evading the classifier, and scope it …",
+   "ref": "state/history/2026-07/decision-20260713T032305Z-0b2ab14775.json"
+  }
+ ]
+}

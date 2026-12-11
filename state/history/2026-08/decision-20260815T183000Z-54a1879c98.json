@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260815T183000Z-54a1879c98",
+  "kind": "decision",
+  "at": "2026-08-15T18:30:00.000Z",
+  "line": "[decisions] TASK-219 cerrado. Hook SubagentStop en hooks/hooks.json (manifiesto del plugin, NO src/claude-s…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-08-15T18:30:00.000Z",
+      "decision": "TASK-219 cerrado. Hook SubagentStop en hooks/hooks.json (manifiesto del plugin, NO src/claude-settings.js), SIN matcher, que persiste el resultado de todo subagente en un JSONL append-only junto al bundle activo. Sin bloqueo con exit 2: solo persistir. Atribucion leyendo active_task del bundle, con loop_state.current_ticket solo si mode==='loop'. AC4 fue ENMENDADO respecto de como lo escribio el ticket. 5 commits: a6824db, 39e2f2b, 2c8ffd6, a854f8a, 7c25c72. Review FULL, APPROVE, 0 HIGH.",
+      "rationale": "Cada eleccion salio de evidencia empirica, no de la documentacion, porque el ticket lo prohibia explicitamente y tenia razon: la premisa entera del ticket venia de UNA linea sin calificar en SKILL.md:62. Se corrio una sonda real y se capturaron 26 payloads. Tres cosas cambiaron el diseno. (1) El payload trae last_assistant_message, el resultado verbatim, asi que no hay que parsear ningun transcript. (2) agent_type devuelve el NAME del spawn cuando se pasa uno, no el subagent_type, y el matcher se honra matcheando contra ese campo — de ahi que el hook vaya sin matcher, porque cualquier matcher perderia en silencio a todo subagente con nombre propio, que es justo el caso del reviewer. Ademas el matcher falla ABIERTO con agent_type vacio, o sea poco confiable en las dos direcciones. (3) AC4 se enmendo porque src/claude-settings.js solo escribe al init de un consumidor: ningun proyecto existente lo recibe nunca, incluido este repo, asi que habria dejado sin cubrir exactamente donde el problema se observo. hooks/hooks.json ya corre sobre este repo hoy. El exit 2 se descarto con motivo concreto: en SubagentStop no hace que el registro exista, hace que el subagente NO termine y siga trabajando, empeorando lo que el ticket arregla. DOS DEFECTOS FUERON MIOS, ambos de la familia valor-falso-que-se-lee-como-bueno: la atribucion leia loop_state.current_ticket, congelado en TASK-197 (cerrado hacia nueve dias) porque en harness mode nadie lo mantiene; y un agent_type vacio se registraba como tipo valido. CORREGI TRES VECES MIS PROPIAS AFIRMACIONES EMPIRICAS — agent_id/agent_type vienen siempre (falso: solo la clave), el hook se engancha en el spawn (falso: los eventos son por TURNO), y la cifra de casos vacios (blanco movil, porque la sonda seguia capturando incluso al reviewer). De ahi la regla que quedo en la doc: afirmar el correlato estructural, no el porcentaje. El defecto que el ticket describe se reprodujo SOLO durante el trabajo: un subagente termino y no entrego nada dos veces, y su reporte llego a la tercera tras indicarle que llamara a SendMessage — lo que refina la causa raiz (para un teammate con nombre el texto plano no sale nunca, no es que el padre no este) y desbloquea TASK-217, cuyo mecanismo propuesto pertenecia a la familia que acaba de fallar."
+    }
+  }
+}

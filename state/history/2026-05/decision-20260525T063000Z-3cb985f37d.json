@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260525T063000Z-3cb985f37d",
+  "kind": "decision",
+  "at": "2026-05-25T06:30:00Z",
+  "line": "[archive] TASK-001 closed APPROVE on the first review pass. 5 LOWs spun out as TASK-009 (hardening) rather …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T06:30:00Z",
+      "decision": "TASK-001 closed APPROVE on the first review pass. 5 LOWs spun out as TASK-009 (hardening) rather than fixed in-band.",
+      "rationale": "Reviewer verdict was clean (0 HIGH, 0 MEDIUM, 5 LOW, 2 NIT) and independently re-validated comment shape via ajv round-trip against tasks/schema.json. All 5 LOWs are real edge cases (partial-commit window, TOCTOU, no tmp recovery for tasks/, listTodos ignores depends_on, no defensive ajv on read) but none block correctness today. Spinning them into a dedicated follow-up keeps the TASK-001 close clean and gives the next operator an unambiguous punch list. TASK-008 (TASK-004 LOWs) and TASK-009 (TASK-001 LOWs) can be batched in a single hardening sprint when the team is ready."
+    }
+  }
+}

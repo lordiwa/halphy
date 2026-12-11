@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260802T212355Z-a03d30f6b3",
+  "kind": "decision",
+  "at": "2026-08-02T21:23:55.272Z",
+  "line": "[archive] Reconstructed the orchestrator state from ticket files + git log after the driving chat was stopp…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-16T16:17:28.643Z",
+      "at": "2026-08-02T21:23:55.272Z",
+      "decision": "Reconstructed the orchestrator state from ticket files + git log after the driving chat was stopped mid-batch, and ruled that the TASK-186 and TASK-191 reviews must be REDONE from their committed diffs rather than treated as already-vetted. Also verified, on request, that a separate and much older chat (2026-06-17, C:/Fun/agentic-framework) completed its deliverable correctly.",
+      "rationale": "The bundle was stale by an entire batch — it still described a pre-TASK-183 world and named a general review as pending that had in fact already run and spawned TASK-183..196. Ticket files and git log were the accurate state, the same failure mode and the same resolution as this session's previous reconstruction. The review ruling is forced by evidence, not caution: both tickets carry comments:[] and linked_commits:[] while sitting in_review, and commit 406149a proves TASK-186 went through a fix round whose findings exist nowhere on disk. An unrecorded verdict is not a verdict. TASK-186 is tdd-tier on the close-guard write path, so accepting an unevidenced pass there would defeat the exact guard the ticket exists to harden. Separately, the agentic-framework audit was structural and evidence-based: the report is well-formed (564 lines) and genuinely offline (zero external refs), its capability matrix has exactly the 17 data rows claimed, and three spot-checked matrix claims all reproduce against the v0.7.0 tag it described (6 registerTool calls; console.md/console.cmd/console.sh present; loop.md + drive-loop.js present). Two drift items post-date it and are NOT that chat's fault: an untracked commands/report-bug.md from Jun 23, and the clone having been pulled forward 24 commits to v0.9.0-12 so the report no longer describes what is checked out."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260524T000000Z-797b55251f",
+  "kind": "decision",
+  "at": "2026-05-24T00:00:00Z",
+  "line": "[archive] Remove the fork-bomb entry from .claude/settings.json permissions.deny.",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-24T00:00:00Z",
+      "decision": "Remove the fork-bomb entry from .claude/settings.json permissions.deny.",
+      "rationale": "The parser rejected it as empty parentheses, so it was providing zero protection. Other deny rules (git push --force, git reset --hard, rm -rf /) are intact."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T223904Z-8a12e14d81",
+  "kind": "decision",
+  "at": "2026-07-04T22:39:04.955Z",
+  "line": "[decisions] TASK-094 CLOSED done (iteration 14, clean APPROVE on cold re-verify after 1 in-band LOW fix rou…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T22:39:04.955Z",
+      "decision": "TASK-094 CLOSED done (iteration 14, clean APPROVE on cold re-verify after 1 in-band LOW fix round) — GOAL EXHAUSTED, DRIVE COMPLETE. 14 tickets closed this drive (084 085 086 076 077 078 087 088 089 090 091 092 093 094) + TASK-079 closed wont-do (human S5 verdict: brain demoted to experimental opt-in). Window #7 ledger complete: release()/same-holder-reacquire CAS-guarded (anchored pre-decision, red-proven), renew() honestly documented (reviewer concurred + added the liveness argument: guarding the heartbeat path would open a vacancy window every tick). In-band fix round restored the release() no-throw teardown contract (EPERM-injection regression spec) + AC3 vacancy-window comment. Commits c9aee52+fd8e6a1+6df2e7b. FINAL GATE: npm run test:all 1146 passed/4 skipped (113/114 files). Loop exited clean: mode->harness, lock released. PUSH PENDING (auto_push=false): local tail 5ba9eb7..HEAD awaiting human decision.",
+      "rationale": "The drive that started 2026-07-04 is fully drained: every goal ticket reviewer-approved, the last one closing the very residual-window ledger the drive's hardest ticket (090) opened. The in-band fix round on the final ticket followed the established blast-radius precedent, and the reviewer independently strengthening the developer's renew() judgment call is the fresh-context sensor adding value even on LOW-severity judgment calls."
+    }
+  }
+}

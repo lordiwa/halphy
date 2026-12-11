@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260917T203508Z-77ec5acf7b",
+  "kind": "decision",
+  "at": "2026-09-17T20:35:08.502Z",
+  "line": "[decisions] Loop-back de TASK-238 en vez de cerrarlo: los tres HIGH bloquean, y el HIGH del wargaming es un…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-09-17T20:35:08.502Z",
+      "decision": "Loop-back de TASK-238 en vez de cerrarlo: los tres HIGH bloquean, y el HIGH del wargaming es una regresion introducida por el propio fix.",
+      "rationale": "El reviewer habia clasificado la banda de descarte silencioso como residual forzado por CU2; la pasada adversarial falsifico esa afirmacion con un contraejemplo corriendo, asi que el hallazgo sube a HIGH y se arregla en vez de registrarse como residual aceptado."
+    }
+  }
+}

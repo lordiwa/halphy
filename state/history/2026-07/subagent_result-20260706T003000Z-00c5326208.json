@@ -1,0 +1,21 @@
+{
+  "id": "subagent_result-20260706T003000Z-00c5326208",
+  "kind": "subagent_result",
+  "at": "2026-07-06T00:30:00.000Z",
+  "line": "[subagent_results] researcher RECOMMENDATION: STAY on the current JSON+markdown KB; do NOT migrate to an Ob…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "researcher",
+      "at": "2026-07-06T00:30:00.000Z",
+      "task": "Obsidian-KB evaluation (human-ordered 2026-07-06): migrate knowledge/ to an Obsidian-style vault vs stay vs hybrid",
+      "summary": "RECOMMENDATION: STAY on the current JSON+markdown KB; do NOT migrate to an Obsidian vault. Decisive facts: (1) the only agent-facing 'real Obsidian' path is an Obsidian MCP server (cyanheads/obsidian-mcp-server) which wraps the desktop app's Local REST API plugin — requires the GUI running + plugin + API key = hard stateful runtime dep, disqualified by zero-deps + unattended-loop design. (2) knowledge/entries/*.md is ALREADY vault-shaped (one fact per file, md + YAML frontmatter) and stricter: Ajv-schema-validated, which plain Obsidian frontmatter is not. (3) The typed graph (6 enumerated edge relations, referential-integrity-checked) is strictly more capable than Obsidian's untyped wikilink-derived graph — migration would be a capability downgrade. (4) The two real failures — capture rate ~3 entries/95 tickets and the graph.json id-casing split (TASK-063 vs task-032, confirmed live) — are process/data-hygiene bugs a format migration does not touch; the capture fix is batched review instead of per-entry approval, portable onto the current format at zero migration cost. (5) The human can open knowledge/ in the Obsidian app TODAY for browsing/graph-view — zero engineering. Concrete next steps proposed: batched KB review, id normalization + lint, make lookupKnowledge() executable by the researcher, optional [[wikilink]] cross-refs in entry bodies for free app compatibility. Migration cost if ever wanted: rewrite knowledge-graph.js + graphify skill + 4 test/lock files + researcher KB contract.",
+      "artifacts": [
+        "state/sessions/20260524T000000Z-65fa92c6/artifacts/obsidian-kb-research-2026-07-06.md"
+      ]
+    }
+  }
+}

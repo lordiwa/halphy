@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T03:29:31.694Z",
+  "generated_at": "2026-12-11T16:07:50.662Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1582,7 +1582,7 @@
     {
       "key": "TASK-269",
       "title": "Migración única de la historia existente al almacén referenciado, sin pérdida",
-      "status": "todo",
+      "status": "done",
       "priority": "high"
     },
     {

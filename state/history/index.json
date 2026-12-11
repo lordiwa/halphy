@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "recent": [
+    {"id":"decision-20260916T154059Z-221c57b063","at":"2026-09-16T15:40:59.272Z","kind":"decision","line":"[decisions] Aplicada la politica de Mato del 2026-09-16: TDD ELIMINADO del proceso (no solo retirado como t…","ref":"state/history/2026-09/decision-20260916T154059Z-221c57b063.json"},
+    {"id":"decision-20260916T155500Z-8a698ff6e9","at":"2026-09-16T15:55:00.000Z","kind":"decision","line":"[decisions] Aplicados los 3 parches de .claude/ que el guard bloqueaba (autorizacion explicita de Mato) y r…","ref":"state/history/2026-09/decision-20260916T155500Z-8a698ff6e9.json"},
+    {"id":"decision-20260916T161814Z-eba96cd3e9","at":"2026-09-16T16:18:14.282Z","kind":"decision","line":"[decisions] Disenadas e implementadas las dos puntas del flujo que faltaban: docs/PLANTILLA-PEDIDO.md (la e…","ref":"state/history/2026-09/decision-20260916T161814Z-eba96cd3e9.json"},
+    {"id":"decision-20260916T170536Z-1fb32b05a6","at":"2026-09-16T17:05:36.528Z","kind":"decision","line":"[decisions] Corrida la primera pasada de WARGAMING real bajo la politica del 2026-09-16 y cerrado TASK-229.…","ref":"state/history/2026-09/decision-20260916T170536Z-1fb32b05a6.json"},
+    {"id":"subagent_result-20260916T170536Z-190d931253","at":"2026-09-16T17:05:36.528Z","kind":"subagent_result","line":"[subagent_results] developer 5 commits (2badedd, 72244fe, 0fc1675, 709cbfa, 7279e74). Endurecio el candado …","ref":"state/history/2026-09/subagent_result-20260916T170536Z-190d931253.json"},
+    {"id":"subagent_result-20260916T170536Z-997f852a96","at":"2026-09-16T17:05:36.528Z","kind":"subagent_result","line":"[subagent_results] reviewer TASK-229 APPROVE. 0 HIGH / 3 MEDIUM / 5 LOW. NO acepto la tabla de mutantes del…","ref":"state/history/2026-09/subagent_result-20260916T170536Z-997f852a96.json"},
+    {"id":"subagent_result-20260916T170536Z-d6a3c86d75","at":"2026-09-16T17:05:36.528Z","kind":"subagent_result","line":"[subagent_results] reviewer Fan-out de tres atacantes sobre los 6 casos aprobados. A (CU1-CU3, la entrada):…","ref":"state/history/2026-09/subagent_result-20260916T170536Z-d6a3c86d75.json"},
+    {"id":"decision-20260917T201719Z-3c7a43c51e","at":"2026-09-17T20:17:19.991Z","kind":"decision","line":"[decisions] Cerrar TASK-233..TASK-237 con el UAT delegado al Orquestador, registrando en cada paso lo obser…","ref":"state/history/2026-09/decision-20260917T201719Z-3c7a43c51e.json"},
+    {"id":"decision-20260917T203508Z-77ec5acf7b","at":"2026-09-17T20:35:08.502Z","kind":"decision","line":"[decisions] Loop-back de TASK-238 en vez de cerrarlo: los tres HIGH bloquean, y el HIGH del wargaming es un…","ref":"state/history/2026-09/decision-20260917T203508Z-77ec5acf7b.json"},
+    {"id":"session-20261002T040711Z-6946e7acff","at":"2026-10-02T04:07:11.620Z","kind":"session","line":"[lifecycle] pause impl->impl","ref":"state/history/2026-10/session-20261002T040711Z-6946e7acff.json"},
+    {"id":"session-20261008T171601Z-799d6f1a7a","at":"2026-10-08T17:16:01.312Z","kind":"session","line":"[lifecycle] pause plan->plan","ref":"state/history/2026-10/session-20261008T171601Z-799d6f1a7a.json"},
+    {"id":"session-20261008T180312Z-662ed882bc","at":"2026-10-08T18:03:12.841Z","kind":"session","line":"[lifecycle] pause plan->plan","ref":"state/history/2026-10/session-20261008T180312Z-662ed882bc.json"},
+    {"id":"session-20261009T164953Z-7af05366eb","at":"2026-10-09T16:49:53.011Z","kind":"session","line":"[lifecycle] pause idle->idle","ref":"state/history/2026-10/session-20261009T164953Z-7af05366eb.json"},
+    {"id":"decision-20261210T155734Z-feb66c912d","at":"2026-12-10T15:57:34.124Z","kind":"decision","line":"[decisions] Human asked to commit the state files (2026-12-10); state/ changes are committed.","ref":"state/history/2026-12/decision-20261210T155734Z-feb66c912d.json"},
+    {"id":"session-20261211T025024Z-e701aaa177","at":"2026-12-11T02:50:24.538Z","kind":"session","line":"[lifecycle] pause review->review","ref":"state/history/2026-12/session-20261211T025024Z-e701aaa177.json"}
+  ],
+  "periods": [
+    {"period":"2026-05","line":"2026-05: 31 decision, 25 subagent_result, 1 session","ref":"state/history/2026-05/index.json"},
+    {"period":"2026-06","line":"2026-06: 28 decision","ref":"state/history/2026-06/index.json"},
+    {"period":"2026-07","line":"2026-07: 32 decision, 43 subagent_result, 5 session","ref":"state/history/2026-07/index.json"},
+    {"period":"2026-08","line":"2026-08: 7 decision, 7 subagent_result, 2 session","ref":"state/history/2026-08/index.json"},
+    {"period":"2026-09","line":"2026-09: 5 decision, 12 subagent_result, 1 session","ref":"state/history/2026-09/index.json"}
+  ]
+}

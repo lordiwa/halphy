@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T231500Z-9e1cd8c866",
+  "kind": "decision",
+  "at": "2026-06-11T23:15:00Z",
+  "line": "[archive] TASK-034 (kanban task board) closed APPROVE-WITH-FOLLOWUPS + human UAT 2/2 PASS. Commits 5f1d7f1 …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T23:15:00Z",
+      "decision": "TASK-034 (kanban task board) closed APPROVE-WITH-FOLLOWUPS + human UAT 2/2 PASS. Commits 5f1d7f1 + f2b10b4 + 6ffd7ae. The human's visual-board request is live: node dist/task-board.cjs (or /task-status command) serves a dark-theme 5-column kanban on 127.0.0.1, drag&drop persists through transitionStatus (atomic + index regen), hardened (Host allowlist 403, Content-Type 415, 64KiB cap 413, pinned XSS-safe rendering, traversal guard). Human UAT on the LIVE store verified the full drag path; the orchestrator restored TASK-003 to blocked after UAT experimentation left it in_progress (semantically correct: awaits Atlassian creds). Note: the f2b10b4 impl commit was executed by the orchestrator after the developer's sandbox denied git — content is the developer's, recorded in the ticket.",
+      "rationale": "Review found 0 HIGH and praised the XSS-safe renderer, but the 2 MEDIUMs (CSRF-via-simple-request because Host/Content-Type were unchecked; XSS discipline existing but UNPINNED against future refactors) were cheap and security-relevant → fixed in-band before daily use. UAT detail worth keeping: the human's PASS verdict + a final disk state different from the scripted move is consistent with post-verification drag experimentation; the orchestrator verifies the MECHANISM (fresh updated_at + consistent index), restores intended state, and records the discrepancy rather than treating PASS as gospel or as failure. Board left running on port 4517 for the human (dies with the session)."
+    }
+  }
+}

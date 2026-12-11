@@ -1,0 +1,26 @@
+{
+  "id": "subagent_result-20260529T061500Z-3cc02c7409",
+  "kind": "subagent_result",
+  "at": "2026-05-29T06:15:00Z",
+  "line": "[archive] researcher Produced implementation-ready MCP SDK guidance + created the reusable mcp-server skill…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T06:15:00Z",
+      "agent": "researcher",
+      "task": "TASK-026 MCP server SDK research",
+      "artifacts": [
+        ".claude/skills/mcp-server/SKILL.md",
+        ".claude/skills/mcp-server/references/",
+        "skills/mcp-server/SKILL.md"
+      ],
+      "summary": "Produced implementation-ready MCP SDK guidance + created the reusable mcp-server skill (byte-identical in .claude/skills/ and plugin-root skills/, with 3 references: in-memory-test-harness, tool-contract, esbuild-and-mcp-json). Key findings: pin @modelcontextprotocol/sdk ^1.29 (NOT @latest — pulls 2.x alpha) + zod ^3.25, both devDeps (esbuild-inlined). Use McpServer.registerTool (NOT setRequestHandler, NOT server.tool); inputSchema is a RAW zod shape ({key:z.string()}) NOT z.object. Results = {content:[{type:'text',text:JSON.stringify}]}; throw → isError. repoRoot from process.env.CLAUDE_PROJECT_DIR substituted by .mcp.json env. Deterministic testing via InMemoryTransport.createLinkedPair() + a real SDK Client (createServer({repoRoot}) factory). get_task has NO task-store export → inline read with key guard. Confirmed P3 ships via esbuild bundling (not NODE_PATH) so MCP server = third esbuild entry → dist/mcp-server.cjs; the spike's NODE_PATH line is obsolete. Stdout = death for stdio (console.error only). Proposed a KB entry (mcp-sdk-bundle-stdio-server-node). KB lookup ran the mandatory three-pass grep first (2 incidental-homonym hits, neither relevant).",
+      "agentId": "a8afb0b0527bdda39"
+    }
+  }
+}

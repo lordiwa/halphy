@@ -1,0 +1,18 @@
+{
+  "id": "subagent_result-20260916T170536Z-190d931253",
+  "kind": "subagent_result",
+  "at": "2026-09-16T17:05:36.528Z",
+  "line": "[subagent_results] developer 5 commits (2badedd, 72244fe, 0fc1675, 709cbfa, 7279e74). Endurecio el candado …",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "developer",
+      "task": "TASK-229 (corroboracion de los 11 hallazgos)",
+      "at": "2026-09-16T17:05:36.528Z",
+      "summary": "5 commits (2badedd, 72244fe, 0fc1675, 709cbfa, 7279e74). Endurecio el candado de 4 a 6 tests con asserts anclados a encabezado y cuerpo de seccion mas limite de palabra y punteros inversos; convirtio los punteros enviados al consumidor a la forma CLAUDE_PLUGIN_ROOT; Step 0 en init-project.md; hard stop y wargaming en el pseudocodigo de loop.md SIN renumerar los cinco gates. SE AUTODENUNCIO, y eso es lo que le dio credito al resto: su primer intento de arreglar un assert via sed introdujo un byte de control que hizo sobrevivir un mutante por razon espuria; lo detecto comparando la salida --reporter=json, lo descarto y re-corrio los 7 desde cero. Declaro como deuda no implementada la falta de campo para el bloque 4 en src/question-library.js en vez de tocarlo."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T215309Z-5f65b64b4e",
+  "kind": "decision",
+  "at": "2026-07-04T21:53:09.541Z",
+  "line": "[decisions] TASK-092 CLOSED done (loop iteration 12, clean APPROVE 0H/0M/1L/1INFO). Shared readBundleSessio…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T21:53:09.541Z",
+      "decision": "TASK-092 CLOSED done (loop iteration 12, clean APPROVE 0H/0M/1L/1INFO). Shared readBundleSessionOrThrow shipped; both raw-ENOENT twins migrated; loop-auth migrated with verbatim-preserved messages (16 existing locks unmodified); getMode swallow-default locked; three riders landed. Reviewer verified readBundleSession byte-identical to parent and the helper rethrows corrupt-JSON raw. Fast 568/2 (lock-removal accounted), test:all 1140/4. Tracked LOW: no sensor on the rethrow-raw branch (next bundle.spec.js touch). Commits 7f8b62e+d998257 (already on origin — landed before the e28f099 push).",
+      "rationale": "The TASK-088 blast-radius argument was honored precisely: the shared helper is ADDITIVE, the original readBundleSession contract untouched, and the migration proved itself by requiring zero changes to existing locks. Third consecutive R1 tdd ticket with the two-commit contract mechanically verified."
+    }
+  }
+}

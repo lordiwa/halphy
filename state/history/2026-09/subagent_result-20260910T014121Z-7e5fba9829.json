@@ -1,0 +1,18 @@
+{
+  "id": "subagent_result-20260910T014121Z-7e5fba9829",
+  "kind": "subagent_result",
+  "at": "2026-09-10T01:41:21.609Z",
+  "line": "[subagent_results] developer Rama efimera ci-evidence/task-224-225, commit 66966b7, pusheada y nunca mergea…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "developer",
+      "task": "TASK-224/TASK-225 evidencia de CI",
+      "at": "2026-09-10T01:41:21.609Z",
+      "summary": "Rama efimera ci-evidence/task-224-225, commit 66966b7, pusheada y nunca mergeada. Dos fixtures desechables en un commit con pathspec explicito: tests/ci-red-demo.spec.js (fallo deliberado en el tier rapido) y tasks/TASK-999.json (done, requires_uat true, updated_at 2026-09-20 posterior al corte, sin comentario uat). Verifico ANTES de pushear con exit codes reales: gate:uat exit 2 nombrando TASK-999, npm test exit 1 con 4 specs rojos. REGISTRO EN VEZ DE TAPAR los tres rojos colaterales que no eran su fallo deliberado (graph-freshness, uat-audit, uat-gate) y explico por que cada uno es un fallo real. Volvio a main y confirmo f00d2b9 limpio y npm test verde en 99 archivos / 1312 tests: la rama no contamino main."
+    }
+  }
+}

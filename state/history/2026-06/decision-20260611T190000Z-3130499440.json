@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T190000Z-3130499440",
+  "kind": "decision",
+  "at": "2026-06-11T19:00:00Z",
+  "line": "[archive] TASK-028 (testing policy v2) closed APPROVE — THE TIERED VERIFICATION POLICY IS NOW LIVE. Three c…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T19:00:00Z",
+      "decision": "TASK-028 (testing policy v2) closed APPROVE — THE TIERED VERIFICATION POLICY IS NOW LIVE. Three commits: c40d1ba (tests-first), 90c6bf2 (impl), f856706 (authorized in-band review-fix pass). verification_tier {tdd, tests-after, uat-only} optional on tasks/schema.json (absent=tdd, all 33 existing tickets validate unchanged); enforced pre-write via ajv in createTask; exposed via bin/new-task --tier and MCP create_task. Scaled gate live: per-ticket = test:changed + developer-PROPOSED affected-e2e list with explicit reviewer authority to expand/escalate; test:all reserved for release/milestone/publish points + any ticket touching test infra or tasks/schema.json. CLAUDE.md, developer.md, reviewer.md AND orchestrator.md all tier-aligned. 5 polish items (L7 it.each, L8 enum drift guard, N9 /tier/i match, N10 uat-only phrasing, orchestrator.md step-5 duplication) rolled to TASK-033.",
+      "rationale": "This is the epic's rules-changing ticket, so it ran under the FULL old gate by its own design (touches schema + test infra → test:all applies even post-policy). The in-band fix pass was authorized rather than rolling forward because the reviewer's M1 (orchestrator.md still mandated tdd-always — the very agent that assigns tiers contradicted the policy) and M3 (nobody owned the affected-e2e list; a developer could silently under-scope the gate, reviewer had no veto authority) would have corrupted the FIRST ticket executed under the new policy. M2's test strengthening (no-write-on-rejection byte-snapshot lock) was an authorized additive-only edit, documented in the commit body per the TASK-002 precedent. The reviewer re-verified the fix commit cold (resumed via SendMessage, same fresh-context agent) and upgraded to APPROVE: no scope creep, no assertion weakening, parity holds, dist clean. FROM THE NEXT TICKET ON, the orchestrator must assign verification_tier at plan time and apply the scaled gate — TASK-033 (consolidation) is next and is itself a test-infra ticket, so it still runs test:all."
+    }
+  }
+}

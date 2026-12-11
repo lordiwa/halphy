@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260706T224500Z-4fd6b6c739",
+  "kind": "decision",
+  "at": "2026-07-06T22:45:00.000Z",
+  "line": "[decisions] HUMAN RULED: NO Obsidian migration — the KB stays on the current JSON+markdown mechanism (knowl…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-06T22:45:00.000Z",
+      "decision": "HUMAN RULED: NO Obsidian migration — the KB stays on the current JSON+markdown mechanism (knowledge/entries + Ajv schema + typed graph.json). The improvement path is the researcher memo's PROCESS fixes, not a format change: (1) capture-on-close with batched human review instead of per-entry approval, (2) graph-id normalization + lint sensor, (3) executable lookupKnowledge() for the researcher, (4) optional [[wikilink]] cross-refs for free Obsidian-app browsing. Ticket minting deferred until deep-review sweep #2's knowledge-layer findings land, so the KB fixes ship as part of ONE combined cut.",
+      "rationale": "Researcher memo (artifacts/obsidian-kb-research-2026-07-06.md) showed the real Obsidian path requires the desktop app + REST plugin as a hard runtime dep (violates zero-deps + unattended loop), our format is already vault-shaped but stricter, and the two real pains (capture rate, id hygiene) are process bugs a migration would not touch. Human confirmed: 'no vayamos a obsidian entonces'."
+    }
+  }
+}

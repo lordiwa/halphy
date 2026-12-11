@@ -1,0 +1,27 @@
+{
+  "id": "subagent_result-20260704T115731Z-fec7751583",
+  "kind": "subagent_result",
+  "at": "2026-07-04T11:57:31.661Z",
+  "line": "[archive] developer Commits a45808c (docs) + 5f82d3b (spec lock-update). Rewrote tdd protocol to single-spa…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T11:57:31.661Z",
+      "agent": "developer",
+      "task": "TASK-076 IMPL (single spawn, uat-only) — agility R1 process-doc rewrite",
+      "artifacts": [
+        "agents/developer.md",
+        "agents/reviewer.md",
+        "skills/orchestrator-routing/SKILL.md",
+        "CLAUDE.md",
+        "tests/orchestrator-skill-v2.spec.js"
+      ],
+      "summary": "Commits a45808c (docs) + 5f82d3b (spec lock-update). Rewrote tdd protocol to single-spawn two-commit discipline across developer.md/reviewer.md/SKILL.md (all 3 parity pairs byte-identical) + CLAUDE.md step-4 bullet + the spawned-twice model-assignment note + a second SKILL.md per-tier bullet the ticket did not name but which would have stayed self-contradictory. Only tests/orchestrator-skill-v2.spec.js pinned old prose: documents_tdd_two_phase_developer_spawn renamed to documents_tdd_single_spawn_two_commit_discipline, now pins test:-commit/impl-commit/red-run/strictly-precedes phrases. Honest red-green plant: restored pre-ticket SKILL.md from git show HEAD, spec failed for the right reason, restored, green. Targeted 3 files 34/34; fast tier 47 files 532/2. Affected-e2e: none (doc-only). TASK-086 fence literals + 6/6 count confirmed intact."
+    }
+  }
+}

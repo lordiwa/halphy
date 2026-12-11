@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260910T014121Z-a4af6f34f2",
+  "kind": "decision",
+  "at": "2026-09-10T01:41:21.609Z",
+  "line": "[decisions] Producir la evidencia roja de CI en una rama efimera descartable (ci-evidence/task-224-225) en …",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-09-10T01:41:21.609Z",
+      "decision": "Producir la evidencia roja de CI en una rama efimera descartable (ci-evidence/task-224-225) en vez de degradar los criterios o cerrar sin observar, y cerrar TASK-224 y TASK-225 registrando explicitamente la unica cosa que quedo sin observar. NO se abrio ningun pull request: el job full sigue sin observarse ejecutandose, y eso quedo escrito en el ticket en vez de disimulado.",
+      "rationale": "Los dos tickets estaban trabados exactamente en lo mismo: criterios que exigen OBSERVAR el CI, no leerlo. El push del operador resolvio la mitad verde de una sola vez (run 34425368201). Para la mitad roja habia dos caminos y elegi el que no toca main: una rama efimera con un spec que falla a proposito mas un ticket sintetico post-corte sin UAT. Eso produjo el run 34425797836 con las DOS mitades rojas en un solo run — fast con exit 1 por cuatro specs rojos de verdad (AC6 de TASK-224) y uat-gate con exit 2 nombrando la violacion (AC1 y la mitad de CI de AC7 de TASK-225) — con main intacto en f00d2b9 y verificado verde despues. Beneficio no planificado: la violacion sintetica enrojecio por si sola a tests/uat-gate.spec.js y tests/uat-audit.spec.js, o sea que probo la no-vacuidad de los locks de AC5 sin que nadie lo pidiera. SOBRE LO QUE NO CERRE COMO OBSERVADO: el job full solo lo dispara un pull request contra main; abrir uno es una accion hacia afuera que la sesion anterior habia marcado como necesitada de autorizacion explicita, y ningun AC de TASK-224 la exige literalmente (AC5 pide ver el workflow corriendo al menos una vez, cumplido dos veces; AC2 pide que corra test:all en cada PR, verificado por lectura y por el analisis de semantica de eventos del reviewer). Asi que lo registre como limitacion nombrada en el comentario de cierre en vez de dejarlo leerse despues como observado. SOBRE AC4 DE TASK-224: se evalua contra el commit del propio ticket (6527561), donde la unica coincidencia de tasks/ o gate es un comentario que explica la ausencia deliberada y los cuatro pasos ejecutables son npm ci, npm test, npm ci y test:all; el job uat-gate no existe ahi, lo agrego TASK-225 despues. SOBRE AC4 DE TASK-225: no lo acepte por lectura, corri los cuatro desenlaces con procesos reales — sin directorio tasks da exit 1 con E_BOARD_READ_FAILURE, board vacio da exit 0 con ZERO_EXAMINED, board real cumpliendo da exit 0 con COMPLIANT, board con violacion da exit 2. ADEMAS, HALLAZGO QUE CORRIGE LA INSTRUCCION RECIBIDA: la instruccion de esta sesion afirmaba que el texto de TASK-220 ya estaba aplicado porque el operador habia corrido el cp. Es falso, y lo verifique leyendo el archivo antes de actuar: el developer de la sesion anterior habia REVERTIDO agents/reviewer.md para no dejar la paridad roja, asi que el cp sincronizo un fuente sin editar y dejo las dos copias byte-identicas con el texto VIEJO — incluida la linea condicional que AC1 exige eliminar. Espejo byte-identico no implica texto aplicado; es una trampa de verificacion que costo una sesion entera."
+    }
+  }
+}

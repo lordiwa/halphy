@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260706T233000Z-1a34930bb6",
+  "kind": "decision",
+  "at": "2026-07-06T23:30:00.000Z",
+  "line": "[decisions] TICKET CUT MINTED (human approved 'Mintar los 11' via AskUserQuestion): TASK-096 (R1 loop selec…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-06T23:30:00.000Z",
+      "decision": "TICKET CUT MINTED (human approved 'Mintar los 11' via AskUserQuestion): TASK-096 (R1 loop selection fix, tdd/high), TASK-097 (R2 dist/loop-ctl.cjs, tests-after/high), TASK-098 (R3 calibration revival, tdd/high), TASK-099 (R4+R5-guard-leg single guarded write path, tdd/high), TASK-100 (R7 crash-resume correctness, tdd/medium), TASK-101 (R12 reporter+repo-identity hardening, tdd/medium), TASK-102 (R13+R14 onboarding repair, tests-after/medium — upgraded from the presented uat-only because it touches src/claude-md.js, per the TASK-088 tier-audit precedent), TASK-103 (R11+R10 bundle hygiene incl. one-time live-bundle compaction, tdd/medium), TASK-104 (R17 graph-id migration, tdd/medium), TASK-105 (R16 knowledge capture, tdd/medium — upgraded from tests-after: adds the src/knowledge.js write path; depends_on TASK-104), TASK-106 (R18 kb_lookup seam, tdd/medium). All labeled goal-sweep2 + deep-review-2026-07-06; KB trio also kb-process. All minted via create_task MCP tool with source_tier T1. Remaining synthesis items (R5 hook leg, R6, R8, R9, R15, R19-R29) stay documented in the synthesis as the next wave, unminted.",
+      "rationale": "Traces: every AC derives from a CONFIRMED sweep-#2 finding with file:line evidence (synthesis artifacts/deep-review-synthesis-2026-07-06.md); the KB trio doubles as the Obsidian-evaluation process fixes the human directionally approved. Two tier upgrades applied at mint per the rubric + TASK-088 categorical ruling rather than shipping known tier misassignments."
+    }
+  }
+}

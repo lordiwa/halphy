@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260617T055100Z-5a5cf6b095",
+  "kind": "decision",
+  "at": "2026-06-17T05:51:00Z",
+  "line": "[archive] GOAL goal-app-preview DRIVE COMPLETE (2026-06-17, beta) — the second beta dogfood-drive via /halp…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-17T05:51:00Z",
+      "decision": "GOAL goal-app-preview DRIVE COMPLETE (2026-06-17, beta) — the second beta dogfood-drive via /halphy-beta:loop, all of TASK-065..069 closed reviewer-approved + UAT-passed. Shipped a console app-preview feature end-to-end: 065 resolver (PROJECT.md preview block > package.json dev>start>serve inference > none) + 4 optional schema fields; 066 process controller (spawn/stop/restart, bounded ring buffer, URL detection, subscribe hook); 067 hardened board routes start/stop/restart/status + SSE /stream; 068 the human-observable payoff = console Preview tab (iframe web / log-view process / hint none, origin-validated iframe src) + offline web + canvas fixtures; 069 /halphy-beta:preview command (?tab=preview deep-link) + orchestrator-routing preview docs. 14 commits LOCAL on beta (065 12a8ba9/5c3d1ae/3faed20, 066 a15dfed/46427be/55dfd70, 067 d700b4a/78fe4ed/1b6e5df, 068 55107f7/4057f9e/602b75d, 069 24135bd/592d47f), NOT pushed. Final gate npm run test:all 922 passed/5 skipped, dist-parity + skill-parity green. Decision→task graph edges recorded for all five (this decision's predecessor node 2026-06-17T03:40:00Z produced-by 065..069). HALTED at Gate 1 push-step (auto_push OFF).",
+      "rationale": "Records the drive outcome + the process lessons for future loops. auto_close_on_green_review (session-scoped, human-granted) let 065/066/067 auto-close on green while HIGH still blocked — 067 looped exactly once on a genuine AC3 gap (SSE emitted only state-changes+snapshot, never incremental log lines; the TASK-066 controller had no per-line hook), fixed by adding a subscribe() hook. The drive was IN-BAND-fix-heavy and every fix was cold-re-verified by the same fresh-context reviewer; the standout lesson is that an in-band hardening can REGRESS — tightening validateLocalhostUrl (068) to pathname===/ + a $-anchor introduced a path-rejection regression on configured preview_url, caught only by the cold re-verify and fixed by relaxing to origin-based new URL() validation (accept any path/query/hash on a localhost http origin; reject every non-localhost/non-http/userinfo attack — XSS posture equal-or-stronger). The carried-constraint pattern worked cleanly (066's whitespace command-parser MEDIUM deferred via ticket comment to 067 where real commands flow, resolved there as string|string[] argv). UAT delegation: human saw the live console + both tabs, then delegated functional verification to the orchestrator, who exercised the real board routes + offline fixtures (web iframe page, canvas animation, process logs, 409+hint, teardown, guard parity) and recorded orchestrator-verified PASS per the UAT contract. The lock pid-identity limitation recurred for the 4th time across drives (acquire/renew/release all no-op under the orchestrator's ephemeral node -e subprocess pids) — now a well-evidenced, repeatable finding that strongly warrants a ticket (stable caller-supplied session_id holder identity vs process.pid)."
+    }
+  }
+}

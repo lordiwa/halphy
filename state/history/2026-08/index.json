@@ -1,0 +1,123 @@
+{
+ "schema_version": 1,
+ "period": "2026-08",
+ "counts": {
+  "decision": 7,
+  "subagent_result": 7,
+  "session": 2
+ },
+ "entries": [
+  {
+   "id": "decision-20260802T184014Z-ce8201b838",
+   "at": "2026-08-02T18:40:14.162Z",
+   "kind": "decision",
+   "line": "[archive] Human directed a reduced-review, parallel-drive mode for the final two tickets: run TASK-181 (rev…",
+   "ref": "state/history/2026-08/decision-20260802T184014Z-ce8201b838.json"
+  },
+  {
+   "id": "decision-20260802T212355Z-a03d30f6b3",
+   "at": "2026-08-02T21:23:55.272Z",
+   "kind": "decision",
+   "line": "[archive] Reconstructed the orchestrator state from ticket files + git log after the driving chat was stopp…",
+   "ref": "state/history/2026-08/decision-20260802T212355Z-a03d30f6b3.json"
+  },
+  {
+   "id": "subagent_result-20260803T023444Z-4803239d0e",
+   "at": "2026-08-03T02:34:44.826Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-194 APPROVE (FULL depth; ~403 lines, the verification gate itself). 0 HIGH / 1 MEDI…",
+   "ref": "state/history/2026-08/subagent_result-20260803T023444Z-4803239d0e.json"
+  },
+  {
+   "id": "subagent_result-20260803T032635Z-15ad57b6a0",
+   "at": "2026-08-03T03:26:35.187Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-186 round 3 APPROVE (FULL). 0 HIGH / 1 MEDIUM (relay artifact, discharged) / 3 LOW.…",
+   "ref": "state/history/2026-08/subagent_result-20260803T032635Z-15ad57b6a0.json"
+  },
+  {
+   "id": "subagent_result-20260803T032635Z-eb2f773a7c",
+   "at": "2026-08-03T03:26:35.187Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TASK-186 round 3 DONE, commit 9f942d9. ADOPTED the allowlist-grammar framing rather tha…",
+   "ref": "state/history/2026-08/subagent_result-20260803T032635Z-eb2f773a7c.json"
+  },
+  {
+   "id": "subagent_result-20260803T053238Z-7eb99737a8",
+   "at": "2026-08-03T05:32:38.779Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-196 APPROVE, 0 findings at any severity, after 2 RC rounds. Definitive answer to th…",
+   "ref": "state/history/2026-08/subagent_result-20260803T053238Z-7eb99737a8.json"
+  },
+  {
+   "id": "session-20260804T172440Z-c6f4196abd",
+   "at": "2026-08-04T17:24:40.390Z",
+   "kind": "session",
+   "line": "[lifecycle] pause impl->impl",
+   "ref": "state/history/2026-08/session-20260804T172440Z-c6f4196abd.json"
+  },
+  {
+   "id": "decision-20260804T183000Z-1e0ae5e5d6",
+   "at": "2026-08-04T18:30:00.000Z",
+   "kind": "decision",
+   "line": "[archive] Cut v0.20.0 with TASK-198 deliberately left in_progress, deferring its 3 residual review items (2…",
+   "ref": "state/history/2026-08/decision-20260804T183000Z-1e0ae5e5d6.json"
+  },
+  {
+   "id": "decision-20260806T213000Z-eee3803e86",
+   "at": "2026-08-06T21:30:00.000Z",
+   "kind": "decision",
+   "line": "[archive] Landed the .claude/settings.json worktree.baseRef edit directly (commit 09455c8) instead of conti…",
+   "ref": "state/history/2026-08/decision-20260806T213000Z-eee3803e86.json"
+  },
+  {
+   "id": "decision-20260813T233000Z-97ab5993f4",
+   "at": "2026-08-13T23:30:00.000Z",
+   "kind": "decision",
+   "line": "[decisions] Retirar el tier tdd del framework, dejando dos tiers (tests-after por defecto, uat-only), y com…",
+   "ref": "state/history/2026-08/decision-20260813T233000Z-97ab5993f4.json"
+  },
+  {
+   "id": "subagent_result-20260815T174800Z-a99f9e581e",
+   "at": "2026-08-15T17:48:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] researcher Reconocimiento de codigo para TASK-219. (1) La premisa del ticket sale de UNA linea: S…",
+   "ref": "state/history/2026-08/subagent_result-20260815T174800Z-a99f9e581e.json"
+  },
+  {
+   "id": "subagent_result-20260815T180800Z-6ccbcb341b",
+   "at": "2026-08-15T18:08:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] developer TASK-219 tests-after, 4 commits: a6824db (hook + src/subagent-log.js + 2 specs + state/…",
+   "ref": "state/history/2026-08/subagent_result-20260815T180800Z-6ccbcb341b.json"
+  },
+  {
+   "id": "subagent_result-20260815T181900Z-61041c8223",
+   "at": "2026-08-15T18:19:00.000Z",
+   "kind": "subagent_result",
+   "line": "[archive] reviewer TASK-219 APPROVE (full; 760 lineas, 7 archivos, toca el manifiesto de hooks del plugin).…",
+   "ref": "state/history/2026-08/subagent_result-20260815T181900Z-61041c8223.json"
+  },
+  {
+   "id": "decision-20260815T183000Z-54a1879c98",
+   "at": "2026-08-15T18:30:00.000Z",
+   "kind": "decision",
+   "line": "[decisions] TASK-219 cerrado. Hook SubagentStop en hooks/hooks.json (manifiesto del plugin, NO src/claude-s…",
+   "ref": "state/history/2026-08/decision-20260815T183000Z-54a1879c98.json"
+  },
+  {
+   "id": "decision-20260815T185000Z-fb7891d19e",
+   "at": "2026-08-15T18:50:00.000Z",
+   "kind": "decision",
+   "line": "[decisions] Cortado y PUBLICADO v0.22.0. Bump en .claude-plugin/plugin.json (unica fuente de verdad de vers…",
+   "ref": "state/history/2026-08/decision-20260815T185000Z-fb7891d19e.json"
+  },
+  {
+   "id": "session-20260815T193545Z-0ab28cebba",
+   "at": "2026-08-15T19:35:45.921Z",
+   "kind": "session",
+   "line": "[lifecycle] pause idle->idle",
+   "ref": "state/history/2026-08/session-20260815T193545Z-0ab28cebba.json"
+  }
+ ]
+}

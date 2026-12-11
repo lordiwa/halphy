@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T013000Z-557c153e7f",
+  "kind": "decision",
+  "at": "2026-06-12T01:30:00Z",
+  "line": "[archive] TASK-036 (configurable per-agent models) closed APPROVE-WITH-FOLLOWUPS after one REQUEST-CHANGES …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T01:30:00Z",
+      "decision": "TASK-036 (configurable per-agent models) closed APPROVE-WITH-FOLLOWUPS after one REQUEST-CHANGES loop. Commits 7de42c3 + b1fb7c9 + facda6c. Suite 413 passed / 4 skipped. The human's model-config knob is live: agent_models frontmatter map in PROJECT.md (triple-validated), optional wizard question (agent=model pairs, validate hook), bin/init.js --apply-models re-apply path, surgical byte-preserving applier with parity dual-write. Reviewer caught a HIGH invisible to 405 green tests: the wizard question was HOLLOW (answer text discarded into Stack prose which then permanently shadowed hand-added frontmatter maps) because only the skip path was specced; plus a helper weakening (throw→'' = infinite re-prompt hang, dev's justification factually wrong) and a tautological byte assertion (expect(x).toBe(x)). Deferred LOW: direct specs for the two new validation seams.",
+      "rationale": "Second REQUEST-CHANGES of the session and the same lesson sharpened: green suites prove the specced paths, and both REQUEST-CHANGES HIGHs lived precisely in the unspecced gap (the answered path here; the typescript-library path in 029). The orchestrator-flags-to-reviewer pattern (suspicions about the helper softening and the string-to-Stack plumbing went into the review prompt as explicit scrutiny items) produced the two load-bearing findings — worth keeping as standard practice when the developer return mentions ANY test-infrastructure edit or any data flow that 'falls through' to a generic path. Deviation rulings: out-of-list spec accommodations accepted (purely additive, obsolete coverage superseded by the answered-path e2e); idempotent no-write changedFiles semantics accepted as strictly better."
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260803T032635Z-eb2f773a7c",
+  "kind": "subagent_result",
+  "at": "2026-08-03T03:26:35.187Z",
+  "line": "[archive] developer TASK-186 round 3 DONE, commit 9f942d9. ADOPTED the allowlist-grammar framing rather tha…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-09-10T01:40:21.325Z",
+      "agent": "developer",
+      "at": "2026-08-03T03:26:35.187Z",
+      "task": "TASK-186",
+      "summary": "TASK-186 round 3 DONE, commit 9f942d9. ADOPTED the allowlist-grammar framing rather than a third blocklist patch: parseUatBody now returns the overall line text and evaluateStructuredStepVerdicts tests it with STRICT_OVERALL_RE anchored at both ends, replacing the removed body-wide OVERALL_PASS_RE. E1/E2 red captured verbatim via git-stash of implementation files only. Corpus checked before AND after: 45 uat comments, zero flips both functions. Residual re-scoped accurately. Took both LOWs. dist rebuilt. Also correctly REMOVED two redundant draft specs pre-commit — the reviewer verified that cut was right (the period-trailing accept branch is covered at close-guard.spec.js:258, asserted resolving at :291-300 and :363-378)."
+    }
+  }
+}

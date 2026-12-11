@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260526T030000Z-e628557e3e",
+  "kind": "decision",
+  "at": "2026-05-26T03:00:00Z",
+  "line": "[archive] TASK-012 closed APPROVE-WITH-FOLLOWUPS. Dropped `hostname` parameter from runInit entirely after …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-26T03:00:00Z",
+      "decision": "TASK-012 closed APPROVE-WITH-FOLLOWUPS. Dropped `hostname` parameter from runInit entirely after phase-1 dev surfaced a signature gap with startSession.",
+      "rationale": "Phase-1 dev correctly flagged that `startSession` calls `hostFingerprint()` directly via `os.hostname()` — there's no plumbing point for an injected hostname. Three options surfaced: (a) extend startSession with optional hostname override (scope creep into src/lifecycle.js), (b) accept hostname in runInit and ignore (ugly), (c) drop hostname from runInit's contract (clean, YAGNI). Picked (c). Tests still pass `hostname: 'test-host'` but never assert on it; JS silently ignores the extra key. Reviewer ran in fresh context, returned 0 HIGH / 0 MEDIUM / 1 LOW / 2 NIT — cleanest review of the wizard chain so far. 98/98 specs green across two runs (deterministic). The 1 LOW (positional tokens silently ignored vs bin/new-task.js's strict throw on any unrecognized token) rolled into TASK-015 since the same UX polish pass already covers bin/new-task.js's dead-code validate and engineerPrompter typo. CLAUDE.md amendment placement verified by reviewer's offset check. The framework is now usable by a non-technical operator who clones the repo and runs `node bin/init.js` — wizard chain milestone 3 of 6 complete."
+    }
+  }
+}

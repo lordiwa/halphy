@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260616T184941Z-0d20c6c1c6",
+  "kind": "decision",
+  "at": "2026-06-16T18:49:41.662Z",
+  "line": "[archive] RELEASED plugin v0.6.0 — OS-ERGONOMICS TRIO (TASK-057/058/059) COMPLETE + tag v0.6.0 pushed to or…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-16T18:49:41.662Z",
+      "decision": "RELEASED plugin v0.6.0 — OS-ERGONOMICS TRIO (TASK-057/058/059) COMPLETE + tag v0.6.0 pushed to origin/main on explicit human approval (commit a7b2290). (057, tdd) bin/init.js now materializes console.cmd/console.sh into the user's project ROOT at init (never-overwrite, idempotent; created/forced/resumed; already_initialized does NOT mutate) + init-stdout discovery hint — mirrors materializeWorkflows; dist/init.cjs rebuilt. (058, uat-only) /halphy:update command wrapping `claude plugin update halphy` + apply-workflows follow-up. (059, uat-only) graphify skill (skills/graphify + .claude/skills byte-identical, locked by new tests/graphify-skill.spec.js) + /halphy:graph command launching the board /graph view — drives the EXISTING src/knowledge-graph.js API, honors the incremental-index design boundary. Reviews: 057 clean APPROVE (0H/0M/1L deferred/1N), 058 clean APPROVE (marketplace-name NIT fixed in-band 9f5f193), 059 APPROVE-W-FOLLOWUPS (missing byte-identity drift-guard — required by AC1 — fixed in-band 8041886). uat-only done-gates satisfied via orchestrator-verified UAT (058 5/5; 059 6/6 incl. live scratch-graph addNode/addEdge/neighbors + /graph 200). Release gate: version 0.6.0 at BOTH canonical pins (plugin.json + publish-config EXPECTED_VERSION), npm run test:all 749 passed/5 skipped, claude plugin validate PASS. Graph nodes task-057/058/059 + decision-20260616-os-ergonomics + skill-graphify recorded (dogfooded the new graphify skill).",
+      "rationale": "This repo IS the marketplace (source ./), so push+tag IS the publish — users get 0.6.0 via `claude plugin update` (now wrapped by the new /update command). The trio directly answers the human's three asks: open the console easily IN downstream projects (the /console command already shipped; the real gap was no double-click launcher in the user's own project → 057), update the plugin from a project (058), use graphify in a project (059, distinct from the unrelated gsd-graphify). Process notes worth keeping: (a) a transient API-500 burst killed 4 subagent spawns at epic start (0 tokens each, no state damage) then recovered; (b) two in-band review fixes both sat in their own ticket's blast radius (in-band-fix precedent); (c) the release gate caught a DUPLICATE version pin — console-launch.spec.js hard-coded 0.5.0 beside publish-config's canonical EXPECTED_VERSION — fixed by making console-launch TRACK publish-config so future releases bump ONE site; (d) all uat-only legs orchestrator-verified at the human's delegated request, terse per saved preference."
+    }
+  }
+}

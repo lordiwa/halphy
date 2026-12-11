@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260815T181900Z-61041c8223",
+  "kind": "subagent_result",
+  "at": "2026-08-15T18:19:00.000Z",
+  "line": "[archive] reviewer TASK-219 APPROVE (full; 760 lineas, 7 archivos, toca el manifiesto de hooks del plugin).…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-09-16T17:04:33.471Z",
+      "agent": "reviewer",
+      "at": "2026-08-15T18:19:00.000Z",
+      "task": "TASK-219",
+      "summary": "TASK-219 APPROVE (full; 760 lineas, 7 archivos, toca el manifiesto de hooks del plugin). 0 HIGH / 1 MEDIUM / 3 LOW. Verifico por EJECUCION en vez de confiar: corrio el hook en sandbox sobre cinco caminos (stdin valido, vacio, JSON invalido, campos vacios, ruta no escribible Z:\\) con exit 0 en los cinco; reprodujo test:all 201/2329; y simulo mutaciones para probar que el lock del matcher NO es vacuo (agregar matcher hace fallar el assert, borrar la entrada hace tirar el spec). Cruzo el archivo del matcher imposible contra el principal y confirmo 'matcher honrado, con fallo abierto en agent_type vacio' en AMBAS direcciones. AC8 verificado independientemente: ningun entrypoint importa src/subagent-log.js, dist-parity paso sin rebuild. EL MEDIUM ES CONTRA MI PROPIA DOC: afirmaba agent_type vacio en 'every capture but one' cuando ya eran tres; al recontar yo eran cuatro de quince — la sonda seguia viva capturando, incluso al reviewer. Leccion: cualquier conteo crudo de ese archivo es blanco movil; la afirmacion durable es el correlato estructural (todo stop con agent_type vacio llego sin SubagentStart previo). Un LOW era higiene mia: la sonda seguia cableada en settings.local.json; retirada."
+    }
+  }
+}

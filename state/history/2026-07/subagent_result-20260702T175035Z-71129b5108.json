@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T175035Z-71129b5108",
+  "kind": "subagent_result",
+  "at": "2026-07-02T17:50:35.681Z",
+  "line": "[archive] reviewer TASK-081 re-review PASS 0H/0M/1L after one RC loop. HIGH (test:since dropped all-digit r…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "reviewer",
+      "task": "TASK-081",
+      "at": "2026-07-02T17:50:35.681Z",
+      "summary": "TASK-081 re-review PASS 0H/0M/1L after one RC loop. HIGH (test:since dropped all-digit refs silently) fixed via validating wrapper scripts/test-since.mjs + regression locks; MEDIUM (vacuous doc-lock anchors) fixed via section scoping + precise plant. Flag-smuggling probe safe. test:all 995/4. CLOSED with commits e84d658/c7e908e/5924895/8dcb532. LOW advisory (shell:true on vitest leg) comment-only. Next: TASK-082 TEST phase."
+    }
+  }
+}

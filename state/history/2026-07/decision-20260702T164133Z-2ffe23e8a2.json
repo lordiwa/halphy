@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260702T164133Z-2ffe23e8a2",
+  "kind": "decision",
+  "at": "2026-07-02T16:41:33.605Z",
+  "line": "[archive] DEEP-REVIEW COMPLETE + TICKET CUT MINTED (human approved: Si, los 6). Workflow halphy-improvement…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-02T16:41:33.605Z",
+      "decision": "DEEP-REVIEW COMPLETE + TICKET CUT MINTED (human approved: Si, los 6). Workflow halphy-improvement-review: 47 agents (7 read-only dimension auditors, adversarial verify per finding, synthesis), 37 findings CONFIRMED / 2 refuted, ~2.4M subagent tokens across 3 runs (2 session-limit interruptions, resumed from cache). Dominant theme: the human just left the loop but nearly all gates are prose - priority is deterministic guards at mutation seams + repairing false-green sensors. Artifacts: synthesis at artifacts/deep-review-synthesis-2026-07-02.md (full 20-item roadmap: E1/E2 amendments, Q1-Q9 quick wins, S1-S8 strategic, V1-V4 watch). ACTIONS: E1 amendment applied to TASK-075 (auto_consolidate in BOTH schema copies + parity spec + five-gate reconciliation, SKILL.md canonical); E2 applied to TASK-077 (reviewer tier-audit: uat-only/tests-after diff touching source/state/parsing/schema = HIGH tier misassignment). MINTED: TASK-081 (reviewer re-verification gate repair - test:changed is a silent false positive on EVERY ticket, md-blind import graph, calibration outside allowlist; tests-after, FIRST), TASK-082 (deterministic gate enforcement + atomic close_task MCP tool; tdd, dep 075), TASK-083 (state resilience: wire sweepAndRecover zero-callers, gitignore state/.lock + tmp, age-gate tmp sweep, exclusive createTask; tdd), TASK-084 (mid-ticket crash-resume: loop_state contract + resumePoint helper + autonomous-drive use case e2e; tdd), TASK-085 (session-lock exclusive acquire + verify-after-write + contention spec; tdd, dep 080), TASK-086 (data-fencing of ticket-derived text in briefings per the deep-review TASK-039 standard; tests-after). Next wave (unminted): S3 budgets/telemetry (needs 084 loop_state), S5 brain wire-or-demote decision (take BEFORE TASK-079 advances), S7 bundle compaction, Q4-Q9 remainder, S8 README loop-first (post-074).",
+      "rationale": "Human asked for a deep review of how to improve the framework; explicitly approved the multi-agent workflow and the full 6-ticket cut. Verified-findings-only discipline held: every minted AC traces to a CONFIRMED finding with file:line evidence. The cut order is deliberate: 081 first because every other item is verified through the currently-false-green review seam."
+    }
+  }
+}

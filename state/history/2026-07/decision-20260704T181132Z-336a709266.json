@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T181132Z-336a709266",
+  "kind": "decision",
+  "at": "2026-07-04T18:11:32.361Z",
+  "line": "[decisions] TASK-091 CLOSED done (loop iteration 11) — the ENFORCEMENT LAYER for the ticket-text injection …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T18:11:32.361Z",
+      "decision": "TASK-091 CLOSED done (loop iteration 11) — the ENFORCEMENT LAYER for the ticket-text injection channel is shipped: PROJECT.md dev_stack -> scoped developer Bash allowlist via surgical --apply-permissions (mirrors --apply-models), honest not-a-sandbox docs, dist rebuilt. Four-commit tdd chain (bab6924/9910c10 + fix round d833014/75d5b22), R1 discipline held throughout. Review arc: APPROVE-W-FOLLOWUPS (0H/1M/2L; SECURITY RULING: generator is NOT an injection sink — closed frozen-constant lookup, full trace) -> in-band fix round (over-grant exact-string pins red-proven vs a grant-everything mutant that passed ALL 14 presence specs; malformed-frontmatter specs; stdout tidy) -> cold-confirm APPROVE, all findings closed. Gates: fast 569/2, test:all 1135/4, dist-parity 4-bundle green. UNRESOLVED PROVENANCE (human-gated): the live allowlist apply to this repo's own agents/developer.md pair appeared modified-but-uncommitted in the working tree mid-round — content byte-exact vs generator output for [node], but NEITHER the orchestrator NOR the developer ran it (harness had blocked the subagent attempt); awaiting the human's confirmation they ran it out-of-band before it gets committed. It is excluded from all bookkeeping commits. Commits LOCAL, NOT pushed.",
+      "rationale": "The deep-review's dominant theme (prompt-level gates need deterministic enforcement seams) is now closed end-to-end for the developer-Bash sink: fencing (TASK-086) hardens the prompt channel, the allowlist (TASK-091) hardens the tool boundary, and the generator itself was adversarially cleared as not-a-sink. The over-grant MEDIUM is the run's best test-adequacy lesson: presence-based assertions cannot see the security-relevant failure direction of an allowlist — exactness is the sensor. The uncommitted-files protocol mattered for real: an agent-permission change of unconfirmed provenance was contained (verified, flagged, excluded) rather than swept into a close commit."
+    }
+  }
+}

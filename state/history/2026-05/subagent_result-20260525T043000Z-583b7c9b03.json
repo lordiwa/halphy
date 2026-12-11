@@ -1,0 +1,30 @@
+{
+  "id": "subagent_result-20260525T043000Z-583b7c9b03",
+  "kind": "subagent_result",
+  "at": "2026-05-25T04:30:00Z",
+  "line": "[archive] developer Implemented the remaining 13 tests on the first run with no test edits. New: src/summar…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T04:30:00Z",
+      "agent": "developer",
+      "task": "TASK-004 phase 3b implementation (knowledge base, summary, inspection, doc migrations)",
+      "artifacts": [
+        "src/summary.js",
+        "src/inspection.js",
+        "src/knowledge.js",
+        "knowledge/",
+        "CLAUDE.md",
+        "state/README.md",
+        ".claude/agents/researcher.md"
+      ],
+      "summary": "Implemented the remaining 13 tests on the first run with no test edits. New: src/summary.js (full summary.md generator per research §D, computes active/paused durations from lifecycle.log, sources commits from each touched task's linked_commits), src/inspection.js (listSessions sorted newest-first + showSession returning structured payload; strictly read-only), src/knowledge.js (validateEntry + lookupKnowledge with deterministic three-pass token scoring tag*3+symptom*2+body*1 + recordKbReuse atomic last_seen_at update). knowledge/ bootstrap with README + schema.md + schema.json + two seed entries (the *.log gitignore lesson and the Windows atomic-rename recipe). CLAUDE.md, state/README.md, .claude/agents/researcher.md all migrated to v2 layout. Phase-3a cosmetics fixed: $id formatting restored, lifecycle.endSession now calls generateSummary with noop-on-already-ended preserved, dual-axis schema_version dimensions documented in src/schemas.js. **Transcript path discovered**: ~/.claude/projects/<encoded-repo-path>/ with backslash/slash/colon -> dash encoding, verified against this repo's live jsonl files. Final test count 30 passed / 0 failed / 30 total in ~3s. Committed 0894227. Zero scope leak, no installs.",
+      "agentId": "afc8241302c944868"
+    }
+  }
+}

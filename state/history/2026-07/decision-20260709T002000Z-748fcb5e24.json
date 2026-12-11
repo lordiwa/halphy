@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260709T002000Z-748fcb5e24",
+  "kind": "decision",
+  "at": "2026-07-09T00:20:00.000Z",
+  "line": "[archive] Phase F scope (design-power pack usable end-to-end): discovery = Option C (design-power ships as …",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-09T17:13:13.903Z",
+      "at": "2026-07-09T00:20:00.000Z",
+      "decision": "Phase F scope (design-power pack usable end-to-end): discovery = Option C (design-power ships as an always-loaded first-party candidate; its one unconditional design_heavy gate question self-gates everything else). Product-data calls: DROP gsap from resources[] (kind enum is skill|mcp|plugin; gsap is a plain npm lib -> added as a project dep by the impl pipeline step, not a Claude resource); OMIT openart (no trustworthy pin exists; schema requires pin minLength 1 -> not fabricated; documented as manual OAuth connect); KEEP frontend-design as a Wave-2 plugin resource (TUI-install-only, not acted on by the reconciler) with an honestly-marked pin for human ratification. Researched pins used verbatim for the acted-upon resources: ui-ux-pro-max sha 12b486b..., shadcn/ui 4.13.0, shadcn-vue 2.7.4, firecrawl 3.22.3, playwright 0.0.77. Decomposed into TASK-129 (FP-1 bundle+wire, tdd), TASK-130 (FP-2 descriptor, uat-only), TASK-131 (FP-3 desired-set resolver, tdd), TASK-132 (FP-4 reconcile orchestrator, tdd), TASK-133 (FP-5 assimilate adopt ui-ux-pro-max, uat-only, HUMAN-GATED). FP-1..4 buildable autonomously under the unattended preset; FP-5 hits the unliftable assimilate approve gate and stops for human sign-off. Graph: decision-20260708-phase-f-scope-pins-discovery; each FP task edges produced-by it at close.",
+      "rationale": "Phase F investigator memo (read-only research + repo map). Reconciler is skills-only today (mcp/plugin are declared-not-acted-on Wave-2), so end-to-end for Phase F = profiling + the one skill resource (ui-ux-pro-max) reconciled, with mcp resources honestly reported not installed. Option C is minimal + fully tdd-testable and honors the spec's unconditional-gate-question design. gsap/openart/frontend-design decisions avoid fabricating external facts the schema would otherwise force. The assimilate approve gate (decision-20260708-license-not-safety-content-review-gate) is architecturally unliftable, so FP-5 is the single hard human stop; the Orchestrator may still assemble the approval package (fetch+scan+security-reviewer verdict) autonomously before surfacing."
+    }
+  }
+}

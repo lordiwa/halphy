@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260529T041000Z-eb5da4e55a",
+  "kind": "decision",
+  "at": "2026-05-29T04:10:00Z",
+  "line": "[archive] TASK-024 (plugin chain P4) closed APPROVE-WITH-FOLLOWUPS — auto-closed per standing plugin-chain …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T04:10:00Z",
+      "decision": "TASK-024 (plugin chain P4) closed APPROVE-WITH-FOLLOWUPS — auto-closed per standing plugin-chain authorization (green review, 0 HIGH / 0 MEDIUM). Tests-first de5c58f, impl 46a8478. The /init-project command + non-interactive answers-mode are the user-facing bootstrap: `/halphy:init-project` gathers intake conversationally, writes an answers JSON, and runs the shipped bundle against the user's project. Chain critical path now P5(025)→P7(027) remaining; P6(026, MCP) still the deferrable branch.",
+      "rationale": "Cleanest review profile of the chain so far: 0 HIGH / 0 MEDIUM / 1 LOW / 1 NIT, 270/270 passed (2 skipped) DETERMINISTIC across two clean reviewer runs, and the committed dist/init.cjs proven == fresh `npm run build:plugin` output (empty git diff) so the shipped bundle can't drift from source. The load-bearing design call was the answers-mode seam: a Claude Code slash command runs through the Bash tool which has NO interactive TTY, so the interactive readline prompter is unusable from a command — the fix is an `answers` object that bypasses runQuestionnaire entirely (prompter provably never called, asserted by a throwing test prompter) plus a `--answers-file` CLI flag the command body invokes. Idempotency preserved by construction: already_initialized short-circuits before any write even when answers are supplied, so a re-run can't clobber PROJECT.md or duplicate the seed backlog. Up-front validateSuppliedAnswers prevents half-materialization on malformed input. The 1 LOW (implicit resumed-branch archive-skip asymmetry) + 1 NIT (type-specific keys advisory not validated) deferred without a follow-up ticket per the chain close pattern. The §D.5 live `claude plugin details` registration proof + AC4 fresh-install cache-not-mutated assertion remain the deliberately-skipped manual CLI sensor (it.skip, same as TASK-021 scaffold) — an operational step run at install time, explicitly NOT a blocker for the code close. Net: P1-P4 of the 7-ticket chain are done; the framework is one command away from bootstrapping an arbitrary user project, pending P5 orchestrator activation (the generated/merged project CLAUDE.md that actually wires the orchestrator into that project)."
+    }
+  }
+}

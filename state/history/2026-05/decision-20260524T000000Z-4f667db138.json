@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260524T000000Z-4f667db138",
+  "kind": "decision",
+  "at": "2026-05-24T00:00:00Z",
+  "line": "[archive] Persist Orchestrator session state to state/session.json with atomic writes on every meaningful t…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-24T00:00:00Z",
+      "decision": "Persist Orchestrator session state to state/session.json with atomic writes on every meaningful transition; new chats must read it before any other tool call.",
+      "rationale": "Lets the human restart the chat without losing context. A single small file plus the active task JSON is enough for a fresh chat to resume."
+    }
+  }
+}

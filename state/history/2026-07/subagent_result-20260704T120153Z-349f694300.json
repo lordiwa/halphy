@@ -1,0 +1,21 @@
+{
+  "id": "subagent_result-20260704T120153Z-349f694300",
+  "kind": "subagent_result",
+  "at": "2026-07-04T12:01:53.012Z",
+  "line": "[archive] reviewer APPROVE (0H/0M/1L/1N). All 5 ACs PASS with file:line evidence. Parity verified by blob h…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:01:53.012Z",
+      "agent": "reviewer",
+      "task": "TASK-076 fresh-context review (a45808c^..5f82d3b)",
+      "artifacts": [],
+      "summary": "APPROVE (0H/0M/1L/1N). All 5 ACs PASS with file:line evidence. Parity verified by blob hash (812951f/036c0ce/0e3c6a4). Lock proved non-vacuous: all 4 new assertions fail against a45808c^ prose. No live two-spawn instruction survives (broad grep); only the allowed retired reference. TASK-086 fencing counts identical before/after. Invariant preserved: red-run capture mandatory, commit-order check mandatory (absence = HIGH), only parent re-run discretionary per AC wording. LOW: stale IMPL-mode/phase vocabulary in non-tdd bullets. NIT: SKILL.md abbreviated tdd-gate description vs binding developer.md. Counts: targeted 23/23, fast tier 532/2/0."
+    }
+  }
+}

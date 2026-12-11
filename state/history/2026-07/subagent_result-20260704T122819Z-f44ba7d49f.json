@@ -1,0 +1,27 @@
+{
+  "id": "subagent_result-20260704T122819Z-f44ba7d49f",
+  "kind": "subagent_result",
+  "at": "2026-07-04T12:28:19.377Z",
+  "line": "[archive] developer Commits b04f197 (docs) + 6f267af (lock spec). 5-item pre-hand-off checklist in develope…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:28:19.377Z",
+      "agent": "developer",
+      "task": "TASK-078 IMPL (single spawn, uat-only) — agility R3 checklist + 4 carried 077 findings",
+      "artifacts": [
+        "agents/developer.md",
+        "agents/reviewer.md",
+        "skills/orchestrator-routing/SKILL.md",
+        "CLAUDE.md",
+        "tests/agility-doc-locks.spec.js"
+      ],
+      "summary": "Commits b04f197 (docs) + 6f267af (lock spec). 5-item pre-hand-off checklist in developer.md w/ Output per-item outcome requirement; reviewer.md missing-checklist-outcomes MEDIUM w/ HIGH-contrast sentence (false statement = existing HIGH, no double-count); M1 hard 150-line threshold + concrete security-surface/core-tdd definitions; L3 CLAUDE.md steps 6-7 depth obligations; L4 light AC wording. NEW tests/agility-doc-locks.spec.js (15 tests, sanctioned M2 remedy; new file because locked prose spans 3 docs). Honest red-green plant: 4 simultaneous mutations across the 3 files -> exactly the 4 targeted assertions failed, 11 stayed green; scratchpad-restore (pre-commit plant), 15/15 green, then committed. Targeted 49/49; fast tier 547/2 (532+15 exact). Affected-e2e none. TASK-086/076/077 protected content confirmed by count. All 3 parity pairs byte-identical. FIRST DOGFOODED CHECKLIST HAND-OFF: all five outcomes stated (1 done, 2 done, 3 n/a no src/bin, 4 done, 5 n/a no markers)."
+    }
+  }
+}

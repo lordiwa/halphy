@@ -1,0 +1,22 @@
+{
+  "id": "subagent_result-20260704T172703Z-20fdbb24bb",
+  "kind": "subagent_result",
+  "at": "2026-07-04T17:27:03.319Z",
+  "line": "[subagent_results] developer Commits 1b3be39 (red spec, spec-only) + 17b2622 (fix, src-only) — two-commit d…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T17:27:03.319Z",
+      "agent": "developer",
+      "task": "TASK-090 fix round (retry 1/2) — corrupt-reclaim anchor + LOW riders",
+      "artifacts": [
+        "src/session-lock.js",
+        "tests/e2e/session-lock.spec.js"
+      ],
+      "summary": "Commits 1b3be39 (red spec, spec-only) + 17b2622 (fix, src-only) — two-commit discipline preserved on the fix round. M1: dropped the intermediate re-read entirely; corrupt-reclaim now calls stealAwayContentChecked with rawExisting (the same top-of-acquire anchor as the foreign-steal path) — any change between decision read and rename fails closed. Red spec hooks statSync in the doMock seam (real stat first so the stale mtime drives the decision, then plants a fresh competitor pre-return); verbatim red captured (1 fail/29 pass, caught-undefined for the right mechanical reason). LOW-2: restore call wrapped — any restore failure = restored:false + E_LOCK_HELD (no raw EPERM escape); stranded-competitor consequence named in comment. LOW-3: chose utimesSync bump over doc-only (claim age now means time-since-claimed); sweep doc explains. Nit: Date.now vs injectable-now comment added. Counts: session-lock 30/30, fast 551/2, dist-parity 2/2, test:all 1098/4 (+1 = exactly the new spec). LOW-4 paths untouched per instruction."
+    }
+  }
+}

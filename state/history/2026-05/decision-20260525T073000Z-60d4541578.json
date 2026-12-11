@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260525T073000Z-60d4541578",
+  "kind": "decision",
+  "at": "2026-05-25T07:30:00Z",
+  "line": "[archive] TASK-002 closed APPROVE-WITH-FOLLOWUPS. MEDIUM lexical-sort finding rolled into TASK-009 (AC6) ra…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T07:30:00Z",
+      "decision": "TASK-002 closed APPROVE-WITH-FOLLOWUPS. MEDIUM lexical-sort finding rolled into TASK-009 (AC6) rather than spawning a new ticket.",
+      "rationale": "Reviewer flagged that `buildIndexBytes`/`listTodos` use string-compare on the key, so `TASK-1000` lexically sorts before `TASK-999` once a 4-digit key exists. Real bug, but pre-existing from TASK-001 (TASK-002's padding test only checked the new key string, not its index position) and only manifests when a 4-digit key lands in the store — which won't happen for hundreds of tickets. Same module, same fix profile (one-line comparator swap on two lines) as the other 5 task-store hardening items already in TASK-009. Rolling in as AC6 keeps the hardening work in one bucket rather than fragmenting it across two follow-up tickets. Two LOWs (CLI AC-count silent coercion, title-whitespace not trimmed) declined without a follow-up — both are minor ergonomic gaps that don't violate any spec, and `tasks/schema.json`'s title minLength is 1 which already accepts whitespace by design."
+    }
+  }
+}

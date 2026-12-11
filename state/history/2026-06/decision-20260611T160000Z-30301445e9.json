@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T160000Z-30301445e9",
+  "kind": "decision",
+  "at": "2026-06-11T16:00:00Z",
+  "line": "[archive] Two more refinement tickets minted from human field requests: TASK-034 (local kanban task board —…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T16:00:00Z",
+      "decision": "Two more refinement tickets minted from human field requests: TASK-034 (local kanban task board — zero-dep node http server on 127.0.0.1 launched via a new /task-status command, five status columns, drag&drop edits STATUS ONLY through src/task-store.js, ships as dist/task-board.cjs) and TASK-035 (knowledge graph 'graphify propio' — typed graph under knowledge/graph/ with node types {knowledge_entry, task, decision, skill} and typed edges, src/knowledge-graph.js API, researcher pre-web graph lookup, orchestrator decision→task edges at close, basic /graph render; depends_on TASK-034 but the dependency is SOFT — only the render AC offers the board server as one of two options, static HTML is the other).",
+      "rationale": "Human: tasks render fine and the store is Jira-shaped by design, but wants a visual kanban on demand and graph-based knowledge management. Three design forks resolved interactively: (1) editing needs a write path so a mini local server reusing task-store atomic writes beats static-HTML-plus-export — and keeps index.json regeneration and schema validation in one place; (2) edit scope locked to status-only drag because it maps 1:1 to Jira workflow transitions (loss-free migration contract intact) and avoids duplicating the wizard/CLI editing surface; (3) graphify built as our OWN graph under knowledge/ rather than adopting gsd-graphify, reaffirming the May 2026 decision against a colliding .planning/ state system — the graph is an index over existing artifacts (entries, tasks, decisions, skills), never a second copy of state. Refinement epic now spans TASK-028..035."
+    }
+  }
+}

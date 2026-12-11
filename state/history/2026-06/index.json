@@ -1,0 +1,205 @@
+{
+ "schema_version": 1,
+ "period": "2026-06",
+ "counts": {
+  "decision": 28
+ },
+ "entries": [
+  {
+   "id": "decision-20260611T153637Z-085489689d",
+   "at": "2026-06-11T15:36:37Z",
+   "kind": "decision",
+   "line": "[archive] REFINEMENT EPIC minted (TASK-028..033) after interactive scoping with the human (session resumed …",
+   "ref": "state/history/2026-06/decision-20260611T153637Z-085489689d.json"
+  },
+  {
+   "id": "decision-20260611T160000Z-30301445e9",
+   "at": "2026-06-11T16:00:00Z",
+   "kind": "decision",
+   "line": "[archive] Two more refinement tickets minted from human field requests: TASK-034 (local kanban task board —…",
+   "ref": "state/history/2026-06/decision-20260611T160000Z-30301445e9.json"
+  },
+  {
+   "id": "decision-20260611T170000Z-57d8b30d09",
+   "at": "2026-06-11T17:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-031 (per-agent models) closed APPROVE-WITH-FOLLOWUPS — first ticket of the refinement epic d…",
+   "ref": "state/history/2026-06/decision-20260611T170000Z-57d8b30d09.json"
+  },
+  {
+   "id": "decision-20260611T190000Z-3130499440",
+   "at": "2026-06-11T19:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-028 (testing policy v2) closed APPROVE — THE TIERED VERIFICATION POLICY IS NOW LIVE. Three c…",
+   "ref": "state/history/2026-06/decision-20260611T190000Z-3130499440.json"
+  },
+  {
+   "id": "decision-20260611T210000Z-4a6d275929",
+   "at": "2026-06-11T21:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-033 (test-debt consolidation) closed APPROVE-WITH-FOLLOWUPS. Commits e88cccb (map) + 7d91fb0…",
+   "ref": "state/history/2026-06/decision-20260611T210000Z-4a6d275929.json"
+  },
+  {
+   "id": "decision-20260611T220000Z-7dc4f993db",
+   "at": "2026-06-11T22:00:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-030 (conversational UAT) closed APPROVE-WITH-FOLLOWUPS, all actionable findings fixed in-ban…",
+   "ref": "state/history/2026-06/decision-20260611T220000Z-7dc4f993db.json"
+  },
+  {
+   "id": "decision-20260611T231500Z-9e1cd8c866",
+   "at": "2026-06-11T23:15:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-034 (kanban task board) closed APPROVE-WITH-FOLLOWUPS + human UAT 2/2 PASS. Commits 5f1d7f1 …",
+   "ref": "state/history/2026-06/decision-20260611T231500Z-9e1cd8c866.json"
+  },
+  {
+   "id": "decision-20260611T233000Z-ad504893fe",
+   "at": "2026-06-11T23:30:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-029 (use-case regression suite) closed APPROVE after the session's FIRST REQUEST-CHANGES loo…",
+   "ref": "state/history/2026-06/decision-20260611T233000Z-ad504893fe.json"
+  },
+  {
+   "id": "decision-20260612T013000Z-557c153e7f",
+   "at": "2026-06-12T01:30:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-036 (configurable per-agent models) closed APPROVE-WITH-FOLLOWUPS after one REQUEST-CHANGES …",
+   "ref": "state/history/2026-06/decision-20260612T013000Z-557c153e7f.json"
+  },
+  {
+   "id": "decision-20260612T023000Z-f8e3b156eb",
+   "at": "2026-06-12T02:30:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-035 (knowledge graph) closed APPROVE after a REQUEST-CHANGES loop (2 HIGH / 3 MEDIUM). Commi…",
+   "ref": "state/history/2026-06/decision-20260612T023000Z-f8e3b156eb.json"
+  },
+  {
+   "id": "decision-20260612T033034Z-27a6f8f1e7",
+   "at": "2026-06-12T03:30:34Z",
+   "kind": "decision",
+   "line": "[archive] TASK-032 (orchestrator demotion) closed APPROVE after a REQUEST-CHANGES loop — 🎉 REFINEMENT EPIC…",
+   "ref": "state/history/2026-06/decision-20260612T033034Z-27a6f8f1e7.json"
+  },
+  {
+   "id": "decision-20260612T035000Z-9a5a71fb0e",
+   "at": "2026-06-12T03:50:00Z",
+   "kind": "decision",
+   "line": "[archive] RELEASED plugin v0.2.0 (commit d962ffe, tag v0.2.0 pushed). Human picked publish over Jira-unbloc…",
+   "ref": "state/history/2026-06/decision-20260612T035000Z-9a5a71fb0e.json"
+  },
+  {
+   "id": "decision-20260612T171500Z-ababf0f969",
+   "at": "2026-06-12T17:15:00Z",
+   "kind": "decision",
+   "line": "[archive] NEW WORK STARTED (human-directed, post-v0.2.0): deep-workflows pair minted — TASK-037 (deep-revie…",
+   "ref": "state/history/2026-06/decision-20260612T171500Z-ababf0f969.json"
+  },
+  {
+   "id": "decision-20260612T180500Z-e65c14b562",
+   "at": "2026-06-12T18:05:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-037 closed APPROVE-WITH-FOLLOWUPS + UAT 3/3 PASS (steps 2-3 delegated to orchestrator, verif…",
+   "ref": "state/history/2026-06/decision-20260612T180500Z-e65c14b562.json"
+  },
+  {
+   "id": "decision-20260612T184500Z-3a5c4a60dc",
+   "at": "2026-06-12T18:45:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-038 closed APPROVE-WITH-FOLLOWUPS + UAT 4/4 PASS (c292e2a + eaf65de). Both live runs green: …",
+   "ref": "state/history/2026-06/decision-20260612T184500Z-3a5c4a60dc.json"
+  },
+  {
+   "id": "decision-20260612T185500Z-47b694f692",
+   "at": "2026-06-12T18:55:00Z",
+   "kind": "decision",
+   "line": "[archive] TASK-039 closed APPROVE after one REQUEST-CHANGES loop (c51b4a2 + 726e332). RC HIGH: the whole-bo…",
+   "ref": "state/history/2026-06/decision-20260612T185500Z-47b694f692.json"
+  },
+  {
+   "id": "decision-20260612T203000Z-84fee419b8",
+   "at": "2026-06-12T20:30:00Z",
+   "kind": "decision",
+   "line": "[archive] DEEP-WORKFLOWS EPIC-LET COMPLETE + reviewer model migrated off Fable. Closed this session: TASK-0…",
+   "ref": "state/history/2026-06/decision-20260612T203000Z-84fee419b8.json"
+  },
+  {
+   "id": "decision-20260612T205000Z-471df0f07e",
+   "at": "2026-06-12T20:50:00Z",
+   "kind": "decision",
+   "line": "[archive] RELEASED plugin v0.3.0 (commit 4e4d191, tag v0.3.0 pushed to origin/main). Minor bump over 0.2.0:…",
+   "ref": "state/history/2026-06/decision-20260612T205000Z-471df0f07e.json"
+  },
+  {
+   "id": "decision-20260615T155000Z-356e4c4940",
+   "at": "2026-06-15T15:50:00Z",
+   "kind": "decision",
+   "line": "[archive] NEW EPIC-LET minted + first ticket closed (human-directed, post-v0.3.0): DISCOVERY-FIRST INIT. Hu…",
+   "ref": "state/history/2026-06/decision-20260615T155000Z-356e4c4940.json"
+  },
+  {
+   "id": "decision-20260615T180000Z-c911d12f67",
+   "at": "2026-06-15T18:00:00Z",
+   "kind": "decision",
+   "line": "[archive] RELEASED plugin v0.4.0 (commit 0505c28, tag v0.4.0 pushed to origin/main). Minor bump over 0.3.0 …",
+   "ref": "state/history/2026-06/decision-20260615T180000Z-c911d12f67.json"
+  },
+  {
+   "id": "decision-20260615T190000Z-5a67204ed5",
+   "at": "2026-06-15T19:00:00Z",
+   "kind": "decision",
+   "line": "[archive] NEW EPIC minted (human-directed, 'proceed until the end' granted): AGENTIC OS WEB CONSOLE (TASK-0…",
+   "ref": "state/history/2026-06/decision-20260615T190000Z-5a67204ed5.json"
+  },
+  {
+   "id": "decision-20260616T033000Z-2b286f1bf1",
+   "at": "2026-06-16T03:30:00Z",
+   "kind": "decision",
+   "line": "[archive] RELEASED plugin v0.5.0 — AGENTIC OS WEB CONSOLE epic (TASK-050..056) COMPLETE + tag v0.5.0 pushed…",
+   "ref": "state/history/2026-06/decision-20260616T033000Z-2b286f1bf1.json"
+  },
+  {
+   "id": "decision-20260616T184941Z-0d20c6c1c6",
+   "at": "2026-06-16T18:49:41.662Z",
+   "kind": "decision",
+   "line": "[archive] RELEASED plugin v0.6.0 — OS-ERGONOMICS TRIO (TASK-057/058/059) COMPLETE + tag v0.6.0 pushed to or…",
+   "ref": "state/history/2026-06/decision-20260616T184941Z-0d20c6c1c6.json"
+  },
+  {
+   "id": "decision-20260616T184941Z-ef6add5ead",
+   "at": "2026-06-16T18:49:41.662Z",
+   "kind": "decision",
+   "line": "[archive] ANALYSIS RECORDED (no tickets minted — human chose analysis-only for now): LOOP ENGINEERING / GOA…",
+   "ref": "state/history/2026-06/decision-20260616T184941Z-ef6add5ead.json"
+  },
+  {
+   "id": "decision-20260616T230838Z-21da072ec8",
+   "at": "2026-06-16T23:08:38.712Z",
+   "kind": "decision",
+   "line": "[archive] BETA-TEST GOAL minted on the `beta` branch (human-directed) + SAVE-STATE/CLEAR-CONTEXT checkpoint…",
+   "ref": "state/history/2026-06/decision-20260616T230838Z-21da072ec8.json"
+  },
+  {
+   "id": "decision-20260617T034000Z-24baa915ca",
+   "at": "2026-06-17T03:40:00Z",
+   "kind": "decision",
+   "line": "[archive] GOAL `goal-app-preview` PLANNED + MINTED (human-directed, 2026-06-17) — the NEXT beta-test dogfoo…",
+   "ref": "state/history/2026-06/decision-20260617T034000Z-24baa915ca.json"
+  },
+  {
+   "id": "decision-20260617T055100Z-5a5cf6b095",
+   "at": "2026-06-17T05:51:00Z",
+   "kind": "decision",
+   "line": "[archive] GOAL goal-app-preview DRIVE COMPLETE (2026-06-17, beta) — the second beta dogfood-drive via /halp…",
+   "ref": "state/history/2026-06/decision-20260617T055100Z-5a5cf6b095.json"
+  },
+  {
+   "id": "decision-20260617T061000Z-df86b7fb5a",
+   "at": "2026-06-17T06:10:00Z",
+   "kind": "decision",
+   "line": "[archive] RELEASED halphy v0.7.0 — promoted the entire beta line (loop engineering TASK-060/061/062, harnes…",
+   "ref": "state/history/2026-06/decision-20260617T061000Z-df86b7fb5a.json"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260524T000000Z-60249046d2",
+  "kind": "decision",
+  "at": "2026-05-24T00:00:00Z",
+  "line": "[archive] Resolved all 10 open design questions for TASK-004 (full text in tasks/TASK-004.json comment date…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-24T00:00:00Z",
+      "decision": "Resolved all 10 open design questions for TASK-004 (full text in tasks/TASK-004.json comment dated 2026-05-24). Two deviations from researcher recommendations: (a) transcript snapshot taken on every pause + end (not end-only); (b) schema-version field unified as `schema_version` in both pointer and bundle (not split as `version`/`schema_version`).",
+      "rationale": "Both deviations prioritize user-stated requirements over researcher's cost concerns. (a) Portability + crash recovery > a small amount of extra I/O. (b) Naming consistency for future readers > a refactor cost that is effectively zero since no production code yet consumes the v1 field name."
+    }
+  }
+}

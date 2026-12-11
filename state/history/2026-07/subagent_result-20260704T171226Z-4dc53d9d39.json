@@ -1,0 +1,19 @@
+{
+  "id": "subagent_result-20260704T171226Z-4dc53d9d39",
+  "kind": "subagent_result",
+  "at": "2026-07-04T17:12:26.050Z",
+  "line": "[subagent_results] reviewer REQUEST-CHANGES (0H/1M/3L/1nit). tdd contract PASS both legs: commit order/puri…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T17:12:26.050Z",
+      "agent": "reviewer",
+      "task": "TASK-090 fresh-context review (b4e415d^..0913f37, depth FULL) — REQUEST-CHANGES",
+      "artifacts": [],
+      "summary": "REQUEST-CHANGES (0H/1M/3L/1nit). tdd contract PASS both legs: commit order/purity verified; red-run CREDIBLE — mechanically verified all 3 claimed failure shapes against the parent impl (86089c0) without needing a checkout. MEDIUM-1: corrupt-reclaim content check anchored to a post-decision RE-READ (:528) not the decision bytes (:382) — fresh competitor in the stat(:502-508)->read(:528) gap becomes expectedRaw itself, byte-check passes trivially, claim unlinked under a false comment, double-win reopened on one mandated path; comments :517-525 overclaim equivalence (the AC3 defect class inside the AC3 fix). Fix: expectedRaw = rawExisting from :382, drop the re-read, correct 2 comments, ideally +1 red spec via the statSync doMock seam. LOW-2: restore-throw path propagates raw fs errors instead of E_LOCK_HELD. LOW-3: rename preserves mtime -> claim minted from a 6-min-stale lock is instantly reap-eligible (fail-closed always, liveness quirk; comment or utimesSync). LOW-4: renew()/release()/same-holder-reacquire carry the same unguarded residue — follow-up ticket. Reviewer enumerated 7 residual windows independently; 5 acknowledged honestly, 1 open-and-claimed-closed (M1), 1 out-of-scope (L4). Counts: 29/29, 551/2, parity 2/2, test:all 1097/4 (matches dev claim exactly)."
+    }
+  }
+}

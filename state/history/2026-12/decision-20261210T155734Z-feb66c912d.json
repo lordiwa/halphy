@@ -1,0 +1,17 @@
+{
+  "id": "decision-20261210T155734Z-feb66c912d",
+  "kind": "decision",
+  "at": "2026-12-10T15:57:34.124Z",
+  "line": "[decisions] Human asked to commit the state files (2026-12-10); state/ changes are committed.",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-12-10T15:57:34.124Z",
+      "decision": "Human asked to commit the state files (2026-12-10); state/ changes are committed.",
+      "rationale": "Directiva explícita del humano; no se registró rationale al momento (completado 2026-12-10 para que el bundle valide contra el schema)."
+    }
+  }
+}

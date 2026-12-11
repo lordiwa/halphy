@@ -1,0 +1,18 @@
+{
+  "id": "subagent_result-20260909T235010Z-1d7cccb050",
+  "kind": "subagent_result",
+  "at": "2026-09-09T23:50:10.757Z",
+  "line": "[subagent_results] developer TASK-223 tests-after, commit c112bf6, 6 archivos 787+. src/uat-audit.js (logic…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "developer",
+      "task": "TASK-223",
+      "summary": "TASK-223 tests-after, commit c112bf6, 6 archivos 787+. src/uat-audit.js (logica pura) + bin/audit-uat.js (CLI, script audit:uat) + docs/uat-baseline.md + locks en tier rapido y e2e. Importa hasRecordedUatVerdict de src/task-store.js en vez de reimplementar la regla. RE-MIDIO la linea base en vez de copiar los numeros del ticket y documento los suyos: 221/210/169 contra los 214/206/161 de la manana, explicando los tres motores de la deriva. Dos rondas de rojo capturadas verbatim. Cuatro desenlaces distinguibles: cero calificado exit 0, board vacio exit 0 con mensaje distinto, fallo de lectura exit 1, violacion accionable exit 2.",
+      "at": "2026-09-09T23:50:10.757Z"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260917T201719Z-3c7a43c51e",
+  "kind": "decision",
+  "at": "2026-09-17T20:17:19.991Z",
+  "line": "[decisions] Cerrar TASK-233..TASK-237 con el UAT delegado al Orquestador, registrando en cada paso lo obser…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-09-17T20:17:19.991Z",
+      "decision": "Cerrar TASK-233..TASK-237 con el UAT delegado al Orquestador, registrando en cada paso lo observado.",
+      "rationale": "Mato instruyo explicitamente cerrar los cinco tickets en esta ronda y delego la verificacion; el sensor uat-audit exige un veredicto en todo cierre posterior al corte del 2026-09-09, no solo en los requires_uat. Las entregas se re-registraron despues del comentario de UAT porque bin/audit-close-verification.js lee el ULTIMO comentario como la entrega."
+    }
+  }
+}

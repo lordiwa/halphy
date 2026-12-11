@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260802T184014Z-ce8201b838",
+  "kind": "decision",
+  "at": "2026-08-02T18:40:14.162Z",
+  "line": "[archive] Human directed a reduced-review, parallel-drive mode for the final two tickets: run TASK-181 (rev…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-16T16:17:28.643Z",
+      "at": "2026-08-02T18:40:14.162Z",
+      "decision": "Human directed a reduced-review, parallel-drive mode for the final two tickets: run TASK-181 (reviewer) and TASK-175 (developer) concurrently in one working tree with deliberately disjoint file surfaces, downgrade TASK-181 review depth from the rubric-computed FULL to light, and skip the per-ticket reviewer for TASK-175 entirely — deferring both to a single general review to be launched only on explicit human command. Also deleted TASK-003 outright rather than closing it to done. Both tickets closed green; TASK-182 minted to carry the three deferred items.",
+      "rationale": "Human explicitly chose speed with a consolidated review at the end (\"dont over review we want to do a general review after\", \"finish all task then we run review but wait on my command\"). Concurrency was made safe by surface-partitioning: the reviewer read only the committed range bc585e3..66ee5d9 while the developer was instructed to stage explicitly and never touch pack-ctl surfaces — which held (the developer left tasks/ and dist/pack-ctl.cjs alone, and the reviewer correctly attributed the transient dist/init.cjs parity failure to the concurrent work rather than to TASK-181). The review reductions are real risk taken knowingly, so both were recorded ON the tickets and in next_action rather than left implicit. TASK-181 AC1 red-run evidence had ALSO been lost with its developer session, so the reviewer reproduced it independently against base bc585e3 before approving. TASK-003 was deleted rather than closed because the schema has no cancelled state and a done close would have been both dishonest about the outcome and a graph-freshness node obligation."
+    }
+  }
+}

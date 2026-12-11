@@ -1916,6 +1916,12 @@
       "label": "Almacén de historia referenciado: índice raíz acotado + detalle atómico + enrollado por período"
     },
     {
+      "id": "task-269",
+      "type": "task",
+      "ref": "tasks/TASK-269.json",
+      "label": "Migración única de la historia existente al almacén referenciado, sin pérdida"
+    },
+    {
       "id": "task-270",
       "type": "task",
       "ref": "tasks/TASK-270.json",

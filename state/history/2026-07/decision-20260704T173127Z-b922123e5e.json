@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T173127Z-b922123e5e",
+  "kind": "decision",
+  "at": "2026-07-04T17:31:27.396Z",
+  "line": "[decisions] TASK-090 CLOSED done after 1 RC loop (loop iteration 10/11) + TASK-094 minted. FIRST R1-era tdd…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T17:31:27.396Z",
+      "decision": "TASK-090 CLOSED done after 1 RC loop (loop iteration 10/11) + TASK-094 minted. FIRST R1-era tdd ticket: single spawn, two-commit discipline held on BOTH rounds (test b4e415d -> fix 0913f37; RC round test 1b3be39 -> fix 17b2622), red-runs mechanically verified credible by the reviewer against the parent impl both times. Shipped: content-checked CAS steal anchored on the pre-steal decision-read (rawExisting) on both steal paths; exclusive-create restore w/ fail-closed E_LOCK_HELD on any restore failure; opportunistic stale-claim sweep w/ utimesSync-normalized mtimes; detection-not-prevention comment honesty across all touched paths. THE RC: reviewer's independent 7-window enumeration found the corrupt-reclaim guard anchored on a post-decision re-read — a fresh competitor in the stat->read gap would be byte-matched against itself and destroyed (double-win reopened on a mandated path) under a comment claiming equivalence; fix dropped the re-read (also made the vanished-file leg fail closed — strictly safer). Re-verify clean APPROVE, all 7 windows now closed/acknowledged except #7 (renew/release/reacquire) -> TASK-094 (tdd/low). Gates: 30/30 lock suite, 551/2 fast, parity 2/2, test:all 1098/4 (dev/reviewer counts matched exactly both rounds). Commits LOCAL, NOT pushed.",
+      "rationale": "The RC pattern held for the 6th time: the HIGH-class defect lived in an unspecced path (the stat->read interleaving), found not by re-running suites but by the reviewer independently enumerating residual windows and checking each against the comments' claims — fresh-context review remains the load-bearing sensor on concurrency work. R1 economics validated on the expensive case too: the RC fix round reused the SAME warm developer (no cold re-acquisition), and the two-commit discipline gave the reviewer a mechanical way to confirm the new red claim without trusting prose. The honesty standard (comments must state detection-not-prevention) is now enforced across the module and inherited by TASK-094."
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "subagent_result-20260909T235010Z-e69e0b8be9",
+  "kind": "subagent_result",
+  "at": "2026-09-09T23:50:10.757Z",
+  "line": "[subagent_results] reviewer TASK-222 APPROVE (FULL; 633 lineas, close-guard + task-store + 2 bundles de dis…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "reviewer",
+      "task": "TASK-222",
+      "summary": "TASK-222 APPROVE (FULL; 633 lineas, close-guard + task-store + 2 bundles de dist). 0 HIGH / 2 MEDIUM / 2 LOW. Reprodujo AC7 SOLO en vez de aceptar la afirmacion (el hand-off se perdio con la sesion anterior): corpus real de 221 tickets, 208 done, 46 con comentario uat, EXACTAMENTE 5 flips old=true a new=false (TASK-052/053/054/055/068), identico a la lista ya documentada en el compat spec; verifico la forma de dos y son sub-cobertura genuina. No-vacuidad probada por simulacion de mutacion en las dos direcciones. MEDIUM-2 es el residual que importa: src/task-store.js:1030 deja pasar por presencia sola cualquier cuerpo uat SIN numeracion reconocible, incluso en un ticket de 9 ACs — documentado como diferencia deliberada de harness, rechazado en modo loop. Se acepto explicitamente al cerrar.",
+      "at": "2026-09-09T23:50:10.757Z"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260909T214224Z-77cdb280de",
+  "kind": "decision",
+  "at": "2026-09-09T21:42:24.495Z",
+  "line": "[decisions] REFUTADA la hipotesis heredada sobre los 3 fallos e2e. NO los causa el subagent-log.jsonl sin t…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-09-09T21:42:24.495Z",
+      "decision": "REFUTADA la hipotesis heredada sobre los 3 fallos e2e. NO los causa el subagent-log.jsonl sin trackear. Son un defecto de PORTABILIDAD POSIX/Windows en los fixtures de los propios specs, preexistente y ajeno a TASK-221. Ademas se identifico la naturaleza real del bloqueo de .claude/**: es el guard de archivos sensibles del harness, no el allowlist de permisos.",
+      "rationale": "Los tres specs construyen su propio repo de fixture con makeTmpDir, asi que el estado del arbol del repo real es irrelevante para ellos — eso solo ya refuta la hipotesis. La causa real se reprodujo en vivo: el fixture escribe .gitignore con el patron 'node_modules/' (con barra final, que en git matchea SOLO directorios) y despues crea el node_modules del worktree con symlinkSync(..., 'junction'). En Windows la junction ES un directorio real, la matchea el patron, queda ignorada y el worktree limpio, asi que el spec llega al guard que quiere probar. En Linux el mismo symlinkSync produce un SYMLINK, que git ve como archivo, el patron con barra final no lo matchea, aparece como '?? node_modules' y removeMergedWorktree tira E_WORKTREE_DIRTY antes de llegar al guard bajo prueba — de ahi el 'expected E_WORKTREE_DIRTY to be E_NODE_MODULES_LSTAT_FAILED'. Reproducido con repo desechable: con 'node_modules/' el status del worktree da '?? node_modules'; con 'node_modules' sin barra da vacio. La correlacion es exacta: grep encuentra el patron con barra final en 3 lugares (worktree-handback-lstat-failopen.spec.js:83 y git-worktree-handback.spec.js:756 y :806) y son exactamente 3 los tests que fallan. El arreglo es sacar la barra final en los fixtures; NO se aplico aca porque es un defecto ajeno a TASK-221 y meterlo en su diff seria contrabando de alcance — amerita ticket propio. Sobre el bloqueo: el mensaje de error cambia segun la ruta ('you havent granted it yet' vs 'which is a sensitive file'), y la sonda de alcance muestra que /tmp y la raiz del repo se escriben sin problema mientras cualquier ruta bajo .claude/ se rechaza, o sea que es proteccion por ruta del harness y por eso settings.local.json no la levanta."
+    }
+  }
+}

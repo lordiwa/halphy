@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T224132Z-f3155da481",
+  "kind": "decision",
+  "at": "2026-07-04T22:41:32.849Z",
+  "line": "[decisions] PUSHED origin/main e28f099..3f199c7 (human-approved, fetched-first per two-writer discipline, n…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T22:41:32.849Z",
+      "decision": "PUSHED origin/main e28f099..3f199c7 (human-approved, fetched-first per two-writer discipline, no divergence): the 9-commit drive tail — TASK-093 close pair, pause checkpoint, TASK-094 trio (c9aee52/fd8e6a1/6df2e7b), drive-end bookkeeping 3f199c7. Repo and origin are now in sync; nothing local pending.",
+      "rationale": "Gate 1 push-step satisfied by explicit human approval this session. The drive is fully published."
+    }
+  }
+}

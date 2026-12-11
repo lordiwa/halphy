@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260527T013001Z-b6c7bc7213",
+  "kind": "decision",
+  "at": "2026-05-27T01:30:01Z",
+  "line": "[archive] TASK-013 closed APPROVE-WITH-FOLLOWUPS. Generator wired into resumed branch (not just created/for…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-27T01:30:01Z",
+      "decision": "TASK-013 closed APPROVE-WITH-FOLLOWUPS. Generator wired into resumed branch (not just created/forced per spec) — vindicated by reviewer as defensible NIT. 3 LOW + 4 NIT findings deferred without follow-up ticket.",
+      "rationale": "Impl dev shipped a wider hook surface than the ticket required — instead of only `created` and `forced` branches calling generateProjectContext, the shared runWizardAndWriteProjectMd helper covers `created`, `forced`, AND `resumed`. Dev's stated rationale ('completing intake-via-resume produces the same answers map as a fresh created branch — punching a hole there would be surprising') was independently checked by the reviewer who traced every path under which project-context.md could already exist when the resumed branch fires and found no clobber scenario reachable through normal use. The 3 LOWs (generated_at filter symmetry, TYPE_SPECIFIC_GUIDANCE drift-from-PROJECT_TYPES, unknown-type frontmatter inconsistency) are all dormant or minor — none gate TASK-014 (backlog seeder). Following the TASK-016 close pattern, deferring without a new TASK-018 polish ticket; if a TASK-015 UX-polish sprint materializes later it can sweep these in alongside the LOWs already queued from TASK-010 + TASK-012."
+    }
+  }
+}

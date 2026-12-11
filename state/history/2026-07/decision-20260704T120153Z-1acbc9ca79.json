@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260704T120153Z-1acbc9ca79",
+  "kind": "decision",
+  "at": "2026-07-04T12:01:53.012Z",
+  "line": "[archive] TASK-076 CLOSED done (loop iteration 4/11, auto_close_on_green_review) — agility R1 live: tdd tie…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:01:53.012Z",
+      "decision": "TASK-076 CLOSED done (loop iteration 4/11, auto_close_on_green_review) — agility R1 live: tdd tier is now a SINGLE developer spawn with two-commit discipline (failing tests -> captured red run -> test: commit -> implement -> per-ticket gate -> impl commit) across developer.md/reviewer.md/orchestrator-routing SKILL.md (3 parity pairs blob-identical) + CLAUDE.md. Reviewer contract for tdd: test: commit strictly precedes impl commit + red-run evidence present (either absence = HIGH), optional re-run vs impl parent. Tests-first invariant UNCHANGED — only spawn topology changed. Commits a45808c (docs) + 5f82d3b (lock spec, proved non-vacuous by reviewer against pre-ticket prose). Review: clean APPROVE (0H/0M/1L/1N). UAT delegated 5/5 PASS. Gates: 34/34 targeted, fast tier 532/2, affected-e2e none, TASK-086 fencing untouched (6/6). CARRIED into TASK-077: LOW stale IMPL-mode/phase vocabulary in non-tdd bullets (CLAUDE.md:46-47, SKILL.md:128-132/:298-299); NIT SKILL.md:288-289 abbreviated tdd-gate wording vs developer.md (binding). Commits LOCAL on main, NOT pushed.",
+      "rationale": "First ticket driven fully under the TASK-086 fenced-briefing template (developer + reviewer both briefed with fenced ticket fields). The two-spawn retirement is the highest-leverage agility win (~40-50% developer cost per tdd ticket) and the reviewer independently confirmed the quality gate is not weakened: the invariant moved from spawn topology (structural) to commit topology (verifiable in git log by the fresh-context reviewer). Developer also fixed a second self-contradiction site the ticket did not name — correct scope judgment. The carried-constraint pattern applies to 077 because it edits the same documents; folding avoids a churn-only ticket."
+    }
+  }
+}

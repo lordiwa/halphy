@@ -1,0 +1,24 @@
+{
+  "id": "subagent_result-20260524T000000Z-a73fc81cf5",
+  "kind": "subagent_result",
+  "at": "2026-05-24T00:00:00Z",
+  "line": "[archive] developer Proposed Node.js (≥20) + Vitest as the test runtime. Decisive reason: Vitest can mock n…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-24T00:00:00Z",
+      "agent": "developer",
+      "task": "TASK-004 test-runtime proposal (phase 1 of tests-first)",
+      "artifacts": [
+        "tasks/TASK-004.test-runtime-proposal.md"
+      ],
+      "summary": "Proposed Node.js (≥20) + Vitest as the test runtime. Decisive reason: Vitest can mock node:fs at the exact API layer the lifecycle code uses, which is the only way to unit-test the atomic temp+rename call-order invariant that AC4/AC5 hinge on. Surprising finding: the two 'free' Windows-native alternatives are not actually available — Python 3.7.2 on this machine is EOL (since June 2023), and Pester on PowerShell 5.1 is stuck at API-incompatible v3.4.0. So Node was effectively the only ready-to-go option. Approved by human; runtime committed in 9b86b91.",
+      "agentId": "afc8241302c944868"
+    }
+  }
+}

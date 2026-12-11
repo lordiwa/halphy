@@ -1,0 +1,28 @@
+{
+  "id": "subagent_result-20260529T063000Z-234eb933a8",
+  "kind": "subagent_result",
+  "at": "2026-05-29T06:30:00Z",
+  "line": "[archive] developer Commit bb1a663 (test files only). 11 failing for right reasons: mcp-server.spec.js fail…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T06:30:00Z",
+      "agent": "developer",
+      "task": "TASK-026 failing test suite (tests-first phase)",
+      "artifacts": [
+        "tests/mcp-server.spec.js",
+        "tests/mcp-config.spec.js",
+        "tests/mcp-scope-docstring.spec.js",
+        "tests/mcp-server-skill.spec.js",
+        "tests/plugin-scaffold.spec.js"
+      ],
+      "summary": "Commit bb1a663 (test files only). 11 failing for right reasons: mcp-server.spec.js fails at load (@modelcontextprotocol/sdk unresolvable — SDK not installed yet, clean explicit surface) + src/mcp-server.js absent; mcp-config 7 fail (.mcp.json absent + plugin.json.mcpServers undefined); mcp-scope-docstring 3 fail (src absent); plugin-scaffold 1 fail (flipped mcpServers assertion, awaiting impl). mcp-server-skill parity 4 pass (both skill copies exist byte-identical — regression lock). Confirmed task-store signatures (all async, single object arg under repoRoot); get_task has NO export → inline. .mcp.json location pinned at REPO ROOT (matches plugin.json ./.mcp.json + publish-config guard resolution). Full suite: 4 files failed / 43 passed / 1 skipped. Flagged: impl must add dist/mcp-server.cjs to shipped-bin.json (every_shipped_bin_entry_actually_exists enforces realness).",
+      "agentId": "aa086b74d0239318c"
+    }
+  }
+}

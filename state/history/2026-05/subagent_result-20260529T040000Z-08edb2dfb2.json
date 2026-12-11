@@ -1,0 +1,26 @@
+{
+  "id": "subagent_result-20260529T040000Z-08edb2dfb2",
+  "kind": "subagent_result",
+  "at": "2026-05-29T04:00:00Z",
+  "line": "[archive] developer Impl commit 46a8478 on top of tests-first de5c58f. runInit gained optional `answers`: w…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T04:00:00Z",
+      "agent": "developer",
+      "task": "TASK-024 implementation (impl phase)",
+      "artifacts": [
+        "bin/init.js",
+        "commands/init-project.md",
+        "dist/init.cjs"
+      ],
+      "summary": "Impl commit 46a8478 on top of tests-first de5c58f. runInit gained optional `answers`: when truthy, runWizardAndWriteProjectMd bypasses runQuestionnaire (prompter never called) and materializes via writeProjectMd + generateProjectContext + seedBacklog. Added validateSuppliedAnswers (requires project_name+project_type up front so malformed answers error before any disk write — no half-materialization). CLI gained value-consuming `--answers-file <path>`: parseArgs consumes the path token; entry-runner reads+JSON.parses inside Promise.resolve().then so a bad-JSON/unreadable/missing-path throw routes to printFriendlyError (exit 1, clean). Archive prompt skipped in answers-mode (no-TTY safe); prompter:null passed so readline never opens. New commands/init-project.md (frontmatter description; body runs `node ${CLAUDE_PLUGIN_ROOT}/dist/init.cjs --answers-file <tmp>`; documents intake keys + idempotency). Rebuilt dist via npm run build:plugin — only init.cjs changed (new-task.cjs byte-identical), one shebang preserved. Full suite 270 passed / 2 skipped, zero regressions. Punch list (out of scope): --help falls through to interactive wizard instead of printing usage (pre-existing); no lint/typecheck wired in project.",
+      "agentId": "aea95bfa5f1e23c28"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260525T043000Z-d1865aeb95",
+  "kind": "decision",
+  "at": "2026-05-25T04:30:00Z",
+  "line": "[archive] Claude Code transcript directory on Windows confirmed at ~/.claude/projects/<encoded-repo-path>/ …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T04:30:00Z",
+      "decision": "Claude Code transcript directory on Windows confirmed at ~/.claude/projects/<encoded-repo-path>/ where the encoding replaces \\, /, : with -. Verified by the Developer against this repo's own transcript files (the framework's directory contains four active jsonl files). Defaulted in src/transcript.js with CLAUDE_CODE_TRANSCRIPT_DIR env-var override and silent no-op when missing.",
+      "rationale": "Closes research §I question 3. The encoding scheme matches the same pattern the orchestrator's memory directory uses (`C:\\Users\\srpar\\.claude\\projects\\C--Users-srpar-OneDrive-Documents-halphy\\memory\\`), so future projects on this same machine will discover their own transcripts automatically with no configuration."
+    }
+  }
+}

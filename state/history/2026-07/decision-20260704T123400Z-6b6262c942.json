@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260704T123400Z-6b6262c942",
+  "kind": "decision",
+  "at": "2026-07-04T12:34:00.127Z",
+  "line": "[archive] 🎉 AGILITY TRIO COMPLETE — TASK-078 CLOSED done (loop iteration 6/11, auto_close_on_green_review)…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T12:34:00.127Z",
+      "decision": "🎉 AGILITY TRIO COMPLETE — TASK-078 CLOSED done (loop iteration 6/11, auto_close_on_green_review), finishing R1+R2+R3 from the 2026-07-01 agility review. R3 shipped the mandatory 5-item pre-hand-off checklist (developer.md) + reviewer MEDIUM for missing outcomes (contradicted claims stay HIGH, no double-count), and folded all four TASK-077 carried findings: hard 150-line depth threshold + concrete security-surface/core-tdd anchors (M1), the 15-test tests/agility-doc-locks.spec.js locking R2+R3 prose (M2, sanctioned new spec — reviewer independently proved >=7 assertions revert-sensitive), CLAUDE.md steps 6-7 depth obligations (L3), light AC-verify wording (L4). Commits b04f197+6f267af. Review: clean APPROVE (0H/0M/1L) at declared depth full (270 lines). Gates: 49/49 targeted, fast tier 547/2 (+15 exact). Dev hand-off was the first checklist-compliant one (dogfooded). The full agility stack is now live: single-spawn tdd (R1) + risk-scaled review depth w/ tier-audit (R2) + prevention checklist (R3). TRACKED FOLLOW-UP: LOW-1 SKILL.md:343 light summary lacks the verify-each-AC clause reviewer.md:44 carries — next doc-touching ticket. Commits LOCAL on main, NOT pushed.",
+      "rationale": "The trio's intent (cut tdd/review turnaround without losing reliability) is now structurally complete: R1 halves developer cold-context cost, R2 scales review cost to diff risk with the tier-audit guarding the tier knob itself, R3 attacks the RC-loop cost at its source (all five historical HIGH classes pre-checked before hand-off). The carried-constraint chain 076->077->078 resolved every intermediate finding without a single RC loop across the trio — evidence the prevention-over-correction thesis holds. The doc-lock now makes the whole stack rot-resistant."
+    }
+  }
+}

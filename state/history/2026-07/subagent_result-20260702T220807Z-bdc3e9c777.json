@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T220807Z-bdc3e9c777",
+  "kind": "subagent_result",
+  "at": "2026-07-02T22:08:07.151Z",
+  "line": "[archive] reviewer TASK-083 review PASS 0H/1M/3L (test:all 1024/4; recovery wired at all 3 seams; gitignore…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "reviewer",
+      "task": "TASK-083",
+      "at": "2026-07-02T22:08:07.151Z",
+      "summary": "TASK-083 review PASS 0H/1M/3L (test:all 1024/4; recovery wired at all 3 seams; gitignore clean vs full tracked set; age-gate skew-safe; hardening-spec edit judged additive-safe). M1 (untyped check-before-write collision guard, microsecond window) + L1 (recovery sweep lacks age-gate) recorded as TASK-085 scope extensions. CLOSED via closeTask with commits 142c3f7/f40f693/1768f64/fd80170/ea52876. Next: TASK-084 (loop crash-resume) TEST phase."
+    }
+  }
+}

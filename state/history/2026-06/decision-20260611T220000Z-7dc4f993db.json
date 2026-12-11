@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T220000Z-7dc4f993db",
+  "kind": "decision",
+  "at": "2026-06-11T22:00:00Z",
+  "line": "[archive] TASK-030 (conversational UAT) closed APPROVE-WITH-FOLLOWUPS, all actionable findings fixed in-ban…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T22:00:00Z",
+      "decision": "TASK-030 (conversational UAT) closed APPROVE-WITH-FOLLOWUPS, all actionable findings fixed in-band. Commits 28ee407 (impl) + 0ced17b (terseness amendment) + 875a048 (review fixes). First uat-only ticket: verified BY the mechanism it introduces (author-uat comment on the ticket = the done-gate artifact, 4/4 PASS). Three dogfood wins: live UAT produced a usability finding (human: 'verifícalo tú, es mucho texto para un humano') folded back into the mechanism same-session as the terseness + delegated-verification rules; the reviewer exercised its TASK-028 veto for the FIRST time (developer's affected-e2e list under-scoped with a false justification — agent-generator.spec.js reads the agent files; reviewer caught, expanded, then developer.md gained the grep-derived-lists-never-recollection rule); scaled gate ran end-to-end (fast tier ~1.4s + 3 grep-derived e2e ~5.6s, no test:all). Human preference saved to orchestrator memory: terse one-line verification steps, offer 'verify it for me'.",
+      "rationale": "Closing required the new done-gate to be satisfied: uat comment exists, covers all 5 ACs (reviewer mapped each AC to a step), all PASS, with step 1's delegated recording conforming to the amended rule the delegation itself prompted. The in-band fix call (vs deferral) followed the TASK-028 precedent: M1 (orchestrator.md silent on tests-after UAT) and M2 (hand-off process gap) directly affect how the very next tickets execute. The UAT-feedback-to-amendment loop within one ticket is the feedforward+feedback principle working at the process level: the sensor (live human UAT) caught a design flaw in the sensor itself."
+    }
+  }
+}

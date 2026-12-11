@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260528T000001Z-8677484b01",
+  "kind": "decision",
+  "at": "2026-05-28T00:00:01Z",
+  "line": "[archive] TASK-015 closed APPROVE-WITH-FOLLOWUPS. Wizard chain milestone — all 6 of 6 tickets complete. Fra…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-28T00:00:01Z",
+      "decision": "TASK-015 closed APPROVE-WITH-FOLLOWUPS. Wizard chain milestone — all 6 of 6 tickets complete. Framework now usable end-to-end by a non-technical operator.",
+      "rationale": "Sixth and final ticket of the wizard chain. Cleanest reviewer result of the entire chain: 0 HIGH, 0 MEDIUM, 3 LOW, 3 NIT — all polish, none blocking. 155/155 specs deterministic across two clean runs. Two architectural calls vindicated: (a) framework-history detection via inverse-of-`seed`-label heuristic survived all 6 reviewer probes including the corrupt-ticket and pre-existing-archive-clobber edges; (b) archive prompt in `created` branch only (NOT `forced`) is the right cut — separates PROJECT.md regen concerns from task-store mutation concerns. The 3 LOWs (partial-archive rollback, error-message wording divergence, no post-archive confirmation) were deferred without a follow-up ticket per the TASK-013/TASK-016 close pattern — all dormant or cosmetic, none reachable by the happy-path non-technical user. Chain summary: TASK-010 engine → TASK-011 question library + PROJECT.md → TASK-012 bin/init.js entrypoint + CLAUDE.md routing → TASK-016 PROJECT.md hardening gate → TASK-013 agent generator → TASK-014 backlog seeder → TASK-015 README + archive + sweep. 17 net new tests added across the chain (74 → 155). Outstanding hardening tickets (TASK-008/009/017) can be batched in a single sprint when the team is ready."
+    }
+  }
+}

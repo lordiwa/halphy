@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T205000Z-471df0f07e",
+  "kind": "decision",
+  "at": "2026-06-12T20:50:00Z",
+  "line": "[archive] RELEASED plugin v0.3.0 (commit 4e4d191, tag v0.3.0 pushed to origin/main). Minor bump over 0.2.0:…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T20:50:00Z",
+      "decision": "RELEASED plugin v0.3.0 (commit 4e4d191, tag v0.3.0 pushed to origin/main). Minor bump over 0.2.0: deep-review + deep-research Workflow scripts (distributed via init materialization), /halphy:apply-workflows retrofit flag+command, reviewer model fable->inherit. Release gate: version bumped at both pin sites (.claude-plugin/plugin.json + tests/publish-config.spec.js EXPECTED_VERSION), npm run test:all 509 passed / 4 skipped, claude plugin validate PASS, annotated tag. make-template scrub deliberately NOT run on main (v0.2.0 precedent — it would destroy the dev task history TASK-001..044 + session bundle). Local install updated 0.2.0->0.3.0.",
+      "rationale": "This repo IS the marketplace (source ./), so push+tag IS the publish — no separate registry. Users get 0.3.0 via claude plugin update; the apply-workflows retrofit is precisely how already-initialized projects pick up the new workflows. Open follow-ups (TASK-043 doc-drift, TASK-044 --apply-models stdout twin) are post-release polish, not release blockers — they can ride a 0.3.1."
+    }
+  }
+}

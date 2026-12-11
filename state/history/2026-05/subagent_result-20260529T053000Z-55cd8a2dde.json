@@ -1,0 +1,27 @@
+{
+  "id": "subagent_result-20260529T053000Z-55cd8a2dde",
+  "kind": "subagent_result",
+  "at": "2026-05-29T05:30:00Z",
+  "line": "[archive] developer Commit 9236e99. 4 spec files. New specs in isolation: 5 failed / 13 passed / 1 skipped.…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T05:30:00Z",
+      "agent": "developer",
+      "task": "TASK-027 failing test suite (tests-first phase)",
+      "artifacts": [
+        "tests/publish-config.spec.js",
+        "tests/publish-scrub.spec.js",
+        "tests/quickstart-docs.spec.js",
+        "tests/e2e-install.spec.js"
+      ],
+      "summary": "Commit 9236e99. 4 spec files. New specs in isolation: 5 failed / 13 passed / 1 skipped. Full suite 311 passed / 5 failed / 3 skipped (existing 298 stay green). Failures all for the right reasons: AC3 publish-config 2 fail (plugin.json.version undefined — no version field); AC2 quickstart-docs 3 fail (no doc mentions plugin marketplace add / install / /halphy:init-project — plugin-install quickstart doesn't exist yet). AC4 publish-scrub 5 PASS = regression lock (make-template already guarantees the scrub from TASK-019, so this pins the publish-time angle, not a new gap). AC1 e2e-install 1 skipped = documented manual sensor (live agent loop, not vitest-automatable). plugin.json is single source of version truth; marketplace entry carries no version (install string is name-scoped). Existing readme.spec.js + make-template AC7 still pin the clone workflow so impl must ADD the plugin path without removing clone instructions.",
+      "agentId": "a77da2c6f807d6dcd"
+    }
+  }
+}

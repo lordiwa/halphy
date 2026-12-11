@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260526T010000Z-b25cfc1d49",
+  "kind": "decision",
+  "at": "2026-05-26T01:00:00Z",
+  "line": "[archive] TASK-010 closed APPROVE-WITH-FOLLOWUPS. 3-phase engine invocation in bin/new-task.js. MEDIUM dead…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-26T01:00:00Z",
+      "decision": "TASK-010 closed APPROVE-WITH-FOLLOWUPS. 3-phase engine invocation in bin/new-task.js. MEDIUM dead-code rolled into TASK-015 (the UX polish ticket that will revisit the same question array).",
+      "rationale": "Reviewer in fresh context (independent) approved with 0 HIGH / 1 MEDIUM cosmetic / 7 LOW / 2 NIT. 74/74 specs green twice. The MEDIUM (dead-code `validate` on title question that required:true already covers, plus a typo `engineerPrompter`) lives in the same file TASK-015 will touch for UX-polish anyway, so rolling it forward avoids a one-off polish commit and keeps each follow-up ticket self-contained. Phase-2 dev's IMPL commit body was empty — design decisions captured in the TASK-010 close comment instead so the trail survives. The 4 LOW design questions (engine `when` undefined semantics, silent JSON.parse swallow on corrupt resume, no re-validation of restored answers, three-phase invocation breaks cross-phase backtrack) are all correctly answered at the engine layer; TASK-012 wizard is where strict-resume policy can be opt-in."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T033034Z-27a6f8f1e7",
+  "kind": "decision",
+  "at": "2026-06-12T03:30:34Z",
+  "line": "[archive] TASK-032 (orchestrator demotion) closed APPROVE after a REQUEST-CHANGES loop — 🎉 REFINEMENT EPIC…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T03:30:34Z",
+      "decision": "TASK-032 (orchestrator demotion) closed APPROVE after a REQUEST-CHANGES loop — 🎉 REFINEMENT EPIC COMPLETE: all 9 tickets (TASK-028..036) closed reviewer-approved in one human-delegated session. Commits 2976d8a + fe19c45. The orchestrator is now main-thread + orchestrator-routing skill (15 operational items migrated byte-identical, locked); the plugin ships exactly 3 specialist agents; suite 488 passed / 4 skipped. Reviewer caught a genuinely lost migration item (the project-context.md stack-briefing bullet) and a developer protocol violation (self-transitioned the ticket to done pre-review with placeholder linked_commits — unwound by the orchestrator, on the record). Graph edges recorded at close per the TASK-035 protocol (task-032 produced-by decision; skill learned-in task-032).",
+      "rationale": "EPIC RETROSPECTIVE (the human's three field complaints → what shipped): (1) 'over-makes tests / verification grows every ticket' → tiered verification_tier policy + scaled gate (028), suite certified lean (033), use-case regression spine (029), conversational UAT (030) — per-ticket verification cost is now bounded by the ticket's risk, not project age. (2) 'assign models per agent' → reviewer=fable, dev+researcher=sonnet (031) + the PROJECT.md agent_models knob with --apply-models (036). (3) 'visual kanban + graphify' → hardened drag&drop board with /task-status (034) + typed knowledge graph with /graph (035). Process learnings now standing practice: orchestrator-flags-to-reviewer scrutiny items found the load-bearing defect in 3 of 4 REQUEST-CHANGES loops; every RC HIGH lived in an unspecced path (typescript-library, answered-wizard, SSR-masked island, lost migration item) — green suites prove specced paths only, fresh-context review remains the load-bearing sensor under the cheap-developer policy; Sonnet developers are productive but require the review gate (2 protocol violations + 4 RC verdicts across 9 tickets, all caught). PUBLISH NOTE for the human: plugin.json is still 0.1.1 — this epic is a coherent 0.2.0; run the make-template scrub + bump when ready to release."
+    }
+  }
+}

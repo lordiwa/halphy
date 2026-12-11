@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260712T000000Z-ba2fe1bf4f",
+  "kind": "decision",
+  "at": "2026-07-12T00:00:00.000Z",
+  "line": "[archive] Wargame the two newest surfaces (assimilate supply-chain pipeline + design-profile/design-pack) u…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-09T17:13:13.903Z",
+      "at": "2026-07-12T00:00:00.000Z",
+      "decision": "Wargame the two newest surfaces (assimilate supply-chain pipeline + design-profile/design-pack) using an adversarial move→failure→fix method, grounded in a researcher brief on the (nascent) AI-wargaming practice. Human chose 'todos como backlog' (mint all findings as tickets, do NOT implement yet) and confirmed B1 (design profiling staged-not-wired) is a gap to ticket. Minted TASK-140..147. Recommended fix order: TASK-140 (fail-open verdict gate, CRITICAL) → TASK-142 (integrity TOCTOU) → TASK-141 (scanner recall / pattern-finding) → TASK-144 (harden LLM glue, depends 140) → TASK-143 (provenance spoofing). TASK-147 authors a reusable wargame-a-component skill so the method extends over the whole framework next.",
+      "rationale": "Findings are code-verified, not speculative: A1 assimilate.js:322 blocks only exact 'suspicious' (fail-open); A2 the 4 LLM-glue steps read attacker text with only soft fencing + no first-class security-reviewer agent; A3/A4 pack-apply.js:131 re-hashes at materialize with no re-verify + assimilate.js:332 hashes pre-rewrite source (integrity decorative); A5 pack-reconcile.js:60 parseProvenance is first-match so a pre-seeded block spoofs; A6 skill-scan.js per-line regex is trivially evadable; B1 design-profile.js is dead code until a production pack descriptor binds it into init; B2 the perfil_proyecto guard only covers ,{}. Independently corroborated by the research brief (OWASP ASI02 tool-misuse, Snyk ToxicSkills 90-100% recall via corpus, arXiv:2510.26328 skill prompt-injection, 91% injection+malware co-occurrence). Security-gate changes go through the developer(tdd)→reviewer loop, never inline edits — hence backlog, not a live patch."
+    }
+  }
+}

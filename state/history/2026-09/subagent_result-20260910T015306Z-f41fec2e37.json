@@ -1,0 +1,18 @@
+{
+  "id": "subagent_result-20260910T015306Z-f41fec2e37",
+  "kind": "subagent_result",
+  "at": "2026-09-10T01:53:06.722Z",
+  "line": "[subagent_results] reviewer TASK-220 APPROVE (LIGHT, 6 lineas, 2 archivos de doc de agente). 0 HIGH / 2 MED…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "reviewer",
+      "task": "TASK-220",
+      "at": "2026-09-10T01:53:06.722Z",
+      "summary": "TASK-220 APPROVE (LIGHT, 6 lineas, 2 archivos de doc de agente). 0 HIGH / 2 MEDIUM / 1 LOW. No leyo el cero-specs de test:changed como verde: identifico la causa (diff solo md/json, punto ciego de lectura por fs). npm test reprodujo el hand-off exacto 99/1312. DOS COSAS QUE VERIFICO SIN QUE SE LE PIDIERA: la cita de requiresUat() es exacta (leyo src/task-store.js:542-544) y ademas cruzo que checkUatGuard gatea por requiresUat(task) sin importar el tier, o sea doc y codigo describen el MISMO disparador; y probo que ningun candado fue neutralizado (cero grep del texto viejo en tests/, ningun spec modificado, reviewer-gate-contract.spec.js ancla otro parrafo y sigue mordiendo). MEDIUM-1 es el que valio: source_tier ausente era preexistente, pero nombro que isExemptTierSurface indulta el archivo al pasar a done, asi que cerrar lo habria enterrado. Accionado antes del cierre."
+    }
+  }
+}

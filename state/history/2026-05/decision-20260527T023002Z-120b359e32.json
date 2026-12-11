@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260527T023002Z-120b359e32",
+  "kind": "decision",
+  "at": "2026-05-27T02:30:02Z",
+  "line": "[archive] TASK-014 closed APPROVE-WITH-FOLLOWUPS. 3 MEDIUMs split between two hardening tickets: TASK-009 a…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-27T02:30:02Z",
+      "decision": "TASK-014 closed APPROVE-WITH-FOLLOWUPS. 3 MEDIUMs split between two hardening tickets: TASK-009 absorbed the mkdir item as AC7; TASK-017 spawned for the 2 seeder-specific MEDIUMs + 3 LOWs + 2 NITs.",
+      "rationale": "Reviewer found 3 MEDIUMs — substantial enough that 'defer without ticket' (the TASK-013/TASK-016 close pattern) is too hand-wavy. Split semantically: (a) mkdir-self-bootstrap belongs in src/task-store.js#createTask, which is TASK-009 territory — added as AC7, same pattern as TASK-002's MEDIUM that became TASK-009 AC6; (b) Set-dedup-on-use-cases and CSV-string-silent-zero both live in src/backlog-seeder.js, no existing hardening home, so spawned TASK-017. Two-ticket split keeps each follow-up scoped to one module and one reviewer's worth of context. The TASK-014 reviewer correctly flagged that the wizard's happy path doesn't trip either MEDIUM (engine pre-normalizes input), but a future non-wizard caller of seedBacklog WILL trip them — so neither is dormant in the way the TASK-013 LOWs were. Spawning a dedicated ticket gives the next developer an unambiguous punch list rather than asking them to mine reviewer comments."
+    }
+  }
+}

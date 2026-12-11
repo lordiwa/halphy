@@ -1,0 +1,19 @@
+{
+  "id": "subagent_result-20260704T215309Z-c8f5b483ac",
+  "kind": "subagent_result",
+  "at": "2026-07-04T21:53:09.541Z",
+  "line": "[subagent_results] reviewer APPROVE (0H/0M/1L/1INFO). tdd contract PASS, red mechanically verified vs paren…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T21:53:09.541Z",
+      "agent": "reviewer",
+      "task": "TASK-092 fresh-context review (7f8b62e^..d998257, depth FULL)",
+      "artifacts": [],
+      "summary": "APPROVE (0H/0M/1L/1INFO). tdd contract PASS, red mechanically verified vs parent. All 5 ACs + rider PASS w/ line evidence (helper :84-95 rethrows raw; readBundleSession byte-identical; null-pointer pre-check survives; behavioral freeze locks sufficient alone; BUNDLE_NAMES single source of truth). No remaining raw callers outside recorded dispositions; no double-wraps. LOW: rethrow-raw branch unsensed. INFO: hand-off misattributed one red message (undefined-not-ENOENT) — red itself genuine. Counts: 47/47+16/16, fast 568/2, test:all 1140/4 exact match."
+    }
+  }
+}

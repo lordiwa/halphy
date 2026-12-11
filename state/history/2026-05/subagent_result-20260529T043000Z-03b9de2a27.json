@@ -1,0 +1,28 @@
+{
+  "id": "subagent_result-20260529T043000Z-03b9de2a27",
+  "kind": "subagent_result",
+  "at": "2026-05-29T04:30:00Z",
+  "line": "[archive] developer Commit 5d5c403. 4 new spec files + PROD-map entry claudeMd. New specs: 24 failed / 4 pa…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T04:30:00Z",
+      "agent": "developer",
+      "task": "TASK-025 failing test suite (tests-first phase)",
+      "artifacts": [
+        "tests/claude-md-merge.spec.js",
+        "tests/claude-md-init.spec.js",
+        "tests/orchestrator-routing-skill.spec.js",
+        "tests/orchestrator-agent-v2.spec.js",
+        "tests/helpers/fixtures.js"
+      ],
+      "summary": "Commit 5d5c403. 4 new spec files + PROD-map entry claudeMd. New specs: 24 failed / 4 passed in isolation; full suite 274 passed / 24 failed / 2 skipped (original 270 stay green — failures confined to the 4 new files). Failures all for the right reasons: claude-md-merge module-not-found; claude-md-init missing marker block / module-not-found (2 guard-rail passes: no-consent + decline cases that must STAY green post-impl); routing-skill ENOENT; orchestrator-agent-v2 v1 tokens present + v2 contract absent (2 guard-rail passes: both-copies-exist + parity enumeration). KEY IMPL FLAGS the dev surfaced: (1) consent prompt must be SEPARATE from wizard answers — consent fires through the prompter even when intake answers are pre-supplied, UNLESS an explicit consent signal (--claude-md-consent flag OR claude_md_consent:true answers key) is present (answers-mode). Tests pin BOTH channels; assertion is on outcome not channel. (2) plugin-scaffold.spec.js:141 `expect(skillEntries).toEqual([REPO_LOCAL_SKILL])` WILL break when orchestrator-routing/ skill is added — IMPL must update that assertion (orchestrator-authorized existing-spec edit). (3) No skills-parity.spec.js exists; tech-training-template ships byte-identical SKILL.md in BOTH skills/ and .claude/skills/ — IMPL must mirror the new skill into both at the SKILL.md-bytes level. (4) Pure mergeRoutingBlock(existing|null, routing)->string is the unit seam; runInit integration is the disk seam.",
+      "agentId": "a6b091c299f0b8afd"
+    }
+  }
+}

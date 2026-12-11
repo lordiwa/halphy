@@ -1,0 +1,18 @@
+{
+  "id": "subagent_result-20260916T170536Z-d6a3c86d75",
+  "kind": "subagent_result",
+  "at": "2026-09-16T17:05:36.528Z",
+  "line": "[subagent_results] reviewer Fan-out de tres atacantes sobre los 6 casos aprobados. A (CU1-CU3, la entrada):…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "agent": "reviewer",
+      "task": "TASK-229 (WARGAMING: 3 atacantes adversariales en contexto fresco, registrados bajo este rol porque el enum del bundle no tiene rol de atacante)",
+      "at": "2026-09-16T17:05:36.528Z",
+      "summary": "Fan-out de tres atacantes sobre los 6 casos aprobados. A (CU1-CU3, la entrada): CU1 ROTO — el intake no conoce la plantilla, grep cero en init-project/question-library/project-md/bin-init mientras la plantilla afirmaba que la recoge; el alternativo hacelo vos no estaba escrito en ningun archivo; CU3 ROTO en modo loop — loop.md pasaba de in_progress a spawnear al Developer sin derivar ni aprobar; y midio que el candado deja borrar el hard stop entero de CLAUDE.md y de la SKILL sin un rojo. B (CU4-CU5, el medio y la salida): midio el gate de manifiestos en vivo (requiresManifest(undefined) true, razon before code) y encontro un SEGUNDO gate sin nombrar mas 14 superficies que lo instruyen; y CERRO UN TICKET EN SANDBOX con el cuerpo literal OK, probando que la entrega no tiene sensor ninguno. C (CU6): 21 mutantes, 12 muertos y 7 supervivientes que debian morir, entre ellos borrar la seccion 4 del PEDIDO y la 3 de la ENTREGA; identifico la causa raiz como el precedente code/hardcoded de TASK-184 (substring sin limite de palabra)."
+    }
+  }
+}

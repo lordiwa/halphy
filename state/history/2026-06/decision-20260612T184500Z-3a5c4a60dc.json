@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T184500Z-3a5c4a60dc",
+  "kind": "decision",
+  "at": "2026-06-12T18:45:00Z",
+  "line": "[archive] TASK-038 closed APPROVE-WITH-FOLLOWUPS + UAT 4/4 PASS (c292e2a + eaf65de). Both live runs green: …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T18:45:00Z",
+      "decision": "TASK-038 closed APPROVE-WITH-FOLLOWUPS + UAT 4/4 PASS (c292e2a + eaf65de). Both live runs green: real research question (6 agents, critic correctly detected mid-stream truncation) and invalid-args (12ms, 0 agents). The truncation evidence upgraded the deferred fence-cap LOW into TASK-041 (uat-only). Research output fed TASK-003 as a researcher comment (Rovo MCP GA Feb-2026, /v1/mcp endpoint, /v1/sse dies 2026-06-30, tool groups read/write/search_jira, auth-constrained tool surface). TASK-040 developer (parallel overlap while research ran) delivered 4304f35 - review next.",
+      "rationale": "The deep-workflows pair is now fully live and both proved themselves on first contact: deep-review found 16 findings on its own diff, deep-research produced load-bearing TASK-003 intel AND its critic caught its own coverage gap. The overlap pattern (dev-040 running while research-038 ran) worked with zero file conflicts - first deliberate use of the parallelism the human originally asked about."
+    }
+  }
+}

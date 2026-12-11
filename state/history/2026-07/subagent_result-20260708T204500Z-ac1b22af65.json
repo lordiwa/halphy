@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260708T204500Z-ac1b22af65",
+  "kind": "subagent_result",
+  "at": "2026-07-08T20:45:00.000Z",
+  "line": "[archive] reviewer TASK-124 APPROVE (full depth), no HIGH. perfil_proyecto/tier frontmatter wired symmetric…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-08-06T20:15:24.674Z",
+      "agent": "reviewer",
+      "at": "2026-07-08T20:45:00.000Z",
+      "summary": "TASK-124 APPROVE (full depth), no HIGH. perfil_proyecto/tier frontmatter wired symmetrically render/parse/restore via SPECIAL_FRONTMATTER_IDS (agent_models precedent); AC4 backward-compat non-vacuous (absent->no lines, no Stack leak); tier enum rejects out-of-enum; dist/init.cjs rebuild independently confirmed fresh via test:all dist-parity (only init.cjs changed). 1 MEDIUM = checklist-not-relayed (process, dev did state it); 1 LOW = comma-in-value parser edge (tracked to Phase E scoring ticket).",
+      "task": "TASK-124"
+    }
+  }
+}

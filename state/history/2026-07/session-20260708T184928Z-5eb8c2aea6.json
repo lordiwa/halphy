@@ -1,0 +1,19 @@
+{
+  "id": "session-20260708T184928Z-5eb8c2aea6",
+  "kind": "session",
+  "at": "2026-07-08T18:49:28.605Z",
+  "line": "[lifecycle] pause idle->idle",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "lifecycle.log"
+    },
+    "entry": {
+      "at": "2026-07-08T18:49:28.605Z",
+      "op": "pause",
+      "from_step": "idle",
+      "to_step": "idle",
+      "idempotent_noop": false
+    }
+  }
+}

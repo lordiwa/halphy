@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260529T070000Z-a88b06cf5d",
+  "kind": "decision",
+  "at": "2026-05-29T07:00:00Z",
+  "line": "[archive] TASK-026 (plugin chain P6: MCP task-store server) closed APPROVE — auto-closed per standing autho…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T07:00:00Z",
+      "decision": "TASK-026 (plugin chain P6: MCP task-store server) closed APPROVE — auto-closed per standing authorization. CLEANEST review of the whole chain (0 HIGH / 0 MEDIUM / 0 LOW / 1 NIT). Researcher mcp-server skill + KB proposal; tests-first bb1a663; impl 2447977. 🎉 PLUGIN CHAIN (epic TASK-020) NOW 100% COMPLETE — all 7 tickets P1-P7 closed & reviewer-APPROVED. The framework is a fully-packaged, installable, versioned (0.1.0) Claude Code plugin with an MCP broaden-later seam.",
+      "rationale": "P6 wraps src/task-store.js as six MCP tools (list_todos/list_ready/get_task/create_task/transition_status/append_comment) over a stdio server, bundled via the same esbuild pattern as the other entrypoints (dist/mcp-server.cjs, SDK+zod inlined as devDeps, no runtime deps). It's the 'broaden later' seam: a non-Claude-Code MCP client gets ticket CRUD but NOT the orchestrator/subagent loop (Claude Code-exclusive), documented in the WILL/WON'T docstring (AC4). The two reviewer-scrutinized risk items came back SOUND: (1) get_task's /^TASK-\\d{3,}$/ key guard runs before any path join, defeating traversal (../../etc/passwd etc. rejected; well-formed-absent → null); (2) zero stdout writes (only stderr) so the JSON-RPC channel stays clean. AC3 round-trips through a REAL SDK Client over InMemoryTransport — deterministic, automatable, not a stub. Re-adding plugin.json's mcpServers './.mcp.json' (the key P7 deliberately removed when the file didn't exist) closes the loop the publish-config guard was protecting; `claude plugin validate .` PASSES. The researcher correctly judged the MCP SDK substantial enough to warrant a reusable skill (Atlassian migration + future MCP work) — created byte-identical in .claude/skills/ + plugin-root skills/, and the tool surface deliberately mirrors Jira field names so TASK-003's eventual backend swap is loss-free. Only the live `claude plugin install`→`details` MCP-servers(1) sensor + the TASK-027 AC1 live agent-loop E2E remain — both inherently manual, run at install time, NOT code blockers. Suite now 339 passed / 4 skipped. Open: TASK-003 (Jira mig, MCP-blocked, no motion). Natural session-end / milestone point."
+    }
+  }
+}

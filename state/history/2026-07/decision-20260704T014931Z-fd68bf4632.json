@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260704T014931Z-fd68bf4632",
+  "kind": "decision",
+  "at": "2026-07-04T01:49:31.928Z",
+  "line": "[archive] TASK-084 CLOSED done (crash-resumed drive, 2026-07-03) + TASK-071 CLOSED as SUBSUMED. The prior s…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T01:49:31.928Z",
+      "decision": "TASK-084 CLOSED done (crash-resumed drive, 2026-07-03) + TASK-071 CLOSED as SUBSUMED. The prior session crashed right after the docs commit, leaving the review step unrun and the in_review bookkeeping uncommitted — this session (run from the retired agentic-framework repo at the human's direction) resumed exactly there: fresh-context review REQUEST-CHANGES (1H: AC1 schema-description undelivered; 2M: checkpoint-before-transition ordering undocumented, none-path counter loss; 3L) -> fixes 45541de+bcb3596 -> cold re-verify APPROVE, full gate 1051 passed/4 skipped. src/loop-checkpoint.js is live: frozen LOOP_PHASES, writeLoopCheckpoint (validate-before-IO, atomic, field-preserving), pure resumePoint (none/reset/resume, never-invisible, verbatim counter restore incl. the none path via noneWithCounters). TASK-071 subsumption reviewer-verified per-AC (mapping/enum-only-writes/red-green lock/parity all covered; design note accepted: unknown phases are REJECTED, not translated). ALSO RECORDED: halphy is now the CANONICAL repo (human decision 2026-07-03) — agentic-framework is retired, its session ended, everything pushed there. Port evaluation of agentic-framework's final drive: TASK-070 holder identity already present here (own variant); TASK-071 subsumed; TASK-072/073 preview coverage NOT APPLICABLE (TASK-074 removed the preview/console surface). Nothing to port. Commits b2e1676/f5f1863/a0860fe/45541de/bcb3596 LOCAL on main, NOT pushed.",
+      "rationale": "The crash-resume ticket was itself crash-resumed — validating the exact defect class it fixes (the prior session's death mid-workflow left recoverable-but-manual state; with TASK-084's loop_state contract this recovery becomes mechanical at loop start). Review economy: the REQUEST-CHANGES HIGH was a genuinely undelivered AC half (schema description), reinforcing that AC text listing two deliverables ('helper + documented in schema') needs both checked at review. The subsumption close of TASK-071 avoids re-implementing a weaker version of what TASK-084 shipped."
+    }
+  }
+}

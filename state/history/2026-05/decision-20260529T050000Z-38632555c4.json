@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260529T050000Z-38632555c4",
+  "kind": "decision",
+  "at": "2026-05-29T05:00:00Z",
+  "line": "[archive] TASK-025 (plugin chain P5: orchestrator ship + activation) closed APPROVE-WITH-FOLLOWUPS — auto-c…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T05:00:00Z",
+      "decision": "TASK-025 (plugin chain P5: orchestrator ship + activation) closed APPROVE-WITH-FOLLOWUPS — auto-closed per standing authorization (green review, 0 HIGH / 0 MEDIUM). Tests-first 5d5c403, impl 715abc4. This was the spike's §H flagged HIGHEST-RISK ticket and it landed clean. P1-P5 of the 7-ticket chain now done. Remaining: P6 (TASK-026 MCP server, DEFERRABLE branch) and P7 (TASK-027 E2E + quickstart + publish decisions, critical-path finale). Reached a sequencing decision point — surfacing to the human rather than auto-picking P6 vs P7.",
+      "rationale": "All 4 ACs met with a deterministic 298/298 (2 skipped) suite across two reviewer runs and a reproducible dist bundle. The load-bearing correctness win is AC4: both orchestrator.md copies (dev + plugin-root, byte-identical per parity) were reconciled from the stale v1 single-file session model to the v2 pointer+bundle model and cross-checked consistent with CLAUDE.md + state/README.md + session.schema.json — shipping the stale text would have propagated the wrong session contract into every user project. AC1/AC2 honor the human-locked policy (prompt-once-then-marker-merge, never clobber): mergeRoutingBlock preserves user bytes outside the markers and is idempotent on re-run. The no-TTY consent nuance (a slash command can't drive readline) was resolved by making CLAUDE.md-routing consent a SEPARATE channel from wizard intake answers — an explicit --claude-md-consent flag / claude_md_consent key in answers-mode (no prompt), prompt-once in interactive mode. The reviewer specifically cleared the consent-swallow design (write is outside the try/catch; production prompter null) and the orchestrator.md consistency. AC3 ships an always-on backstop skill so the orchestrator activates even pre-init / pre-CLAUDE.md. 2 LOWs (adversarial-marker robustness, broad consent catch) + 1 NIT deferred without a follow-up ticket per the chain close pattern — none reachable by the framework's own output. Why pause for the human now: 'roll to next' is ambiguous at this branch point — P6 is explicitly the deferrable broaden-later seam, while P7 is the critical-path finale that REQUIRES human decisions (marketplace hosting/name, explicit version vs commit-SHA) that the spike deliberately parked. Also surfaced a latent issue: plugin.json's mcpServers points at ./.mcp.json which does not yet exist (P6 territory) and may make `claude plugin validate` complain. Better to let the human choose the path and settle the publish questions than guess."
+    }
+  }
+}

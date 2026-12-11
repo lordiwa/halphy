@@ -1,0 +1,22 @@
+{
+  "id": "subagent_result-20260704T215955Z-82f209d713",
+  "kind": "subagent_result",
+  "at": "2026-07-04T21:59:55.284Z",
+  "line": "[subagent_results] developer Commits f4ea7ca (docs) + 1600d90 (sensor). Ground-truth-first: create_task opt…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T21:59:55.284Z",
+      "agent": "developer",
+      "task": "TASK-093 IMPL (tests-after) — tool-contract drift finish + references/ parity sensor",
+      "artifacts": [
+        "skills/mcp-server/references/tool-contract.md",
+        "tests/mcp-server-skill.spec.js"
+      ],
+      "summary": "Commits f4ea7ca (docs) + 1600d90 (sensor). Ground-truth-first: create_task optional fields written from the zod registration (labels/depends_on/verification_tier/marker/source_tier/confidence w/ enums); transition_status row now documents the closeGuard seam (checkUatGuard -> closeGuard before any write; loopModeCloseGuard semantics). Fixed all THREE self-contradictory sections (table + exports bullets + code sample), checked the other five tool rows against source (accurate) and the other three file pairs (no drift). Sensor: DERIVED file list via readdirSync + dev-tree set equality — future reference files auto-covered. Red-green: one stray byte planted on-disk-only -> sensor failed naming the file; restored -> 7/7. Counts: sensor 7/7, fast 571/2 (+3 sensor tests), six/seven grep clean (5 hits all seven). Affected-e2e: none by assertion; ran mcp-server e2e 8/8 anyway as the adjacent-path check. Checklist 5/5."
+    }
+  }
+}

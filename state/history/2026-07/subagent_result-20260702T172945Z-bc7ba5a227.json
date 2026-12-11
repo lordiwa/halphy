@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T172945Z-bc7ba5a227",
+  "kind": "subagent_result",
+  "at": "2026-07-02T17:29:45.847Z",
+  "line": "[archive] reviewer TASK-081 review BLOCK (1 HIGH, 1 MEDIUM). HIGH: test:since silently drops all-digit refs…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "reviewer",
+      "task": "TASK-081",
+      "at": "2026-07-02T17:29:45.847Z",
+      "summary": "TASK-081 review BLOCK (1 HIGH, 1 MEDIUM). HIGH: test:since silently drops all-digit refs (cac coerces to number, vitest guard requires string) and invalid refs exit 0 with zero specs - fired on the review base 7627532 itself. MEDIUM: doc-lock anchors non-discriminating for CLAUDE.md/reviewer.md. Defects b+c confirmed fixed, parity holds, suites green. Looped back to developer (retry 1 of 2) with remediation: validating wrapper scripts/test-since.mjs (rev-parse verify, fail loudly, forward non-numeric form), zero-specs=failure doc rule, contract-spec update + regression locks, section-scoped anchors + fresh red-green plant."
+    }
+  }
+}

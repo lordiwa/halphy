@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260617T061000Z-df86b7fb5a",
+  "kind": "decision",
+  "at": "2026-06-17T06:10:00Z",
+  "line": "[archive] RELEASED halphy v0.7.0 — promoted the entire beta line (loop engineering TASK-060/061/062, harnes…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-17T06:10:00Z",
+      "decision": "RELEASED halphy v0.7.0 — promoted the entire beta line (loop engineering TASK-060/061/062, harness|loop mode TASK-063/064, app-preview TASK-065..069) onto main as a STABLE release; tag v0.7.0 + main pushed to origin (d4af97c..ecc9db3), human-approved. CRITICAL: this was an IDENTITY-RECONCILING promotion, NOT a raw `git merge beta` — the branches carried deliberately divergent plugin identities (main=halphy 0.6.0 with a dual marketplace incl. an opt-in halphy-beta channel; beta=halphy-beta 0.7.0-beta.1 single-entry), so a naive merge would have flipped main's published plugin to the beta identity and dropped the stable marketplace entry — breaking every existing `halphy` user's `claude plugin update`. Reconciled to stable: plugin.json name=halphy version=0.7.0; marketplace.json kept main's dual-entry (stable ./ first + halphy-beta github ref beta, defaultEnabled:false); publish-config EXPECTED_VERSION=0.7.0 + name halphy + semver regex rejects pre-release; command namespace /halphy-beta:loop|mode|preview → /halphy:* across commands + both byte-identical orchestrator-routing SKILL.md copies + CLAUDE.md. main commits: merge 73fd900 + scaffold-spec reconcile ecc9db3. Release gate green: npm run test:all 922 passed/5 skipped, claude plugin validate PASS, dist-parity + skill-parity hold. Fresh-context reviewer APPROVE (0 HIGH/0 MEDIUM) on all six identity/marketplace/version/namespace/gate/merge checks. origin/beta NOT pushed (content now in stable; beta branch remains the opt-in channel for future beta cycles).",
+      "rationale": "The human said 'commit and push this to master, this works real well, worst case we use the harness path' — clear intent to ship, but their stated risk tolerance ('worst case use harness') only covered THEIR workflow, not the real risk that a wholesale beta→main push would clobber the PUBLISHED stable plugin for other marketplace users (this repo IS the marketplace, source ./). Per the look-before-you-overwrite + Principle #4 (human approval for irreversible) discipline, the orchestrator surfaced the identity-clobber risk, proposed the correct shape (a 0.7.0 stable release that KEEPS the halphy identity), and confirmed via AskUserQuestion (chose: do it now as 0.7.0, rename commands to /halphy:*) before any irreversible action. The promotion ran as a staged release: developer did merge+reconcile+rebuild+gate (NO push/tag), fresh-context reviewer verified the 6 release-breaking checks, then the orchestrator tagged + pushed only after the human's final explicit go. Prior-release precedent honored (two-site version pin, full test:all + plugin validate gate, annotated tag). Branch-local beta id space (TASK-060..072) now lives on main; the halphy-beta marketplace channel is retained for future beta work rather than retired."
+    }
+  }
+}

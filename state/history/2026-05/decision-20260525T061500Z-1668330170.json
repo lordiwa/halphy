@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260525T061500Z-1668330170",
+  "kind": "decision",
+  "at": "2026-05-25T06:15:00Z",
+  "line": "[archive] Add `atomicWriteFiles` (two-phase commit batched primitive) to src/atomic-write.js rather than in…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T06:15:00Z",
+      "decision": "Add `atomicWriteFiles` (two-phase commit batched primitive) to src/atomic-write.js rather than inlining the recipe in src/task-store.js.",
+      "rationale": "The TASK-001 atomic-write spec requires `max(fsyncSync.callOrder) < min(renameSync.callOrder)` across the whole mutation (task file + index file). Two sequential single-file `atomicWriteFile` calls interleave fsync/rename, violating the invariant. Two options: (a) add a batched primitive to atomic-write.js, (b) duplicate the EBUSY retry loop + tmp-naming in task-store.js. Picked (a) — additive (no existing single-file caller changes), keeps the EBUSY recipe in one place, and gives any future multi-file writer the same semantics for free. Reviewer audited every existing single-file caller (src/bundle.js ×2, src/knowledge.js, src/pointer.js, src/transcript.js) and confirmed zero regression."
+    }
+  }
+}

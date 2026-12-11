@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260529T060000Z-b2183cca36",
+  "kind": "decision",
+  "at": "2026-05-29T06:00:00Z",
+  "line": "[archive] TASK-027 (plugin chain P7: E2E + quickstart + publish prep) closed APPROVE-WITH-FOLLOWUPS — auto-…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T06:00:00Z",
+      "decision": "TASK-027 (plugin chain P7: E2E + quickstart + publish prep) closed APPROVE-WITH-FOLLOWUPS — auto-closed per standing authorization (green review, 0 HIGH / 0 MEDIUM). Tests-first 9236e99, impl 2b0be23. PLUGIN CHAIN MILESTONE: P1-P5 + P7 all DONE; only P6 (TASK-026 MCP, the deferrable broaden-later seam) remains open. Two human publish decisions resolved this session: this repo IS the marketplace (source './'); first release pinned at semver 0.1.0. Doing P7 before P6 was a human-directed authorized deviation; it surfaced and fixed a real latent bug (dangling mcpServers ref).",
+      "rationale": "AC2/AC3/AC4 fully met and locked by a deterministic 317/317 (3 skipped) suite across two reviewer runs. The capstone's automatable surface is proven: publish config (version 0.1.0, marketplace name/source), the make-template publish-scrub regression lock (TASK-019 guarantee re-pinned at the P7 layer), and the non-technical plugin-install quickstart (added WITHOUT removing the clone workflow that readme.spec.js + make-template AC7 pin). The load-bearing discovery: doing P7 before P6 exposed that plugin.json's `mcpServers: './.mcp.json'` pointed at a file that won't exist until P6 — a plausible `claude plugin validate`/install failure that would have blocked real installs. Removing the dangling key (P6 re-adds it with the actual .mcp.json) made `claude plugin validate` PASS (dev ran it, CLI v2.1.156: marketplace + plugin.json both pass, no mcpServers error). The two TASK-021 plugin-scaffold assertion flips (version-unset→pinned, mcpServers-declared→unset-until-P6) were reviewer-confirmed LEGITIMATE supersessions anticipated by the manifest's own comments, with the strict version contract living in publish-config.spec.js so net coverage rose — same authorized-supersession pattern as commit f456114. AC1 (live clean-machine E2E: install → /init-project → drive a task through the agent loop, with observations recorded) is the one genuinely-manual item: its automatable surface is covered and `claude plugin validate` passed, but the live agent-loop drive needs an interactive human/clean-machine session and is recorded as the remaining operational follow-up — consistent with how the whole chain treated live `claude plugin` sensors (it.skip). 1 LOW (that pending live run) + 1 NIT (cosmetic semver assertion shape) deferred without a follow-up ticket. The framework is now an installable, versioned (0.1.0), self-bootstrapping Claude Code plugin; P6 adds the optional MCP broaden-later seam."
+    }
+  }
+}

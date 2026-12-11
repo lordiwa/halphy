@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260611T233000Z-ad504893fe",
+  "kind": "decision",
+  "at": "2026-06-11T23:30:00Z",
+  "line": "[archive] TASK-029 (use-case regression suite) closed APPROVE after the session's FIRST REQUEST-CHANGES loo…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-11T23:30:00Z",
+      "decision": "TASK-029 (use-case regression suite) closed APPROVE after the session's FIRST REQUEST-CHANGES loop. Commits 03afa12 (tests-first) + e7dc5c9 (impl) + 96f7308 (review fixes). Suite 383 passed / 4 skipped. Delivered: designation-by-manifest (tests/use-cases/USE-CASES.md maps this repo's 5 primary flows to 9 existing e2e specs; meta-spec sensor validates references), src/use-case-specs.js generator (manifest always, it.todo skeletons for JS-ecosystem stacks, idempotent, failures propagate), init wiring, npm run test:use-cases (non-vacuous), CLAUDE.md release-gate rule. Reviewer caught 1 HIGH (JS predicate excluded javascript/typescript libraries + false manifest claim) + 2 MEDIUM (warn-and-swallow reintroduced against the TASK-018 precedent; codegen injection via --answers-file); orchestrator issued rulings; fix verified cold by the same reviewer.",
+      "rationale": "The REQUEST-CHANGES loop validated the whole chain design: a Sonnet developer + Fable reviewer caught a silent AC violation (a TS library project would get no skeletons and a manifest asserting it was non-JS) that two green gates didn't surface — independent fresh-context review remains the load-bearing quality sensor under the cheaper-developer policy. Orchestrator rulings pattern (decide, don't re-litigate: explicit predicate spec, option-a propagate, JSON.stringify) kept the loop to one round trip. The verification story of the epic is now complete: tiered policy (028) + conversational UAT (030) + use-case suite (029) — every tier has a defined verification mechanism and the release gate has a durable product-surface spine."
+    }
+  }
+}

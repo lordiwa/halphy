@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T165148Z-a126d4e780",
+  "kind": "subagent_result",
+  "at": "2026-07-02T16:51:48.475Z",
+  "line": "[archive] reviewer TASK-074 review PASS 0H/1M/2L: console fully removed (4 commits, task-board.js rewritten…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "reviewer",
+      "task": "TASK-074",
+      "at": "2026-07-02T16:51:48.475Z",
+      "summary": "TASK-074 review PASS 0H/1M/2L: console fully removed (4 commits, task-board.js rewritten 3294->1287), all five board hardenings verified surviving in source, test:all 948/4 green, dist 6-bundle byte-match, rebuilt bundles grep-clean. MEDIUM 413-cap coverage loss + LOWs -> TASK-087. TASK-074 CLOSED; TASK-072 CLOSED OBSOLETE (preview feature no longer exists). Next: TASK-075 (unattended loop, amended ACs) TEST phase."
+    }
+  }
+}

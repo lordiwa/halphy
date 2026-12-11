@@ -1,0 +1,26 @@
+{
+  "id": "subagent_result-20260704T163113Z-b8015ce28e",
+  "kind": "subagent_result",
+  "at": "2026-07-04T16:31:13.625Z",
+  "line": "[archive] developer Commits 207bf91 (fix) + df5c1ec (test). AC2 design: wrapped at the setLoopAuth call sit…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-07-04T16:31:13.625Z",
+      "agent": "developer",
+      "task": "TASK-088 IMPL (single spawn, tests-after) — loop-auth freeze + typed E_BUNDLE_MISSING",
+      "artifacts": [
+        "src/loop-auth.js",
+        "tests/loop-auth.spec.js",
+        "tests/e2e/loop-auth.spec.js",
+        "tests/e2e/operating-mode.spec.js"
+      ],
+      "summary": "Commits 207bf91 (fix) + df5c1ec (test). AC2 design: wrapped at the setLoopAuth call site, NOT bundle.js — caller analysis on record (close-guard swallows; lifecycle existsSync-guards w/ own typed errors; loop-checkpoint + setMode unwrapped but out of scope — changing the shared helper would alter their behavior silently). Both plants live-reverted + rerun: AC2 revert gave expected-ENOENT-to-be-E_BUNDLE_MISSING (2 fail/14 pass); AC1 unfreeze REPRODUCED THE ACTUAL POISONING BUG (push/assign succeeded silently, then unrelated later tests broke: 7 fail/10 pass fast + 3 fail/13 pass e2e) — restore diff-verified. Bundling: loop-auth NOT reachable from any of the six entrypoints (grep evidence; close-guard/loop-checkpoint only comment-mention it; setLoopAuth/grantUnattended not yet imported by ANY production file); bundle.js untouched. Counts: fast tier 551/2; affected e2e run BY NAME incl. the two unwrapped-caller suites (close-guard 8, loop-checkpoint 8) proving the scoping decision safe. Checklist 5/5 dogfooded. NOTE: reviewer rev-088 DIED mid-review on account session limit (resets 11:30am Guayaquil) — review pending resume."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260528T151500Z-38c41d50fb",
+  "kind": "decision",
+  "at": "2026-05-28T15:15:00Z",
+  "line": "[archive] TASK-018 closed APPROVE on first review pass. countFrameworkHistory aligned with backlog-seeder A…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-28T15:15:00Z",
+      "decision": "TASK-018 closed APPROVE on first review pass. countFrameworkHistory aligned with backlog-seeder AC3 corruption-propagation policy via option (a). Two doc-polish LOWs from the TASK-017 review landed in the same commit. Last actionable hardening ticket in the backlog — only TASK-003 (Jira mig, MCP-blocked) remains open.",
+      "rationale": "Cleanest review of the session: 0 HIGH / 0 MEDIUM / 0 LOW / 1 NIT (anchor-3 comment placement at upper bound of AC4 test window — non-blocking future-proofing concern). 191/191 vitest specs deterministic in 10.18s. Two-commit cadence: 7c400fe (test, 4 failing for the right reasons — three swallow scenarios + one missing-anchor scenario) → 222b285 (impl, +14/-6 in bin/init.js and +9/-5 in src/backlog-seeder.js). The structural fix is the right shape: countFrameworkHistory's throw lands SYNCHRONOUSLY before any await prompter(...) call in maybeArchiveFrameworkHistory, so the half-archive trap is eliminated by construction rather than paper guard. Reviewer's AC4-window NIT documented for the next docstring-wordsmith pass — moving the TASK-017 AC2 reference one line higher would silently break the regression test. Net new tests this session: +36 across TASK-017 + TASK-018 (155 → 191). The framework is now in its cleanest state of the project: every closed ticket reviewer-APPROVED, every active code path tested, 0 npm audit findings, no outstanding hardening polish queue."
+    }
+  }
+}

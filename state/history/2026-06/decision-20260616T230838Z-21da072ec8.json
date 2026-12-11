@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260616T230838Z-21da072ec8",
+  "kind": "decision",
+  "at": "2026-06-16T23:08:38.712Z",
+  "line": "[archive] BETA-TEST GOAL minted on the `beta` branch (human-directed) + SAVE-STATE/CLEAR-CONTEXT checkpoint…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-16T23:08:38.712Z",
+      "decision": "BETA-TEST GOAL minted on the `beta` branch (human-directed) + SAVE-STATE/CLEAR-CONTEXT checkpoint. Goal label `goal-mode-switch` (2 tickets): give the framework an explicit OPERATING MODE that switches between 'harness' (normal manual, human-gated, one-step-at-a-time orchestrator workflow) and 'loop' (the autonomous drive loop), visible LIVE in the web console. TASK-063 (tdd): mode field in session state (harness default | loop; absent=harness), enum-validated get/setMode (src/operating-mode.js), AUTO-FLIP (loop sets mode=loop on start after lock acquire, harness on exit), MANUAL TOGGLE (function + /halphy-beta:mode), and surface `mode` in src/session-projection.js → GET /api/session. TASK-064 (tests-after, dep 063): console status-bar live mode badge (HARNESS vs LOOP, distinct styling, XSS-safe, live-updating) + a hardened POST /api/session/mode toggle button. Confirmed via AskUserQuestion: modes = Loop vs Harness; switch = auto-flip + manual toggle + live badge; TEST METHOD = the orchestrator DOGFOOD-DRIVES this goal via /halphy-beta:loop (follows the loop control flow: acquire TASK-061 lock → select next ticket [063 first, 064 after its dep] → developer per tier → fresh-context reviewer → HALT at the human gates) so the human watches the real loop behavior, and the deliverable (console mode badge) is the human-observable payoff.",
+      "rationale": "The beta test is designed to exercise the loop on a real, visible feature: TASK-063 is tdd and TASK-064 is tests-after, so a single dogfood drive covers both verification paths AND both default-on hard-stop gates (the close-to-done gate on 063, the UAT verdict gate on 064). The mode concept also makes the loop's own activity legible in the console (the whole point of 'visible in our console'). Branch hygiene: this is all on `beta` (halphy-beta); `main` stays frozen at stable v0.6.0. Beta epic tickets use a branch-local id space (060/061/062 + now 063/064) — reconcile at the eventual beta→main merge."
+    }
+  }
+}

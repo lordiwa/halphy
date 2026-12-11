@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T220341Z-6837ed46ed",
+  "kind": "decision",
+  "at": "2026-07-04T22:03:41.696Z",
+  "line": "[decisions] TASK-093 CLOSED done (iteration 13, clean APPROVE 0H/0M/2L at LIGHT depth). Tool-contract drift…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T22:03:41.696Z",
+      "decision": "TASK-093 CLOSED done (iteration 13, clean APPROVE 0H/0M/2L at LIGHT depth). Tool-contract drift finished from ground truth (reviewer verified field-for-field incl. enums + real throw sites); references/ parity sensor now DERIVED + bidirectional — the drift class TASK-089 exposed is permanently sensed. Commits f4ea7ca+1600d90. Fast 571/2. 2 cosmetic LOWs tracked.",
+      "rationale": "Third light review, third clean pass — the rubric is holding: light candidates are genuinely low-risk and the AC-verify-against-diff obligation catches the ground-truth question that matters even at light cost."
+    }
+  }
+}

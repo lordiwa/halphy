@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260815T180800Z-6ccbcb341b",
+  "kind": "subagent_result",
+  "at": "2026-08-15T18:08:00.000Z",
+  "line": "[archive] developer TASK-219 tests-after, 4 commits: a6824db (hook + src/subagent-log.js + 2 specs + state/…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-09-16T17:04:33.471Z",
+      "agent": "developer",
+      "at": "2026-08-15T18:08:00.000Z",
+      "task": "TASK-219",
+      "summary": "TASK-219 tests-after, 4 commits: a6824db (hook + src/subagent-log.js + 2 specs + state/README.md), 39e2f2b (correccion de doc del skill: agent_id/agent_type deja de decir 'optionally' sin calificar, columna Matcher nueva con 24 filas marcadas 'Unverified' en vez de inventadas, y 'Can block? Yes' anotado como deliberadamente no usado), 2c8ffd6 (precedencia de atribucion), a854f8a (normalizacion de strings vacios + granularidad por turno). DOS DEFECTOS ENCONTRADOS EN REVISION DE ORQUESTADOR, ambos por error MIO de brief: (1) resolveActiveTicket leia loop_state.current_ticket, que en harness mode nadie mantiene — estaba congelado en TASK-197, cerrado hacia nueve dias, asi que el hook archivaba todo bajo un ticket equivocado; arreglado a active_task > (loop_state solo si mode==='loop') > null. (2) str() devolvia cadena vacia como valor, asi que un agent_type '' se leia como tipo valido; normalizado a null. El developer MARCO el valor TASK-197 en su hand-off en vez de normalizarlo en silencio — eso es lo que hizo el defecto visible. Gate final: test:all 201 archivos / 2329 tests verde, dist no requiere rebuild (subagent-log.js no entra en ningun bundle esbuild). Demo AC2 corrio por settings.local.json, no por el canal del plugin, limitacion documentada."
+    }
+  }
+}

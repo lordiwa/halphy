@@ -1,0 +1,27 @@
+{
+  "id": "subagent_result-20260704T174945Z-516cd59f8b",
+  "kind": "subagent_result",
+  "at": "2026-07-04T17:49:45.266Z",
+  "line": "[subagent_results] developer Commits bab6924 (test, 29 red for the right reasons: not-a-function / unknown-…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T17:49:45.266Z",
+      "agent": "developer",
+      "task": "TASK-091 tdd — PROJECT.md-derived developer Bash allowlist (--apply-permissions)",
+      "artifacts": [
+        "src/agent-generator.js",
+        "bin/init.js",
+        "skills/orchestrator-routing/SKILL.md",
+        "PROJECT.md",
+        "dist/init.cjs",
+        "tests/agent-permissions.spec.js",
+        "tests/e2e/agent-permissions-config.spec.js"
+      ],
+      "summary": "Commits bab6924 (test, 29 red for the right reasons: not-a-function / unknown-argument / doc-phrases-absent) + 9910c10 (feat + docs + dist). KEY DESIGN FINDING: PROJECT.md has NO structured stack field (schema only has project_type enum; ## Stack is free-form key:value) — used the existing lossless Stack round-trip with a conventional dev_stack key (zero schema changes) and folded the generator into src/agent-generator.js (owns generated-frontmatter logic, TASK-036 precedent). Data-driven STACK_BASH_ADDITIONS mapping (core git/npm/node/npx always; per-stack additions; unknown token rejected before write, verified pure + CLI). Docs note honest per TASK-090 standard (enforcement boundary, NOT a sandbox — Bash(node:*) still runs arbitrary JS). Counts: 14/14 + 16/16 new; sibling-flag regression 104/0; fast 567/2; test:all 1130/4; dist-parity 2/2 (only init.cjs changed). HARNESS BLOCK handled correctly: live apply to agents/developer.md refused as agent-permission self-modification; developer did NOT work around it, surfaced it — live files untouched (hash-confirmed), decision escalated to the human. Checklist 5/5."
+    }
+  }
+}

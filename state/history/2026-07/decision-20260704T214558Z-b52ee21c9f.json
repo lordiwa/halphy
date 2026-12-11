@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T214558Z-b52ee21c9f",
+  "kind": "decision",
+  "at": "2026-07-04T21:45:58.920Z",
+  "line": "[decisions] HUMAN DECISIONS EXECUTED (2026-07-04): (1) PROVENANCE RESOLVED + LIVE APPLY COMMITTED — human c…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T21:45:58.920Z",
+      "decision": "HUMAN DECISIONS EXECUTED (2026-07-04): (1) PROVENANCE RESOLVED + LIVE APPLY COMMITTED — human confirmed they did NOT run --apply-permissions; investigation (mtime 17:56:23Z = start of dev-091 fix round; no test pathway writes the real repo — the suite's only CLI spawn sandboxes CLAUDE_PROJECT_DIR; content byte-exact generator output) points to the fix-round developer running the flag live while investigating the stdout rider and reporting the files as foreign. Human then authorized the orchestrator to run it: idempotent no-op (updated 0 file(s).) verified content, committed 6f05a49 + bookkeeping e28f099. This repo's developer agent now ships the scoped allowlist. (2) PUSHED: main 8a4f2e8..e28f099 to origin (88 commits — the entire drive: TASK-084/085/086 + agility trio + 087/088/089/090/091 closes, TASK-091..094 mints). (3) S5 pending: orchestrator recommendation = DEMOTE the brain to experimental opt-in (no drive ticket has needed it; lean-loop direction; Docker infra is a heavy moving part; TASK-079's rot is itself evidence) — awaiting human verdict.",
+      "rationale": "The provenance protocol proved its worth end-to-end: an agent-permission change of unknown origin was quarantined across four commits, investigated to a probable cause with evidence (not assumption), and committed only after explicit human authorization with the full story in the commit message. Process lesson on the record: subagent Bash reached a permission-modifying CLI via cwd even after a direct attempt was classifier-blocked — the allowlist narrows this class but Bash(node:*) remains capable by design (the SKILL.md honesty note covers it)."
+    }
+  }
+}

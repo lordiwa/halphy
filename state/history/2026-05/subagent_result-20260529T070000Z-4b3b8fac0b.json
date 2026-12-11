@@ -1,0 +1,22 @@
+{
+  "id": "subagent_result-20260529T070000Z-4b3b8fac0b",
+  "kind": "subagent_result",
+  "at": "2026-05-29T07:00:00Z",
+  "line": "[archive] reviewer Verdict APPROVE — 0 HIGH / 0 MEDIUM / 0 LOW / 1 NIT (cleanest of the chain). Full suite …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T07:00:00Z",
+      "agent": "reviewer",
+      "task": "TASK-026 independent audit (fresh context)",
+      "artifacts": [],
+      "summary": "Verdict APPROVE — 0 HIGH / 0 MEDIUM / 0 LOW / 1 NIT (cleanest of the chain). Full suite 339 passed / 4 skipped DETERMINISTIC across two clean runs; 5 MCP specs green; only documented manual sensors skipped. `claude plugin validate .` PASS (CLI v2.1.156). dist/mcp-server.cjs == fresh build. AC1: createServer({repoRoot}) registers exactly the six tools, raw-zod-shape inputSchema, results as text-JSON content, errors throw→isError. AC3: real SDK Client over InMemoryTransport round-trip (create→list→transition→get + done drops from list_todos) + negative paths assert no state corruption. SECURITY SOUND: get_task /^TASK-\\d{3,}$/ guard runs before any path join (rejects ../../etc/passwd, TASK-1/../../x, newline-injection; absent→null); other tools never build paths from raw input. JSON-RPC SOUND: zero stdout, only stderr. Bundling: SDK+zod inlined, no runtime deps, entrypoint guard doesn't auto-run on require. Flipped plugin-scaffold assertions (mcpServers './.mcp.json', skills inventory +mcp-server) legitimate not weakening. NIT: redundant McpServer re-import in test. Residual: live `claude plugin details` MCP-servers(1) sensor is it.skip (run at install).",
+      "agentId": "abb3a2126016a49c8"
+    }
+  }
+}

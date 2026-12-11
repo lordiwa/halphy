@@ -1,0 +1,19 @@
+{
+  "id": "session-20260525T040507Z-ee4b28eccf",
+  "kind": "session",
+  "at": "2026-05-25T04:05:07.452Z",
+  "line": "[lifecycle] migrate_v1 test->test",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "lifecycle.log"
+    },
+    "entry": {
+      "at": "2026-05-25T04:05:07.452Z",
+      "op": "migrate_v1",
+      "from_step": "test",
+      "to_step": "test",
+      "idempotent_noop": false
+    }
+  }
+}

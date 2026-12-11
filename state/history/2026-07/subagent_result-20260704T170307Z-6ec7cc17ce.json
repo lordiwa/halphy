@@ -1,0 +1,22 @@
+{
+  "id": "subagent_result-20260704T170307Z-6ec7cc17ce",
+  "kind": "subagent_result",
+  "at": "2026-07-04T17:03:07.553Z",
+  "line": "[subagent_results] developer Two-commit discipline held: test b4e415d (spec-only, 3 red specs) strictly bef…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T17:03:07.553Z",
+      "agent": "developer",
+      "task": "TASK-090 tdd (FIRST single-spawn two-commit run) — session-lock CAS content-check + claim sweep",
+      "artifacts": [
+        "src/session-lock.js",
+        "tests/e2e/session-lock.spec.js"
+      ],
+      "summary": "Two-commit discipline held: test b4e415d (spec-only, 3 red specs) strictly before fix 0913f37 (src-only, +245/-47). Verbatim red-run captured: 3 failed/26 passed, each failing on missing behavior (caught-undefined / stale-claim-not-reaped). AC2 decided as GUARD not documented-residue: corrupt-reclaim now reuses the same stealAwayContentChecked() rename+byte-verify primitive — near-free reuse; an accepted-residue comment beside a guarded sibling would be inconsistent; added an extra regression spec beyond the AC5 minimum (judged untested guard = real risk). AC1 seam: NO new production seam — reused the existing vi.doMock renameSync seam from the TASK-085 spec, mutating lock content BEFORE the real rename (fresh competitor in the read-to-rename gap) vs the old spec's AFTER. Counts: session-lock 29/29, fast 551/2, affected e2e 8/8, FULL test:all 1097/4 (run because test:changed is blind to the dynamic pathToFileURL import — correctly identified the documented CLAUDE.md blind spot), dist-parity green. Dist: not reachable (grep evidence + lifecycle header confirms intentional non-wiring). Checklist 5/5."
+    }
+  }
+}

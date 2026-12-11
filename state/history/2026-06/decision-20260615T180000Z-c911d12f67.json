@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260615T180000Z-c911d12f67",
+  "kind": "decision",
+  "at": "2026-06-15T18:00:00Z",
+  "line": "[archive] RELEASED plugin v0.4.0 (commit 0505c28, tag v0.4.0 pushed to origin/main). Minor bump over 0.3.0 …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-15T18:00:00Z",
+      "decision": "RELEASED plugin v0.4.0 (commit 0505c28, tag v0.4.0 pushed to origin/main). Minor bump over 0.3.0 bundling the whole 2026-06-15 session: discovery-first init epic-let (TASK-045 PROJECT.md definition sections + agent briefing, TASK-046 CLI discovery-first + confirmation gate, TASK-047 conversational /init-project rewrite, TASK-048 problem_statement required) + automated dist-parity gate (TASK-049) + two fixes (TASK-044 --apply-models false-stdout epilogue, TASK-043 help-text reviewer=fable->inherit doc-drift). Release gate: version bumped at BOTH pin sites (.claude-plugin/plugin.json + tests/publish-config.spec.js EXPECTED_VERSION 0.3.0->0.4.0), npm run test:all 583 passed / 4 skipped, claude plugin validate PASS (CLI 2.1.177), annotated tag. make-template scrub deliberately NOT run on main (v0.2.0/v0.3.0 precedent — it would destroy the dev task history TASK-001..049 + session bundle).",
+      "rationale": "This repo IS the marketplace (source ./), so push+tag IS the publish — users get 0.4.0 via claude plugin update. Discovery-first init is a coherent minor feature directly answering the human's field complaint that init 'asumía del título y empezaba sin preguntar'. The dist-parity gate (049) is the structural lesson of the session crystallized into a sensor: the green suite MISSED a stale dist/init.cjs after 045/046 (the shipped command would have run old code), caught only by orchestrator live-E2E — so the release now ships an automated gate that fails test:all on bundle drift. Backlog drained of actionable tickets; only TASK-003 (Jira migration) remains, still blocked on Atlassian creds. PROCESS NOTE for next session: TASK-049's gate now catches a stale dist at test:all time, but developers still must remember to rebuild when they touch bundled src/ or bin/ — the gate fails late (at the gate), not at developer hand-off; consider folding 'rebuild dist after bundled-source changes' into developer.md prose."
+    }
+  }
+}

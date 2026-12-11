@@ -1,0 +1,19 @@
+{
+  "id": "session-20260909T172100Z-c62b5d593f",
+  "kind": "session",
+  "at": "2026-09-09T17:21:00.012Z",
+  "line": "[lifecycle] resume idle->idle",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "lifecycle.log"
+    },
+    "entry": {
+      "at": "2026-09-09T17:21:00.012Z",
+      "op": "resume",
+      "from_step": "idle",
+      "to_step": "idle",
+      "idempotent_noop": false
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260708T213500Z-83c3e7a8d3",
+  "kind": "decision",
+  "at": "2026-07-08T21:35:00.000Z",
+  "line": "[archive] Phase D pack registration hook (addon-packs.md open issue #4) adopts Option C (hybrid): the pack …",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-09T17:13:13.903Z",
+      "at": "2026-07-08T21:35:00.000Z",
+      "decision": "Phase D pack registration hook (addon-packs.md open issue #4) adopts Option C (hybrid): the pack DESCRIPTOR is the declarative allowlist (project_md_contribution, core_compat, gate_scopes) and a thin pack MODULE supplies named PURE exports (questions, deriveProjectMd) that core invokes only for declared surfaces, asserting derived keys ⊆ project_md_contribution. Scope is MINIMAL — intake questions + PROJECT.md block only; pipeline-step and gate-scope injection deferred to loop integration. Decomposed into tdd tickets TASK-126/127/128. Graph: decision-20260708-phase-d-hybrid-hook-minimal-scope; each Phase D task edges produced-by it at close.",
+      "rationale": "Investigation grounded in the real intake path (runWizardAndWriteProjectMd bin/init.js:478) found two ~30-line-apart seams in one file. Option A (pure declarative) can't carry Phase E's function `when`/`validate` predicates or scoreComplexity without inventing a DSL that would rewrite src/design-profile.js; Option B (function registry) discards the descriptor allowlist that makes isolation statically checkable. Option C consumes Phase E's named pure exports unchanged and matches the codebase's existing descriptor-vs-module split. Pipeline steps have no consumer in the init path and gate_scopes need a runtime allowlist-merge over the frozen LOOP_AUTH_SWITCHES — neither is needed to write a profile to PROJECT.md, so both are deferred."
+    }
+  }
+}

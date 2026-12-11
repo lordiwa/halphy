@@ -1,0 +1,23 @@
+{
+  "id": "subagent_result-20260704T164650Z-a185e31241",
+  "kind": "subagent_result",
+  "at": "2026-07-04T16:46:50.025Z",
+  "line": "[subagent_results] developer Commit dcf8c66, doc-only, 6 files (3 parity pairs). Ground-truth-first as brie…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#subagent_results"
+    },
+    "entry": {
+      "at": "2026-07-04T16:46:50.025Z",
+      "agent": "developer",
+      "task": "TASK-089 IMPL (single spawn, uat-only) — mcp-server skill seven-tools doc-drift fix",
+      "artifacts": [
+        "skills/mcp-server/SKILL.md",
+        "skills/mcp-server/references/tool-contract.md",
+        "skills/mcp-server/references/in-memory-test-harness.md"
+      ],
+      "summary": "Commit dcf8c66, doc-only, 6 files (3 parity pairs). Ground-truth-first as briefed: enumerated all 7 registerTool calls from src/mcp-server.js and wrote docs from source (close_task: { key, comment:{author,body}, linked_commits?, linked_prs? } -> {ok:true}; atomic validate-before-write single-pass close; uat done-guard + injected loopModeCloseGuard + commit-sha regex — all documented from task-store.js/close-guard.js). SKILL.md carried the same drift (1 line) — fixed in-scope. 3 stale six/x6 mentions in harness doc + WILL/WONT section fixed; close_task guard negative-path test note added. All 3 pairs sha256-identical. mcp-server-skill.spec.js 4/4; fast tier 551/2; test:changed correctly empty (md-blind, as policy expects); affected-e2e none. Checklist 5/5 (mostly n/a with reasons). FLAGGED out-of-scope: src/mcp-server.js:22 module-header JSDoc still says 'all six tools' while line 7 says seven — left untouched (source file, not in ticket scope) -> rolled into TASK-092 as a rider."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T230822Z-b5f2a1fb8b",
+  "kind": "decision",
+  "at": "2026-07-04T23:08:22.750Z",
+  "line": "[decisions] RELEASED halphy v0.10.0 (human-approved). Two-site bump 0.9.0->0.10.0, release commit d677106, …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T23:08:22.750Z",
+      "decision": "RELEASED halphy v0.10.0 (human-approved). Two-site bump 0.9.0->0.10.0, release commit d677106, annotated tag v0.10.0 on d677106 (remote 3dcfcbb), pushed origin/main 3f199c7..d064986 + tag. This repo IS the marketplace (source ./), so the push+tag IS the publish — claude plugin update halphy now sees 0.10.0. Cuts the whole post-0.9.0 drive (074-094). Gate test:all 1146/4, publish-config + dist-parity green. Orchestrator idle, lock released.",
+      "rationale": "The 0.9.0 plugin.json had been advertising a stale version across an entire drive of unreleased work; updaters were not being notified. 0.10.0 is the correct minor bump under 0.x (features + console removal). Full release ceremony honored: developer bump, fresh-context reviewer verify + independent gate re-run, human-approved tag+push, annotated tag on the precise release commit."
+    }
+  }
+}

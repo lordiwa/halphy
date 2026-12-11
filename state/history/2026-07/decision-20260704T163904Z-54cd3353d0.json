@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260704T163904Z-54cd3353d0",
+  "kind": "decision",
+  "at": "2026-07-04T16:39:04.026Z",
+  "line": "[decisions] TASK-088 CLOSED done (loop iteration 8/11) + FIRST LIVE E2 TIER-AUDIT FIRING + TASK-092 minted …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-04T16:39:04.026Z",
+      "decision": "TASK-088 CLOSED done (loop iteration 8/11) + FIRST LIVE E2 TIER-AUDIT FIRING + TASK-092 minted + session-limit crash-resume of the reviewer. The tier-audit seam worked exactly as designed: the orchestrator self-flagged the tests-after-diff-touches-state-module tension in the briefing instead of reasoning it away; the fresh-context reviewer ruled HIGH tier misassignment CATEGORICALLY (no exception carved) with a proportionate record-level remedy — retroactive tdd reclassification, existing red-green-proven locks accepted as evidence, no re-do (a re-do would produce byte-identical tests); commit-order deviation (fix before test) recorded honestly. Verdict APPROVE-W-FOLLOWUPS, code approve-quality, 0 code changes. Shipped: frozen loop-auth exports (developer plant reproduced the ACTUAL cross-test poisoning bug), typed E_BUNDLE_MISSING at the setLoopAuth call site (caller analysis reviewer-verified line-by-line), fixture hygiene. Depth FULL (173 lines + shared-state surface). Gates: 40/40 touched, fast 551/2, dist-parity 2/2 (no rebuild owed — reviewer traced reachability independently). MINTED TASK-092 (tdd/low): additive readBundleSessionOrThrow in bundle.js + migrate the raw-ENOENT twins (writeLoopCheckpoint :72, setMode :57) + isFrozen-lock and dist-parity-title riders. ALSO: rev-088 died mid-review on the account session limit and was RESUMED post-reset via SendMessage with context intact (TASK-035-era precedent) — completed cleanly. Commits LOCAL, NOT pushed.",
+      "rationale": "Two seams proved themselves this iteration. (1) E2: the whole point was that in unattended mode the orchestrator both assigns tiers and benefits from lighter ones — self-grading. The honest self-flag + categorical independent ruling + proportionate remedy is precisely the intended failure mode of that loop: the record gets corrected, no work is wasted, and the bright line stays bright (no precedent of talking the reviewer out of it). (2) Crash-resume: the reviewer interruption cost one resume message, validating the resumable-subagent pattern for session-limit bursts. TASK-092 tiered tdd BECAUSE of the fresh ruling — the same class of diff that just got reclassified."
+    }
+  }
+}

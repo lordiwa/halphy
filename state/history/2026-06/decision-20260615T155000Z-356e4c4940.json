@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260615T155000Z-356e4c4940",
+  "kind": "decision",
+  "at": "2026-06-15T15:50:00Z",
+  "line": "[archive] NEW EPIC-LET minted + first ticket closed (human-directed, post-v0.3.0): DISCOVERY-FIRST INIT. Hu…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-15T15:50:00Z",
+      "decision": "NEW EPIC-LET minted + first ticket closed (human-directed, post-v0.3.0): DISCOVERY-FIRST INIT. Human field complaint: 'al dar init lo primero debe ser definir bien qué se quiere hacer; ahora el framework asume del título y empieza sin preguntar.' Two scoping decisions locked via AskUserQuestion: (1) ALCANCE = both init paths (conversational /init-project AND the CLI wizard); (2) PROFUNDIDAD = enriched definition only (discovery + confirmation + new PROJECT.md sections), backlog-seeder UNCHANGED (keep slug-template seeding). Minted TASK-045 (PROJECT.md definition fields, tdd, high), TASK-046 (discovery-first intake + confirmation gate in CLI, tdd, high, dep 045), TASK-047 (conversational /init-project adaptive discovery rewrite, uat-only, med, dep 045). TASK-045 CLOSED APPROVE (0H/0M/2L/2N): problem_statement (prose) + goals/scope_in/scope_out (bullets) as PROJECT.md body sections (## Problem/## Goals/## Scope (in)/## Scope (out)), all optional/back-compat, surfaced in .claude/agents/project-context.md under ## Problem w/ nested ### sub-headings. Commits dd41073 (test) + d89bcac (impl). Full release gate green (543 passed/4 skipped — schema change). The 2 review LOWs rolled into TASK-046 (empty-string→array omission guard + AC2 after-existing-sections order assertion). EPIC-LET NOW COMPLETE (all reviewer-APPROVED, full suite 579 passed/4 skipped): TASK-046 (CLI leads with discovery questions + comma→array normalize + confirmation gate --yes/answers-mode-skip/NO-writes-nothing; commits 945390d+7490780), TASK-047 (commands/init-project.md rewritten: adaptive one-at-a-time discovery + playback-confirm + 4 fields as arrays + answers-mode-single-gate note; UAT 5/5 PASS; commits 8517f94+6d41a1a), TASK-048 (problem_statement now REQUIRED in the interactive wizard — closes the 'empieza sin preguntar' complaint; goals/scope stay optional; commits 4ec809e+a60cb32). CRITICAL CATCH the green suite missed: dist/init.cjs was STALE after 045+046 (developers didn't rebuild) — the shipped /init-project command would have run old code; orchestrator caught it via live E2E, rebuilt+committed (6d41a1a, then a60cb32). There is NO automated dist-parity spec — a known gap (candidate follow-up). ALL COMMITS LOCAL ON main, NOT yet pushed to origin.",
+      "rationale": "Confirmed the gap empirically before proposing: both the CLI wizard (src/question-library.js COMMON_QUESTIONS) and the conversational command (commands/init-project.md) capture only a one-sentence project_description + enum/stack answers, then materialize PROJECT.md and seed a GENERIC slug-template backlog — there is no elicitation of the actual problem/goals/scope. TASK-045 builds the storage layer first because 046 (CLI) and 047 (command) both need somewhere to WRITE the definition; clean dependency 045 → (046 || 047). Tier calls: 045 tdd (schema + parsing + state shape); 046 tdd (intake ordering + confirmation logic); 047 uat-only (prompt/markdown only). Showed the human a full mockup of the new flow (adaptive discovery → confirmation playback → enriched PROJECT.md); human CONFIRMED keep the English section naming (## Problem / ## Goals / ## Scope (in) / ## Scope (out)) and go-both-now (046 then 047). No standing auto-close authorization for this epic-let; TASK-045 closed on the human's 'start i approve' grant + clean APPROVE."
+    }
+  }
+}

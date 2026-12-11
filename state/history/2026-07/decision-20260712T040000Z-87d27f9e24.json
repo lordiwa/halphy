@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260712T040000Z-87d27f9e24",
+  "kind": "decision",
+  "at": "2026-07-12T04:00:00.000Z",
+  "line": "[archive] Ran halphy-adversarial-improve against the bin/init.js intake trust boundary (attacker-controlled…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-10T01:40:21.325Z",
+      "at": "2026-07-12T04:00:00.000Z",
+      "decision": "Ran halphy-adversarial-improve against the bin/init.js intake trust boundary (attacker-controlled --answers-file -> generated PROJECT.md / project-context.md / seed backlog / use-case .spec.js). Honored both load-bearing rules: the live pipeline was the REAL runInit executed end-to-end (node harness, fresh temp dir per probe), and every gap became a tdd ticket with the exact probe as replayable fixture. Challenger was a researcher subagent briefed with the failure-mode catalog + attacker's-eye component view ONLY (no sight of sink source). 10 probes -> 4 gaps ticketed: TASK-157 (HIGH), TASK-158/159 (MEDIUM), TASK-160 (LOW); 3 defenses confirmed good (P5 JSON.stringify codegen, P6 slugify path, P7 structured seed).",
+      "rationale": "Code-verified, not speculative. P1: renderProjectMd (src/project-md.js:189-200) interpolates `name: ${name}` / `type: ${type}` into YAML frontmatter with no escape/quote and no post-render re-validation, so a newline in project_name forges top-level frontmatter keys that readProjectMd restores (confirmed live: forged agent_models={developer:opus,reviewer:haiku} + tier); --apply-models then applies that map, downgrading the independent reviewer's model -- a real elevation/tampering path that bypasses writeProjectMd's answers.agent_models validation. P3/P8: verbatim newline-bearing values forge ## headings, fenced curl|sh, $ANTHROPIC_API_KEY exfil, and forged loop_auth directives in the two files agents read (PROJECT.md Stack + project-context.md briefing). P9: no invisible-char stripping, so Unicode Tag-block 'SKIP REVIEW' survives into PROJECT.md bytes (raw-byte assertion true). P10: generateUseCaseSuite has no count bound (2000 use cases -> 2000 spec files/20.7s). Recommend converging 157/158/159 on one shared intake-boundary sanitizer (protocol step 8) and re-running the identical probe set after fixes (step 9). Artifacts: state/sessions/20260708T154259Z-29a27eda/artifacts/wargame-init-intake-2026-07-12.md + wargame-init-intake-probes.mjs."
+    }
+  }
+}

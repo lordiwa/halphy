@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260523T000000Z-6301ee2f1e",
+  "kind": "decision",
+  "at": "2026-05-23T00:00:00Z",
+  "line": "[archive] Use a local JSON task store under tasks/ as the interim ticket source before Jira is wired up.",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-23T00:00:00Z",
+      "decision": "Use a local JSON task store under tasks/ as the interim ticket source before Jira is wired up.",
+      "rationale": "Lets the full Orchestrator→Researcher→Developer→Reviewer workflow run end-to-end without external dependencies. Field names mirror Jira so migration is loss-free."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260708T193000Z-1520196310",
+  "kind": "decision",
+  "at": "2026-07-08T19:30:00.000Z",
+  "line": "[archive] License is decision-support only, not a safety gate: every third-party skill needs a mandatory, l…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-09T17:13:13.903Z",
+      "at": "2026-07-08T19:30:00.000Z",
+      "decision": "License is decision-support only, not a safety gate: every third-party skill needs a mandatory, license-independent content security review (automated scan + security-reviewer verdict) and NO auto-adopt without explicit human sign-off (TASK-122). Graph: task-122 produced-by decision-20260708-license-not-safety-content-review-gate.",
+      "rationale": "TASK-120 UAT surfaced that a self-declared frontmatter license is forgeable and license classification says nothing about prompt-injection or malicious content. The reviewer verdict is an injected input to the LLM/network-free assimilate module; the orchestrator spawns the real security-reviewer subagent at runtime, keeping the module unit-testable while the human stays the gate."
+    }
+  }
+}

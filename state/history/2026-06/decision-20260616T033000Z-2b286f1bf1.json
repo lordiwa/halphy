@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260616T033000Z-2b286f1bf1",
+  "kind": "decision",
+  "at": "2026-06-16T03:30:00Z",
+  "line": "[archive] RELEASED plugin v0.5.0 — AGENTIC OS WEB CONSOLE epic (TASK-050..056) COMPLETE + tag v0.5.0 pushed…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-16T03:30:00Z",
+      "decision": "RELEASED plugin v0.5.0 — AGENTIC OS WEB CONSOLE epic (TASK-050..056) COMPLETE + tag v0.5.0 pushed to origin/main on explicit human approval. Whole epic delivered in one human-directed 'proceed until the end' session: a local browser console driving a REAL orchestrator session over the user's existing claude login (no API key — bridge strips ANTHROPIC_API_KEY/ANTHROPIC_AUTH_TOKEN; cost draws from the plan's Agent-SDK credit bucket). One screen: streaming chat with subagent/tool activity chips + panel-safe skill buttons (run-on-click) + kanban with create + drag-move + a bounded live session-state status bar; local-only 127.0.0.1; double-click console.cmd / sh console.sh / /halphy:console. Built by extending src/task-board.js (→ dist/task-board.cjs); new modules src/orchestrator-bridge.js + src/skill-catalog.js + src/session-projection.js; reusable claude-headless skill + KB entry. Release gate: version 0.5.0 at BOTH pins (.claude-plugin/plugin.json + tests/publish-config.spec.js), npm run test:all 734 passed/5 skipped, claude plugin validate PASS, dist-parity green. Human live UAT PASS ('this works'). Per-ticket review outcomes: 051 clean APPROVE after an in-band SSE-unsubscribe MEDIUM; 053 clean APPROVE after an in-band panel-safe footgun MEDIUM; 052/054/055 APPROVE-WITH-FOLLOWUPS; 056 security-review APPROVE-WITH-FOLLOWUPS (0 HIGH/0 MEDIUM, safe-to-ship-local).",
+      "rationale": "This repo IS the marketplace (source ./), so push+tag IS the publish — users get 0.5.0 via claude plugin update. The console directly answers the human's ask: a friendly, button-driven way for a non-technical user to use the framework with the SAME resources at NO extra cost (existing login, nothing to install — simple inline HTML on the framework's own zero-dep server). The faithful realization was a BRIDGE to a real claude session (the orchestrator is the main Claude Code thread, Claude-Code-exclusive) rather than a reimplemented engine — confirmed by the TASK-050 spike. CLI-spawn won decisively under the no-extra-cost + nothing-to-install constraints (Agent-SDK-with-API-key was ruled out). Process notes worth keeping: (1) the no-API-key invariant is load-bearing for the cost promise — the reviewer TRACED it on the real (non-injected) spawn path, not just the unit test, which is the right scrutiny for a security/cost invariant; (2) two in-band MEDIUM fixes (SSE leak, run-immediately footgun) both sat in the next-ticket's blast radius, matching the standing in-band-fix precedent; (3) all live UAT legs that spend Agent-SDK credit were deferred and batched into ONE human live launch at the release gate, keeping the build credit-free (injectable fake-bridge unit/e2e covered the mechanism); (4) the web console is itself an orchestrator that writes state/ — ONE orchestrator at a time on a repo. make-template scrub deliberately NOT run on main (v0.2/0.3/0.4 precedent — it would destroy the dev task history + session bundle)."
+    }
+  }
+}

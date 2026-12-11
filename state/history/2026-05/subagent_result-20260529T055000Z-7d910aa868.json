@@ -1,0 +1,27 @@
+{
+  "id": "subagent_result-20260529T055000Z-7d910aa868",
+  "kind": "subagent_result",
+  "at": "2026-05-29T05:50:00Z",
+  "line": "[archive] developer Impl commit 2b0be23. Full suite 317 passed / 3 skipped. Added plugin.json version '0.1.…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-29T05:50:00Z",
+      "agent": "developer",
+      "task": "TASK-027 implementation (impl phase)",
+      "artifacts": [
+        ".claude-plugin/plugin.json",
+        "README.md",
+        "tests/publish-config.spec.js",
+        "tests/plugin-scaffold.spec.js"
+      ],
+      "summary": "Impl commit 2b0be23. Full suite 317 passed / 3 skipped. Added plugin.json version '0.1.0'; removed dangling mcpServers './.mcp.json' (file doesn't exist until P6). README gained 'Install as a Claude Code plugin' quickstart (marketplace add → install → /init-project → first chat) ADDED alongside preserved clone workflow. Ran `claude plugin validate` (CLI v2.1.156): `validate .` PASS, `validate .claude-plugin/plugin.json` PASS-with-one-cosmetic-warning (plugin-root CLAUDE.md not loaded as context), NO dangling-mcpServers error — confirms the removal was right. dist unchanged (no bin/src touched). Authorized test edits: (1) new guard in publish-config.spec.js (mcpServers present → file exists); (2) two TASK-021 plugin-scaffold.spec.js assertions flipped per the manifest's own anticipatory comments (version-unset→pinned, mcpServers-declared→unset-until-P6). Flagged: package.json version still 0.0.0 (out of scope per instruction); TASK-026 must re-add both .mcp.json + the mcpServers key together.",
+      "agentId": "ab0872925940e7062"
+    }
+  }
+}

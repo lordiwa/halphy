@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260612T023000Z-f8e3b156eb",
+  "kind": "decision",
+  "at": "2026-06-12T02:30:00Z",
+  "line": "[archive] TASK-035 (knowledge graph) closed APPROVE after a REQUEST-CHANGES loop (2 HIGH / 3 MEDIUM). Commi…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-06-12T02:30:00Z",
+      "decision": "TASK-035 (knowledge graph) closed APPROVE after a REQUEST-CHANGES loop (2 HIGH / 3 MEDIUM). Commits f66e41f + f2de829 + fff0237. Suite 475/4. Graphify propio live: typed graph at knowledge/graph/graph.json with referential integrity, atomic cascading deletes, deterministic serialization, /graph + /api/graph views on the board server, KB-entry seed, researcher pre-web graph lookup + orchestrator decision→task edge prose. Best review catch of the epic: the /graph data island was NEVER INJECTED (quoted sentinel vs bare template) — dead client code throwing on every load, masked from all 38 tests by the SSR pre-render — plus the latent </script> JSON-in-HTML breakout a naive sentinel fix would have opened. Session-limit interruption mid-re-review recovered by pushing WIP commits then resuming the same reviewer agent post-reset (the human's /schedule request resolved itself — the reset time had already passed).",
+      "rationale": "The masked-by-SSR bug is the sharpest illustration yet of why green-suite + fresh-context-review are BOTH load-bearing: 38 passing specs asserted node ids in raw HTML (satisfied by SSR) while the entire client render path was broken. The reviewer found it by tracing the sentinel strings character-by-character. Fix quality: the < → backslash-u003c escape structurally prevents both the script-context breakout AND body-sentinel collisions in data. From here the orchestrator must ACTUALLY USE the graph: record decision→task edges at each ticket close per the new skill prose. Remaining: TASK-032 (orchestrator demotion) — the epic finale; closing it is a milestone/release point so the full test:all gate applies by policy."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260709T050933Z-ce78e59fc3",
+  "kind": "decision",
+  "at": "2026-07-09T05:09:33.895Z",
+  "line": "[archive] Phase G (addon surface & wiring): build the wired surface the design docs intended over the alrea…",
+  "detail": {
+    "source": {
+      "session": "20260708T154259Z-29a27eda",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-09-09T17:13:13.903Z",
+      "at": "2026-07-09T05:09:33.895Z",
+      "decision": "Phase G (addon surface & wiring): build the wired surface the design docs intended over the already-shipped FP machinery. Full turnkey slice + shipped dist CLI wrapper (human choice). Decomposed into TASK-134 (pack-ctl resolve/reconcile CLI, tdd T1), TASK-135 (pack-ctl assimilate subcommands classify/scan/stage, tdd T1), TASK-136 (halphy-assimilate-skill wired skill, uat-only T2), TASK-137 (design-power /halphy:design-pack install flow + orchestrator-routing pointer + README, uat-only T2). Runnability via a shipped dist/pack-ctl.cjs wrapper mirroring the loop-ctl precedent (blessed pattern; survives a no-node_modules plugin install), with the license/safety JUDGEMENT (security-reviewer + human sign-off) kept OUTSIDE the LLM/network-free CLI. All 4 closed; 3 clean-first-pass APPROVE + TASK-136 APPROVE after 1 RC loop (missing byte-identity parity sensor). Graph: decision-20260709-phase-g-addon-surface; each task edges produced-by it.",
+      "rationale": "Prior deploy shipped the machinery (src/assimilate.js, reconciler, profiling) + a one-off repo-local vendoring, but NOT the wired surface: no halphy-assimilate-skill, no shipped CLI reachable in a plugin install, no orchestrator-routing pointer. Design-of-record (addon-packs.md §5/§7 names halphy-assimilate-skill + a documented public extension API; addon-packs-plan.md §11 makes it the first vertical slice). The dist-wrapper pattern is what makes loop-ctl work in a plugin install with no reachable src/; reused verbatim. Assimilation stays human-gated + never autonomous (unliftable per decision-20260708-license-not-safety-content-review-gate)."
+    }
+  }
+}

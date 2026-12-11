@@ -1,0 +1,20 @@
+{
+  "id": "subagent_result-20260702T022127Z-3bf79b9f5e",
+  "kind": "subagent_result",
+  "at": "2026-07-02T02:21:27.269Z",
+  "line": "[archive] reviewer TASK-070 review PASS 0H/1M/3L (session-lock e2e 18/18, fast tier 620/2 green, tdd discip…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "agent": "reviewer",
+      "task": "TASK-070",
+      "at": "2026-07-02T02:21:27.269Z",
+      "summary": "TASK-070 review PASS 0H/1M/3L (session-lock e2e 18/18, fast tier 620/2 green, tdd discipline verified against pre-impl source, affected-e2e sufficient, not dist-bundled). MEDIUM (E_LOCK_HELD omits holder_id) + 2 LOWs carried to TASK-080 (loop-grade heartbeat + staleness override, dep 070). TASK-070 CLOSED, commits 850b9f7+e2c34ff linked, graph edges recorded."
+    }
+  }
+}

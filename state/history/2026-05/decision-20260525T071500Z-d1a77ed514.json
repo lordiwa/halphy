@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260525T071500Z-d1a77ed514",
+  "kind": "decision",
+  "at": "2026-05-25T07:15:00Z",
+  "line": "[archive] Orchestrator authorized the impl developer to fix a one-line `import Ajv from 'ajv'` -> `'ajv/dis…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T07:15:00Z",
+      "decision": "Orchestrator authorized the impl developer to fix a one-line `import Ajv from 'ajv'` -> `'ajv/dist/2020.js'` test infrastructure bug inside the TASK-002 IMPL commit, overriding the standard 'do not edit tests during impl' rule.",
+      "rationale": "Phase-1 dev's `created_task_conforms_to_schema` test imported default Ajv (draft-07-only metaschema) against `tasks/schema.json` which declares draft-2020-12. The test couldn't compile the schema regardless of input data — pure test-infra defect with the production code being correct. Three other test files (live-state, pointer, knowledge-files) use plain Ajv and pass because their target schemas omit `$schema` and Ajv defaults to draft-07 implicitly. Bouncing back to phase-1 dev would have been process theater (same single-line fix either way). Pragmatic call: authorize in-band, require the impl commit body to document the override explicitly so the reviewer can argue it. Reviewer confirmed the documentation, the fix as one line, no assertion weakening, and zero regression in other Ajv consumers."
+    }
+  }
+}

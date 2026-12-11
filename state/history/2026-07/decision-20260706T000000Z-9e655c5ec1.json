@@ -1,0 +1,17 @@
+{
+  "id": "decision-20260706T000000Z-9e655c5ec1",
+  "kind": "decision",
+  "at": "2026-07-06T00:00:00.000Z",
+  "line": "[decisions] DEEP-REVIEW SWEEP #2 LAUNCHED (2026-07-06, human chose FULL multi-agent sweep via AskUserQuesti…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "session.json#decisions"
+    },
+    "entry": {
+      "at": "2026-07-06T00:00:00.000Z",
+      "decision": "DEEP-REVIEW SWEEP #2 LAUNCHED (2026-07-06, human chose FULL multi-agent sweep via AskUserQuestion over hybrid/inline options). Framework-wide improvement review: 8 read-only dimension auditors (loop-autonomy, state-integrity, security-injection, verification-gates, docs-drift, knowledge-layer, product-ux, roadmap-revalidation of the still-open 2026-07-02 items S3/S7/S8/Q3-Q9/V1-V3) -> adversarial verify per finding -> synthesis artifact at artifacts/deep-review-synthesis-2026-07-06.md. Ticket minting deferred until the human reviews the synthesis.",
+      "rationale": "Second self-improvement wave. The 2026-07-02 roadmap is mostly drained by the 074-094 drive, and that drive shipped a new autonomy stack (unattended preset, crash-resume checkpointing, CAS lock, fencing+allowlist, close_task seam) that no review has seen as a whole system. Human explicitly approved the full-sweep cost knowing the ~2.4M-token precedent."
+    }
+  }
+}

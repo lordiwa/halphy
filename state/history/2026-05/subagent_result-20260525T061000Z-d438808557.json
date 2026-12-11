@@ -1,0 +1,29 @@
+{
+  "id": "subagent_result-20260525T061000Z-d438808557",
+  "kind": "subagent_result",
+  "at": "2026-05-25T06:10:00Z",
+  "line": "[archive] developer Wrote 11 failing specs across 4 describe blocks (AC1 listTodos ×3, AC2 transitionStatus…",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "subagent_result",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-25T06:10:00Z",
+      "agent": "developer",
+      "task": "TASK-001 failing test suite (tests-first phase)",
+      "artifacts": [
+        "tests/task-store.spec.js",
+        "tests/fixtures/tasks/TASK-101.json",
+        "tests/fixtures/tasks/TASK-102.json",
+        "tests/fixtures/tasks/TASK-103.json",
+        "tests/fixtures/tasks/TASK-104.json",
+        "tests/helpers/fixtures.js"
+      ],
+      "summary": "Wrote 11 failing specs across 4 describe blocks (AC1 listTodos ×3, AC2 transitionStatus ×4, AC3 appendComment ×3, ATOMIC ×1). Added one entry to the frozen PROD map in tests/helpers/fixtures.js — taskStore: prodUrl('task-store.js') — matching the file:// URL pattern used by the other 10 modules. Created 4 fixture tasks (TASK-101..104) covering all 5 statuses including one with a seed comment for the preserve-comments test. After npm test: 11 new failures (all `Failed to load url .../src/task-store.js` — Vite's MODULE_NOT_FOUND surface — the right reason) + 32 pre-existing pass. Caught one orchestrator-introduced regression on the side: workflow_step:'tests_first' was not in the bundle schema enum [idle|fetch|research|test|impl|review|update]; flagged in the punch list, Orchestrator fixed pre-impl. Commit 5619336.",
+      "agentId": "a12cba438b640ef9f"
+    }
+  }
+}

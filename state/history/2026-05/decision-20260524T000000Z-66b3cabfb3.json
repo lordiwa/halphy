@@ -1,0 +1,19 @@
+{
+  "id": "decision-20260524T000000Z-66b3cabfb3",
+  "kind": "decision",
+  "at": "2026-05-24T00:00:00Z",
+  "line": "[archive] Keep state-of-record as files (JSON + Markdown) rather than migrating to a SQL or NoSQL database …",
+  "detail": {
+    "source": {
+      "session": "20260524T000000Z-65fa92c6",
+      "file": "archive.jsonl"
+    },
+    "entry": {
+      "type": "decision",
+      "archived_at": "2026-07-07T04:21:13.661Z",
+      "at": "2026-05-24T00:00:00Z",
+      "decision": "Keep state-of-record as files (JSON + Markdown) rather than migrating to a SQL or NoSQL database for session/KB storage.",
+      "rationale": "User proposed a DB-backed store for stability and SQL sort/query benefits. Rejected because the stated #1 requirement was cross-machine portability + inspectability; a directory of JSON+MD wins on zip-and-email portability, git diff visibility, and zero-install inspection. The query-performance gains from SQL don't apply at current scale (0 closed sessions, 0 KB entries). If the KB grows past ~200 entries an opt-in SQLite-as-derived-index can be added later, with the .md files remaining source of truth."
+    }
+  }
+}
