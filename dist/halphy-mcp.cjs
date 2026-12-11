@@ -25713,8 +25713,8 @@ function isLikelyMarkerAttempt(token, after = "") {
 }
 function attemptId(rawToken) {
   const token = String(rawToken).normalize("NFKC");
-  const cut = token.search(DASH_CUT_RE);
-  return (cut > 0 ? token.slice(0, cut) : token).replace(/^[^\p{L}\p{N}]+/u, "").replace(/[^\p{L}\p{N}]+$/u, "");
+  const cut2 = token.search(DASH_CUT_RE);
+  return (cut2 > 0 ? token.slice(0, cut2) : token).replace(/^[^\p{L}\p{N}]+/u, "").replace(/[^\p{L}\p{N}]+$/u, "");
 }
 var LONGFORM_ATTEMPT_RE = new RegExp("\\[FINDING-(HIGH|RESOLVED|DEGRADED):\\s*([^\\s\\]]+)", "gi");
 var DASH_LOOKALIKE_RE = /‑/g;
@@ -32158,10 +32158,10 @@ var emptyIndex = () => ({ schema_version: 1, recent: [], periods: [] });
 var oneLine2 = (s, max) => {
   const t = String(s).replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
-  let cut = max - 1;
-  const c = t.charCodeAt(cut - 1);
-  if (c >= 55296 && c <= 56319) cut--;
-  return `${t.slice(0, cut)}\u2026`;
+  let cut2 = max - 1;
+  const c = t.charCodeAt(cut2 - 1);
+  if (c >= 55296 && c <= 56319) cut2--;
+  return `${t.slice(0, cut2)}\u2026`;
 };
 var periodOf = (at) => at.slice(0, 7);
 function countsLine(period, counts, max) {
@@ -32481,10 +32481,10 @@ var compactTs2 = (at) => at.replace(/[-:]/g, "").replace(/\.\d+/, "");
 var flat = (s, max) => {
   const t = String(s).replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
-  let cut = max - 1;
-  const c = t.charCodeAt(cut - 1);
-  if (c >= 55296 && c <= 56319) cut--;
-  return `${t.slice(0, cut)}\u2026`;
+  let cut2 = max - 1;
+  const c = t.charCodeAt(cut2 - 1);
+  if (c >= 55296 && c <= 56319) cut2--;
+  return `${t.slice(0, cut2)}\u2026`;
 };
 var CHUNK_START = 6e3;
 function sessionStartIso(sessionId) {
@@ -32720,35 +32720,46 @@ async function migrateHistory({ repoRoot, dryRun = false, hook = async () => {
 var BRIEF_MAX_TOKENS = 4e3;
 var CHARS_PER_TOKEN = 2.75;
 var BRIEF_MAX_CHARS = Math.floor(BRIEF_MAX_TOKENS * CHARS_PER_TOKEN);
-var DESC_CAP = 1800;
-var AC_ITEM_CAP = 600;
+var DEFAULT_INVOKE = "node bin/init.js";
+var HEADER_CAP = 900;
+var FINDINGS_CAP = 2400;
 var FINDING_EXCERPT_CAP = 450;
-var MAX_FINDINGS_SHOWN = 6;
+var MALFORMED_CAP = 700;
+var RESERVE_COMMENTS = 2200;
 var FIRST_LINE_CAPS = [90, 60, 40, 24];
+var SLACK = 60;
 var KEY_RE2 = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-var cmd = (key, n) => `node bin/init.js --task-comment ${key} ${n}`;
+var cut = (s, n) => {
+  if (s.length <= n) return s;
+  let e = Math.max(0, n);
+  const c = s.charCodeAt(e - 1);
+  if (c >= 55296 && c <= 56319) e -= 1;
+  return s.slice(0, e);
+};
+var clip = (s, n) => s.length > n ? `${cut(s, Math.max(0, n - 3)).trimEnd()}...` : s;
+var oneLine3 = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 var firstLine = (s) => String(s ?? "").split(/\r?\n/).find((l) => l.trim()) ?? "";
-var clip = (s, cap) => s.length > cap ? `${s.slice(0, cap).trimEnd()}...` : s;
-function notFound(key, why) {
-  return `TASK BRIEF: cannot build a brief for ${key}: ${why}. Nothing is shown (no content is invented); check tasks/${key}.json.`;
+var tok2 = (chars) => Math.ceil(chars / CHARS_PER_TOKEN);
+function notFound(key, why, where) {
+  return `TASK BRIEF: cannot build a brief for ${key}: ${why}${where ? ` (looked in ${where})` : ""}. Nothing is shown (no content is invented).`;
 }
-function parseTask(text2, key) {
-  if (text2 == null) return { error: notFound(key, `tasks/${key}.json was not found`) };
+function parseTask(text2, key, where) {
+  if (text2 == null) return { error: notFound(key, `tasks/${key}.json was not found`, where) };
   let t;
   try {
     t = JSON.parse(text2);
   } catch {
-    return { error: notFound(key, `tasks/${key}.json is not valid JSON`) };
+    return { error: notFound(key, `tasks/${key}.json is not valid JSON`, where) };
   }
-  if (t === null || typeof t !== "object" || Array.isArray(t)) return { error: notFound(key, `tasks/${key}.json is not a JSON object`) };
+  if (t === null || typeof t !== "object" || Array.isArray(t)) return { error: notFound(key, `tasks/${key}.json is not a JSON object`, where) };
   return { task: t };
 }
 function readTaskText(read, key) {
   if (typeof key !== "string" || !KEY_RE2.test(key) || key.includes("..")) return null;
   return read(`tasks/${key}.json`);
 }
-function buildComment(text2, key, n) {
-  const { task, error: error2 } = parseTask(text2, key);
+function buildComment(text2, key, n, { where } = {}) {
+  const { task, error: error2 } = parseTask(text2, key, where);
   if (error2) return { ok: false, text: error2 };
   const comments = Array.isArray(task.comments) ? task.comments : [];
   if (!Number.isInteger(n) || n < 1 || n > comments.length) {
@@ -32759,92 +32770,184 @@ function buildComment(text2, key, n) {
 
 ${String(c.body ?? "")}` };
 }
-function openFindings(comments) {
-  const st = collectFindingMarkerState(comments);
-  const open = [...st.opened].filter((id) => !st.closed.has(id));
-  const out = [];
-  for (const id of open) {
-    let idx = comments.findIndex((c) => collectFindingMarkerState([c]).opened.has(id));
-    if (idx < 0) idx = 0;
-    const body = String(comments[idx]?.body ?? "");
-    const m = /\[FINDING.HIGH:/i.exec(body);
-    out.push({ id, n: idx + 1, excerpt: body.slice(m ? m.index : 0) });
+function excerptFor(body, id) {
+  const re = /\[FINDING.HIGH:[^\]]*\]?/gi;
+  let m;
+  while (m = re.exec(body)) {
+    const line = body.slice(body.lastIndexOf("\n", m.index) + 1, m.index);
+    if ((line.match(/`/g) || []).length % 2) continue;
+    if (collectFindingMarkerState([{ body: m[0] }]).opened.has(id)) return body.slice(m.index);
   }
-  return { open: out, malformed: st.malformed };
+  return body;
 }
-function buildBrief(text2, key, { maxChars = BRIEF_MAX_CHARS } = {}) {
-  const { task, error: error2 } = parseTask(text2, key);
-  if (error2) return { ok: false, text: error2, chars: error2.length };
-  const comments = Array.isArray(task.comments) ? task.comments : [];
-  const total = comments.length;
-  const L = [];
-  L.push(`TASK BRIEF ${task.key ?? key} - ${task.title ?? "(no title)"}`);
-  L.push(`status: ${task.status ?? "?"} | verification_tier: ${task.verification_tier ?? "(none)"} | requires_uat: ${task.requires_uat ?? "(unset)"}`);
-  L.push("(bounded view; open the whole ticket with the comment commands below or by reading tasks/" + key + ".json)");
-  L.push("");
-  const desc = String(task.description ?? "");
-  L.push("DESCRIPTION:");
-  L.push(desc.length > DESC_CAP ? `${desc.slice(0, DESC_CAP).trimEnd()}
-[SHORTENED: description is ${desc.length} chars; shown ${DESC_CAP}. Whole text: tasks/${key}.json field "description"]` : desc || "(empty)");
-  L.push("");
-  const ac = Array.isArray(task.acceptance_criteria) ? task.acceptance_criteria : [];
-  L.push(`ACCEPTANCE CRITERIA (${ac.length}):`);
-  ac.forEach((a, i) => {
-    const s = typeof a === "string" ? a : JSON.stringify(a);
-    L.push(s.length > AC_ITEM_CAP ? `- ${s.slice(0, AC_ITEM_CAP).trimEnd()}
-  [SHORTENED: criterion ${i + 1} is ${s.length} chars; shown ${AC_ITEM_CAP}. Whole: tasks/${key}.json acceptance_criteria[${i}]]` : `- ${s}`);
+function analyseFindings(comments) {
+  const st = collectFindingMarkerState(comments);
+  const per = comments.map((c) => collectFindingMarkerState([c]));
+  const open = [...st.opened].filter((id) => !st.closed.has(id)).map((id) => {
+    let idx = per.findIndex((p) => p.opened.has(id));
+    if (idx < 0) idx = 0;
+    return { id, n: idx + 1, excerpt: excerptFor(String(comments[idx]?.body ?? ""), id) };
   });
-  L.push("");
-  const { open, malformed } = openFindings(comments);
-  L.push(`OPEN [FINDING-HIGH] (unresolved, any age): ${open.length || "none"}`);
-  for (const f of open.slice(0, MAX_FINDINGS_SHOWN)) {
-    const cut = f.excerpt.length > FINDING_EXCERPT_CAP;
-    L.push(`- ${f.id} (comment ${f.n}): ${cut ? f.excerpt.slice(0, FINDING_EXCERPT_CAP).trimEnd() : f.excerpt}${cut ? ` [SHORTENED; whole: ${cmd(key, f.n)}]` : ""}`);
+  const malformed = [];
+  per.forEach((p, i) => p.malformed.forEach((msg) => malformed.push({ n: i + 1, msg })));
+  return { open, malformed };
+}
+function buildBrief(text2, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEFAULT_INVOKE, where } = {}) {
+  const { task, error: error2 } = parseTask(text2, key, where);
+  if (error2) return { ok: false, text: error2, chars: error2.length };
+  const cmd = (n) => `--task-comment ${key} ${n}`;
+  const arr = (v) => Array.isArray(v) ? v : [];
+  const commentsRaw = task.comments;
+  const comments = arr(commentsRaw);
+  const total = comments.length;
+  const budget = maxChars - SLACK;
+  const H = [];
+  H.push(`TASK BRIEF ${clip(oneLine3(task.key ?? key), 40)} - ${clip(oneLine3(task.title ?? "(no title)"), 200)}`);
+  H.push(`status: ${clip(oneLine3(task.status ?? "?"), 30)} | verification_tier: ${clip(oneLine3(task.verification_tier ?? "(none)"), 30)} | requires_uat: ${clip(oneLine3(task.requires_uat ?? "(unset)"), 10)} | priority: ${clip(oneLine3(task.priority ?? "?"), 20)} | source_tier: ${clip(oneLine3(task.source_tier ?? "?"), 20)}`);
+  const listStr = (v, n) => clip(arr(v).map(oneLine3).join(", ") || "none", n);
+  H.push(`labels: ${listStr(task.labels, 120)} | depends_on: ${listStr(task.depends_on, 120)} | linked_commits: ${arr(task.linked_commits).length} | linked_prs: ${arr(task.linked_prs).length}`);
+  H.push(`(bounded view of tasks/${key}.json; open any comment whole: ${invoke} ${cmd("<N>")})`);
+  if (commentsRaw !== void 0 && !Array.isArray(commentsRaw)) H.push(`SHAPE PROBLEM: "comments" is not an array (${typeof commentsRaw}); no comments could be listed - check tasks/${key}.json`);
+  const header = clip(H.join("\n"), HEADER_CAP + 400);
+  const { open, malformed } = analyseFindings(comments);
+  const F = [`OPEN [FINDING-HIGH] (unresolved, any age): ${open.length || "none"}`];
+  let fLen = F[0].length;
+  let shownF = 0;
+  for (const f of open) {
+    const base = `- ${clip(f.id, 60)} (comment ${f.n})`;
+    const ex = oneLine3(f.excerpt);
+    const room = FINDINGS_CAP - fLen - base.length - 90;
+    let line2 = base;
+    if (room > 120 && ex) line2 = `${base}: ${clip(ex, Math.min(FINDING_EXCERPT_CAP, room))}${ex.length > Math.min(FINDING_EXCERPT_CAP, room) ? ` [SHORTENED; whole: ${cmd(f.n)}]` : ""}`;
+    else if (fLen + base.length > FINDINGS_CAP) break;
+    F.push(line2);
+    fLen += line2.length + 1;
+    shownF += 1;
   }
-  if (open.length > MAX_FINDINGS_SHOWN) {
-    L.push(`[SHORTENED: ${open.length - MAX_FINDINGS_SHOWN} more open finding(s): ${open.slice(MAX_FINDINGS_SHOWN).map((f) => `${f.id} (comment ${f.n})`).join(", ")}; open each with ${cmd(key, "<N>")}]`);
+  if (shownF < open.length) F.push(`[OMITTED: ${open.length - shownF} more open finding(s): ${clip(open.slice(shownF).map((f) => `${clip(f.id, 40)}@${f.n}`).join(", "), 400)}; open each with ${cmd("<N>")}]`);
+  if (malformed.length) {
+    const parts = [];
+    let len = 0;
+    for (const x of malformed) {
+      const p = `comment ${x.n}: ${clip(oneLine3(x.msg), 100)}`;
+      if (len + p.length > MALFORMED_CAP) break;
+      parts.push(p);
+      len += p.length + 2;
+    }
+    F.push(`MALFORMED FINDING MARKER(S) (${malformed.length}; the close guard refuses to close until fixed): ${parts.join("; ")}${parts.length < malformed.length ? ` [OMITTED: ${malformed.length - parts.length} more]` : ""} [open each whole: ${cmd("<N>")}]`);
   }
-  if (malformed.length) L.push(`MALFORMED FINDING MARKER(S) (${malformed.length}) in the comments - the close guard will refuse to close until fixed: ${clip(malformed.join("; "), 400)}`);
-  L.push("");
-  const fixed = L.join("\n");
-  const idxLines = (cap) => comments.map((c, i) => `${i + 1}. ${c?.author ?? "?"}: ${clip(firstLine(c?.body), cap).replace(/\s+/g, " ")}`);
-  let index = idxLines(FIRST_LINE_CAPS[0]);
-  for (const cap of FIRST_LINE_CAPS) {
-    index = idxLines(cap);
-    if (fixed.length + index.join("\n").length + 400 <= maxChars * 0.8) break;
-  }
-  const indexHead = `ALL COMMENTS (${total}) - number, author, first line; open one whole with \`${cmd(key, "<N>")}\`:`;
-  const indexBlock = [indexHead, ...index.length ? index : ["(no comments)"]].join("\n");
-  let budget = maxChars - fixed.length - indexBlock.length - 200;
-  const inline = [];
-  let stopped = false;
-  for (let i = total - 1; i >= 0 && !stopped; i--) {
+  const findings = F.join("\n");
+  const ac = arr(task.acceptance_criteria).map((a) => typeof a === "string" ? a : JSON.stringify(a));
+  const desc = String(task.description ?? "");
+  const acHead = `ACCEPTANCE CRITERIA (${ac.length}):`;
+  const acFull = [acHead, ...ac.map((s) => `- ${s}`)].join("\n");
+  const descFull = `DESCRIPTION:
+${desc || "(empty)"}`;
+  const listHead = `ALL COMMENTS (${total}) - number, author, first line; open one whole: ${invoke} ${cmd("<N>")}`;
+  const line = (c, i, w) => `${i + 1}. ${clip(oneLine3(c?.author ?? "?"), 24)}: ${clip(oneLine3(firstLine(c?.body)), w)}`;
+  const listAt = (w) => comments.map((c, i) => line(c, i, w));
+  const inlineFull = (i) => {
     const c = comments[i] ?? {};
-    const head = `--- comment ${i + 1}/${total} - ${c.author ?? "?"} @ ${c.at ?? "?"}`;
-    const body = String(c.body ?? "");
-    const whole = `${head}
-${body}`;
-    if (whole.length + 2 <= budget) {
-      inline.push(whole);
-      budget -= whole.length + 2;
+    return `--- comment ${i + 1}/${total} - ${clip(oneLine3(c.author ?? "?"), 40)} @ ${clip(oneLine3(c.at ?? "?"), 40)}
+${String(c.body ?? "")}
+--- end comment ${i + 1}`;
+  };
+  const fixedLen = header.length + findings.length + 4;
+  const listText = total ? [listHead, ...listAt(FIRST_LINE_CAPS[0])].join("\n") : "ALL COMMENTS (0): none";
+  const commentsText = total ? `COMMENTS (all ${total}, complete):
+${comments.map((_, i) => inlineFull(i)).join("\n")}` : null;
+  const out = [];
+  for (const withList of total ? [true, false] : [true]) {
+    const t2 = [header, findings, acFull, descFull, ...withList ? [listText] : [], ...commentsText ? [commentsText] : []].join("\n\n");
+    if (t2.length <= maxChars - SLACK / 2) return { ok: true, text: t2, chars: t2.length, tokens: tok2(t2.length) };
+  }
+  const reserve = total ? Math.min(RESERVE_COMMENTS, Math.floor(budget * 0.25)) : 0;
+  const avail = Math.max(300, budget - fixedLen - reserve);
+  const fitBlock = (head, items, room, kind, loc) => {
+    const full = [head, ...items].join("\n");
+    if (full.length <= room) return full;
+    const per = Math.floor((room - head.length - 140) / Math.max(1, items.length));
+    const lines = [head];
+    let used = head.length;
+    let shown = 0;
+    for (let i = 0; i < items.length; i++) {
+      const want = per >= 60 ? clip(items[i], per) : null;
+      const l = want ?? (used + 40 < room - 140 ? clip(items[i], 40) : null);
+      if (l === null || used + l.length + 1 > room - 140) break;
+      lines.push(l);
+      used += l.length + 1;
+      shown += 1;
+    }
+    lines.push(`[SHORTENED: ${kind} cut to fit the ${BRIEF_MAX_TOKENS}-token brief${shown < items.length ? `; ${items.length - shown} item(s) omitted` : ""}. Whole: ${loc}]`);
+    return lines.join("\n");
+  };
+  const descLines = `DESCRIPTION:
+${desc || "(empty)"}`;
+  const acItems = ac.map((s) => `- ${s}`);
+  let acRoom = Math.min(acFull.length, avail - Math.min(descLines.length, 300));
+  acRoom = Math.max(acRoom, Math.min(acFull.length, 200));
+  const acBlock = fitBlock(acHead, acItems, acRoom, "acceptance criteria", `tasks/${key}.json "acceptance_criteria"`);
+  const descRoom = Math.max(160, avail - acBlock.length);
+  let descBlock = descFull;
+  if (descFull.length > descRoom) {
+    const m = `
+[SHORTENED: description is ${desc.length} chars. Whole: tasks/${key}.json "description"]`;
+    descBlock = `DESCRIPTION:
+${clip(desc, Math.max(40, descRoom - 14 - m.length))}${m}`.replace("...\n[SHORTENED", "\n[SHORTENED");
+  }
+  out.push(header, findings, acBlock, descBlock);
+  let region = budget - out.join("\n\n").length - 4 - 130;
+  if (!total) {
+    out.push("ALL COMMENTS (0): none");
+    const t2 = out.join("\n\n");
+    return { ok: true, text: t2, chars: t2.length, tokens: tok2(t2.length) };
+  }
+  const listBudget = Math.floor(region * 0.5);
+  let list = null;
+  for (const w of FIRST_LINE_CAPS) {
+    const ls = listAt(w);
+    if (listHead.length + ls.join("\n").length + 2 <= listBudget) {
+      list = [listHead, ...ls].join("\n");
+      break;
+    }
+  }
+  if (list === null) {
+    const ls = listAt(FIRST_LINE_CAPS[FIRST_LINE_CAPS.length - 1]);
+    const keep = [];
+    let len = listHead.length + 160;
+    for (let i = ls.length - 1; i >= 0; i--) {
+      if (len + ls[i].length + 1 > listBudget) break;
+      keep.unshift(ls[i]);
+      len += ls[i].length + 1;
+    }
+    const omitted = ls.length - keep.length;
+    list = [listHead, omitted ? `[OMITTED: comments 1..${omitted} are not in this list (${omitted} of ${total}); open any with ${invoke} ${cmd("<N>")}]` : null, ...keep].filter(Boolean).join("\n");
+  }
+  out.push(list);
+  region -= list.length + 2;
+  const inline = [];
+  for (let i = total - 1; i >= 0; i--) {
+    const w = inlineFull(i);
+    if (w.length + 1 <= region) {
+      inline.push(w);
+      region -= w.length + 1;
       continue;
     }
-    stopped = true;
-    const marker = `
-[SHORTENED: comment ${i + 1} is ${body.length} chars; whole: ${cmd(key, i + 1)}]`;
-    const room = budget - head.length - marker.length - 4;
-    if (room >= 300) inline.push(`${head}
-${body.slice(0, room).trimEnd()}${marker}`);
+    const c = comments[i] ?? {};
+    const head = `--- comment ${i + 1}/${total} - ${clip(oneLine3(c.author ?? "?"), 40)} @ ${clip(oneLine3(c.at ?? "?"), 40)}
+`;
+    const mk = `
+[SHORTENED: comment ${i + 1} is ${String(c.body ?? "").length} chars; whole: ${invoke} ${cmd(i + 1)}]
+--- end comment ${i + 1}`;
+    const room = region - head.length - mk.length - 2;
+    if (room >= 300) inline.push(`${head}${cut(String(c.body ?? ""), room).trimEnd()}${mk}`);
+    break;
   }
-  const out = [fixed, indexBlock, ""];
-  if (total === 0) out.push("RECENT COMMENTS: none");
-  else {
-    const complete = inline.filter((s) => !s.includes("\n[SHORTENED: comment ")).length;
-    out.push(complete === total ? `COMMENTS (all ${total}, complete):` : `RECENT COMMENTS (${inline.length} of ${total} shown, newest last; older ones are only in the list above - open them with the command above):`);
-    out.push(...inline.reverse());
-  }
-  const result = out.join("\n");
-  return { ok: true, text: result, chars: result.length, tokens: Math.ceil(result.length / CHARS_PER_TOKEN) };
+  out.push(inline.length === total ? `COMMENTS (all ${total}, complete):
+${inline.reverse().join("\n")}` : `RECENT COMMENTS (${inline.length} of ${total} shown, newest last; the others only in the list above${inline.length ? "" : " - none fit"}):
+${inline.reverse().join("\n")}`);
+  const t = out.join("\n\n");
+  return { ok: true, text: t, chars: t.length, tokens: tok2(t.length) };
 }
 
 // src/claude-md.js
@@ -32876,8 +32979,9 @@ function routingBlockContent() {
     "   `state/sessions/<active_session_id>/session.json` for the handoff state, then",
     "   `state/history/index.json` if it exists (bounded history index).",
     "3. If that bundle's `active_task` is non-null, load the work item as a bounded brief:",
-    "   `node bin/init.js --task-brief <active_task>` (never the whole ticket file); open a comment",
-    "   whole with `--task-comment <active_task> <N>`.",
+    '   `node "${CLAUDE_PLUGIN_ROOT}/dist/init.cjs" --task-brief <active_task>` (dev repo: `node bin/init.js',
+    "   --task-brief <active_task>`); never the whole ticket file. Open a comment whole with",
+    "   `--task-comment <active_task> <N>`.",
     "4. Restate `handoff_summary` and `next_action` to the human in one short",
     "   paragraph and confirm before acting.",
     "",
@@ -32997,7 +33101,7 @@ function commandsOf(entry) {
   return [];
 }
 function isOurHookEntry(entry, scriptName) {
-  return commandsOf(entry).some((cmd2) => cmd2.includes(scriptName));
+  return commandsOf(entry).some((cmd) => cmd.includes(scriptName));
 }
 function reconcileHookArray(arr, scriptName, canonicalEntry, { inject }) {
   const base = Array.isArray(arr) ? arr : [];
@@ -33140,21 +33244,21 @@ function parseArgs(argv) {
     yes: false
   };
   for (let i = 0; i < argv.length; i++) {
-    const tok2 = argv[i];
-    if (!KNOWN_FLAGS.has(tok2)) {
-      throw new Error(`unknown argument: ${tok2}`);
+    const tok3 = argv[i];
+    if (!KNOWN_FLAGS.has(tok3)) {
+      throw new Error(`unknown argument: ${tok3}`);
     }
-    if (tok2 === "--force") out.force = true;
-    if (tok2 === "--help") out.help = true;
-    if (tok2 === "--no-archive") out.noArchive = true;
-    if (tok2 === "--claude-md-consent") out.claudeMdConsent = true;
-    if (tok2 === "--apply-models") out.applyModels = true;
-    if (tok2 === "--apply-workflows") out.applyWorkflows = true;
-    if (tok2 === "--apply-settings") out.applySettings = true;
-    if (tok2 === "--apply-permissions") out.applyPermissions = true;
-    if (tok2 === "--yes") out.yes = true;
-    if (tok2 === "--get-wargame-engine") out.getWargameEngine = true;
-    if (tok2 === "--set-wargame-engine") {
+    if (tok3 === "--force") out.force = true;
+    if (tok3 === "--help") out.help = true;
+    if (tok3 === "--no-archive") out.noArchive = true;
+    if (tok3 === "--claude-md-consent") out.claudeMdConsent = true;
+    if (tok3 === "--apply-models") out.applyModels = true;
+    if (tok3 === "--apply-workflows") out.applyWorkflows = true;
+    if (tok3 === "--apply-settings") out.applySettings = true;
+    if (tok3 === "--apply-permissions") out.applyPermissions = true;
+    if (tok3 === "--yes") out.yes = true;
+    if (tok3 === "--get-wargame-engine") out.getWargameEngine = true;
+    if (tok3 === "--set-wargame-engine") {
       const value = argv[i + 1];
       if (value === void 0 || KNOWN_FLAGS.has(value)) {
         throw new Error("--set-wargame-engine requires a value (wrecker|halphy)");
@@ -33162,7 +33266,7 @@ function parseArgs(argv) {
       out.setWargameEngine = value;
       i += 1;
     }
-    if (tok2 === "--record-spawn") {
+    if (tok3 === "--record-spawn") {
       const [a, t] = [argv[i + 1], argv[i + 2]];
       if (a === void 0 || t === void 0 || KNOWN_FLAGS.has(a) || KNOWN_FLAGS.has(t)) {
         throw new Error("--record-spawn requires <agentId> <ticket> (e.g. --record-spawn a1b2c3 TASK-228)");
@@ -33171,13 +33275,13 @@ function parseArgs(argv) {
       i += 2;
       continue;
     }
-    if (tok2 === "--task-brief" || tok2 === "--task-comment") {
-      const need = tok2 === "--task-brief" ? 1 : 2;
+    if (tok3 === "--task-brief" || tok3 === "--task-comment") {
+      const need = tok3 === "--task-brief" ? 1 : 2;
       const vals = argv.slice(i + 1, i + 1 + need);
       if (vals.length < need || vals.some((v) => KNOWN_FLAGS.has(v))) {
-        throw new Error(tok2 === "--task-brief" ? "--task-brief requires <KEY> (e.g. --task-brief TASK-264)" : "--task-comment requires <KEY> <N> (e.g. --task-comment TASK-264 7)");
+        throw new Error(tok3 === "--task-brief" ? "--task-brief requires <KEY> (e.g. --task-brief TASK-264)" : "--task-comment requires <KEY> <N> (e.g. --task-comment TASK-264 7)");
       }
-      if (tok2 === "--task-brief") out.taskBrief = vals[0];
+      if (tok3 === "--task-brief") out.taskBrief = vals[0];
       else {
         if (!/^[1-9]\d*$/.test(vals[1])) throw new Error("--task-comment <N> must be a positive integer comment number");
         out.taskComment = { key: vals[0], n: Number(vals[1]) };
@@ -33185,11 +33289,11 @@ function parseArgs(argv) {
       i += need;
       continue;
     }
-    if (tok2 === "--check-history") out.checkHistory = true;
-    if (tok2 === "--migrate-history") out.migrateHistory = true;
-    if (tok2 === "--dry-run") out.dryRun = true;
-    if (tok2 === "--compare") out.compare = true;
-    if (tok2 === "--record-history") {
+    if (tok3 === "--check-history") out.checkHistory = true;
+    if (tok3 === "--migrate-history") out.migrateHistory = true;
+    if (tok3 === "--dry-run") out.dryRun = true;
+    if (tok3 === "--compare") out.compare = true;
+    if (tok3 === "--record-history") {
       const value = argv[i + 1];
       if (value === void 0 || value !== "-" && KNOWN_FLAGS.has(value)) {
         throw new Error("--record-history requires a JSON file path, or - for stdin ({kind, line, detail?, ticket?, at?})");
@@ -33198,7 +33302,7 @@ function parseArgs(argv) {
       i += 1;
       continue;
     }
-    if (tok2 === "--ticket") {
+    if (tok3 === "--ticket") {
       const value = argv[i + 1];
       if (value === void 0 || KNOWN_FLAGS.has(value) || !/^TASK-\d{3,}$/.test(value)) {
         throw new Error("--ticket requires a ticket key like TASK-240 (read-only, used with --wrecker-record)");
@@ -33206,7 +33310,7 @@ function parseArgs(argv) {
       out.ticket = value;
       i += 1;
     }
-    if (tok2 === "--wrecker-record") {
+    if (tok3 === "--wrecker-record") {
       const value = argv[i + 1];
       if (value === void 0 || KNOWN_FLAGS.has(value)) {
         throw new Error("--wrecker-record requires a JSON file path (Wrecker findings per case)");
@@ -33214,7 +33318,7 @@ function parseArgs(argv) {
       out.wreckerRecord = value;
       i += 1;
     }
-    if (tok2 === "--answers-file") {
+    if (tok3 === "--answers-file") {
       const value = argv[i + 1];
       if (value === void 0 || VALUE_FLAGS.has(value) || KNOWN_FLAGS.has(value)) {
         throw new Error("--answers-file requires a file path argument");
@@ -33696,9 +33800,19 @@ async function runInit({
   }
   if (parsed.taskBrief !== null || parsed.taskComment !== null) {
     const key = parsed.taskBrief ?? parsed.taskComment.key;
-    const read = (rel) => (0, import_node_fs22.existsSync)((0, import_node_path22.join)(repoRoot, rel)) ? (0, import_node_fs22.readFileSync)((0, import_node_path22.join)(repoRoot, rel), "utf8") : null;
+    let root = repoRoot;
+    for (let d = repoRoot; ; d = (0, import_node_path22.dirname)(d)) {
+      if ((0, import_node_fs22.existsSync)((0, import_node_path22.join)(d, "tasks", `${key}.json`))) {
+        root = d;
+        break;
+      }
+      if ((0, import_node_path22.dirname)(d) === d) break;
+    }
+    const read = (rel) => (0, import_node_fs22.existsSync)((0, import_node_path22.join)(root, rel)) ? (0, import_node_fs22.readFileSync)((0, import_node_path22.join)(root, rel), "utf8") : null;
     const text2 = readTaskText(read, key);
-    const result = parsed.taskBrief !== null ? buildBrief(text2, key) : buildComment(text2, key, parsed.taskComment.n);
+    const invoke = /init\.cjs$/.test(process.argv[1] || "") ? `node "${process.argv[1]}"` : "node bin/init.js";
+    const where = (0, import_node_path22.join)(root, "tasks");
+    const result = parsed.taskBrief !== null ? buildBrief(text2, key, { invoke, where }) : buildComment(text2, key, parsed.taskComment.n, { where });
     console.log(result.text);
     if (!result.ok) process.exitCode = 1;
     return { state: "task_brief", projectMdPath, sessionId: null, result };
@@ -35954,7 +36068,7 @@ ${context}`);
   const raw = parts.join("\n\n");
   return scrubSecrets(raw);
 }
-function asyncRunner(cmd2, args, { input: input2, timeout } = {}) {
+function asyncRunner(cmd, args, { input: input2, timeout } = {}) {
   return new Promise((resolve3) => {
     let out = "";
     let err = "";
@@ -35969,7 +36083,7 @@ function asyncRunner(cmd2, args, { input: input2, timeout } = {}) {
     };
     let child;
     try {
-      child = (0, import_node_child_process3.spawn)(cmd2, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+      child = (0, import_node_child_process3.spawn)(cmd, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     } catch (error2) {
       resolve3({ status: null, stdout: "", stderr: "", error: error2 });
       return;
@@ -35980,7 +36094,7 @@ function asyncRunner(cmd2, args, { input: input2, timeout } = {}) {
         child.kill();
       } catch {
       }
-      const error2 = Object.assign(new Error(`spawn ${cmd2} ETIMEDOUT`), { code: "ETIMEDOUT" });
+      const error2 = Object.assign(new Error(`spawn ${cmd} ETIMEDOUT`), { code: "ETIMEDOUT" });
       done({ status: null, stdout: out, stderr: err, error: error2, signal: "SIGTERM" });
     }, timeout) : null;
     child.stdout.setEncoding("utf8").on("data", (d) => {
@@ -35999,7 +36113,7 @@ function asyncRunner(cmd2, args, { input: input2, timeout } = {}) {
   });
 }
 var GH_CREATE_TIMEOUT_MS = 6e4;
-async function detectGhAsync(runner = (cmd2, args) => asyncRunner(cmd2, args, { timeout: 8e3 })) {
+async function detectGhAsync(runner = (cmd, args) => asyncRunner(cmd, args, { timeout: 8e3 })) {
   const ver = await runner("gh", ["--version"]);
   if (ver.status !== 0) return notAvailable(ver);
   return interpretAuth(await runner("gh", ["auth", "status"]));

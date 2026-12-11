@@ -97,7 +97,8 @@ export function collectSources(read, { pluginRead = null } = {}) {
     if (parsed !== null && !isPlain(parsed)) problems.push(`BAD SHAPE: ${taskRel} is not a JSON object`);
     const brief = buildBrief(readTaskText(read, task), task);
     sources.push({ source: `${taskRel} (brief)`, text: brief.text });
-    if (brief.ok && estimateTokens(brief.text.length) > BRIEF_MAX_TOKENS) problems.push(`OVER BRIEF CAP: the brief of ${task} is ${estimateTokens(brief.text.length)} tokens > ${BRIEF_MAX_TOKENS}`);
+    if (!brief.ok) problems.push(`BRIEF FAILED: ${brief.text}`);
+    else if (estimateTokens(brief.text.length) > BRIEF_MAX_TOKENS) problems.push(`OVER BRIEF CAP: the brief of ${task} is ${estimateTokens(brief.text.length)} tokens > ${BRIEF_MAX_TOKENS}`);
   }
   return { sources, problems, idle };
 }

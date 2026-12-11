@@ -1198,9 +1198,18 @@ export async function runInit({
   // Read-only. Prints plain text (not JSON): the bounded brief of a ticket, or one whole comment.
   if (parsed.taskBrief !== null || parsed.taskComment !== null) {
     const key = parsed.taskBrief ?? parsed.taskComment.key;
-    const read = (rel) => (existsSync(join(repoRoot, rel)) ? readFileSync(join(repoRoot, rel), 'utf8') : null);
+    // project root: repoRoot, else the nearest parent holding tasks/<KEY>.json (run from a subdirectory); name where we looked
+    let root = repoRoot;
+    for (let d = repoRoot; ; d = dirname(d)) {
+      if (existsSync(join(d, 'tasks', `${key}.json`))) { root = d; break; }
+      if (dirname(d) === d) break;
+    }
+    const read = (rel) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), 'utf8') : null);
     const text = readTaskText(read, key);
-    const result = parsed.taskBrief !== null ? buildBrief(text, key) : buildComment(text, key, parsed.taskComment.n);
+    // hints name the form actually invoked (dev repo: bin/init.js; consumer: the plugin's dist/init.cjs)
+    const invoke = /init\.cjs$/.test(process.argv[1] || '') ? `node "${process.argv[1]}"` : 'node bin/init.js';
+    const where = join(root, 'tasks');
+    const result = parsed.taskBrief !== null ? buildBrief(text, key, { invoke, where }) : buildComment(text, key, parsed.taskComment.n, { where });
     // eslint-disable-next-line no-console
     console.log(result.text);
     if (!result.ok) process.exitCode = 1;

@@ -41,7 +41,7 @@ A bundle is **self-contained**: copying `state/sessions/<id>/` to another machin
 
 1. Read `state/session.json` (pointer).
 2. Read `state/sessions/<active_session_id>/session.json` (the per-session state).
-3. If `active_task` is non-null, read `tasks/<active_task>.json` to load the work item.
+3. If `active_task` is non-null, load the work item as a bounded brief with `node bin/init.js --task-brief <active_task>` (plugin: `node "${CLAUDE_PLUGIN_ROOT}/dist/init.cjs" --task-brief <active_task>`), not the whole `tasks/<active_task>.json`; open one comment whole with `--task-comment <active_task> <N>`.
 4. Restate `handoff_summary` and `next_action` to the human in one short paragraph and confirm before acting.
 
 That four-step sequence is the **RESUME-FIRST contract** enshrined in `CLAUDE.md`.

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildBrief, buildComment, BRIEF_MAX_CHARS } from '../src/task-brief.js';
-import { runBudgetCheck } from '../src/context-budget.js';
+import { runBudgetCheck, CHARS_PER_TOKEN } from '../src/context-budget.js';
+import { CHARS_PER_TOKEN as BRIEF_CPT } from '../src/task-brief.js';
 
 const mk = (comments, extra = {}) => JSON.stringify({ key: 'TASK-9', title: 'T', status: 'in_progress', verification_tier: 'tests-after', requires_uat: true, description: 'desc', acceptance_criteria: ['CU1: a', 'CU2: b'], comments, ...extra });
 const big = Array.from({ length: 60 }, (_, i) => ({ author: 'orchestrator', at: 't', body: `line ${i + 1}\n${'x'.repeat(900)}` }));
@@ -20,7 +21,7 @@ describe('task brief (TASK-274)', () => {
     expect(b.text).toMatch(/OPEN \[FINDING-HIGH\][^\n]*: 1\n- old-one \(comment 3\)/i);
     expect(b.text).not.toMatch(/- done-one/i);
     for (const n of [1, 30, 60]) expect(b.text).toMatch(new RegExp(`^${n}\\. orchestrator: `, 'm'));
-    expect(b.text).toMatch(/\[SHORTENED: description is 5000 chars[^\]]*tasks\/TASK-9\.json/);
+    expect(buildBrief(mk(cs, { description: 'd'.repeat(20000) }), 'TASK-9').text).toMatch(/\[SHORTENED: description is 20000 chars[^\]]*tasks\/TASK-9\.json/);
     expect(b.text).toContain('--task-comment TASK-9');
     const c = buildComment(text, 'TASK-9', 7);
     expect(c.ok).toBe(true);
@@ -28,8 +29,29 @@ describe('task brief (TASK-274)', () => {
     expect(buildComment(text, 'TASK-9', 61).ok).toBe(false);
   });
 
-  // Harm: a small ticket is cut for no reason, or a missing/broken ticket yields invented content that looks real.
-  it('CU3/6: small ticket shows every comment complete; missing or broken ticket is named, nothing invented', () => {
+  // Harm: a ticket shape nobody tested pushes the brief past the cap (R-1), or a ticket that fits is shortened for no reason (R-2).
+  it('CU3/4/6: cap holds for hostile shapes; a ticket that fits stays complete; missing or broken ticket is named, nothing invented', () => {
+    const fin = Array.from({ length: 6 }, (_, i) => ({ author: 'r', body: `[FINDING-HIGH: f${i}] ${'y'.repeat(600)}` }));
+    const shapes = [
+      mk([...fin, ...big.slice(0, 37)], { description: 'd'.repeat(1800), acceptance_criteria: Array(7).fill('a'.repeat(590)) }),
+      mk([], { acceptance_criteria: Array(400).fill('ac ' + 'a'.repeat(40)) }),
+      mk(Array.from({ length: 2000 }, () => ({ author: 'o', body: 'x' }))),
+      mk([], { title: 't'.repeat(50000) }),
+      mk([{ author: 'a'.repeat(50000), body: 'x' }]),
+    ];
+    for (const s of shapes) expect(buildBrief(s, 'TASK-9').chars).toBeLessThanOrEqual(BRIEF_MAX_CHARS);
+    const list = buildBrief(shapes[2], 'TASK-9').text;
+    expect(list).toMatch(/OMITTED: comments 1\.\.\d+/);
+    const desc = 'realistic description sentence. '.repeat(70);
+    const acs = Array.from({ length: 4 }, (_, i) => `CU${i + 1}: ${'a long acceptance criterion with detail '.repeat(16)}`);
+    const fits = buildBrief(mk([{ author: 'o', body: 'c1' }], { description: desc, acceptance_criteria: acs }), 'TASK-9');
+    expect(desc.length).toBeGreaterThan(1800);
+    expect(acs[0].length).toBeGreaterThan(600);
+    expect(fits.text).toContain(desc);
+    for (const a of acs) expect(fits.text).toContain(a);
+    expect(fits.text).not.toMatch(/SHORTENED|OMITTED/);
+    expect(BRIEF_CPT).toBe(CHARS_PER_TOKEN);
+
     const b = buildBrief(mk([{ author: 'a', body: 'first\nsecond line' }, { author: 'b', body: 'last' }]), 'TASK-9');
     expect(b.text).toContain('second line');
     expect(b.text).not.toContain('SHORTENED');
@@ -50,5 +72,8 @@ describe('task brief (TASK-274)', () => {
     expect(src.tokens).toBeLessThanOrEqual(4000);
     expect(r.measure.totalTokens).toBeLessThan(20000);
     expect(r.problems).toEqual([]);
+    // a ticket the brief cannot build (bad key or file) must fail the sensor, never pass on the "not found" text
+    const bad = runBudgetCheck((rel) => (rel === 'state/sessions/S1/session.json' ? JSON.stringify({ active_task: 'bad key' }) : rel === 'tasks/bad key.json' ? mk([]) : (rel in files ? files[rel] : null)));
+    expect(bad.problems.join('\n')).toMatch(/BRIEF FAILED/);
   });
 });
