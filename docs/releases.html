@@ -12,30 +12,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   html, body { margin: 0; padding: 0; background: #FBF8F3; }
   body { font-family: 'Nunito', sans-serif; font-size: 17px; line-height: 1.55; color: #1E1B2E; overflow-x: hidden; }
   ::selection { background: #FFC93C; color: #1E1B2E; }
-  a { color: #3B3FB8; }
-  a:hover { color: #23267A; }
-  :focus-visible { outline: 3px solid #3B3FB8; outline-offset: 3px; border-radius: 8px; }
-  .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 16px 0 8px; }
-  .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: #1E1B2E; text-decoration: none; margin-right: auto; font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
-  .brand:hover { color: #3B3FB8; }
-  .nl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16px; font-weight: 600; color: #1E1B2E; text-decoration: none; }
-  .nl:hover { background: #EEEAF9; color: #1E1B2E; }
-  .nl[aria-current="page"] { background: #EEEAF9; color: #23267A; font-weight: 800; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #3B3FB8; color: #FFFFFF; font-size: 16px; font-weight: 800; text-decoration: none; transition: transform .12s, box-shadow .12s, background .12s; }
-  .btn:hover { background: #2D3199; color: #FFFFFF; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(30,27,46,.16); }
-  .eyebrow, .kick { font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 2px; color: #3B3FB8; }
-  code { font-family: 'DM Mono', monospace; font-size: .88em; background: #EEEAF9; color: #23267A; padding: 2px 7px; border-radius: 8px; overflow-wrap: anywhere; }
+  a { color: #1E1B2E; }
+  a:hover { color: #3B3FB8; }
+  :focus-visible { outline: 3px solid #3B3FB8; outline-offset: 3px; }
+  .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; padding: 18px 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: #1E1B2E; text-decoration: none; margin-right: auto; font-size: 26px; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+  .brand:hover { color: #1E1B2E; }
+  .nl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border-bottom: 2px solid transparent; font-size: 16px; font-weight: 800; color: #1E1B2E; text-decoration: none; }
+  .nl:hover { border-bottom-color: #FFC93C; color: #1E1B2E; }
+  .nl[aria-current="page"] { border-bottom-color: #1E1B2E; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 26px; border-radius: 4px; border: 2px solid #1E1B2E; background: #1E1B2E; color: #FBF8F3; font-size: 17px; font-weight: 900; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { color: #FBF8F3; transform: translate(-2px,-2px); box-shadow: 4px 4px 0 #FFC93C; }
+  .eyebrow, .kick { display: inline-block; font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: .12em; background: #1E1B2E; color: #FBF8F3; padding: 4px 10px; }
+  code { font-family: 'DM Mono', monospace; font-size: .88em; background: #EEEAF9; color: #1E1B2E; padding: 1px 6px; border-radius: 0; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } .btn:hover { transform: none; } }
 </style>
 </head>
 <body>
 
-<div id="app" style="min-height:100vh; padding:0 20px 56px;"></div>
+<div id="app" style="min-height:100vh; padding:0 24px 56px;"></div>
 
 <script>
 // The canonical human record is CHANGELOG.md at the repo root. This array is the
@@ -244,16 +245,16 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const cards = RELEASES.map((r, i) => {
   const latest = i === 0;
   const items = r.highlights.map(h =>
-    `<li style="font-size:17px; line-height:1.55; color:#4E4A63; margin:0 0 12px; list-style:none; position:relative; padding-left:26px; overflow-wrap:anywhere;">
-       <span style="position:absolute; left:0; top:8px; width:10px; height:10px; border-radius:50%; background:${latest ? "#FFC93C" : "#7BD3C4"}; box-shadow:0 0 0 2px #1E1B2E;"></span>${esc(h)}</li>`).join("");
+    `<li style="font-size:17px; line-height:1.55; color:#3A3650; margin:0 0 12px; list-style:none; position:relative; padding-left:26px; overflow-wrap:anywhere;">
+       <span style="position:absolute; left:0; top:8px; width:10px; height:10px; background:${latest ? "#FFC93C" : "#7BD3C4"}; border:2px solid #1E1B2E;"></span>${esc(h)}</li>`).join("");
   const summary = r.summary
-    ? `<p style="font-size:19px; line-height:1.5; color:#1E1B2E; margin:0 0 16px; padding:12px 16px; background:#EEEAF9; border-radius:16px; overflow-wrap:anywhere;">${esc(r.summary)}</p>`
+    ? `<p style="font-size:19px; line-height:1.5; color:#1E1B2E; margin:0 0 16px; padding:12px 16px; background:#EEEAF9; border:2px solid #1E1B2E; border-radius:4px; overflow-wrap:anywhere;">${esc(r.summary)}</p>`
     : "";
   return `
-  <article style="background:#FFFFFF; border-radius:24px; padding:24px; margin-bottom:20px; box-shadow:0 6px 24px rgba(30,27,46,.06);">
+  <article style="border-top:3px solid #1E1B2E; padding:22px 0 12px; margin-bottom:28px;">
     <div style="display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:14px;">
-      <h2 style="margin:0; font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:#3B3FB8;">v${esc(r.v)}</h2>
-      ${latest ? `<span style="font-family:'DM Mono',monospace; font-size:12px; letter-spacing:1px; color:#1E1B2E; background:#FFC93C; padding:5px 12px; border-radius:999px;">LATEST</span>` : ""}
+      <h2 style="margin:0; font-family:'DM Mono',monospace; font-size:24px; font-weight:500; color:#3B3FB8;">v${esc(r.v)}</h2>
+      ${latest ? `<span style="font-family:'DM Mono',monospace; font-size:12px; letter-spacing:1px; color:#1E1B2E; background:#FFC93C; border:2px solid #1E1B2E; padding:3px 10px;">LATEST</span>` : ""}
       <span style="font-size:18px; font-weight:800;">${esc(r.tag)}</span>
       <span style="font-family:'DM Mono',monospace; font-size:14px; color:#4E4A63; margin-left:auto;">${esc(r.date)}</span>
     </div>
@@ -263,9 +264,9 @@ const cards = RELEASES.map((r, i) => {
 }).join("");
 
 document.getElementById("app").innerHTML = `
-  <div style="max-width:900px; margin:0 auto;">
+  <div style="max-width:960px; margin:0 auto;">
     <nav class="bar" aria-label="Main">
-  <a class="brand" href="index.html"><img src="assets/halphy/head.svg" alt="" width="44" height="44" style="display:block;">Halphy</a>
+  <a class="brand" href="index.html"><img src="assets/halphy/head.svg" alt="" width="40" height="40" style="display:block;">Halphy</a>
   <a class="nl" href="index.html">Home</a>
   <a class="nl" href="skills.html">Skills &amp; Packs</a>
   <a class="nl" href="releases.html" aria-current="page">Release notes</a>
@@ -273,8 +274,8 @@ document.getElementById("app").innerHTML = `
 
     <header style="padding:36px 0 28px;">
       <div class="eyebrow">THE HISTORY</div>
-      <h1 style="margin:8px 0 12px; font-size:clamp(40px,7vw,64px); font-weight:800; line-height:1; letter-spacing:-1.5px;">Release notes</h1>
-      <p style="font-size:19px; line-height:1.5; color:#4E4A63; max-width:660px; margin:0;">
+      <h1 style="margin:14px 0 16px; font-size:clamp(48px,9vw,96px); font-weight:900; line-height:.95; letter-spacing:-.03em;">Release notes</h1>
+      <p style="font-size:19px; line-height:1.5; color:#3A3650; max-width:660px; margin:0;">
         Every version, newest first — what changed and why it mattered.
         Written to be readable without knowing the codebase.
       </p>

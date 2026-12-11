@@ -12,51 +12,53 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   html, body { margin: 0; padding: 0; background: #FBF8F3; }
   body { font-family: 'Nunito', sans-serif; font-size: 17px; line-height: 1.55; color: #1E1B2E; overflow-x: hidden; }
   ::selection { background: #FFC93C; color: #1E1B2E; }
-  a { color: #3B3FB8; }
-  a:hover { color: #23267A; }
-  :focus-visible { outline: 3px solid #3B3FB8; outline-offset: 3px; border-radius: 8px; }
-  .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 16px 0 8px; }
-  .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: #1E1B2E; text-decoration: none; margin-right: auto; font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
-  .brand:hover { color: #3B3FB8; }
-  .nl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16px; font-weight: 600; color: #1E1B2E; text-decoration: none; }
-  .nl:hover { background: #EEEAF9; color: #1E1B2E; }
-  .nl[aria-current="page"] { background: #EEEAF9; color: #23267A; font-weight: 800; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #3B3FB8; color: #FFFFFF; font-size: 16px; font-weight: 800; text-decoration: none; transition: transform .12s, box-shadow .12s, background .12s; }
-  .btn:hover { background: #2D3199; color: #FFFFFF; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(30,27,46,.16); }
-  .eyebrow, .kick { font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 2px; color: #3B3FB8; }
-  code { font-family: 'DM Mono', monospace; font-size: .88em; background: #EEEAF9; color: #23267A; padding: 2px 7px; border-radius: 8px; overflow-wrap: anywhere; }
+  a { color: #1E1B2E; }
+  a:hover { color: #3B3FB8; }
+  :focus-visible { outline: 3px solid #3B3FB8; outline-offset: 3px; }
+  .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; padding: 18px 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: #1E1B2E; text-decoration: none; margin-right: auto; font-size: 26px; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+  .brand:hover { color: #1E1B2E; }
+  .nl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border-bottom: 2px solid transparent; font-size: 16px; font-weight: 800; color: #1E1B2E; text-decoration: none; }
+  .nl:hover { border-bottom-color: #FFC93C; color: #1E1B2E; }
+  .nl[aria-current="page"] { border-bottom-color: #1E1B2E; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 26px; border-radius: 4px; border: 2px solid #1E1B2E; background: #1E1B2E; color: #FBF8F3; font-size: 17px; font-weight: 900; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { color: #FBF8F3; transform: translate(-2px,-2px); box-shadow: 4px 4px 0 #FFC93C; }
+  .eyebrow, .kick { display: inline-block; font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: .12em; background: #1E1B2E; color: #FBF8F3; padding: 4px 10px; }
+  code { font-family: 'DM Mono', monospace; font-size: .88em; background: #EEEAF9; color: #1E1B2E; padding: 1px 6px; border-radius: 0; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } .btn:hover { transform: none; } }
 
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 80px; }
-  h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -1.2px; margin: 8px 0 14px; }
-  h2 { font-size: clamp(26px, 3.6vw, 34px); font-weight: 800; line-height: 1.15; margin: 0 0 14px; }
-  h3 { font-size: 19px; font-weight: 800; line-height: 1.25; margin: 0 0 8px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px 80px; }
+  h1 { font-size: clamp(44px, 8vw, 84px); font-weight: 900; line-height: .95; letter-spacing: -.03em; margin: 14px 0 20px; }
+  h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; margin: 0 0 14px; }
+  h3 { font-size: 20px; font-weight: 900; line-height: 1.25; margin: 0 0 8px; }
   p { margin: 0 0 16px; color: #1E1B2E; }
-  .muted { color: #4E4A63; }
+  .muted { color: #3A3650; }
   b { font-weight: 800; }
-  section { padding-top: clamp(40px, 6vw, 64px); }
-  .card { background: #FFFFFF; border-radius: 24px; padding: 24px; margin: 16px 0; box-shadow: 0 6px 24px rgba(30,27,46,.06); }
-  .card.hot { background: #FFF6DB; }
+  section { padding-top: clamp(48px, 7vw, 80px); }
+  .card { border-top: 3px solid #1E1B2E; padding: 18px 0 6px; margin: 18px 0; }
+  .card.hot { background: #FFC93C; border: 2px solid #1E1B2E; border-radius: 4px; padding: 20px 22px 8px; }
+  .card.hot .muted { color: #1E1B2E; }
   .card p:last-child { margin-bottom: 0; }
-  .tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1px; padding: 6px 14px; border-radius: 999px; margin: 0 6px 10px 0; }
+  .tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: .08em; padding: 4px 10px; margin: 0 6px 12px 0; border: 2px solid #1E1B2E; }
   .t-new { background: #FFC93C; color: #1E1B2E; }
-  .t-design { background: #EEEAF9; color: #23267A; }
-  .t-core { background: #D5F2EC; color: #145C50; }
-  .t-plan { background: #FFF0C4; color: #6B4E00; }
-  pre { background: #1E1B2E; color: #F2EFFA; border-radius: 16px; padding: 16px 18px; overflow-x: auto; font-family: 'DM Mono', monospace; font-size: 15px; line-height: 1.7; margin: 14px 0; }
+  .t-design { background: #3B3FB8; color: #FBF8F3; }
+  .t-core { background: #1E1B2E; color: #FBF8F3; }
+  .t-plan { background: #FBF8F3; color: #1E1B2E; }
+  pre { background: #1E1B2E; color: #FBF8F3; border-radius: 4px; padding: 18px 20px; overflow-x: auto; font-family: 'DM Mono', monospace; font-size: 15px; line-height: 1.7; margin: 14px 0; }
   pre code { background: none; color: inherit; padding: 0; }
   ul { margin: 0 0 16px; padding-left: 22px; } li { margin: 6px 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
-  .grid .card { margin: 0; }
-  .pill { display: inline-block; font-family: 'DM Mono', monospace; font-size: 13px; background: #EEEAF9; color: #23267A; padding: 2px 10px; border-radius: 999px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 32px; }
+  .grid .card { margin: 0; padding: 18px 0 14px; border-top: 2px solid #1E1B2E; }
+  .pill { display: inline-block; font-family: 'DM Mono', monospace; font-size: 13px; background: #EEEAF9; color: #1E1B2E; padding: 1px 8px; border-radius: 0; }
   .flow { line-height: 1.8; }
   .flow b { color: #3B3FB8; }
-  .note { border-radius: 16px; background: #EEEAF9; padding: 12px 16px; color: #3A3650; margin: 14px 0; }
+  .note { border: 2px solid #1E1B2E; border-radius: 4px; background: #EEEAF9; padding: 12px 16px; color: #1E1B2E; margin: 14px 0; }
   .safe { color: #145C50; font-weight: 800; } .warn { color: #8A4B00; font-weight: 800; }
 </style>
 </head>
@@ -64,7 +66,7 @@
 <div class="wrap">
 
   <nav class="bar" aria-label="Main">
-    <a class="brand" href="index.html"><img src="assets/halphy/head.svg" alt="" width="44" height="44" style="display:block;">Halphy</a>
+    <a class="brand" href="index.html"><img src="assets/halphy/head.svg" alt="" width="40" height="40" style="display:block;">Halphy</a>
     <a class="nl" href="index.html">Home</a>
     <a class="nl" href="skills.html" aria-current="page">Skills &amp; Packs</a>
     <a class="nl" href="releases.html">Release notes</a>
