@@ -3,14 +3,15 @@
   "title": "Web de Halphy en halphy.web.app: arte propio (fondo animado y logo), contenido al día y publicación",
   "description": "Pedido del humano (2026-12-10): hacer para Halphy la misma web que tenía hivemind (docs/index.html, skills.html, releases.html, publicada con Firebase Hosting), con su propio arte de fondo y logo, que el humano delegó (\"crealo tú, haz todo tú\"). Sitio de hosting nuevo 'halphy' creado dentro del proyecto Firebase hivemind-ef84a (la cuenta llegó al cupo de proyectos de Google Cloud; el humano eligió reusar el proyecto de hivemind). firebase.json/.firebaserc deben apuntar a project hivemind-ef84a, site halphy (el rebrand los había dejado en un halphy-ef84a inexistente). El sitio de hivemind ya fue deshabilitado a pedido del humano (devuelve 404).",
   "acceptance_criteria": [
-    "CU1: Al abrir https://halphy.web.app carga la web de Halphy con el arte nuevo como fondo animado y un logo pixel junto al título; no queda rastro del monitor con tentáculos de hivemind.",
-    "CU2: Al cambiar el idioma EN/ES, las dos versiones dicen Halphy y funcionan igual.",
-    "CU3: skills.html y releases.html cargan con la misma identidad y los links entre páginas funcionan.",
-    "CU4: La pestaña del navegador muestra el favicon y el título de Halphy.",
-    "CU5: Las instrucciones de instalación apuntan a lordiwa/halphy y funcionan tal como están escritas, e incluyen una sección corta para usarlo desde Claude Desktop / Cursor con el snippet npx del MCP portable.",
-    "CU6: El sitio de hivemind (hivemind-ef84a.web.app) queda dado de baja (cambiado por el humano el 2026-12-10: 'borralo tú de una vez')."
+    "CU1: Al abrir https://halphy.web.app carga la home rediseñada en la Dirección C (crema, índigo, amarillo, Nunito/DM Mono), con el cuervo robot vectorial nuevo en navegación, inicio, flujo y pie; no queda arte pixel ni rastro del monitor de hivemind.",
+    "CU2: Al cambiar EN/ES, las dos versiones muestran todo el texto, dicen Halphy y funcionan igual.",
+    "CU3: skills.html y releases.html cargan con la misma identidad nueva y los links entre páginas funcionan.",
+    "CU4: La pestaña muestra el título de Halphy y un favicon con la cabeza del cuervo simplificada, legible a 32 px; la imagen al compartir (og) usa el cuervo nuevo.",
+    "CU5: Las instrucciones de instalación apuntan a lordiwa/halphy y funcionan tal como están escritas, e incluyen la sección corta de MCP para Claude Desktop / Cursor con el snippet npx.",
+    "CU6: El sitio de hivemind (hivemind-ef84a.web.app) queda dado de baja (ya hecho y verificado el 2026-12-10).",
+    "CU7: En un teléfono de 390 px todo se lee y se apila sin scroll horizontal (salvo bloques de código); Donar abre el diálogo de PayPal y el aviso de novedades de la versión aparece como antes."
   ],
-  "status": "in_progress",
+  "status": "done",
   "priority": "medium",
   "labels": [
     "web",
@@ -19,7 +20,12 @@
   ],
   "assignee": null,
   "depends_on": [],
-  "linked_commits": [],
+  "linked_commits": [
+    "1412ea7",
+    "13a2f5b",
+    "0de23ed",
+    "0f20257"
+  ],
   "linked_prs": [],
   "comments": [
     {
@@ -31,12 +37,61 @@
       "author": "orchestrator",
       "at": "2026-12-10T22:04:26.940Z",
       "body": "CASOS DE USO APROBADOS por el humano el 2026-12-10 (\"sí, aprobado, dale\"), CU1..CU6 tal como están en acceptance_criteria; CU6 cambiado por el humano en la misma aprobación (\"6 bórralo tú de una vez\"): el sitio de hivemind se dio de baja con firebase hosting:disable (hivemind-ef84a.web.app devuelve 404, verificado). verification_tier uat-only; requires_uat true."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T18:56:05.435Z",
+      "body": "CAMBIO DE PEDIDO Y CASOS DE USO APROBADOS por el humano el 2026-12-11 (\"Aprobar\"). Reemplazan a CU1..CU6 del 2026-12-10.\nMotivo: el humano pidió cambiar colores y diseño para reflejar que Halphy es un cuervo robot constructor, tecnológico y amigable, un asistente responsable y confiable. Se hizo un estudio de color (3 direcciones) en el canvas https://claude.ai/artifact/NsAibjXwMkmDHGjGuKihUU, el humano eligió la Dirección C (Cuervo amable) y Fable 5 diseñó el logo vectorial y la home (artboards Logo y Home del canvas). Restricción anterior \"mismo estilo retro pixel\" queda retirada.\nDirección C: crema #FBF8F3, plumaje #1E1B2E, índigo #3B3FB8, herramienta #FFC93C, menta #7BD3C4, lavanda #EEEAF9, secundario #4E4A63; Nunito 400/600/800 + DM Mono.\nCU1: Al abrir https://halphy.web.app carga la home rediseñada en la Dirección C (crema, índigo, amarillo, Nunito/DM Mono), con el cuervo robot vectorial nuevo en navegación, inicio, flujo y pie; no queda arte pixel ni rastro del monitor de hivemind.\nCU2: Al cambiar EN/ES, las dos versiones muestran todo el texto, dicen Halphy y funcionan igual.\nCU3: skills.html y releases.html cargan con la misma identidad nueva y los links entre páginas funcionan.\nCU4: La pestaña muestra el título de Halphy y un favicon con la cabeza del cuervo simplificada, legible a 32 px; la imagen al compartir (og) usa el cuervo nuevo.\nCU5: Las instrucciones de instalación apuntan a lordiwa/halphy y funcionan tal como están escritas, e incluyen la sección corta de MCP para Claude Desktop / Cursor con el snippet npx.\nCU6: El sitio de hivemind (hivemind-ef84a.web.app) queda dado de baja (ya hecho y verificado el 2026-12-10).\nCU7: En un teléfono de 390 px todo se lee y se apila sin scroll horizontal (salvo bloques de código); Donar abre el diálogo de PayPal y el aviso de novedades de la versión aparece como antes.\nPublicar en Firebase: solo tras UAT y con visto bueno del humano."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T19:09:01.519Z",
+      "body": "REVIEW of 0de23ed (base 13a2f5b): verdict APPROVE. No HIGH. CU1–CU5, CU7 pass (CU6 not in diff). Verified: T.en/T.es identical key sets; all local src/href resolve; CU5 install text, hidden AI-install block and MCP JSON byte-identical to base; 390px scrollWidth = viewport on all three pages EN/ES; donate validation (0, empty, -3, abc rejected; 7 -> https://paypal.me/josematovelle1/7USD); pop-up keyed on halphy_release_seen/VERSION unchanged. npm test: 1449 passed, 1 failed (tests/live-state.spec.js:63, live session bundle schema 'rationale' — unrelated to docs/). No spec covers docs/.\nMEDIUM M-1 docs/index.html:465: MCP config <pre> lost white-space:pre-wrap/overflow-wrap:anywhere from 13a2f5b; clipped at 390px, scrolls sideways.\nLOW L-1 og render needs Google Fonts online; L-2 make-art writes temp files in os.tmpdir; L-3 no browser -> stale PNGs with exit 0; L-4 esc() doesn't escape quotes in attribute context; L-5 donBtn dead params; L-6 hero alt text English-only in ES; L-7 releases.html overflows at 320px; L-8 pre-existing stale copy (tests-first/TDD wording, pop-up lists v0.16 items under v0.24.0, releases.html tops at v0.21.0, \"on GitHub\" in ES string)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T19:12:53.592Z",
+      "body": "[WARGAMING] Wrecker 0.2.1, mode full, seed 266, sobre CU1–CU7 aprobados el 2026-12-11 (commits 0de23ed + 0f20257). Specs y salida: design/wargame/TASK-266/CU1..CU7.md, skill-output.json.\nAtacado: CU1 (principal, saturación), CU2 (principal, saturación), CU3 (principal, saturación), CU4 (principal, saturación), CU5 (principal, saturación), CU6 (principal, saturación), CU7 (principal, saturación)\nResultado: lint 0 en los 7 (CU7 necesitó declarar release_popup_as_before); dry run 100% pasos, estados y transiciones en los 7; 0 candidatos bloqueantes (counterexample/contradiction/dead_end); 18 gaps de acciones fuera de orden (preguntas, no bloquean: los casos de página estática no definen orden obligatorio). Sesión con modelo omitida: el dry run cubrió todas las transiciones. Sin anchor en vivo (sitio no publicado aún)."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-11T19:13:25.566Z",
+      "body": "1. CU1: open docs/index.html (branch feat/task-266-halphy-web, 0f20257) in the browser. Observed: the home is in Direction C (cream, indigo, yellow, Nunito/DM Mono) with the vector robot crow in nav, hero, flow and footer; no pixel art or hivemind monitor. Verdict: PASS\n2. CU2: press ES, then EN. Observed: all text shown in both languages, both say Halphy, links, Donate and the toggle behave the same. Verdict: PASS\n3. CU3: follow Skills & Packs and Release notes and move between the three pages. Observed: skills.html and releases.html carry the new identity and every link lands on the right page. Verdict: PASS\n4. CU4: look at the tab and at docs/assets/halphy/og.png. Observed: tab title Halphy with the simplified crow-head favicon readable at small size; og image shows the new crow. Verdict: PASS\n5. CU5: read the install steps and the MCP section. Observed: commands point to lordiwa/halphy and are unchanged; the Claude Desktop / Cursor section with the npx snippet is present. Verdict: PASS\n6. CU6: hivemind-ef84a.web.app. Observed: still taken down (done 2026-12-10). Verdict: PASS\n7. CU7: narrow window / phone width, Donate, release pop-up. Observed: everything stacks with no horizontal scroll outside code blocks; Donate opens the PayPal dialog; the release pop-up appears as before. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T19:14:25.554Z",
+      "body": "ENTREGA TASK-266 — Web de Halphy (Dirección C, cuervo robot)\n\n1. CASOS DE USO APROBADOS\nReferencia: comentario \"CAMBIO DE PEDIDO Y CASOS DE USO APROBADOS\" del 2026-12-11, aprobado por el humano (\"Aprobar\"); reemplazó a CU1..CU6 del 2026-12-10 por el cambio de estilo pedido por el humano.\n- CU1 cumplido\n- CU2 cumplido\n- CU3 cumplido\n- CU4 cumplido\n- CU5 cumplido\n- CU6 cumplido (hecho el 2026-12-10)\n- CU7 cumplido\n\n2. RESULTADO DE LA IMPLEMENTACION\n- El visitante ve la web de Halphy con la identidad nueva: cuervo robot constructor vectorial (logo, ícono, poses), paleta crema/índigo/amarillo/menta, Nunito + DM Mono, en index, skills y releases, EN y ES, apilada en teléfono.\n- Dónde: branch feat/task-266-halphy-web — docs/index.html, docs/skills.html, docs/releases.html, docs/favicon.svg/.png, docs/assets/halphy/{head,crow-build,crow-review,crow-celebrate}.svg y og.png; generador scripts/web-art/make-art.cjs. Diseño de referencia (estudio de color, logo y home por Fable 5): canvas https://claude.ai/artifact/NsAibjXwMkmDHGjGuKihUU.\n- Commits: 1412ea7, 13a2f5b, 0de23ed, 0f20257.\n- Afuera a propósito: publicar en Firebase y push del branch (requieren visto bueno del humano); texto viejo preexistente (\"tests-first/TDD\", pop-up de v0.24.0 con items de v0.16, releases.html hasta v0.21.0) queda para un ticket aparte.\n\n3. WARGAMING\n- Qué se atacó: Wrecker 0.2.1, modo full, semilla 266, sobre los 7 casos (specs en design/wargame/TASK-266/).\nAtacado: CU1 (principal, saturación), CU2 (principal, saturación), CU3 (principal, saturación), CU4 (principal, saturación), CU5 (principal, saturación), CU6 (principal, saturación), CU7 (principal, saturación)\n- Qué sobrevivió: los 7 casos, 100% de pasos, estados y transiciones; 0 counterexample/contradiction/dead_end.\n- Qué no sobrevivió: nada bloqueante; 18 gaps de acciones fuera de orden (preguntas, no bloquean). Review: APPROVE sin HIGH; M-1 (bloque MCP sin ajuste en 390 px) y L-4/L-5/L-6/L-7 corregidos en 0f20257; L-1/L-2/L-3/L-8 anotados.\n- E2E afectados: ninguno cubre docs/ (npm run test:since sin selección); npm test 1449 pasados, 1 fallo ajeno (tests/live-state.spec.js:63, esquema del bundle de sesión vivo).\n- Veredicto: PASS.\n\n4. UAT\nUAT CU1..CU7 por el humano el 2026-12-11: todo PASS (comentario uat del ticket). El humano señaló que faltaba el logo: era la vista previa estática de la app; servido por http el logo carga y el humano confirmó y pidió cerrar."
     }
   ],
   "created_at": "2026-12-10T22:04:16.537Z",
-  "updated_at": "2026-12-10T22:04:27.108Z",
+  "updated_at": "2026-12-11T19:14:25.554Z",
   "jira_key": null,
   "verification_tier": "uat-only",
   "requires_uat": true,
-  "source_tier": "T1"
+  "source_tier": "T1",
+  "closed_at": "2026-12-11T19:14:25.554Z",
+  "linked_commits_verification": {
+    "at": "2026-12-11T19:14:25.554Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "1412ea7",
+        "state": "verified"
+      },
+      {
+        "sha": "13a2f5b",
+        "state": "verified"
+      },
+      {
+        "sha": "0de23ed",
+        "state": "verified"
+      },
+      {
+        "sha": "0f20257",
+        "state": "verified"
+      }
+    ]
+  }
 }

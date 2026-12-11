@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T18:29:29.023Z",
+  "generated_at": "2026-12-11T19:14:25.554Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1564,7 +1564,7 @@
     {
       "key": "TASK-266",
       "title": "Web de Halphy en halphy.web.app: arte propio (fondo animado y logo), contenido al día y publicación",
-      "status": "in_progress",
+      "status": "done",
       "priority": "medium"
     },
     {

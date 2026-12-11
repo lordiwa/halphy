@@ -1904,6 +1904,12 @@
       "label": "MCP portable: usar Halphy desde cualquier cliente MCP (Claude Desktop, Cursor), conviviendo con el plugin"
     },
     {
+      "id": "task-266",
+      "type": "task",
+      "ref": "tasks/TASK-266.json",
+      "label": "Web de Halphy en halphy.web.app: arte propio (fondo animado y logo), contenido al día y publicación"
+    },
+    {
       "id": "task-267",
       "type": "task",
       "ref": "tasks/TASK-267.json",
