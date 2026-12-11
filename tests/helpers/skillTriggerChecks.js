@@ -16,6 +16,11 @@ export function checkSkillTriggers(core, refs) {
       if (!(m[1] in refs)) problems.push(`BROKEN TRIGGER: SKILL.md names references/${m[1]} but that file does not exist`);
     }
   }
+  // L-1: a references/<file>.md named anywhere in the core prose must exist too, not only in table rows.
+  for (const m of new Set([...core.matchAll(REF_RE)].map((x) => x[1]))) {
+    const msg = `BROKEN TRIGGER: SKILL.md names references/${m} but that file does not exist`;
+    if (!(m in refs) && !problems.includes(msg)) problems.push(msg);
+  }
   for (const [file, text] of Object.entries(refs)) {
     const fileRows = rowsByFile.get(file);
     if (!fileRows) { problems.push(`ORPHAN FILE: references/${file} has no trigger row in SKILL.md`); continue; }

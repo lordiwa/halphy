@@ -13,13 +13,26 @@ const refs = Object.fromEntries(readdirSync(join(DIR, 'references')).map((f) => 
 const CORE = '| x | `references/a.md` | Alpha |\n';
 
 describe('TASK-270 orchestrator-routing core + references', () => {
-  // Harm: the always-loaded core silently regrows past the startup token budget, or a reference
-  // stops being a trigger-reachable section (rules the orchestrator never reads when it needs them).
-  it('real skill: core <= 16,500 chars, no orphan/broken triggers, references/ not counted by the budget sensor', () => {
+  // Harm: the always-loaded core silently regrows past the startup token budget.
+  it('real skill: core is <= 16,500 chars', () => {
     expect(core.length).toBeLessThanOrEqual(16500);
+  });
+
+  // Harm: a reference stops being trigger-reachable (rules the orchestrator never reads when it needs them).
+  it('real skill: no orphan or broken triggers', () => {
     expect(checkSkillTriggers(core, refs)).toEqual([]);
-    const read = (rel) => (rel === 'skills/orchestrator-routing/SKILL.md' ? core : null);
-    expect(collectSources(read).sources.map((s) => s.source)).toEqual(['skills/orchestrator-routing/SKILL.md']);
+  });
+
+  // Harm: references/ text leaks into the always-loaded startup budget (CU19), defeating the split.
+  it('real skill: the budget sensor counts the core and never references/', () => {
+    const PREFIX = 'skills/orchestrator-routing/';
+    const read = (rel) => {
+      if (rel === PREFIX + 'SKILL.md') return core;
+      if (rel.startsWith(PREFIX + 'references/')) return refs[rel.slice((PREFIX + 'references/').length)] ?? null;
+      return null;
+    };
+    expect(read(PREFIX + 'references/workflow.md')).toBeTruthy(); // reader really serves reference text
+    expect(collectSources(read).sources.map((s) => s.source)).toEqual([PREFIX + 'SKILL.md']);
   });
 
   // Harm: a section moved out of the core with no trigger is never loaded, so its rule is lost in practice.

@@ -17,7 +17,7 @@
 //   • The skill is byte-identical between .claude/skills/ and plugin-root skills/.
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
@@ -27,6 +27,13 @@ const PLUGIN_ORCH_AGENT = join(REPO_ROOT, 'agents', 'orchestrator.md');
 
 const DEV_SKILL = join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'SKILL.md');
 const PLUGIN_SKILL = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md');
+
+// TASK-270: core SKILL.md plus every references/*.md (the v1-marker absence must hold across the whole skill).
+function readSkillCorpus() {
+  const dir = join(REPO_ROOT, 'skills', 'orchestrator-routing');
+  const refs = readdirSync(join(dir, 'references')).map((n) => readFileSync(join(dir, 'references', n), 'utf8'));
+  return [readFileSync(join(dir, 'SKILL.md'), 'utf8'), ...refs].join('\n');
+}
 
 function readSkill() {
   expect(existsSync(DEV_SKILL), '.claude/skills/orchestrator-routing/SKILL.md must exist').toBe(true);
@@ -81,7 +88,7 @@ describe('TASK-032 — orchestrator-routing skill exists in both copies', () => 
 // ---------------------------------------------------------------------------
 describe('TASK-025 — orchestrator-routing skill carries ZERO v1 session-model markers', () => {
   it('no_updated_at_archive_scheme', () => {
-    const text = readSkill();
+    const text = readSkillCorpus();
     expect(
       /sessions\/<updated_at>/.test(text),
       'v1 archive path sessions/<updated_at> must be gone',
@@ -93,7 +100,7 @@ describe('TASK-025 — orchestrator-routing skill carries ZERO v1 session-model 
   });
 
   it('no_single_source_of_truth_applied_to_session_json', () => {
-    const text = readSkill();
+    const text = readSkillCorpus();
     expect(
       /single source of truth/i.test(text),
       'the "single source of truth" framing of session.json is v1 — must be gone',
@@ -101,7 +108,7 @@ describe('TASK-025 — orchestrator-routing skill carries ZERO v1 session-model 
   });
 
   it('no_idle_template_reset_language', () => {
-    const text = readSkill();
+    const text = readSkillCorpus();
     expect(
       /idle template/i.test(text),
       'the "reset to idle template" archive language is v1 — must be gone',
@@ -109,7 +116,7 @@ describe('TASK-025 — orchestrator-routing skill carries ZERO v1 session-model 
   });
 
   it('no_session_json_tmp_atomic_recipe', () => {
-    const text = readSkill();
+    const text = readSkillCorpus();
     expect(
       /session\.json\.tmp/.test(text),
       'the inline session.json.tmp atomic-rename recipe is v1 detail — must be gone',

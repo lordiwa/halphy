@@ -37,8 +37,9 @@ const RESEARCHER_PATHS = [
 ];
 // Parity-copy paths for orchestrator-routing skill.
 const ORCHESTRATOR_SKILL_PATHS = [
-  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'SKILL.md'),
-  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'SKILL.md'),
+  // TASK-270: the decision->task edge rule lives in references/ticket-close-knowledge.md (not the core's trigger label).
+  join(REPO_ROOT, '.claude', 'skills', 'orchestrator-routing', 'references', 'ticket-close-knowledge.md'),
+  join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references', 'ticket-close-knowledge.md'),
 ];
 
 function readJson(path) {

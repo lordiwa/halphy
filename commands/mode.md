@@ -21,7 +21,7 @@ Or with no argument to **toggle** the current mode:
 
 ## What it does
 
-Invokes the `set-mode` subcommand of `${CLAUDE_PLUGIN_ROOT}/dist/loop-ctl.cjs` — the CLI wrapper around `setMode`/`getMode` (see the "Loop-ctl CLI" section of the orchestrator-routing SKILL.md) — to write the requested mode into the active bundle's `session.json` via the existing atomic-write helper. The change is immediately visible via the `get-mode` subcommand and through the `mode` field on the session bundle.
+Invokes the `set-mode` subcommand of `${CLAUDE_PLUGIN_ROOT}/dist/loop-ctl.cjs` — the CLI wrapper around `setMode`/`getMode` (see the "Loop-ctl CLI" section of the orchestrator-routing skill's references/autonomous-loop.md) — to write the requested mode into the active bundle's `session.json` via the existing atomic-write helper. The change is immediately visible via the `get-mode` subcommand and through the `mode` field on the session bundle.
 
 ## Valid modes
 

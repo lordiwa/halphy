@@ -53,11 +53,13 @@ describe('AC5 — orchestrator-routing SKILL.md documents the rotation lifecycle
   // than adding a parallel one, per the "extend, don't duplicate" convention
   // documented at the top of this file.
   it('documents the loop_state.beta_findings/note bound and its rotation into the SAME archive.jsonl', () => {
-    const text = load(SKILL_PATH) + load(REF_PATH);
-    expect(text).toMatch(/loop_state\.beta_findings.*capped at 15 entries|beta_findings.*15 entries/s);
-    expect(text).toMatch(/loop_state\.note.*4000|note.*maxLength/s);
-    expect(text).toMatch(/loop_state_beta_finding/);
-    expect(text).toMatch(/loop_state_note/);
+    // TASK-270: the cap text lives in the core, the rotation text in the reference - asserted separately.
+    const core = load(SKILL_PATH);
+    const ref = load(REF_PATH);
+    expect(core).toMatch(/loop_state\.beta_findings.*capped at 15 entries|beta_findings.*15 entries/s);
+    expect(core).toMatch(/loop_state\.note.*4000|note.*maxLength/s);
+    expect(ref).toMatch(/loop_state_beta_finding/);
+    expect(ref).toMatch(/loop_state_note/);
   });
 });
 

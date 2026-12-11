@@ -23,7 +23,7 @@
 // body-phrase + parity assertions FAIL for the RIGHT reason (file absent).
 
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './helpers/repoRoot.js';
@@ -86,7 +86,10 @@ describe('AC3 — orchestrator-routing backstop skill ships at the plugin root',
     // First-chat routing rule (PROJECT.md absent → init).
     expect(text.includes('PROJECT.md')).toBe(true);
     // Must NOT carry the v1 archive scheme.
-    expect(/<updated_at>\.json/.test(text)).toBe(false);
+    // TASK-270: scan the whole skill (core + every references/*.md), not the core alone.
+    const refDir = join(REPO_ROOT, 'skills', 'orchestrator-routing', 'references');
+    const corpus = [text, ...readdirSync(refDir).map((n) => readFileSync(join(refDir, n), 'utf8'))].join('\n');
+    expect(/<updated_at>\.json/.test(corpus)).toBe(false);
   });
 });
 
