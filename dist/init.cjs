@@ -7720,8 +7720,8 @@ __export(init_exports, {
   runInit: () => runInit
 });
 module.exports = __toCommonJS(init_exports);
-var import_node_fs17 = require("node:fs");
-var import_node_path16 = require("node:path");
+var import_node_fs18 = require("node:fs");
+var import_node_path17 = require("node:path");
 var import_node_url2 = require("node:url");
 var import_promises5 = require("node:readline/promises");
 var import_node_process = require("node:process");
@@ -7861,7 +7861,7 @@ function hostFingerprint() {
 var bundleStateSchema = {
   $id: "https://halphy.local/state/sessions/bundle.schema.json",
   title: "BundleSession",
-  description: "Per-session orchestrator state living inside a portable bundle at state/sessions/<id>/session.json. Per resolved Q #8 the version field is named schema_version (matching the pointer file). The length caps that lived on next_action and subagent_results[].summary in the v1 schema were removed: in practice the orchestrator writes multi-paragraph handoff text and 2-4 paragraph subagent summaries, and capping those at 300/1000 characters caused the live bundle to fail validation. Those free-text fields (next_action, handoff_summary, subagent_results[].summary) stay deliberately uncapped for that reason. TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle reached 83 decisions / 63 subagent_results / 260KB) with no replacing sensor after the length caps were removed, so decisions and subagent_results now carry maxItems caps \u2014 the enforced size sensor. src/bundle-compaction.js rotates entries beyond the cap into an append-only archive.jsonl inside the bundle dir (no data loss) BEFORE writeBundleSession (src/bundle.js) is called again; writeBundleSession itself validates every payload against this schema before the atomic write and throws a typed E_BUNDLE_INVALID with the ajv error paths on any violation, including these maxItems caps. subagent_results items also declare two optional fields the orchestrator uses (`task`: free-text label for the run, `agentId`: SendMessage continuation handle) \u2014 they are typed explicitly rather than waved through with additionalProperties: true, so the schema still documents the full payload shape.",
+  description: "TASK-268: new-shape bundles keep decisions/subagent_results EMPTY and record history through the referenced store (state/history/index.json bounded root index + one small detail file per entry; src/history-store.js). The fat arrays below stay valid for bundles written before TASK-268 (migration is TASK-269). Per-session orchestrator state living inside a portable bundle at state/sessions/<id>/session.json. Per resolved Q #8 the version field is named schema_version (matching the pointer file). The length caps that lived on next_action and subagent_results[].summary in the v1 schema were removed: in practice the orchestrator writes multi-paragraph handoff text and 2-4 paragraph subagent summaries, and capping those at 300/1000 characters caused the live bundle to fail validation. Those free-text fields (next_action, handoff_summary, subagent_results[].summary) stay deliberately uncapped for that reason. TASK-103 (R11+R10): the ARRAYS grew unbounded instead (the live bundle reached 83 decisions / 63 subagent_results / 260KB) with no replacing sensor after the length caps were removed, so decisions and subagent_results now carry maxItems caps \u2014 the enforced size sensor. src/bundle-compaction.js rotates entries beyond the cap into an append-only archive.jsonl inside the bundle dir (no data loss) BEFORE writeBundleSession (src/bundle.js) is called again; writeBundleSession itself validates every payload against this schema before the atomic write and throws a typed E_BUNDLE_INVALID with the ajv error paths on any violation, including these maxItems caps. subagent_results items also declare two optional fields the orchestrator uses (`task`: free-text label for the run, `agentId`: SendMessage continuation handle) \u2014 they are typed explicitly rather than waved through with additionalProperties: true, so the schema still documents the full payload shape.",
   type: "object",
   required: [
     "schema_version",
@@ -7899,9 +7899,10 @@ var bundleStateSchema = {
     },
     next_action: {
       type: ["string", "null"],
-      description: "Multi-paragraph description of the next step on resume. Intentionally uncapped \u2014 see schema description."
+      maxLength: 2e3,
+      description: "Description of the next step on resume. TASK-268: capped at 2000 chars so the session bundle loaded by RESUME FIRST stays inside its startup budget even at the schema bound; history belongs in the referenced store (state/history/), not here."
     },
-    handoff_summary: { type: "string" },
+    handoff_summary: { type: "string", maxLength: 2e3, description: "TASK-268: capped at 2000 chars (startup budget); see next_action." },
     open_questions: { type: "array", default: [], items: { type: "string" } },
     blockers: { type: "array", default: [], items: { type: "string" } },
     decisions: {
@@ -8084,8 +8085,8 @@ var import_node_os2 = require("node:os");
 var import_node_path4 = require("node:path");
 var import_node_crypto4 = require("node:crypto");
 function encodeProjectPath(repoRoot) {
-  const abs = (0, import_node_path4.resolve)(repoRoot);
-  return abs.replace(/[\\/:]+/g, "-");
+  const abs2 = (0, import_node_path4.resolve)(repoRoot);
+  return abs2.replace(/[\\/:]+/g, "-");
 }
 function resolveTranscriptDir(opts = {}) {
   const env = process.env.CLAUDE_CODE_TRANSCRIPT_DIR;
@@ -12057,9 +12058,250 @@ function recordSpawnTicket(repoRoot, agentId, ticket) {
   return { agent_id: agentId.trim(), ticket: ticket.trim(), path };
 }
 
-// src/claude-md.js
+// src/history-store.js
 var import_node_fs15 = require("node:fs");
 var import_node_path13 = require("node:path");
+var import_node_crypto6 = require("node:crypto");
+var MAX_RECENT = 15;
+var MAX_PERIODS = 24;
+var MAX_LINE = 120;
+var MAX_PERIOD_LINE = 110;
+var MAX_REF = 90;
+var MAX_ID = 48;
+var MAX_DETAIL_CHARS = 16e3;
+var KINDS = ["decision", "subagent_result", "close", "session"];
+var HISTORY_BOUNDED_LISTS = { recent: MAX_RECENT, periods: MAX_PERIODS };
+var HISTORY_DIR_REL = "state/history";
+var INDEX_REL = "state/history/index.json";
+var ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+var PERIOD_RE = /^\d{4}-\d{2}$/;
+var REF_RE = /^state\/history\/(\d{4}-\d{2}\/[A-Za-z0-9_.-]+\.json)$/;
+var isPlain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+function fail(code, message) {
+  const e = new Error(message);
+  e.code = code;
+  return e;
+}
+var emptyIndex = () => ({ schema_version: 1, recent: [], periods: [] });
+var oneLine2 = (s, max) => {
+  const t = String(s).replace(/\s+/g, " ").trim();
+  return t.length <= max ? t : `${t.slice(0, max - 1)}\u2026`;
+};
+var periodOf = (at) => at.slice(0, 7);
+function countsLine(period, counts, max) {
+  const parts = KINDS.filter((k) => counts[k] > 0).map((k) => `${counts[k]} ${k}`);
+  return oneLine2(`${period}: ${parts.join(", ") || "0 entries"}`, max);
+}
+function validateIndex(idx, rel = INDEX_REL) {
+  const p = [];
+  if (!isPlain(idx)) return [`BAD SHAPE: ${rel} is not a JSON object`];
+  for (const k of Object.keys(idx)) if (!["schema_version", "recent", "periods", "older"].includes(k)) p.push(`BAD SHAPE: ${rel} has unknown field "${k}" (the root index is bounded; free fields would grow without limit)`);
+  if (idx.schema_version !== 1) p.push(`BAD SHAPE: ${rel} schema_version must be 1`);
+  for (const [name, max] of Object.entries(HISTORY_BOUNDED_LISTS)) {
+    if (!Array.isArray(idx[name])) {
+      p.push(`BAD SHAPE: ${rel} ${name} must be an array`);
+      continue;
+    }
+    if (idx[name].length > max) p.push(`OVER BOUND: ${rel} ${name} has ${idx[name].length} entries > maxItems ${max}`);
+  }
+  const str = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max && !/[\r\n]/.test(v);
+  const refOk = (r) => typeof r === "string" && r.length <= MAX_REF && REF_RE.test(r);
+  for (const e of Array.isArray(idx.recent) ? idx.recent : []) {
+    const ok = isPlain(e) && str(e.id, MAX_ID) && typeof e.at === "string" && ISO_RE.test(e.at) && KINDS.includes(e.kind) && str(e.line, MAX_LINE) && refOk(e.ref);
+    if (!ok) p.push(`BAD ENTRY: ${rel} recent entry ${isPlain(e) ? JSON.stringify(e.id) : "?"} violates id<=${MAX_ID}, ISO at, kind, one-line <=${MAX_LINE} chars, or ref under state/history/`);
+  }
+  for (const e of Array.isArray(idx.periods) ? idx.periods : []) {
+    const ok = isPlain(e) && typeof e.period === "string" && PERIOD_RE.test(e.period) && str(e.line, MAX_PERIOD_LINE) && refOk(e.ref);
+    if (!ok) p.push(`BAD ENTRY: ${rel} period entry ${isPlain(e) ? JSON.stringify(e.period) : "?"} violates YYYY-MM, one-line <=${MAX_PERIOD_LINE} chars, or ref under state/history/`);
+  }
+  if (idx.older !== void 0) {
+    const o = idx.older;
+    if (!(isPlain(o) && PERIOD_RE.test(o.from ?? "") && PERIOD_RE.test(o.to ?? "") && isPlain(o.counts) && str(o.line, MAX_PERIOD_LINE * 2))) p.push(`BAD ENTRY: ${rel} older is malformed`);
+  }
+  return p;
+}
+var abs = (repoRoot, rel) => (0, import_node_path13.join)(repoRoot, ...rel.split("/"));
+function readIndex(repoRoot) {
+  const p = abs(repoRoot, INDEX_REL);
+  if (!(0, import_node_fs15.existsSync)(p)) return emptyIndex();
+  let idx;
+  try {
+    idx = JSON.parse((0, import_node_fs15.readFileSync)(p, "utf8"));
+  } catch {
+    throw fail("E_HISTORY_INDEX_INVALID", `${INDEX_REL} is not valid JSON; refusing to overwrite it`);
+  }
+  const problems = validateIndex(idx);
+  if (problems.length) throw fail("E_HISTORY_INDEX_INVALID", `${INDEX_REL} is invalid; refusing to overwrite it: ${problems.join("; ")}`);
+  return idx;
+}
+var serializeIndex = (idx) => {
+  const row = (x) => `    ${JSON.stringify(x)}`;
+  const list = (a) => a.length ? `[
+${a.map(row).join(",\n")}
+  ]` : "[]";
+  const older = idx.older ? `,
+  "older": ${JSON.stringify(idx.older)}` : "";
+  return `{
+  "schema_version": 1,
+  "recent": ${list(idx.recent)},
+  "periods": ${list(idx.periods)}${older}
+}
+`;
+};
+var sleep2 = (ms) => new Promise((r) => setTimeout(r, ms));
+async function withLock(repoRoot, fn) {
+  const dir = abs(repoRoot, HISTORY_DIR_REL);
+  (0, import_node_fs15.mkdirSync)(dir, { recursive: true });
+  const lock = (0, import_node_path13.join)(dir, "index.lock");
+  for (let i = 0; ; i++) {
+    try {
+      (0, import_node_fs15.closeSync)((0, import_node_fs15.openSync)(lock, "wx"));
+      break;
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+      let stale = false;
+      try {
+        stale = Date.now() - (0, import_node_fs15.statSync)(lock).mtimeMs > 3e4;
+      } catch {
+      }
+      if (stale) {
+        try {
+          (0, import_node_fs15.unlinkSync)(lock);
+        } catch {
+        }
+        continue;
+      }
+      if (i >= 100) throw fail("E_HISTORY_LOCKED", `${HISTORY_DIR_REL}/index.lock is held; try again`);
+      await sleep2(30);
+    }
+  }
+  try {
+    return await fn();
+  } finally {
+    try {
+      (0, import_node_fs15.unlinkSync)(lock);
+    } catch {
+    }
+  }
+}
+function readPeriodIndex(repoRoot, period) {
+  const p = abs(repoRoot, `${HISTORY_DIR_REL}/${period}/index.json`);
+  if (!(0, import_node_fs15.existsSync)(p)) return { schema_version: 1, period, counts: {}, entries: [] };
+  try {
+    const j = JSON.parse((0, import_node_fs15.readFileSync)(p, "utf8"));
+    if (isPlain(j) && Array.isArray(j.entries)) return j;
+  } catch {
+  }
+  throw fail("E_HISTORY_INDEX_INVALID", `${HISTORY_DIR_REL}/${period}/index.json is unreadable; refusing to overwrite it`);
+}
+var tally = (entries) => {
+  const c = {};
+  for (const e of entries) c[e.kind] = (c[e.kind] ?? 0) + 1;
+  return c;
+};
+async function rollUp(repoRoot, idx, overflow) {
+  const byPeriod = /* @__PURE__ */ new Map();
+  for (const e of overflow) {
+    const k = periodOf(e.at);
+    byPeriod.set(k, [...byPeriod.get(k) ?? [], e]);
+  }
+  for (const [period, entries] of byPeriod) {
+    const pi = readPeriodIndex(repoRoot, period);
+    const known = new Set(pi.entries.map((e) => e.id));
+    const added = entries.filter((e) => !known.has(e.id));
+    pi.entries = [...pi.entries, ...added];
+    pi.counts = tally(pi.entries);
+    const ref = `${HISTORY_DIR_REL}/${period}/index.json`;
+    (0, import_node_fs15.mkdirSync)(abs(repoRoot, `${HISTORY_DIR_REL}/${period}`), { recursive: true });
+    await atomicWriteFile(abs(repoRoot, ref), JSON.stringify(pi, null, 1) + "\n");
+    if (idx.older && period <= idx.older.to) {
+      for (const [k, n] of Object.entries(tally(added))) idx.older.counts[k] = (idx.older.counts[k] ?? 0) + n;
+    } else {
+      idx.periods = idx.periods.filter((x) => x.period !== period);
+      idx.periods.push({ period, line: countsLine(period, pi.counts, MAX_PERIOD_LINE), ref });
+    }
+  }
+  idx.periods.sort((a, b) => a.period < b.period ? -1 : 1);
+  while (idx.periods.length > MAX_PERIODS) {
+    const gone = idx.periods.shift();
+    const counts = readPeriodIndexSafe(repoRoot, gone.period);
+    const o = idx.older ?? { from: gone.period, to: gone.period, counts: {} };
+    o.to = gone.period;
+    for (const [k, n] of Object.entries(counts)) o.counts[k] = (o.counts[k] ?? 0) + n;
+    o.line = countsLine(`${o.from}..${o.to}`, o.counts, MAX_PERIOD_LINE * 2).concat(" (state/history/<period>/index.json)").slice(0, MAX_PERIOD_LINE * 2);
+    idx.older = o;
+  }
+}
+function readPeriodIndexSafe(repoRoot, period) {
+  try {
+    return readPeriodIndex(repoRoot, period).counts ?? {};
+  } catch {
+    return {};
+  }
+}
+var compactTs = (at) => at.replace(/[-:]/g, "").replace(/\.\d+/, "");
+async function recordHistory({ repoRoot, kind, line, detail = {}, ticket, at }) {
+  if (!KINDS.includes(kind)) throw fail("E_HISTORY_INPUT", `kind must be one of ${KINDS.join("|")}, got ${JSON.stringify(kind)}`);
+  if (typeof line !== "string" || !line.trim()) throw fail("E_HISTORY_INPUT", "line (one-line summary) is required");
+  if (!isPlain(detail)) throw fail("E_HISTORY_INPUT", "detail must be a JSON object");
+  if (ticket !== void 0 && !/^TASK-\d{3,}$/.test(ticket)) throw fail("E_HISTORY_INPUT", "ticket must look like TASK-123");
+  const when = at ?? (/* @__PURE__ */ new Date()).toISOString();
+  if (typeof when !== "string" || !ISO_RE.test(when) || Number.isNaN(Date.parse(when))) throw fail("E_HISTORY_INPUT", "at must be an ISO-8601 UTC timestamp ending in Z");
+  const id = `${kind}-${compactTs(when)}-${(0, import_node_crypto6.randomBytes)(2).toString("hex")}`;
+  const period = periodOf(when);
+  const ref = `${HISTORY_DIR_REL}/${period}/${id}.json`;
+  const short = oneLine2(line, MAX_LINE);
+  const body = JSON.stringify({ id, kind, at: when, ...ticket ? { ticket } : {}, line: short, detail }, null, 2) + "\n";
+  if (body.length > MAX_DETAIL_CHARS) throw fail("E_HISTORY_DETAIL_TOO_LARGE", `detail file would be ${body.length} chars > ${MAX_DETAIL_CHARS}; keep it small (summarize, reference artifacts by path)`);
+  return withLock(repoRoot, async () => {
+    const idx = readIndex(repoRoot);
+    (0, import_node_fs15.mkdirSync)(abs(repoRoot, `${HISTORY_DIR_REL}/${period}`), { recursive: true });
+    await atomicWriteFile(abs(repoRoot, ref), body);
+    idx.recent.push({ id, at: when, kind, line: short, ref });
+    idx.recent.sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1));
+    const overflow = idx.recent.splice(0, Math.max(0, idx.recent.length - MAX_RECENT));
+    if (overflow.length) await rollUp(repoRoot, idx, overflow);
+    await atomicWriteFile(abs(repoRoot, INDEX_REL), serializeIndex(idx));
+    return { id, ref, rolled: overflow.length };
+  });
+}
+function verifyHistory(repoRoot) {
+  const problems = [];
+  let checked = 0;
+  const p = abs(repoRoot, INDEX_REL);
+  if (!(0, import_node_fs15.existsSync)(p)) return { ok: true, problems, checked, empty: true };
+  let idx;
+  try {
+    idx = JSON.parse((0, import_node_fs15.readFileSync)(p, "utf8"));
+  } catch {
+    return { ok: false, problems: [`UNPARSEABLE JSON: ${INDEX_REL}`], checked };
+  }
+  problems.push(...validateIndex(idx));
+  const need = (ref, who) => {
+    checked++;
+    if (typeof ref !== "string" || !REF_RE.test(ref) || !(0, import_node_fs15.existsSync)(abs(repoRoot, ref))) problems.push(`MISSING DETAIL: ${ref} (named by ${who}) - the file does not exist or moved`);
+  };
+  for (const e of Array.isArray(idx?.recent) ? idx.recent : []) if (isPlain(e)) need(e.ref, `${INDEX_REL} recent entry ${e.id}`);
+  for (const e of Array.isArray(idx?.periods) ? idx.periods : []) {
+    if (!isPlain(e)) continue;
+    need(e.ref, `${INDEX_REL} period ${e.period}`);
+    if (typeof e.ref === "string" && REF_RE.test(e.ref) && (0, import_node_fs15.existsSync)(abs(repoRoot, e.ref))) {
+      let pi;
+      try {
+        pi = JSON.parse((0, import_node_fs15.readFileSync)(abs(repoRoot, e.ref), "utf8"));
+      } catch {
+        problems.push(`UNPARSEABLE JSON: ${e.ref}`);
+        continue;
+      }
+      for (const x of Array.isArray(pi?.entries) ? pi.entries : []) need(x?.ref, `${e.ref} entry ${x?.id}`);
+    }
+  }
+  return { ok: problems.length === 0, problems, checked };
+}
+
+// src/claude-md.js
+var import_node_fs16 = require("node:fs");
+var import_node_path14 = require("node:path");
 var BEGIN_MARKER = "<!-- BEGIN halphy routing -->";
 var END_MARKER = "<!-- END halphy routing -->";
 function routingBlockContent() {
@@ -12083,7 +12325,8 @@ function routingBlockContent() {
     "   `active_session_id` is null, the orchestrator is idle \u2014 confirm with the",
     "   human before starting a new session.",
     "2. If `active_session_id` is non-null, read",
-    "   `state/sessions/<active_session_id>/session.json` for the handoff state.",
+    "   `state/sessions/<active_session_id>/session.json` for the handoff state, then",
+    "   `state/history/index.json` if it exists (bounded history index).",
     "3. If that bundle's `active_task` is non-null, read `tasks/<active_task>.json`",
     "   to load the work item.",
     "4. Restate `handoff_summary` and `next_action` to the human in one short",
@@ -12142,14 +12385,14 @@ ${END_MARKER}`;
 `;
 }
 function writeOrchestratorRouting({ repoRoot }) {
-  const path = (0, import_node_path13.join)(repoRoot, "CLAUDE.md");
-  const existing = (0, import_node_fs15.existsSync)(path) ? (0, import_node_fs15.readFileSync)(path, "utf8") : null;
+  const path = (0, import_node_path14.join)(repoRoot, "CLAUDE.md");
+  const existing = (0, import_node_fs16.existsSync)(path) ? (0, import_node_fs16.readFileSync)(path, "utf8") : null;
   const hadBlock = existing !== null && hasRoutingBlock(existing);
   const merged = mergeRoutingBlock(existing, routingBlockContent());
   if (existing !== null && merged === existing) {
     return { path, wrote: false, hadBlock };
   }
-  (0, import_node_fs15.writeFileSync)(path, merged, "utf8");
+  (0, import_node_fs16.writeFileSync)(path, merged, "utf8");
   return { path, wrote: true, hadBlock };
 }
 function hasRoutingBlock(text) {
@@ -12159,28 +12402,28 @@ function hasRoutingBlock(text) {
   return begin !== -1 && end !== -1 && end > begin;
 }
 function readProjectClaudeMd(repoRoot) {
-  const path = (0, import_node_path13.join)(repoRoot, "CLAUDE.md");
-  return (0, import_node_fs15.existsSync)(path) ? (0, import_node_fs15.readFileSync)(path, "utf8") : null;
+  const path = (0, import_node_path14.join)(repoRoot, "CLAUDE.md");
+  return (0, import_node_fs16.existsSync)(path) ? (0, import_node_fs16.readFileSync)(path, "utf8") : null;
 }
 
 // src/claude-settings.js
-var import_node_fs16 = require("node:fs");
-var import_node_path14 = require("node:path");
-var import_node_url = require("node:url");
+var import_node_fs17 = require("node:fs");
 var import_node_path15 = require("node:path");
+var import_node_url = require("node:url");
+var import_node_path16 = require("node:path");
 var import_meta = {};
 function resolvePluginRoot() {
   if (process.env.CLAUDE_PLUGIN_ROOT) {
     return process.env.CLAUDE_PLUGIN_ROOT;
   }
-  const here = import_meta.url ? (0, import_node_path15.dirname)((0, import_node_url.fileURLToPath)(import_meta.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
-  return (0, import_node_path14.resolve)(here, "..");
+  const here = import_meta.url ? (0, import_node_path16.dirname)((0, import_node_url.fileURLToPath)(import_meta.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
+  return (0, import_node_path15.resolve)(here, "..");
 }
 function buildContextMonitorEntries(pluginRoot) {
-  const cmDir = (0, import_node_path14.join)(pluginRoot, "context-monitor");
-  const statusLineCmd = `node "${(0, import_node_path14.join)(cmDir, "statusline.mjs")}"`;
-  const stopHookCmd = `node "${(0, import_node_path14.join)(cmDir, "stop-hook.mjs")}"`;
-  const sessionStartCmd = `node "${(0, import_node_path14.join)(cmDir, "session-start.mjs")}"`;
+  const cmDir = (0, import_node_path15.join)(pluginRoot, "context-monitor");
+  const statusLineCmd = `node "${(0, import_node_path15.join)(cmDir, "statusline.mjs")}"`;
+  const stopHookCmd = `node "${(0, import_node_path15.join)(cmDir, "stop-hook.mjs")}"`;
+  const sessionStartCmd = `node "${(0, import_node_path15.join)(cmDir, "session-start.mjs")}"`;
   return {
     statusLine: {
       type: "command",
@@ -12245,12 +12488,12 @@ function mergeContextMonitorSettings(existing, entries) {
 function writeClaudeSettings({ repoRoot, pluginRoot }) {
   const effectivePluginRoot = pluginRoot ?? resolvePluginRoot();
   const entries = buildContextMonitorEntries(effectivePluginRoot);
-  const claudeDir = (0, import_node_path14.join)(repoRoot, ".claude");
-  const settingsPath = (0, import_node_path14.join)(claudeDir, "settings.json");
+  const claudeDir = (0, import_node_path15.join)(repoRoot, ".claude");
+  const settingsPath = (0, import_node_path15.join)(claudeDir, "settings.json");
   let existing = {};
-  if ((0, import_node_fs16.existsSync)(settingsPath)) {
+  if ((0, import_node_fs17.existsSync)(settingsPath)) {
     try {
-      existing = JSON.parse((0, import_node_fs16.readFileSync)(settingsPath, "utf8"));
+      existing = JSON.parse((0, import_node_fs17.readFileSync)(settingsPath, "utf8"));
       if (!existing || typeof existing !== "object" || Array.isArray(existing)) {
         existing = {};
       }
@@ -12260,35 +12503,35 @@ function writeClaudeSettings({ repoRoot, pluginRoot }) {
   }
   const merged = mergeContextMonitorSettings(existing, entries);
   const serialized = JSON.stringify(merged, null, 2) + "\n";
-  if ((0, import_node_fs16.existsSync)(settingsPath)) {
-    const currentRaw = (0, import_node_fs16.readFileSync)(settingsPath, "utf8");
+  if ((0, import_node_fs17.existsSync)(settingsPath)) {
+    const currentRaw = (0, import_node_fs17.readFileSync)(settingsPath, "utf8");
     if (currentRaw === serialized) {
       return { path: settingsPath, wrote: false };
     }
   }
-  (0, import_node_fs16.mkdirSync)(claudeDir, { recursive: true });
-  (0, import_node_fs16.writeFileSync)(settingsPath, serialized, "utf8");
+  (0, import_node_fs17.mkdirSync)(claudeDir, { recursive: true });
+  (0, import_node_fs17.writeFileSync)(settingsPath, serialized, "utf8");
   return { path: settingsPath, wrote: true };
 }
 
 // bin/init.js
 var import_meta2 = {};
-var __initDir = import_meta2.url ? (0, import_node_path16.dirname)((0, import_node_url2.fileURLToPath)(import_meta2.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
-var PLUGIN_WORKFLOWS_SRC = (0, import_node_path16.join)(__initDir, "..", "workflows");
+var __initDir = import_meta2.url ? (0, import_node_path17.dirname)((0, import_node_url2.fileURLToPath)(import_meta2.url)) : typeof __dirname !== "undefined" ? __dirname : process.cwd();
+var PLUGIN_WORKFLOWS_SRC = (0, import_node_path17.join)(__initDir, "..", "workflows");
 function materializeWorkflows(repoRoot) {
   const srcDir = PLUGIN_WORKFLOWS_SRC;
-  if (!(0, import_node_fs17.existsSync)(srcDir)) return { added: [], skipped: [] };
-  const destDir = (0, import_node_path16.join)(repoRoot, ".claude", "workflows");
-  (0, import_node_fs17.mkdirSync)(destDir, { recursive: true });
+  if (!(0, import_node_fs18.existsSync)(srcDir)) return { added: [], skipped: [] };
+  const destDir = (0, import_node_path17.join)(repoRoot, ".claude", "workflows");
+  (0, import_node_fs18.mkdirSync)(destDir, { recursive: true });
   const added = [];
   const skipped = [];
-  const entries = (0, import_node_fs17.readdirSync)(srcDir, { withFileTypes: true });
+  const entries = (0, import_node_fs18.readdirSync)(srcDir, { withFileTypes: true });
   for (const entry of entries) {
     if (!entry.isFile()) continue;
-    const srcPath = (0, import_node_path16.join)(srcDir, entry.name);
-    const destPath = (0, import_node_path16.join)(destDir, entry.name);
-    if (!(0, import_node_fs17.existsSync)(destPath)) {
-      (0, import_node_fs17.copyFileSync)(srcPath, destPath);
+    const srcPath = (0, import_node_path17.join)(srcDir, entry.name);
+    const destPath = (0, import_node_path17.join)(destDir, entry.name);
+    if (!(0, import_node_fs18.existsSync)(destPath)) {
+      (0, import_node_fs18.copyFileSync)(srcPath, destPath);
       added.push(entry.name);
     } else {
       skipped.push(entry.name);
@@ -12311,9 +12554,11 @@ var KNOWN_FLAGS = /* @__PURE__ */ new Set([
   "--wrecker-record",
   "--ticket",
   "--record-spawn",
+  "--record-history",
+  "--check-history",
   "--yes"
 ]);
-var VALUE_FLAGS = /* @__PURE__ */ new Set(["--answers-file", "--set-wargame-engine", "--wrecker-record", "--ticket"]);
+var VALUE_FLAGS = /* @__PURE__ */ new Set(["--answers-file", "--set-wargame-engine", "--wrecker-record", "--ticket", "--record-history"]);
 var TASK_FILE_RE2 = /^TASK-\d{3,}\.json$/;
 function parseArgs(argv) {
   const out = {
@@ -12331,6 +12576,8 @@ function parseArgs(argv) {
     wreckerRecord: null,
     ticket: null,
     recordSpawn: null,
+    recordHistory: null,
+    checkHistory: false,
     yes: false
   };
   for (let i = 0; i < argv.length; i++) {
@@ -12363,6 +12610,16 @@ function parseArgs(argv) {
       }
       out.recordSpawn = { agentId: a, ticket: t };
       i += 2;
+      continue;
+    }
+    if (tok2 === "--check-history") out.checkHistory = true;
+    if (tok2 === "--record-history") {
+      const value = argv[i + 1];
+      if (value === void 0 || value !== "-" && KNOWN_FLAGS.has(value)) {
+        throw new Error("--record-history requires a JSON file path, or - for stdin ({kind, line, detail?, ticket?, at?})");
+      }
+      out.recordHistory = value;
+      i += 1;
       continue;
     }
     if (tok2 === "--ticket") {
@@ -12411,6 +12668,9 @@ function parseArgs(argv) {
   if (out.recordSpawn !== null && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null)) {
     throw new Error("--record-spawn is a standalone mode: it cannot be combined with other flags");
   }
+  if ((out.recordHistory !== null || out.checkHistory) && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || out.recordHistory !== null && out.checkHistory)) {
+    throw new Error("--record-history/--check-history are standalone modes: they cannot be combined with other flags");
+  }
   if (out.ticket !== null && out.wreckerRecord === null) {
     throw new Error("--ticket is only meaningful with --wrecker-record");
   }
@@ -12423,14 +12683,14 @@ function parseArgs(argv) {
   return out;
 }
 function countFrameworkHistory(repoRoot) {
-  const tasksDir2 = (0, import_node_path16.join)(repoRoot, "tasks");
-  if (!(0, import_node_fs17.existsSync)(tasksDir2)) return 0;
-  const taskFiles = (0, import_node_fs17.readdirSync)(tasksDir2).filter((n) => TASK_FILE_RE2.test(n));
+  const tasksDir2 = (0, import_node_path17.join)(repoRoot, "tasks");
+  if (!(0, import_node_fs18.existsSync)(tasksDir2)) return 0;
+  const taskFiles = (0, import_node_fs18.readdirSync)(tasksDir2).filter((n) => TASK_FILE_RE2.test(n));
   if (taskFiles.length === 0) return 0;
   for (const name of taskFiles) {
     let t;
     try {
-      t = JSON.parse((0, import_node_fs17.readFileSync)((0, import_node_path16.join)(tasksDir2, name), "utf8"));
+      t = JSON.parse((0, import_node_fs18.readFileSync)((0, import_node_path17.join)(tasksDir2, name), "utf8"));
     } catch (err) {
       throw new Error(
         `bin/init.js: failed to parse task file ${name}: ${err.message}`
@@ -12456,12 +12716,12 @@ async function maybeArchiveFrameworkHistory({ repoRoot, prompter, noArchive, now
   await archiveFrameworkHistory({ repoRoot, now });
 }
 function intakePath(repoRoot, sessionId) {
-  return (0, import_node_path16.join)(repoRoot, "state", "sessions", sessionId, "intake.json");
+  return (0, import_node_path17.join)(repoRoot, "state", "sessions", sessionId, "intake.json");
 }
 function tryReadIntake(path) {
-  if (!(0, import_node_fs17.existsSync)(path)) return null;
+  if (!(0, import_node_fs18.existsSync)(path)) return null;
   try {
-    const raw = JSON.parse((0, import_node_fs17.readFileSync)(path, "utf8"));
+    const raw = JSON.parse((0, import_node_fs18.readFileSync)(path, "utf8"));
     if (raw && typeof raw === "object" && raw.answers && typeof raw.answers === "object") {
       return raw;
     }
@@ -12772,7 +13032,7 @@ async function runWizardAndWriteProjectMd({
     );
     throw err;
   }
-  return { projectMdPath: (0, import_node_path16.join)(repoRoot, "PROJECT.md") };
+  return { projectMdPath: (0, import_node_path17.join)(repoRoot, "PROJECT.md") };
 }
 async function maybeWriteOrchestratorRouting({ repoRoot, prompter, explicitConsent }) {
   if (explicitConsent) {
@@ -12815,8 +13075,8 @@ async function runInit({
   if (answers) {
     validateSuppliedAnswers(answers);
   }
-  const projectMdPath = (0, import_node_path16.join)(repoRoot, "PROJECT.md");
-  const projectMdExists = (0, import_node_fs17.existsSync)(projectMdPath);
+  const projectMdPath = (0, import_node_path17.join)(repoRoot, "PROJECT.md");
+  const projectMdExists = (0, import_node_fs18.existsSync)(projectMdPath);
   if (parsed.applyModels) {
     if (!projectMdExists) {
       console.log("--apply-models: PROJECT.md not found; nothing to apply.");
@@ -12849,12 +13109,24 @@ async function runInit({
     console.log(JSON.stringify({ ok: true, ...result }));
     return { state: "spawn_recorded", projectMdPath, sessionId: null, result };
   }
+  if (parsed.recordHistory !== null) {
+    const raw = parsed.recordHistory === "-" ? (0, import_node_fs18.readFileSync)(0, "utf8") : (0, import_node_fs18.readFileSync)(parsed.recordHistory, "utf8");
+    const result = await recordHistory({ repoRoot, ...JSON.parse(raw) });
+    console.log(JSON.stringify({ ok: true, ...result }));
+    return { state: "history_recorded", projectMdPath, sessionId: null, result };
+  }
+  if (parsed.checkHistory) {
+    const result = verifyHistory(repoRoot);
+    console.log(JSON.stringify(result));
+    if (!result.ok) process.exitCode = 1;
+    return { state: "history_checked", projectMdPath, sessionId: null, result };
+  }
   if (parsed.wreckerRecord !== null) {
-    const ticketPath = (0, import_node_path16.join)(repoRoot, "tasks", `${parsed.ticket}.json`);
-    if (!(0, import_node_fs17.existsSync)(ticketPath)) {
+    const ticketPath = (0, import_node_path17.join)(repoRoot, "tasks", `${parsed.ticket}.json`);
+    if (!(0, import_node_fs18.existsSync)(ticketPath)) {
       throw new Error(`--ticket ${parsed.ticket}: tasks/${parsed.ticket}.json was not found under ${repoRoot} (run from the project root, or set CLAUDE_PROJECT_DIR)`);
     }
-    const tk = JSON.parse((0, import_node_fs17.readFileSync)(ticketPath, "utf8"));
+    const tk = JSON.parse((0, import_node_fs18.readFileSync)(ticketPath, "utf8"));
     let ticketApproved;
     try {
       ticketApproved = approvedFromAcceptanceCriteria(tk.acceptance_criteria);
@@ -12864,7 +13136,7 @@ async function runInit({
     if (ticketApproved.length === 0) {
       throw new Error(`--ticket ${parsed.ticket}: no acceptance_criteria item starts with "CU<n>:" - the approved cases must be on the ticket`);
     }
-    const result = buildWreckerRecord(JSON.parse((0, import_node_fs17.readFileSync)(parsed.wreckerRecord, "utf8")), { comments: Array.isArray(tk.comments) ? tk.comments : [], ticketApproved });
+    const result = buildWreckerRecord(JSON.parse((0, import_node_fs18.readFileSync)(parsed.wreckerRecord, "utf8")), { comments: Array.isArray(tk.comments) ? tk.comments : [], ticketApproved });
     console.log(JSON.stringify(result));
     return { state: "wrecker_record", projectMdPath, sessionId: null, result };
   }
@@ -13005,6 +13277,8 @@ var SELF_SUMMARIZING_STATES = /* @__PURE__ */ new Set([
   "wargame_engine_set",
   "wrecker_record",
   "spawn_recorded",
+  "history_recorded",
+  "history_checked",
   "no_op",
   "cancelled"
 ]);
@@ -13023,7 +13297,7 @@ function printFriendlyError(err) {
 function loadAnswersFile(path) {
   let raw;
   try {
-    raw = (0, import_node_fs17.readFileSync)(path, "utf8");
+    raw = (0, import_node_fs18.readFileSync)(path, "utf8");
   } catch (err) {
     throw new Error(`could not read --answers-file ${path}: ${err.message}`);
   }

@@ -42,7 +42,7 @@ export const bundleStateSchema = {
   $id: 'https://halphy.local/state/sessions/bundle.schema.json',
   title: 'BundleSession',
   description:
-    'Per-session orchestrator state living inside a portable bundle at ' +
+    'TASK-268: new-shape bundles keep decisions/subagent_results EMPTY and record history through the referenced store (state/history/index.json bounded root index + one small detail file per entry; src/history-store.js). The fat arrays below stay valid for bundles written before TASK-268 (migration is TASK-269). Per-session orchestrator state living inside a portable bundle at ' +
     'state/sessions/<id>/session.json. Per resolved Q #8 the version field ' +
     'is named schema_version (matching the pointer file). The length caps ' +
     'that lived on next_action and subagent_results[].summary in the v1 ' +
@@ -103,11 +103,11 @@ export const bundleStateSchema = {
     },
     next_action: {
       type: ['string', 'null'],
+      maxLength: 2000,
       description:
-        'Multi-paragraph description of the next step on resume. ' +
-        'Intentionally uncapped — see schema description.',
+        'Description of the next step on resume. TASK-268: capped at 2000 chars so the session bundle loaded by RESUME FIRST stays inside its startup budget even at the schema bound; history belongs in the referenced store (state/history/), not here.',
     },
-    handoff_summary: { type: 'string' },
+    handoff_summary: { type: 'string', maxLength: 2000, description: 'TASK-268: capped at 2000 chars (startup budget); see next_action.' },
     open_questions: { type: 'array', default: [], items: { type: 'string' } },
     blockers: { type: 'array', default: [], items: { type: 'string' } },
     decisions: {

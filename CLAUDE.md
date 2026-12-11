@@ -15,7 +15,7 @@ Session state is split across two layers: a tiny **pointer file** at `state/sess
 The very first action of every new chat is:
 
 1. Read `state/session.json` (the pointer). If it doesn't exist or `active_session_id` is null, the orchestrator is idle — confirm with the human before starting a new session.
-2. If `active_session_id` is non-null, read `state/sessions/<active_session_id>/session.json` for the actual handoff state.
+2. If `active_session_id` is non-null, read `state/sessions/<active_session_id>/session.json` for the actual handoff state, then `state/history/index.json` if it exists (bounded history index; details are opened only by reference).
 3. If that bundle's `active_task` is non-null, read `tasks/<active_task>.json` to load the work item.
 4. Restate `handoff_summary` and `next_action` to the human in one short paragraph and confirm before acting.
 

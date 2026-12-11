@@ -27,7 +27,8 @@ The very first action of every new chat is:
    `active_session_id` is null, the orchestrator is idle — confirm with the human
    before starting a new session.
 2. If `active_session_id` is non-null, read
-   `state/sessions/<active_session_id>/session.json` for the actual handoff state.
+   `state/sessions/<active_session_id>/session.json` for the actual handoff state, then
+   `state/history/index.json` if it exists (the bounded history index; step 2b, TASK-268).
 3. If that bundle's `active_task` is non-null, read `tasks/<active_task>.json` to
    load the work item.
 4. Restate `handoff_summary` and `next_action` to the human in one short
@@ -57,7 +58,10 @@ Keep the bundle small:
 - `subagent_results[].summary` is at most ~1000 chars.
 - Raw subagent output, file dumps, and search results stay OUT of the bundle's
   `session.json`; reference them by path or commit SHA in `artifacts/`.
-- `decisions` and `subagent_results` are capped at 15 entries each
+- Record decisions, subagent results and closes with `node bin/init.js --record-history`
+  (one small file + one index line), not by pushing into `decisions`/`subagent_results`;
+  `handoff_summary`/`next_action` are capped at 2000 chars.
+- An old-shape bundle's `decisions` and `subagent_results` are capped at 15 entries each
   (`bundleStateSchema`'s `maxItems` — TASK-103's enforced size sensor);
   `writeBundleSession` throws a typed `E_BUNDLE_INVALID` if either array is
   written beyond that cap.
@@ -104,7 +108,8 @@ naming a file that does not exist).
 | close a ticket (graph edges, knowledge capture) | `references/ticket-close-knowledge.md` | Recording decision→task edges at ticket close (TASK-035, id convention fixed by TASK-104); Knowledge capture at ticket close (TASK-105) |
 | offer deep-review / deep-research | `references/deep-workflows.md` | Deep workflows |
 | touch addon packs, assimilate a skill, or pick a framework vs consumer skill | `references/addon-packs.md` | Addon-pack + assimilate surface (TASK-137); Framework-only vs current-project skill variants (TASK-152/153/154/155) |
-| append a `decisions`/`subagent_results` entry that would pass 15 | `references/bundle-compaction.md` | Bundle compaction (rotation) |
+| record a decision / subagent result / close, or answer a question about the past | `references/history-store.md` | Referenced history store (TASK-268) |
+| rotate an OLD-shape bundle's `decisions`/`subagent_results` past 15 | `references/bundle-compaction.md` | Bundle compaction (rotation) |
 
 ## Workflow skeleton (detail: `references/workflow.md`)
 

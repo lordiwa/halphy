@@ -45,6 +45,7 @@ import { generateUseCaseSuite } from '../src/use-case-specs.js';
 import { archiveFrameworkHistory } from '../src/framework-history.js';
 import { resolveRepoRoot } from '../src/repo-root.js';
 import { recordSpawnTicket } from '../src/subagent-log.js';
+import { recordHistory, verifyHistory } from '../src/history-store.js';
 import {
   writeOrchestratorRouting,
   hasRoutingBlock,
@@ -134,11 +135,13 @@ const KNOWN_FLAGS = new Set([
   '--wrecker-record',
   '--ticket',
   '--record-spawn',
+  '--record-history',
+  '--check-history',
   '--yes',
 ]);
 // Flags that consume the FOLLOWING argv token as their value (so the value
 // token is not treated as an unknown positional by the strict parser).
-const VALUE_FLAGS = new Set(['--answers-file', '--set-wargame-engine', '--wrecker-record', '--ticket']);
+const VALUE_FLAGS = new Set(['--answers-file', '--set-wargame-engine', '--wrecker-record', '--ticket', '--record-history']);
 const TASK_FILE_RE = /^TASK-\d{3,}\.json$/;
 
 /**
@@ -166,6 +169,8 @@ function parseArgs(argv) {
     wreckerRecord: null,
     ticket: null,
     recordSpawn: null,
+    recordHistory: null,
+    checkHistory: false,
     yes: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -201,6 +206,17 @@ function parseArgs(argv) {
       }
       out.recordSpawn = { agentId: a, ticket: t };
       i += 2;
+      continue;
+    }
+    if (tok === '--check-history') out.checkHistory = true;
+    if (tok === '--record-history') {
+      // TASK-268: JSON file path (or '-' for stdin) holding { kind, line, detail?, ticket?, at? }.
+      const value = argv[i + 1];
+      if (value === undefined || (value !== '-' && KNOWN_FLAGS.has(value))) {
+        throw new Error('--record-history requires a JSON file path, or - for stdin ({kind, line, detail?, ticket?, at?})');
+      }
+      out.recordHistory = value;
+      i += 1;
       continue;
     }
     if (tok === '--ticket') {
@@ -263,6 +279,9 @@ function parseArgs(argv) {
   }
   if (out.recordSpawn !== null && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null)) {
     throw new Error('--record-spawn is a standalone mode: it cannot be combined with other flags');
+  }
+  if ((out.recordHistory !== null || out.checkHistory) && (out.force || out.answersFile !== null || out.wreckerRecord !== null || out.ticket !== null || out.recordSpawn !== null || (out.recordHistory !== null && out.checkHistory))) {
+    throw new Error('--record-history/--check-history are standalone modes: they cannot be combined with other flags');
   }
   if (out.ticket !== null && out.wreckerRecord === null) {
     throw new Error('--ticket is only meaningful with --wrecker-record');
@@ -1132,6 +1151,22 @@ export async function runInit({
     return { state: 'spawn_recorded', projectMdPath, sessionId: null, result };
   }
 
+  // ---- Branch 0a''': --record-history / --check-history (TASK-268) ----
+  if (parsed.recordHistory !== null) {
+    const raw = parsed.recordHistory === '-' ? readFileSync(0, 'utf8') : readFileSync(parsed.recordHistory, 'utf8');
+    const result = await recordHistory({ repoRoot, ...JSON.parse(raw) });
+    // eslint-disable-next-line no-console
+    console.log(JSON.stringify({ ok: true, ...result }));
+    return { state: 'history_recorded', projectMdPath, sessionId: null, result };
+  }
+  if (parsed.checkHistory) {
+    const result = verifyHistory(repoRoot);
+    // eslint-disable-next-line no-console
+    console.log(JSON.stringify(result));
+    if (!result.ok) process.exitCode = 1;
+    return { state: 'history_checked', projectMdPath, sessionId: null, result };
+  }
+
   // ---- Branch 0a': --wrecker-record <file> (TASK-240 CU4) ----
   // Pure mapping of Wrecker findings -> FINDING-HIGH markers / questions /
   // [WARGAMING] body. Prints one JSON object; writes nothing.
@@ -1360,6 +1395,8 @@ const SELF_SUMMARIZING_STATES = new Set([
   'wargame_engine_set',
   'wrecker_record',
   'spawn_recorded',
+  'history_recorded',
+  'history_checked',
   'no_op',
   'cancelled',
 ]);

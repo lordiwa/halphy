@@ -257,3 +257,26 @@ Neither mutates anything. The pointer file is not even read by `listSessions`; t
 ## v1 → v2 migration
 
 The earliest version of this contract kept everything in a single `state/session.json` with a `version: 1` field. `src/migrate.js#liftV1ToV2` performs the one-shot migration: it creates a new bundle directory, moves the v1 payload into the bundle's `session.json` (renaming `version` → `schema_version`, adding `session_id` and `lifecycle_state`), writes the manifest with `lifted_from_v1: true`, and atomically replaces the pointer file with the v2 shape. The lift refuses to run when `state/sessions/` already contains any directories.
+
+## Referenced history store (TASK-268)
+
+Project history lives OUTSIDE the session bundle, in `state/history/` (project-wide, so it survives
+sessions), and is loaded by reference instead of in full:
+
+| Path | Role | Bound |
+|---|---|---|
+| `state/history/index.json` | ROOT INDEX, the only history RESUME FIRST loads (step 2b) | `recent` <= 15 one-line entries (line <= 120 chars, each with a `ref`), `periods` <= 24 one-line months (line <= 110), one `older` line; ~11.5k chars at the bound |
+| `state/history/<YYYY-MM>/<id>.json` | DETAIL of one decision / subagent result / close / session; written once, never appended | <= 16,000 chars each |
+| `state/history/<YYYY-MM>/index.json` | month index: entries rolled out of the root | bounded by time (one month) |
+
+Write path: `node bin/init.js --record-history <file|->` (`src/history-store.js#recordHistory`) writes the
+detail file, then (rolling the oldest root lines into their month index when the root is full) the month
+index, then the root index last, each via tmp+rename (the recipe above): a crash can leave an orphan
+detail file but never an index line pointing at nothing. A lock file (`index.lock`) serializes writers.
+Sensors: `npm run check:history` / `node bin/init.js --check-history` names every reference that no
+longer resolves (CU6); `npm run check:context-budget` reads the root index as part of RESUME FIRST and
+fails if it exceeds its bounds or grows with the project (CU5).
+
+Bundles written before TASK-268 keep their fat `decisions` / `subagent_results` arrays (still valid, still
+compacted by `src/bundle-compaction.js`); migrating them into this store is TASK-269. In the new shape those
+arrays stay empty, and `handoff_summary` / `next_action` are capped at 2000 chars each.

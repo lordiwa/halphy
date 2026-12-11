@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { runBudgetCheck, measure } from '../src/context-budget.js';
+import * as H from '../src/history-store.js';
 
 const fixture = (files) => (rel) => (rel in files ? files[rel] : null);
 const task = { key: 'TASK-1', acceptance_criteria: ['CU1: a', 'CU2: b', 'CU3: c'], comments: [{ author: 'o', body: 'one' }, { author: 'r', body: 'two' }] };
@@ -88,5 +89,26 @@ describe('context budget sensor', () => {
     const bad = runBudgetCheck(healthy({ 'state/session.json': JSON.stringify({ active_session_id: '../../x' }) }));
     expect(bad.problems.join('\n')).toMatch(/BAD SHAPE: state\/session\.json active_session_id is not a plain/);
     expect(runBudgetCheck(healthy({ 'tasks/TASK-1.json': '[]' })).problems.join('\n')).toMatch(/BAD SHAPE: tasks\/TASK-1\.json/);
+  });
+
+  // Harm: history in the root index makes startup grow with the project (CU1/CU5) - a full-to-the-bound index must stay inside the budget, and an index that gains an unbounded field or breaks its bounds must be named.
+  it('reads the bounded root history index at startup: bundle + index at the bound fit 6k tokens, and growth or broken bounds are named (CU1, CU5)', () => {
+    const e = (i) => ({ id: `decision-20261210T231500Z-${String(i).padStart(4, '0')}`.padEnd(H.MAX_ID, 'x'), at: '2026-12-10T23:15:00.000Z', kind: 'decision', line: 'x'.repeat(H.MAX_LINE), ref: `state/history/2026-12/${'y'.repeat(H.MAX_REF - 22 - 5)}.json` });
+    const per = (i) => ({ period: `2024-${String((i % 12) + 1).padStart(2, '0')}`, line: 'z'.repeat(H.MAX_PERIOD_LINE), ref: e(0).ref });
+    const full = { schema_version: 1, recent: Array.from({ length: H.MAX_RECENT }, (_, i) => e(i)), periods: Array.from({ length: H.MAX_PERIODS }, (_, i) => per(i)), older: { from: '2020-01', to: '2023-12', counts: { decision: 99999, close: 99999, subagent_result: 99999, session: 99999 }, line: 'o'.repeat(H.MAX_PERIOD_LINE * 2) } };
+    const atBound = { schema_version: 2, session_id: 'S1', lifecycle_state: 'active', updated_at: 'x', active_task: 'TASK-1', workflow_step: 'impl', next_action: 'n'.repeat(2000), handoff_summary: 'h'.repeat(2000), open_questions: [], blockers: [], decisions: [], subagent_results: [], pending_human_confirmation: null, mode: 'harness', loop_auth: {}, loop_state: {} };
+    const files = (idx, extra = {}) => healthy({ 'skills/orchestrator-routing/SKILL.md': 'a'.repeat(14500), 'CLAUDE.md': 'b'.repeat(8000), 'state/sessions/S1/session.json': JSON.stringify(atBound, null, 2), 'state/history/index.json': H.serializeIndex(idx), ...extra });
+    const ok = runBudgetCheck(files(full));
+    expect(ok.problems).toEqual([]);
+    const part = ok.measure.sources.filter((x) => /session\.json$|history\/index/.test(x.source) && x.source !== 'state/session.json').reduce((n, x) => n + x.tokens, 0);
+    expect(part).toBeLessThanOrEqual(6000);
+    expect(ok.measure.sources.map((x) => x.source)).toContain('state/history/index.json');
+    const grows = runBudgetCheck(files(full, { 'state/history/index.json': JSON.stringify({ ...full, everything: [{ id: 'a' }] }) }));
+    expect(grows.problems.join('\n')).toMatch(/GROWS WITH PROJECT: state\/history\/index\.json/);
+    const over = runBudgetCheck(files({ ...full, recent: Array.from({ length: 40 }, (_, i) => e(i)) }));
+    expect(over.problems.join('\n')).toMatch(/OVER BOUND: state\/history\/index\.json recent has 40/);
+    const wide = runBudgetCheck(files({ ...full, recent: [{ ...e(1), line: 'x'.repeat(900) }] }));
+    expect(wide.problems.join('\n')).toMatch(/BAD ENTRY: state\/history\/index\.json/);
+    expect(runBudgetCheck(files(full, { 'state/history/index.json': '{nope' })).problems.join('\n')).toMatch(/UNPARSEABLE JSON: state\/history\/index\.json/);
   });
 });

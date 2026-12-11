@@ -3,8 +3,8 @@
 // with project size. Pure logic; the file reader is injectable. Tokens = ceil(chars / CHARS_PER_TOKEN), no API.
 //
 // MAINTENANCE: `collectSources` IS the definition of RESUME FIRST's read set. It MUST be updated
-// whenever RESUME FIRST changes what it reads (TASK-268 will change it, e.g. to read a history
-// index file); a stale read set makes this sensor measure the wrong thing.
+// whenever RESUME FIRST changes what it reads (TASK-268 added step 2b: the bounded root history index
+// state/history/index.json, read when a session is active); a stale read set makes this sensor measure the wrong thing.
 //
 // Scope decisions:
 // - The active task file (tasks/<active_task>.json) counts toward the cap but is NOT part of the
@@ -23,6 +23,7 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { HISTORY_BOUNDED_LISTS, INDEX_REL, validateIndex } from './history-store.js';
 import { MAX_DECISIONS, MAX_SUBAGENT_RESULTS, MAX_BETA_FINDINGS, MAX_NOTE_LENGTH } from './bundle-compaction.js';
 
 export const TOKEN_CAP = 20000;
@@ -74,6 +75,11 @@ export function collectSources(read, { pluginRead = null } = {}) {
   const bundleText = read(bundleRel);
   if (bundleText == null) { problems.push(`MISSING SOURCE: ${bundleRel} (named by the pointer's active_session_id)`); return { sources, problems, idle }; }
   sources.push({ source: bundleRel, text: bundleText });
+  const historyText = read(INDEX_REL); // RESUME FIRST step 2b (optional: absent until the first record)
+  if (historyText != null) {
+    sources.push({ source: INDEX_REL, text: historyText });
+    try { if (!isPlain(JSON.parse(historyText))) problems.push(`BAD SHAPE: ${INDEX_REL} is not a JSON object`); } catch { problems.push(`UNPARSEABLE JSON: ${INDEX_REL}`); }
+  }
   let bundle;
   try { bundle = JSON.parse(bundleText); } catch { problems.push(`UNPARSEABLE JSON: ${bundleRel}`); return { sources, problems, idle }; }
   if (!isPlain(bundle)) { problems.push(`BAD SHAPE: ${bundleRel} is not a JSON object`); return { sources, problems, idle }; }
@@ -98,17 +104,17 @@ export function measure(read, { cap = TOKEN_CAP, pluginRead = null } = {}) {
 }
 
 
-function growValue(v, n, path = '') {
+function growValue(v, n, path = '', bounds = BOUNDED_LISTS) {
   if (Array.isArray(v)) {
     if (!v.length) return v; // empty lists are not growth points (R-3)
     // schema-bounded lists are filled to their bound in BOTH baseline and grown runs, so reaching the bound is not growth
-    const len = Math.max(Object.hasOwn(BOUNDED_LISTS, path) ? BOUNDED_LISTS[path] : n, v.length);
-    return Array.from({ length: len }, (_, i) => growValue(structuredClone(v[i % v.length]), 0));
+    const len = Math.max(Object.hasOwn(bounds, path) ? bounds[path] : n, v.length);
+    return Array.from({ length: len }, (_, i) => growValue(structuredClone(v[i % v.length]), 0, '', bounds));
   }
   if (isPlain(v)) {
     const keys = Object.keys(v);
     const out = {};
-    for (const k of keys) out[k] = growValue(v[k], n, path ? `${path}.${k}` : k);
+    for (const k of keys) out[k] = growValue(v[k], n, path ? `${path}.${k}` : k, bounds);
     if (keys.length >= 3 && keys.every((k) => isPlain(v[k]))) {
       for (let i = 0; i < n; i++) out[`synthetic-${i}`] = structuredClone(v[keys[i % keys.length]]);
     }
@@ -118,10 +124,10 @@ function growValue(v, n, path = '') {
 }
 
 // n = 0 is the baseline: re-serialized with bounded lists at their schema bound, so measured growth is attributable to unbounded growth alone.
-function growJson(text, n) {
+function growJson(text, n, bounds = BOUNDED_LISTS) {
   let obj;
   try { obj = JSON.parse(text); } catch { return text; }
-  return JSON.stringify(growValue(obj, n), null, 2);
+  return JSON.stringify(growValue(obj, n, '', bounds), null, 2);
 }
 
 // Bounded lists / note already past their schema bound (the baseline pads up to the bound and would hide it).
@@ -129,6 +135,7 @@ export function boundProblems(bundleRel, text) {
   let b;
   try { b = JSON.parse(text); } catch { return []; }
   if (!isPlain(b)) return [];
+  if (bundleRel === INDEX_REL) return validateIndex(b, bundleRel).filter((x) => /^(OVER BOUND|BAD ENTRY|BAD SHAPE)/.test(x));
   const out = [];
   for (const [path, max] of Object.entries(BOUNDED_LISTS)) {
     const v = path.split('.').reduce((o, k) => (isPlain(o) && Object.hasOwn(o, k) ? o[k] : undefined), b);
@@ -144,6 +151,7 @@ export function grownReader(read, entries = GROWN_ENTRIES) {
   return (rel) => {
     const t = read(rel);
     if (t != null && /^state\/sessions\/[^/]+\/session\.json$/.test(rel)) return growJson(t, entries);
+    if (t != null && rel === INDEX_REL) return growJson(t, entries, HISTORY_BOUNDED_LISTS);
     return t;
   };
 }
@@ -166,8 +174,8 @@ export function runBudgetCheck(read, opts = {}) {
   if (m.totalTokens === 0) problems.push('ZERO TOKENS: nothing was measured, so the result proves nothing');
   if (m.totalTokens > m.cap) problems.push(`OVER CAP: ${m.totalTokens} tokens > ${m.cap}`);
   if (g.baseTokens > m.cap) problems.push(`OVER CAP AT SCHEMA BOUND: ${g.baseTokens} tokens projected with every bounded list filled to its schema maxItems > ${m.cap}`);
-  for (const src of m.sources) if (/^state\/sessions\/[^/]+\/session\.json$/.test(src.source)) problems.push(...boundProblems(src.source, read(src.source) ?? ''));
-  for (const x of g.growers) problems.push(`GROWS WITH PROJECT: ${x.source} ${x.before} -> ${x.after} tokens (+${x.delta}) when the session bundle gains ${g.entries} history entries`);
+  for (const src of m.sources) if (src.source === INDEX_REL || /^state\/sessions\/[^/]+\/session\.json$/.test(src.source)) problems.push(...boundProblems(src.source, read(src.source) ?? ''));
+  for (const x of g.growers) problems.push(`GROWS WITH PROJECT: ${x.source} ${x.before} -> ${x.after} tokens (+${x.delta}) when the session bundle / history index gains ${g.entries} history entries`);
   return { measure: m, growth: g, problems, ok: problems.length === 0 };
 }
 
