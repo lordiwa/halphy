@@ -1950,6 +1950,12 @@
       "type": "task",
       "ref": "tasks/TASK-274.json",
       "label": "El archivo del ticket activo crece sin límite y rompe el tope de 20k del arranque"
+    },
+    {
+      "id": "task-276",
+      "type": "task",
+      "ref": "tasks/TASK-276.json",
+      "label": "Web de Halphy: estilo más marcado en toda la home y flujo del ticket animado"
     }
   ],
   "edges": [
