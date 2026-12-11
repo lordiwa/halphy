@@ -36,11 +36,18 @@ describe('context budget sensor', () => {
     expect(empty.ok).toBe(false);
     expect(empty.problems.join('\n')).toMatch(/MISSING SOURCE: skills\/orchestrator-routing\/SKILL\.md/);
     expect(empty.problems.join('\n')).toMatch(/MISSING SOURCE: CLAUDE\.md/);
+    expect(empty.problems.join('\n')).toMatch(/ZERO TOKENS/); // L-4: 0 tokens never passes
+    expect(measure(fixture({ 'skills/orchestrator-routing/SKILL.md': '', 'CLAUDE.md': '' })).ok).toBe(false);
     const cases = [
       [{ 'state/sessions/S1/session.json': null }, /MISSING SOURCE: state\/sessions\/S1\/session\.json/],
       [{ 'state/session.json': '{nope' }, /UNPARSEABLE JSON: state\/session\.json/],
       [{ 'state/sessions/S1/session.json': '{nope' }, /UNPARSEABLE JSON: state\/sessions\/S1\/session\.json/],
       [{ 'tasks/TASK-1.json': null }, /MISSING SOURCE: tasks\/TASK-1\.json/],
+      [{ 'tasks/TASK-1.json': '{nope' }, /UNPARSEABLE JSON: tasks\/TASK-1\.json/],
+      [{ 'state/session.json': '[]' }, /BAD SHAPE: state\/session\.json/],
+      [{ 'state/session.json': '{"active_session_id":5}' }, /BAD SHAPE: state\/session\.json active_session_id/],
+      [{ 'state/sessions/S1/session.json': '"x"' }, /BAD SHAPE: state\/sessions\/S1\/session\.json is not/],
+      [{ 'state/sessions/S1/session.json': '{"active_task":7}' }, /BAD SHAPE: .*active_task/],
     ];
     for (const [over, re] of cases) {
       const r = runBudgetCheck((rel) => (rel in over ? over[rel] : healthy()(rel)));
@@ -53,13 +60,18 @@ describe('context budget sensor', () => {
     expect(runBudgetCheck(noSkill).ok).toBe(false);
   });
 
-  // Harm: a bundle whose size depends on project history (any JSON shape) grows every session and nobody is told which source did.
-  it('fails naming the bundle when it grows via arrays, empty arrays, id maps, or prose strings (CU5)', () => {
+  // Harm: a bundle whose size depends on project history grows every session and nobody is told which source did; or (R-3) the sensor fails the exact bundle halphy writes, so no result can ever be green.
+  it('fails naming the bundle on unbounded growth, and passes the fresh lifecycle.js bundle and a schema-capped full one (CU5)', () => {
     const o = { a: { v: 1 }, b: { v: 2 }, c: { v: 3 } };
-    for (const grow of [{ decisions: [{ d: 'x' }] }, { open_questions: [] }, { by_id: o }, { handoff_summary: 'p'.repeat(1500) }, { nested: { list: [1] } }]) {
+    for (const grow of [{ open_questions: ['q'] }, { blockers: ['b'] }, { by_id: o }, { nested: { list: [1] } }]) {
       const r = runBudgetCheck(withBundle(grow));
       expect(r.ok, JSON.stringify(Object.keys(grow))).toBe(false);
       expect(r.problems.join('\n')).toMatch(/GROWS WITH PROJECT: state\/sessions\/S1\/session\.json/);
     }
+    const d = { at: '2026-01-01T00:00:00Z', decision: 'x', rationale: 'y' };
+    const fresh = { schema_version: 2, session_id: 'S1', lifecycle_state: 'active', updated_at: 'x', active_task: 'TASK-1', workflow_step: 'impl', next_action: 'n'.repeat(1500), handoff_summary: 'h'.repeat(1500), open_questions: [], blockers: [], decisions: [], subagent_results: [], pending_human_confirmation: null };
+    const capped = { ...fresh, decisions: Array(15).fill(d), subagent_results: Array(15).fill({ agent: 'developer', at: d.at, summary: 's' }), loop_state: { beta_findings: Array(15).fill('f'), note: 'n'.repeat(4000) } };
+    for (const b of [fresh, capped]) expect(runBudgetCheck(withBundle(b)).problems).toEqual([]);
+    expect(runBudgetCheck(withBundle({ ...fresh, decisions: [d] })).problems).toEqual([]); // 1 -> cap 15 is bounded, not growth
   });
 });

@@ -1,6 +1,6 @@
 // context-budget (TASK-267): measures what halphy loads at session start (orchestrator skill +
 // CLAUDE.md + what RESUME FIRST reads) against a token cap, and checks that load does not grow
-// with project size. Pure logic; the file reader is injectable. Tokens = ceil(chars / 3.5), no API.
+// with project size. Pure logic; the file reader is injectable. Tokens = ceil(chars / CHARS_PER_TOKEN), no API.
 //
 // MAINTENANCE: `collectSources` IS the definition of RESUME FIRST's read set. It MUST be updated
 // whenever RESUME FIRST changes what it reads (TASK-268 will change it, e.g. to read a history
@@ -11,24 +11,27 @@
 //   growth simulation: one ticket's file does not grow with PROJECT size (500 tickets, thousands of
 //   decisions). The "500 tickets" scenario therefore is not simulated; only the history held in
 //   the session bundle is.
-// - Growth is shape-agnostic over the bundle JSON: non-empty arrays are cloned up to GROWN_ENTRIES;
-//   EMPTY arrays/objects are seeded (an empty container the bundle owns is a future growth point);
-//   id-keyed maps (objects with >= 3 keys whose values are all objects) gain GROWN_ENTRIES keys;
-//   prose strings (>= PROSE_MIN chars, e.g. handoff_summary) are appended to. Short strings
-//   (ids, statuses, paths, references) and small fixed-shape objects are treated as fixed-form.
+// - Growth is anchored to the bundle schema (state/bundle.schema.json): what the schema bounds is
+//   simulated only up to its bound (BOUNDED_LISTS = maxItems 15: decisions, subagent_results,
+//   loop_state.beta_findings; loop_state.note maxLength 4000 is never grown). EMPTY lists/objects are
+//   NOT seeded (a fresh bundle written by lifecycle.js has them empty and must pass), and
+//   handoff_summary / next_action are not history (a single overwritten field, not a list). Only
+//   NON-EMPTY unbounded arrays (open_questions, blockers, artifacts, unknown fields) and id-keyed maps
+//   (objects with >= 3 keys whose values are all objects) are grown to GROWN_ENTRIES.
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const TOKEN_CAP = 20000;
-export const CHARS_PER_TOKEN = 3.5;
+export const CHARS_PER_TOKEN = 2.75; // measured: CLAUDE.md 83,807 chars = 30.5k tokens in /context (human decision 2026-12-10)
 export const GROWTH_TOLERANCE = 0.05; // grown load may exceed baseline by 5% before it counts as growth
 export const GROWN_ENTRIES = 3000;
-export const PROSE_MIN = 1000;
+export const BOUNDED_LISTS = { decisions: 15, subagent_results: 15, beta_findings: 15 }; // schema maxItems
 
 export const SKILL_REL = 'skills/orchestrator-routing/SKILL.md';
 export const CLAUDE_REL = 'CLAUDE.md';
 
+const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const estimateTokens = (chars) => Math.ceil(chars / CHARS_PER_TOKEN);
 
 export function defaultReader(root) {
@@ -58,20 +61,27 @@ export function collectSources(read, { pluginRead = null } = {}) {
   sources.push({ source: 'state/session.json', text: pointerText });
   let pointer;
   try { pointer = JSON.parse(pointerText); } catch { problems.push('UNPARSEABLE JSON: state/session.json'); return { sources, problems, idle }; }
-  const id = pointer && pointer.active_session_id;
-  if (!id) return { sources, problems, idle: true };
+  if (!isPlain(pointer)) { problems.push('BAD SHAPE: state/session.json is not a JSON object'); return { sources, problems, idle }; }
+  const id = pointer.active_session_id;
+  if (id !== null && (typeof id !== 'string' || !id)) { problems.push('BAD SHAPE: state/session.json active_session_id must be a non-empty string or null'); return { sources, problems, idle }; }
+  if (id === null) return { sources, problems, idle: true };
   const bundleRel = `state/sessions/${id}/session.json`;
   const bundleText = read(bundleRel);
   if (bundleText == null) { problems.push(`MISSING SOURCE: ${bundleRel} (named by the pointer's active_session_id)`); return { sources, problems, idle }; }
   sources.push({ source: bundleRel, text: bundleText });
   let bundle;
   try { bundle = JSON.parse(bundleText); } catch { problems.push(`UNPARSEABLE JSON: ${bundleRel}`); return { sources, problems, idle }; }
-  const task = bundle && bundle.active_task;
+  if (!isPlain(bundle)) { problems.push(`BAD SHAPE: ${bundleRel} is not a JSON object`); return { sources, problems, idle }; }
+  const task = bundle.active_task;
+  if (task !== null && task !== undefined && (typeof task !== 'string' || !task)) { problems.push(`BAD SHAPE: ${bundleRel} active_task must be a non-empty string or null`); return { sources, problems, idle }; }
   if (!task) return { sources, problems, idle };
   const taskRel = `tasks/${task}.json`;
   const taskText = read(taskRel);
   if (taskText == null) problems.push(`MISSING SOURCE: ${taskRel} (named by the bundle's active_task)`);
-  else sources.push({ source: taskRel, text: taskText });
+  else {
+    sources.push({ source: taskRel, text: taskText });
+    try { JSON.parse(taskText); } catch { problems.push(`UNPARSEABLE JSON: ${taskRel}`); }
+  }
   return { sources, problems, idle };
 }
 
@@ -79,36 +89,34 @@ export function measure(read, { cap = TOKEN_CAP, pluginRead = null } = {}) {
   const c = collectSources(read, { pluginRead });
   const sources = c.sources.map(({ source, text }) => ({ source, chars: text.length, tokens: estimateTokens(text.length) }));
   const totalTokens = sources.reduce((n, s) => n + s.tokens, 0);
-  return { sources, totalTokens, cap, problems: c.problems, idle: c.idle, ok: c.problems.length === 0 && totalTokens <= cap };
+  return { sources, totalTokens, cap, problems: c.problems, idle: c.idle, ok: c.problems.length === 0 && totalTokens > 0 && totalTokens <= cap };
 }
 
-const FILLER = 'history entry '.repeat(10);
-const isPlain = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
-function growValue(v, n) {
-  if (typeof v === 'string') return v.length >= PROSE_MIN ? v + ' x'.repeat(n * 20) : v;
+function growValue(v, n, key = '') {
   if (Array.isArray(v)) {
-    if (!v.length) return Array.from({ length: n }, () => FILLER);
-    return Array.from({ length: Math.max(n, v.length) }, (_, i) => growValue(structuredClone(v[i % v.length]), 0));
+    if (!v.length) return v; // empty lists are not growth points (R-3)
+    // schema-bounded lists are filled to their bound in BOTH baseline and grown runs, so reaching the bound is not growth
+    const len = Math.max(key in BOUNDED_LISTS ? BOUNDED_LISTS[key] : n, v.length);
+    return Array.from({ length: len }, (_, i) => growValue(structuredClone(v[i % v.length]), 0));
   }
   if (isPlain(v)) {
     const keys = Object.keys(v);
-    if (!keys.length) return Object.fromEntries(Array.from({ length: n }, (_, i) => [`k${i}`, FILLER]));
     const out = {};
-    for (const k of keys) out[k] = growValue(v[k], n);
+    for (const k of keys) out[k] = growValue(v[k], n, k);
     if (keys.length >= 3 && keys.every((k) => isPlain(v[k]))) {
       for (let i = 0; i < n; i++) out[`synthetic-${i}`] = structuredClone(v[keys[i % keys.length]]);
     }
     return out;
   }
-  return v;
+  return v; // strings (incl. handoff_summary, next_action, note) and scalars are never grown
 }
 
-// n = 0 only re-serializes (the baseline), so measured growth is attributable to growth alone.
+// n = 0 is the baseline: re-serialized with bounded lists at their schema bound, so measured growth is attributable to unbounded growth alone.
 function growJson(text, n) {
   let obj;
   try { obj = JSON.parse(text); } catch { return text; }
-  return JSON.stringify(n > 0 ? growValue(obj, n) : obj, null, 2);
+  return JSON.stringify(growValue(obj, n), null, 2);
 }
 
 // Reader over a synthetic grown project: only the session bundle (project history) is grown.
@@ -135,6 +143,7 @@ export function runBudgetCheck(read, opts = {}) {
   const m = measure(read, { cap: opts.cap ?? TOKEN_CAP, pluginRead: opts.pluginRead });
   const g = checkGrowth(read, opts);
   const problems = [...m.problems];
+  if (m.totalTokens === 0) problems.push('ZERO TOKENS: nothing was measured, so the result proves nothing');
   if (m.totalTokens > m.cap) problems.push(`OVER CAP: ${m.totalTokens} tokens > ${m.cap}`);
   for (const x of g.growers) problems.push(`GROWS WITH PROJECT: ${x.source} ${x.before} -> ${x.after} tokens (+${x.delta}) when the session bundle gains ${g.entries} history entries`);
   return { measure: m, growth: g, problems, ok: problems.length === 0 };
