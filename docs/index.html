@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halphy — Agentic Plugin</title>
 <meta name="description" content="Halphy: a multi-agent development crew that lives inside your repository. Install, init, and put it on autopilot with Claude Code.">
+<meta name="theme-color" content="#FBF8F3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta property="og:type" content="website">
@@ -16,19 +17,63 @@
 <meta name="twitter:image" content="https://halphy.web.app/assets/halphy/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  html, body { margin: 0; padding: 0; background: #05060a; overflow-x: hidden; }
-  ::selection { background: #ff9a1f; color: #05060a; }
-  a { color: #b07fff; text-decoration: none; }
-  a:hover { color: #ff9a1f; }
-  @keyframes flick { 0%,100%{opacity:.9} 50%{opacity:.78} 8%{opacity:.82} }
-  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-  ::-webkit-scrollbar { width: 12px; }
-  ::-webkit-scrollbar-track { background: #0a0d16; }
-  ::-webkit-scrollbar-thumb { background: #ff9a1f; border: 2px solid #0a0d16; }
+  html { scroll-behavior: smooth; scroll-padding-top: 12px; }
+  html, body { margin: 0; padding: 0; background: #FBF8F3; }
+  body { font-family: 'Nunito', sans-serif; font-size: 17px; color: #1E1B2E; overflow-x: hidden; }
+  ::selection { background: #FFC93C; color: #1E1B2E; }
+  a { color: #3B3FB8; }
+  a:hover { color: #23267A; }
+  :focus-visible { outline: 3px solid #3B3FB8; outline-offset: 3px; border-radius: 8px; }
+  .dk :focus-visible, .dk:focus-visible { outline-color: #FFC93C; }
+  button { font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer; border: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+  .sec { padding-top: clamp(56px, 8vw, 96px); }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 2px; color: #3B3FB8; }
+  h2 { margin: 0; font-size: clamp(30px, 4vw, 40px); font-weight: 800; line-height: 1.1; }
+  h3 { margin: 0; font-weight: 800; line-height: 1.2; }
+  .sh { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
+  .lead { margin: 0; font-size: 18px; line-height: 1.55; color: #4E4A63; max-width: 720px; }
+  .card { background: #FFFFFF; border-radius: 24px; padding: 24px; box-shadow: 0 6px 24px rgba(30,27,46,.06); }
+  .card p { margin: 0; font-size: 17px; line-height: 1.55; color: #4E4A63; }
+  .tile { width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; flex: none; }
+  code.i { font-family: 'DM Mono', monospace; font-size: 15px; background: #EEEAF9; color: #23267A; padding: 2px 7px; border-radius: 8px; }
+  .nl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 16px; font-weight: 600; color: #1E1B2E; text-decoration: none; }
+  .nl:hover { background: #EEEAF9; color: #1E1B2E; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-weight: 800; transition: transform .12s, box-shadow .12s, background .12s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(30,27,46,.16); }
+  .b-pri { background: #3B3FB8; color: #FFFFFF; } .b-pri:hover { background: #2D3199; color: #FFFFFF; }
+  .b-wht { background: #FFFFFF; color: #1E1B2E; } .b-wht:hover { background: #F4F1FB; color: #1E1B2E; }
+  .b-yel { background: #FFC93C; color: #1E1B2E; } .b-yel:hover { background: #FFD45F; color: #1E1B2E; }
+  .lang { display: inline-flex; padding: 4px; border-radius: 999px; background: #EEEAF9; }
+  .lang button { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 15px; background: transparent; color: #23267A; }
+  .lang button:hover { background: #DDD7F3; }
+  .lang button[aria-pressed="true"] { background: #3B3FB8; color: #FFFFFF; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: #1E1B2E; text-decoration: none; margin-right: auto; }
+  .brand:hover { color: #3B3FB8; }
+  .code { font-family: 'DM Mono', monospace; font-size: 15px; line-height: 1.75; background: #1E1B2E; color: #F2EFFA; border-radius: 16px; padding: 16px 18px; overflow-x: auto; margin: 0; }
+  .code div, .code pre { white-space: pre; margin: 0; font: inherit; }
+  .c-c { color: #A9A3C4; } .c-p { color: #A7AAFF; } .c-y { color: #FFC93C; }
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px; }
+  .flow li { background: #FFFFFF; border-radius: 24px; padding: 18px 16px; box-shadow: 0 6px 24px rgba(30,27,46,.06); display: flex; flex-direction: column; gap: 14px; }
+  .flow .n { width: 40px; height: 40px; border-radius: 50%; background: #EEEAF9; color: #23267A; font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+  .flow .l { font-size: 19px; font-weight: 800; line-height: 1.15; }
+  .flow li.last { background: #7BD3C4; } .flow li.last .n { background: #1E1B2E; color: #FFFFFF; }
+  .cmd { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; padding: 16px 0; }
+  .cmd + .cmd { border-top: 1px solid #ECE7F5; }
+  .cmd code { display: inline-block; font-family: 'DM Mono', monospace; font-size: 15px; font-weight: 500; background: #EEEAF9; color: #23267A; padding: 6px 12px; border-radius: 10px; overflow-wrap: anywhere; }
+  .pill { display: inline-block; font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; }
+  .foot a.btn, .foot button.btn { min-height: 48px; padding: 0 22px; font-size: 16px; }
+  .rel { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: 'DM Mono', monospace; font-size: 14px; color: #23267A; text-decoration: none; }
+  .rel:hover { text-decoration: underline; }
+  .steps { display: flex; flex-direction: column; gap: 20px; }
+  .step { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .step .num { flex: none; width: 52px; height: 52px; border-radius: 50%; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .step .body { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .step h3 { margin-top: 10px; font-size: 24px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } .btn:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -102,47 +147,46 @@ ALTERNATIVE (work on the framework itself from a clone): git clone https://githu
 REFERENCE: repository & marketplace source https://github.com/lordiwa/halphy . After install, the orchestrator role and its skill load automatically in every chat.
 </pre>
 
-<div style="position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; display:flex; align-items:center; justify-content:center;">
-  <img id="rotmon" src="assets/halphy/0.png" alt="" style="width:min(1150px,94vw); max-width:none; height:auto; opacity:.24; filter:blur(5px); image-rendering:pixelated; animation:bob 8s ease-in-out infinite;">
-</div>
-<div style="position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 120% 80% at 50% 40%, rgba(5,6,10,0) 40%, rgba(5,6,10,.75) 100%);"></div>
-<div style="position:fixed; inset:0; z-index:2; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0px, rgba(0,0,0,.28) 1px, transparent 1px, transparent 3px); animation:flick 4s infinite;"></div>
-
-<div id="app" style="position:relative; z-index:3; min-height:100vh; padding:0 20px 56px; font-family:'VT323',monospace; color:#cfe3ff;"></div>
+<div id="app"></div>
 
 <script>
 const T = {
   en: {
-    label: "LET'S BUILD",
+    label: "LET'S BUILD · AGENTIC PLUGIN",
+    tagline: "agentic plugin",
+    navWhat: "What it does", navFlow: "The flow", navCrew: "The crew", navUse: "How to use it", navCmds: "Commands",
+    navAria: "Main", langAria: "Language",
     heroLead: "A development team,", heroHi1: "multi-agent,",
     heroMid: "that lives inside your repository. You describe what you want in plain language and an orchestrator dispatches the work to specialized assistants that",
     heroHi2: "plan, write tests, implement and review each other",
     heroTail: "— and only then close the ticket.",
-    btnInstall: "▶ INSTALL", btnFlow: "THE FLOW",
-    secWhat: "// WHAT IT DOES",
-    secFlow: "// A TICKET'S FLOW",
+    btnInstall: "Install", btnFlow: "The flow",
+    eyWhat: "01 · OVERVIEW", eyFlow: "02 · PROCESS", eyCrew: "03 · ROLES", eyUse: "04 · GET STARTED", eyCmds: "05 · REFERENCE",
+    secWhat: "What it does",
+    secFlow: "A ticket's flow",
     flowIntro: "Nothing happens off the books. Every feature, bug or refactor is a JSON ticket in tasks/ with acceptance criteria, and state survives across chats.",
-    secCrew: "// THE CREW",
-    secUse: "// HOW TO USE IT",
-    s1title: "INSTALL",
+    secCrew: "The crew",
+    secUse: "How to use it",
+    s1title: "Install",
     s1desc: "All you need is Claude Code and Node.js 20+ — no Docker, no databases.",
     s1c1: "# register the marketplace (once per machine)",
     s1c2: "# install the crew — available in every chat",
-    s2title: "START YOUR PROJECT",
+    s2title: "Start your project",
     s2desc: "Open Claude Code in your folder and run init. It asks a few questions — name, type, users, use cases, stack — and creates a PROJECT.md, an initial backlog in tasks/ and memory in state/.",
-    s3title: "AUTOPILOT",
+    s3title: "Autopilot",
     s3desc: "For a one-off ticket, just ask in plain language. To move several toward a goal unsupervised, start the loop: it repeats the full flow — research, test, implement, review, close.",
     s3comment: "# give it a goal and confirm",
     s3gates: "It only stops at 5 safety gates: before closing or publishing, on UAT verdicts, if scope is ambiguous, before a release, and every few tickets so you can review what shipped.",
-    mcpTitle: "USE IT FROM CLAUDE DESKTOP / CURSOR",
+    mcpTitle: "Use it from Claude Desktop / Cursor",
     mcpDesc: "Any MCP client can use Halphy's tools. Add this to its MCP config and set HALPHY_PROJECT_DIR to your project.",
     mcpNote: "Needs Node 20+ and git. On Windows use npx.cmd if the client can't start npx.",
-    mcpLink: "Full guide: MCP-PORTABLE.md ►",
+    mcpLink: "Full guide: MCP-PORTABLE.md",
     s3auto: "Or, if you're feeling adventurous, you can put it in auto-mode.",
     footer: "Under the hood: specialized agents, a real ticket queue, a graph-backed knowledge base and a local kanban board",
-    btnDonate: "♥ DONATE",
+    btnSkills: "Skills & Packs",
+    btnDonate: "Donate",
     donSr: "opens PayPal in a new tab",
-    donTitle: "SUPPORT HALPHY",
+    donTitle: "Support Halphy",
     donLabel: "Amount in USD",
     donLinkPrefix: "Opens:",
     donErr: "Enter an amount of 1 USD or more",
@@ -150,73 +194,78 @@ const T = {
     donCancel: "Cancel",
     donClose: "Close",
     relNotes: "release notes",
-    secCommands: "// THE COMMANDS",
+    secCommands: "The commands",
     commands: [
-      { label: "THE ONES YOU'LL ALWAYS USE", color: "#ff9a1f", items: [
+      { label: "The ones you'll always use", bg: "#FFC93C", fg: "#1E1B2E", items: [
         { cmd: "/halphy:init-project", desc: "Bootstraps Halphy in your project: asks a few questions and creates PROJECT.md, an initial backlog in tasks/ and session memory. Your first step in a new project." },
         { cmd: "/halphy:loop", desc: "Puts the orchestrator on autopilot toward a goal (a label or list of tickets), repeating the full flow — research, test, implement, review, close — with no repeated instructions. Confirms the goal before starting." },
         { cmd: "/halphy:task-status", desc: "Opens the kanban board in your browser: all your tickets in columns, with drag-and-drop to change state. Local (127.0.0.1)." },
       ]},
-      { label: "THE ONES YOU'LL USE NOW AND THEN", color: "#b07fff", items: [
+      { label: "The ones you'll use now and then", bg: "#EEEAF9", fg: "#23267A", items: [
         { cmd: "/halphy:graph", desc: "Opens the knowledge-graph visualization in your browser — nodes and edges of the project's decisions and tasks." },
         { cmd: "/halphy:mode", desc: "Manually switches the session mode between harness (step-by-step, with your sign-off) and loop (autonomous). Handy to reset a stuck mode after a failure." },
         { cmd: "/halphy:update", desc: "Updates the plugin to the latest version (new commands, agents, workflows)." },
         { cmd: "/halphy:report-framework-bug", desc: "Reports a bug in Halphy itself: gathers the details, scrubs secrets and opens the issue on GitHub." },
       ]},
-      { label: "ADVANCED / RARE", color: "#ffb85c", items: [
+      { label: "Advanced / rare", bg: "#D5F2EC", fg: "#145C50", items: [
         { cmd: "/halphy:apply-workflows", desc: "After updating the plugin, adds any missing workflow files to an already-initialized project (without touching your PROJECT.md)." },
         { cmd: "/halphy:brain", desc: "Experimental, opt-in. Spins up the \"brain\" (Neo4j + Qdrant via Docker) for cited-graph search instead of the local KB. Only if you accept the Docker infrastructure overhead." },
       ]},
     ],
     features: [
-      { idx: "01", color: "#ff9a1f", title: "REAL TICKET QUEUE", body: "Every feature, bug or refactor lives as a ticket with acceptance criteria. How hard it gets verified scales with the risk: tests first, tests after, or a walkthrough you sign off on." },
-      { idx: "02", color: "#b07fff", title: "SPECIALIZED AGENTS", body: "The orchestrator writes no code: it delegates to developer, reviewer and researcher. Each with its own role and tools." },
-      { idx: "03", color: "#ff7a1f", title: "AUTONOMOUS LOOP", body: "/halphy:loop works several tickets toward a goal unsupervised — and stops at 5 gates where a human genuinely has to decide." },
-      { idx: "04", color: "#8f5fe0", title: "KNOWLEDGE BASE", body: "What went wrong and how it was fixed gets written down when a ticket closes, so the next agent can look it up instead of rediscovering it." },
-      { idx: "05", color: "#ffb85c", title: "LOCAL KANBAN BOARD", body: "All tickets in columns with drag-and-drop, via /halphy:task-status. Local, no external services." },
+      { idx: "01", icon: "ticket", title: "Real ticket queue", body: "Every feature, bug or refactor lives as a ticket with acceptance criteria. How hard it gets verified scales with the risk: tests first, tests after, or a walkthrough you sign off on." },
+      { idx: "02", icon: "agents", title: "Specialized agents", body: "The orchestrator writes no code: it delegates to developer, reviewer and researcher. Each with its own role and tools." },
+      { idx: "03", icon: "loop", title: "Autonomous loop", body: "/halphy:loop works several tickets toward a goal unsupervised — and stops at 5 gates where a human genuinely has to decide." },
+      { idx: "04", icon: "book", title: "Knowledge base", body: "What went wrong and how it was fixed gets written down when a ticket closes, so the next agent can look it up instead of rediscovering it." },
+      { idx: "05", icon: "board", title: "Local kanban board", body: "All tickets in columns with drag-and-drop, via /halphy:task-status. Local, no external services." },
     ],
     flow: [
-      { n: "01", label: "READ TICKET" }, { n: "02", label: "PLAN" }, { n: "03", label: "RESEARCH" },
-      { n: "04", label: "VERIFY" }, { n: "05", label: "IMPLEMENT" }, { n: "06", label: "REVIEW" }, { n: "07", label: "CLOSE" },
+      { n: "01", label: "Read ticket" }, { n: "02", label: "Plan" }, { n: "03", label: "Research" },
+      { n: "04", label: "Verify" }, { n: "05", label: "Implement" }, { n: "06", label: "Review" }, { n: "07", label: "Close" },
     ],
     crew: [
-      { name: "ORCHESTRATOR", art: "⬡", color: "#ff9a1f", glow: "rgba(255,154,31,.14)", role: "Your main chat. Writes no code: it grasps the goal, creates tickets and dispatches the work." },
-      { name: "DEVELOPER", art: "⌨", color: "#b07fff", glow: "rgba(176,127,255,.16)", role: "Implements tests-first, red-run captured as proof, until everything is green." },
-      { name: "REVIEWER", art: "◎", color: "#ff9a1f", glow: "rgba(255,154,31,.14)", role: "Review in a fresh context. Read-only tools — impartial by design." },
-      { name: "RESEARCHER", art: "⌕", color: "#b07fff", glow: "rgba(176,127,255,.16)", role: "Researches libraries and APIs, and produces reusable skills for the rest of the team." },
+      { name: "Orchestrator", icon: "hub", role: "Your main chat. Writes no code: it grasps the goal, creates tickets and dispatches the work." },
+      { name: "Developer", icon: "code", role: "Implements tests-first, red-run captured as proof, until everything is green." },
+      { name: "Reviewer", icon: "review", role: "Review in a fresh context. Read-only tools — impartial by design." },
+      { name: "Researcher", icon: "book", role: "Researches libraries and APIs, and produces reusable skills for the rest of the team." },
     ],
   },
   es: {
-    label: "VAMOS A CONSTRUIR",
+    label: "VAMOS A CONSTRUIR · PLUGIN AGÉNTICO",
+    tagline: "plugin agéntico",
+    navWhat: "Qué hace", navFlow: "El flujo", navCrew: "La tripulación", navUse: "Cómo se usa", navCmds: "Comandos",
+    navAria: "Principal", langAria: "Idioma",
     heroLead: "Un equipo de desarrollo", heroHi1: "multi-agente",
     heroMid: "que vive dentro de tu repositorio. Describes lo que quieres en lenguaje natural y un orquestador despacha el trabajo a asistentes especializados que",
     heroHi2: "planifican, escriben tests, implementan y se revisan entre ellos",
     heroTail: "— y solo entonces cierran el ticket.",
-    btnInstall: "▶ INSTALAR", btnFlow: "EL FLUJO",
-    secWhat: "// ¿QUÉ HACE?",
-    secFlow: "// EL FLUJO DE UN TICKET",
+    btnInstall: "Instalar", btnFlow: "El flujo",
+    eyWhat: "01 · RESUMEN", eyFlow: "02 · PROCESO", eyCrew: "03 · ROLES", eyUse: "04 · EMPEZAR", eyCmds: "05 · REFERENCIA",
+    secWhat: "¿Qué hace?",
+    secFlow: "El flujo de un ticket",
     flowIntro: "Nada ocurre fuera de los libros. Cada feature, bug o refactor es un ticket JSON en tasks/ con criterios de aceptación, y el estado sobrevive entre chats.",
-    secCrew: "// LA TRIPULACIÓN",
-    secUse: "// CÓMO SE USA",
-    s1title: "INSTALAR",
+    secCrew: "La tripulación",
+    secUse: "Cómo se usa",
+    s1title: "Instalar",
     s1desc: "Solo necesitas Claude Code y Node.js 20+ — sin Docker, sin bases de datos.",
     s1c1: "# registrar el marketplace (una vez por máquina)",
     s1c2: "# instalar el equipo — disponible en cada chat",
-    s2title: "ARRANCAR EL PROYECTO",
+    s2title: "Arrancar el proyecto",
     s2desc: "Abre Claude Code en tu carpeta y ejecuta el init. Te hace unas preguntas — nombre, tipo, usuarios, casos de uso, stack — y crea un PROJECT.md, un backlog inicial en tasks/ y la memoria en state/.",
-    s3title: "PILOTO AUTOMÁTICO",
+    s3title: "Piloto automático",
     s3desc: "Para un ticket puntual, pídelo en lenguaje natural. Para avanzar varios hacia una meta sin supervisión, arranca el loop: repite el flujo completo — investigar, testear, implementar, revisar, cerrar.",
     s3comment: "# le das una meta y confirma",
     s3gates: "Se detiene solo en 5 puntos de seguridad: antes de cerrar o publicar, en verdictos de UAT, si el alcance es ambiguo, antes de un release, y cada pocos tickets para que revises lo que salió.",
-    mcpTitle: "ÚSALO DESDE CLAUDE DESKTOP / CURSOR",
+    mcpTitle: "Úsalo desde Claude Desktop / Cursor",
     mcpDesc: "Cualquier cliente MCP puede usar las herramientas de Halphy. Agrega esto a su config MCP y pon HALPHY_PROJECT_DIR con la ruta de tu proyecto.",
     mcpNote: "Requiere Node 20+ y git. En Windows usa npx.cmd si el cliente no puede iniciar npx.",
-    mcpLink: "Guía completa: MCP-PORTABLE.md ►",
+    mcpLink: "Guía completa: MCP-PORTABLE.md",
     s3auto: "O si te sientes aventurero puedes ponerlo en auto-mode.",
     footer: "Bajo el capó: agentes especializados, cola de tickets real, base de conocimiento con grafo y un tablero kanban local",
-    btnDonate: "♥ DONAR",
+    btnSkills: "Skills y Packs",
+    btnDonate: "Donar",
     donSr: "abre PayPal en una pestaña nueva",
-    donTitle: "APOYA A HALPHY",
+    donTitle: "Apoya a Halphy",
     donLabel: "Monto en USD",
     donLinkPrefix: "Abrirá:",
     donErr: "Ingresa un monto de 1 USD o más",
@@ -224,40 +273,40 @@ const T = {
     donCancel: "Cancelar",
     donClose: "Cerrar",
     relNotes: "notas de versión",
-    secCommands: "// LOS COMANDOS",
+    secCommands: "Los comandos",
     commands: [
-      { label: "LOS QUE USARÁS SIEMPRE", color: "#ff9a1f", items: [
+      { label: "Los que usarás siempre", bg: "#FFC93C", fg: "#1E1B2E", items: [
         { cmd: "/halphy:init-project", desc: "Arranca Halphy en tu proyecto: te hace unas preguntas y crea el PROJECT.md, un backlog inicial en tasks/ y la memoria de sesión. Es tu primer paso en un proyecto nuevo." },
         { cmd: "/halphy:loop", desc: "Pone al orquestador en piloto automático hacia una meta (una etiqueta o lista de tickets), repitiendo el flujo completo —investigar, testear, implementar, revisar, cerrar— sin que repitas instrucciones. Pide confirmación de la meta antes de arrancar." },
         { cmd: "/halphy:task-status", desc: "Abre el tablero kanban en el navegador: todos tus tickets en columnas, con arrastrar-y-soltar para cambiar de estado. Local (127.0.0.1)." },
       ]},
-      { label: "LOS QUE USARÁS DE VEZ EN CUANDO", color: "#b07fff", items: [
+      { label: "Los que usarás de vez en cuando", bg: "#EEEAF9", fg: "#23267A", items: [
         { cmd: "/halphy:graph", desc: "Abre la visualización del grafo de conocimiento en el navegador — nodos y aristas de decisiones y tareas del proyecto." },
         { cmd: "/halphy:mode", desc: "Cambia manualmente el modo de la sesión entre harness (paso a paso, con tu visto bueno) y loop (autónomo). Útil para reiniciar un modo colgado tras un fallo." },
         { cmd: "/halphy:update", desc: "Actualiza el plugin a la última versión (nuevos comandos, agentes, workflows)." },
         { cmd: "/halphy:report-framework-bug", desc: "Reporta un bug del propio Halphy: recoge los detalles, limpia secretos y abre el issue on GitHub." },
       ]},
-      { label: "AVANZADOS / RAROS", color: "#ffb85c", items: [
+      { label: "Avanzados / raros", bg: "#D5F2EC", fg: "#145C50", items: [
         { cmd: "/halphy:apply-workflows", desc: "Tras actualizar el plugin, añade los archivos de workflow que falten a un proyecto ya inicializado (sin tocar tu PROJECT.md)." },
         { cmd: "/halphy:brain", desc: "Experimental, opt-in. Levanta el \"brain\" (Neo4j + Qdrant vía Docker) para búsquedas sobre grafo citado en vez del KB local. Solo si aceptas la carga de infraestructura Docker." },
       ]},
     ],
     features: [
-      { idx: "01", color: "#ff9a1f", title: "COLA DE TICKETS REAL", body: "Cada feature, bug o refactor vive como un ticket con criterios de aceptación. El flujo es siempre el mismo, verificado por niveles: TDD, tests-after o UAT." },
-      { idx: "02", color: "#b07fff", title: "AGENTES ESPECIALIZADOS", body: "El orquestador no escribe código: delega en developer, reviewer y researcher. Cada uno con su rol y sus herramientas." },
-      { idx: "03", color: "#ff7a1f", title: "LOOP AUTÓNOMO", body: "/halphy:loop trabaja varios tickets hacia una meta sin supervisión, con 5 compuertas de seguridad: cierres, UAT, ambigüedad, releases y checkpoints." },
-      { idx: "04", color: "#8f5fe0", title: "BASE DE CONOCIMIENTO", body: "Lecciones capturadas al cerrar tickets, consultables vía la herramienta MCP kb_lookup, con un grafo tipado de decisiones → tareas navegable en el navegador." },
-      { idx: "05", color: "#ffb85c", title: "TABLERO KANBAN LOCAL", body: "Todos los tickets en columnas con drag-and-drop, mediante /halphy:task-status. Local, sin servicios externos." },
+      { idx: "01", icon: "ticket", title: "Cola de tickets real", body: "Cada feature, bug o refactor vive como un ticket con criterios de aceptación. El flujo es siempre el mismo, verificado por niveles: TDD, tests-after o UAT." },
+      { idx: "02", icon: "agents", title: "Agentes especializados", body: "El orquestador no escribe código: delega en developer, reviewer y researcher. Cada uno con su rol y sus herramientas." },
+      { idx: "03", icon: "loop", title: "Loop autónomo", body: "/halphy:loop trabaja varios tickets hacia una meta sin supervisión, con 5 compuertas de seguridad: cierres, UAT, ambigüedad, releases y checkpoints." },
+      { idx: "04", icon: "book", title: "Base de conocimiento", body: "Lecciones capturadas al cerrar tickets, consultables vía la herramienta MCP kb_lookup, con un grafo tipado de decisiones → tareas navegable en el navegador." },
+      { idx: "05", icon: "board", title: "Tablero kanban local", body: "Todos los tickets en columnas con drag-and-drop, mediante /halphy:task-status. Local, sin servicios externos." },
     ],
     flow: [
-      { n: "01", label: "LEER TICKET" }, { n: "02", label: "PLANIFICAR" }, { n: "03", label: "INVESTIGAR" },
-      { n: "04", label: "VERIFICAR" }, { n: "05", label: "IMPLEMENTAR" }, { n: "06", label: "REVISIÓN" }, { n: "07", label: "CERRAR" },
+      { n: "01", label: "Leer ticket" }, { n: "02", label: "Planificar" }, { n: "03", label: "Investigar" },
+      { n: "04", label: "Verificar" }, { n: "05", label: "Implementar" }, { n: "06", label: "Revisión" }, { n: "07", label: "Cerrar" },
     ],
     crew: [
-      { name: "ORQUESTADOR", art: "⬡", color: "#ff9a1f", glow: "rgba(255,154,31,.14)", role: "Tu chat principal. No escribe código: entiende la meta, crea tickets y despacha el trabajo." },
-      { name: "DEVELOPER", art: "⌨", color: "#b07fff", glow: "rgba(176,127,255,.16)", role: "Implementa con tests primero, captura la corrida en rojo como prueba, hasta que todo está en verde." },
-      { name: "REVIEWER", art: "◎", color: "#ff9a1f", glow: "rgba(255,154,31,.14)", role: "Revisión en contexto fresco. Solo herramientas de lectura — imparcial por diseño." },
-      { name: "RESEARCHER", art: "⌕", color: "#b07fff", glow: "rgba(176,127,255,.16)", role: "Investiga librerías y APIs, y produce skills reusables para el resto del equipo." },
+      { name: "Orquestador", icon: "hub", role: "Tu chat principal. No escribe código: entiende la meta, crea tickets y despacha el trabajo." },
+      { name: "Developer", icon: "code", role: "Implementa con tests primero, captura la corrida en rojo como prueba, hasta que todo está en verde." },
+      { name: "Reviewer", icon: "review", role: "Revisión en contexto fresco. Solo herramientas de lectura — imparcial por diseño." },
+      { name: "Researcher", icon: "book", role: "Investiga librerías y APIs, y produce skills reusables para el resto del equipo." },
     ],
   },
 };
@@ -271,141 +320,149 @@ const VERSION = "0.24.0";
 let lang = "en";
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-const PS = "font-family:'Press Start 2P',monospace;";
-const codeBox = "border:2px solid #2a3a5f; background:#070a12; padding:16px 18px; font-size:20px; line-height:1.7; box-shadow:0 0 26px rgba(176,127,255,.08);";
+// Icon set (24px line icons) with the tile colours from the approved design.
+const ICON = {
+  ticket: ['<rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 9h8M8 13h8M8 17h5"></path>', "#EEEAF9", "#3B3FB8"],
+  agents: ['<circle cx="12" cy="6" r="2.5"></circle><circle cx="5.5" cy="17.5" r="2.5"></circle><circle cx="18.5" cy="17.5" r="2.5"></circle><path d="M10.8 8.2L6.8 15.3M13.2 8.2l4 7.1M8 17.5h8"></path>', "#FFF0C4", "#6B4E00"],
+  loop: ['<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8M20 20v-4.5h-4.5"></path>', "#D5F2EC", "#145C50"],
+  book: ['<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h10M9 8.5h5"></path>', "#EEEAF9", "#3B3FB8"],
+  board: ['<rect x="3.5" y="4" width="4.5" height="16" rx="1.5"></rect><rect x="9.75" y="4" width="4.5" height="10" rx="1.5"></rect><rect x="16" y="4" width="4.5" height="13" rx="1.5"></rect>', "#FFF0C4", "#6B4E00"],
+  hub: ['<circle cx="12" cy="12" r="3"></circle><path d="M12 3v6M12 15v6M3 12h6M15 12h6"></path>', "#EEEAF9", "#3B3FB8"],
+  code: ['<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5l-3 14"></path>', "#FFF0C4", "#6B4E00"],
+  review: ['<circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20M7.8 10.7l2 2 3.2-3.7"></path>', "#D5F2EC", "#145C50"],
+};
+const tile = k => `<div class="tile" style="background:${ICON[k][1]};"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${ICON[k][2]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k][0]}</svg></div>`;
+const HEART = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#1E1B2E" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12 3 8.8 3 6.1 5.1 4 7.7 4c1.7 0 3.3.9 4.3 2.3C13 4.9 14.6 4 16.3 4 18.9 4 21 6.1 21 8.8c0 3.2-2 6.7-9 11.7z"></path></svg>`;
+const ARROW = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>`;
+const CROW = (f, a, st) => `<img src="assets/halphy/${f}.svg" alt="${esc(a)}" ${a ? "" : 'aria-hidden="true" '}style="${st}">`;
 
-function sectionHead(title, color) {
-  return `<div style="${PS} font-size:16px; color:${color}; letter-spacing:2px; margin-bottom:8px;">${esc(title)}</div>
-  <div style="height:2px; background:repeating-linear-gradient(90deg,${color} 0 14px,transparent 14px 22px); margin-bottom:26px;"></div>`;
+function sectionHead(eyebrow, title, sub) {
+  return `<div class="sh"><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2>${sub ? `<p class="lead">${esc(sub)}</p>` : ""}</div>`;
 }
+const donBtn = (id, cls, sr) => `<button type="button" id="${id}" data-donate class="btn b-yel ${cls}" style="min-height:44px; padding:0 18px; font-size:16px;">${HEART}${esc(T[lang].btnDonate)}<span style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;"> (${esc(T[lang].donSr)})</span></button>`;
 
 function render() {
   const t = T[lang];
-  const enBg = lang==="en" ? "#ff9a1f" : "transparent";
-  const enFg = lang==="en" ? "#05060a" : "#ff9a1f";
-  const esBg = lang==="es" ? "#b07fff" : "transparent";
-  const esFg = lang==="es" ? "#05060a" : "#b07fff";
-
   const features = t.features.map(f => `
-    <div style="border:2px solid #1d2740; background:linear-gradient(180deg,rgba(13,18,32,.92),rgba(8,11,20,.92)); padding:20px 20px 22px; position:relative; box-shadow:inset 0 0 40px rgba(176,127,255,.05);">
-      <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:10px;">
-        <span style="${PS} font-size:15px; color:${f.color};">${esc(f.idx)}</span>
-        <span style="${PS} font-size:12px; color:#e9f1ff; line-height:1.5; letter-spacing:1px;">${esc(f.title)}</span>
-      </div>
-      <p style="font-size:20px; line-height:1.4; color:#9fb4d8; margin:0;">${esc(f.body)}</p>
-      <span style="position:absolute; top:-2px; right:-2px; width:10px; height:10px; border-top:2px solid ${f.color}; border-right:2px solid ${f.color};"></span>
-      <span style="position:absolute; bottom:-2px; left:-2px; width:10px; height:10px; border-bottom:2px solid ${f.color}; border-left:2px solid ${f.color};"></span>
+    <div class="card" style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">${tile(f.icon)}<span style="font-family:'DM Mono',monospace; font-size:14px; color:#4E4A63;">${esc(f.idx)}</span></div>
+      <h3 style="margin-top:6px; font-size:21px;">${esc(f.title)}</h3>
+      <p>${esc(f.body).replace(/(\/halphy:[a-z-]+)/g, '<code class="i">$1</code>')}</p>
     </div>`).join("");
 
-  const flow = t.flow.map(s => `
-    <div style="flex:1 1 120px; min-width:120px; border:2px solid #223055; background:rgba(10,14,26,.9); padding:14px 10px; text-align:center; position:relative;">
-      <div style="${PS} font-size:11px; color:#3a4d78;">${esc(s.n)}</div>
-      <div style="font-size:21px; color:#e9f1ff; margin-top:8px; line-height:1.1;">${esc(s.label)}</div>
-    </div>`).join("");
+  const flow = t.flow.map((s, i) => `
+    <li${i === t.flow.length - 1 ? ' class="last"' : ""}><span class="n">${esc(s.n)}</span><span class="l">${esc(s.label)}</span></li>`).join("");
 
   const crew = t.crew.map(c => `
-    <div style="border:2px solid ${c.color}; background:rgba(8,11,20,.92); padding:18px; box-shadow:0 0 22px ${c.glow};">
-      <div style="font-size:34px; line-height:1; color:${c.color};">${esc(c.art)}</div>
-      <div style="${PS} font-size:12px; color:${c.color}; margin:12px 0 8px; letter-spacing:1px;">${esc(c.name)}</div>
-      <p style="font-size:19px; line-height:1.35; color:#9fb4d8; margin:0;">${esc(c.role)}</p>
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      ${tile(c.icon)}
+      <h3 style="margin-top:6px; font-size:21px;">${esc(c.name)}</h3>
+      <p>${esc(c.role)}</p>
     </div>`).join("");
 
   const commands = t.commands.map(tier => `
-    <div style="margin-bottom:30px; border-left:3px solid ${tier.color}; padding-left:16px;">
-      <div style="${PS} font-size:11px; color:${tier.color}; letter-spacing:1px; margin-bottom:14px;">▚ ${esc(tier.label)}</div>
+    <div class="card">
+      <div class="pill" style="background:${tier.bg}; color:${tier.fg};">${esc(tier.label)}</div>
+      <div style="display:flex; flex-direction:column; margin-top:8px;">
       ${tier.items.map(it => `
-        <div style="display:grid; grid-template-columns:minmax(0,290px) 1fr; gap:18px; align-items:start; padding:12px 0; border-bottom:1px dashed #1d2740;">
-          <code style="font-family:'VT323',monospace; font-size:21px; color:#ff9a1f; background:#0a0f1c; border:1px solid #2a3a5f; padding:5px 10px; align-self:start; word-break:break-all;">${esc(it.cmd)}</code>
-          <p style="font-size:20px; line-height:1.4; color:#9fb4d8; margin:0;">${esc(it.desc)}</p>
+        <div class="cmd">
+          <div style="flex:0 1 280px; min-width:0;"><code>${esc(it.cmd)}</code></div>
+          <p style="flex:1 1 320px; min-width:0;">${esc(it.desc)}</p>
         </div>`).join("")}
+      </div>
     </div>`).join("");
 
+  const navLinks = [["#what", t.navWhat], ["#flow", t.navFlow], ["#crew", t.navCrew], ["#install", t.navUse], ["#commands", t.navCmds]]
+    .map(([h, l]) => `<a class="nl" href="${h}">${esc(l)}</a>`).join("");
+
   document.getElementById("app").innerHTML = `
-  <div style="max-width:1080px; margin:0 auto; display:flex; justify-content:flex-end; align-items:center; gap:6px; padding:14px 2px 0;">
-    <button type="button" id="donateBtnTop" data-donate style="${PS} font-size:10px; letter-spacing:1px; padding:9px 12px; margin-right:auto; cursor:pointer; background:#ffb85c; color:#05060a; border:2px solid #ffd39a; box-shadow:3px 3px 0 #7a3d00;">${esc(t.btnDonate)}<span style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;"> (${esc(t.donSr)})</span></button>
-    <button onclick="setLang('en')" style="${PS} font-size:10px; letter-spacing:1px; padding:9px 12px; cursor:pointer; background:${enBg}; color:${enFg}; border:2px solid #ff9a1f;">EN</button>
-    <button onclick="setLang('es')" style="${PS} font-size:10px; letter-spacing:1px; padding:9px 12px; cursor:pointer; background:${esBg}; color:${esFg}; border:2px solid #b07fff;">ES</button>
-  </div>
-
-  <section style="max-width:1080px; margin:0 auto; padding:22px 0 40px; text-align:center;">
-    <div style="font-family:'VT323',monospace; font-size:16px; color:#b07fff; letter-spacing:3px; margin-bottom:14px;">╡ ${esc(t.label)} ╞</div>
-    <div style="display:inline-block; position:relative; animation:bob 6s ease-in-out infinite;">
-      <img src="assets/halphy/logo.png" alt="" width="96" height="72" style="display:block; margin:0 auto; width:clamp(72px,12vw,120px); height:auto; image-rendering:pixelated; filter:drop-shadow(0 0 14px rgba(255,154,31,.45));">
-      <h1 style="${PS} font-size:clamp(30px,7vw,68px); line-height:1.05; margin:8px 0 0; letter-spacing:2px; color:#ff9a1f; text-shadow:4px 4px 0 #7a3d00, 0 0 26px rgba(255,154,31,.5); -webkit-text-stroke:1px #ffd39a;">HALPHY</h1>
+  <nav aria-label="${esc(t.navAria)}" class="wrap" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding-top:16px; padding-bottom:8px;">
+    <a class="brand" href="#top"><img src="assets/halphy/head.svg" alt="" width="44" height="44" style="display:block;"><span style="font-size:26px; font-weight:800; letter-spacing:-.5px; line-height:1;">Halphy</span></a>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:2px;">${navLinks}</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      ${donBtn("donateBtnTop", "")}
+      <div class="lang" role="group" aria-label="${esc(t.langAria)}">
+        <button type="button" aria-pressed="${lang === "en"}" onclick="setLang('en')">EN</button>
+        <button type="button" aria-pressed="${lang === "es"}" onclick="setLang('es')">ES</button>
+      </div>
     </div>
-    <p style="${PS} font-size:clamp(9px,1.6vw,13px); color:#b07fff; letter-spacing:2px; margin:16px 0 0; text-shadow:2px 2px 0 #3a1a6e;">A G E N T I C&nbsp;&nbsp;P L U G I N</p>
-    <div style="margin-top:16px;">
-      <a href="releases.html" style="font-family:'VT323',monospace; font-size:19px; color:#9fb4d8; border:2px solid #2a3a5f; background:#0a0f1c; padding:5px 13px; box-shadow:3px 3px 0 #061019;">v${esc(VERSION)} · ${esc(t.relNotes)} ►</a>
+  </nav>
+
+  <main id="top">
+  <section class="wrap" style="padding-top:16px;">
+    <div style="border-radius:32px; background:#EEEAF9; padding:clamp(28px,5vw,60px); display:flex; flex-wrap:wrap; align-items:center; gap:32px 48px;">
+      <div style="flex:1 1 340px; min-width:0; display:flex; flex-direction:column; gap:18px; align-items:flex-start;">
+        <div class="eyebrow">${esc(t.label)}</div>
+        <h1 style="margin:0; font-size:clamp(48px,7vw,80px); font-weight:800; line-height:1; letter-spacing:-1.5px;">Halphy</h1>
+        <p style="margin:0; font-size:clamp(18px,2vw,21px); line-height:1.5; color:#3A3650; max-width:600px;">${esc(t.heroLead)} <strong style="font-weight:800; color:#1E1B2E;">${esc(t.heroHi1)}</strong> ${esc(t.heroMid)} <strong style="font-weight:800; color:#1E1B2E;">${esc(t.heroHi2)}</strong> ${esc(t.heroTail)}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:4px;">
+          <a class="btn b-pri" href="#install" style="min-height:52px; padding:0 28px; font-size:18px;">${esc(t.btnInstall)} ${ARROW}</a>
+          <a class="btn b-wht" href="#flow" style="min-height:52px; padding:0 28px; font-size:18px;">${esc(t.btnFlow)}</a>
+        </div>
+        <a class="rel" href="releases.html"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#7BD3C4; box-shadow:0 0 0 2px #1E1B2E;"></span>v${esc(VERSION)} · ${esc(t.relNotes)} ${ARROW}</a>
+      </div>
+      <div style="flex:0 1 360px; min-width:220px; margin:0 auto;">
+        <div style="width:100%; aspect-ratio:1; border-radius:50%; background:#FFFFFF; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 24px rgba(30,27,46,.06);">${CROW("crow-build", "Halphy, robot crow", "width:76%; height:auto; display:block;")}</div>
+      </div>
     </div>
-    <p style="font-size:clamp(20px,2.4vw,27px); line-height:1.4; max-width:760px; margin:26px auto 0; color:#cfe3ff;">
-      ${esc(t.heroLead)} <span style="color:#ff9a1f;">${esc(t.heroHi1)}</span> ${esc(t.heroMid)} <span style="color:#b07fff;">${esc(t.heroHi2)}</span> ${esc(t.heroTail)}
-    </p>
-    <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:34px;">
-      <a href="#instalar" style="${PS} font-size:13px; padding:16px 22px; background:#ff9a1f; color:#05060a; border:3px solid #ffd39a; box-shadow:5px 5px 0 #7a3d00;">${esc(t.btnInstall)}</a>
-      <a href="#flujo" style="${PS} font-size:13px; padding:16px 22px; background:transparent; color:#b07fff; border:3px solid #b07fff; box-shadow:5px 5px 0 #3a1a6e;">${esc(t.btnFlow)}</a>
+  </section>
+
+  <section id="what" class="wrap sec">
+    ${sectionHead(t.eyWhat, t.secWhat)}
+    <div style="display:flex; flex-wrap:wrap; gap:20px;">${features}</div>
+  </section>
+
+  <section id="flow" class="wrap sec">
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 32px;">
+      <div style="flex:1 1 340px; min-width:0;">${sectionHead(t.eyFlow, t.secFlow, t.flowIntro)}</div>
+      ${CROW("crow-review", "", "flex:none; width:150px; height:auto; display:block; margin:0 16px 12px auto;")}
     </div>
+    <ol class="flow">${flow}</ol>
   </section>
 
-  <section style="max-width:1080px; margin:44px auto 0;">
-    ${sectionHead(t.secWhat, "#ff9a1f")}
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px;">${features}</div>
+  <section id="crew" class="wrap sec">
+    ${sectionHead(t.eyCrew, t.secCrew)}
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:20px;">${crew}</div>
   </section>
 
-  <section id="flujo" style="max-width:1080px; margin:56px auto 0;">
-    ${sectionHead(t.secFlow, "#ffb85c")}
-    <p style="font-size:21px; color:#9fb4d8; margin:0 0 22px; max-width:720px;">${esc(t.flowIntro)}</p>
-    <div style="display:flex; flex-wrap:wrap; align-items:stretch; gap:10px;">${flow}</div>
-  </section>
-
-  <section style="max-width:1080px; margin:56px auto 0;">
-    ${sectionHead(t.secCrew, "#b07fff")}
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px;">${crew}</div>
-  </section>
-
-  <section id="instalar" style="max-width:1080px; margin:56px auto 0;">
-    ${sectionHead(t.secUse, "#ff9a1f")}
-
-    <div style="display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start; margin-bottom:26px;">
-      <div style="${PS} font-size:18px; color:#05060a; background:#ff9a1f; border:3px solid #ffd39a; box-shadow:4px 4px 0 #7a3d00; width:52px; height:52px; display:flex; align-items:center; justify-content:center;">1</div>
-      <div>
-        <h3 style="${PS} font-size:14px; color:#ff9a1f; margin:6px 0 10px; letter-spacing:1px;">${esc(t.s1title)}</h3>
-        <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.s1desc)}</p>
-        <div style="${codeBox}">
-          <div style="color:#5a6f9c;">${esc(t.s1c1)}</div>
-          <div><span style="color:#b07fff;">$</span> <span style="color:#e9f1ff;">claude plugin marketplace add</span> <span style="color:#ff9a1f;">https://github.com/lordiwa/halphy.git</span></div>
-          <div style="height:12px;"></div>
-          <div style="color:#5a6f9c;">${esc(t.s1c2)}</div>
-          <div><span style="color:#b07fff;">$</span> <span style="color:#e9f1ff;">claude plugin install</span> <span style="color:#ff9a1f;">halphy@halphy-marketplace</span></div>
+  <section id="install" class="wrap sec">
+    ${sectionHead(t.eyUse, t.secUse)}
+    <div class="steps">
+      <div class="card step">
+        <div class="num" style="background:#3B3FB8; color:#FFFFFF;">1</div>
+        <div class="body">
+          <h3>${esc(t.s1title)}</h3>
+          <p>${esc(t.s1desc)}</p>
+          <div class="code">
+            <div><span class="c-c">${esc(t.s1c1)}</span></div>
+            <div><span class="c-p">$</span> claude plugin marketplace add <span class="c-y">https://github.com/lordiwa/halphy.git</span></div>
+            <div style="margin-top:10px;"><span class="c-c">${esc(t.s1c2)}</span></div>
+            <div><span class="c-p">$</span> claude plugin install <span class="c-y">halphy@halphy-marketplace</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card step">
+        <div class="num" style="background:#FFC93C; color:#1E1B2E;">2</div>
+        <div class="body">
+          <h3>${esc(t.s2title)}</h3>
+          <p>${esc(t.s2desc)}</p>
+          <div class="code"><div><span class="c-p">&gt;</span> <span class="c-y">/halphy:init-project</span></div></div>
+        </div>
+      </div>
+      <div class="card step">
+        <div class="num" style="background:#7BD3C4; color:#1E1B2E;">3</div>
+        <div class="body">
+          <h3>${esc(t.s3title)}</h3>
+          <p>${esc(t.s3desc)}</p>
+          <div class="code"><div><span class="c-p">&gt;</span> <span class="c-y">/halphy:loop</span> <span class="c-c">${esc(t.s3comment)}</span></div></div>
+          <p>${esc(t.s3gates)} <strong style="font-weight:800; color:#1E1B2E;">${esc(t.s3auto)}</strong></p>
         </div>
       </div>
     </div>
-
-    <div style="display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start; margin-bottom:26px;">
-      <div style="${PS} font-size:18px; color:#05060a; background:#b07fff; border:3px solid #d6c2ff; box-shadow:4px 4px 0 #3a1a6e; width:52px; height:52px; display:flex; align-items:center; justify-content:center;">2</div>
-      <div>
-        <h3 style="${PS} font-size:14px; color:#b07fff; margin:6px 0 10px; letter-spacing:1px;">${esc(t.s2title)}</h3>
-        <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.s2desc)}</p>
-        <div style="${codeBox}">
-          <div><span style="color:#b07fff;">&gt;</span> <span style="color:#ff9a1f;">/halphy:init-project</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start;">
-      <div style="${PS} font-size:18px; color:#05060a; background:#ff9a1f; border:3px solid #ffd39a; box-shadow:4px 4px 0 #7a3d00; width:52px; height:52px; display:flex; align-items:center; justify-content:center;">3</div>
-      <div>
-        <h3 style="${PS} font-size:14px; color:#ff9a1f; margin:6px 0 10px; letter-spacing:1px;">${esc(t.s3title)}</h3>
-        <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.s3desc)}</p>
-        <div style="${codeBox} margin-bottom:14px;">
-          <div><span style="color:#b07fff;">&gt;</span> <span style="color:#ff9a1f;">/halphy:loop</span> <span style="color:#5a6f9c;">${esc(t.s3comment)}</span></div>
-        </div>
-        <div style="font-size:20px; color:#9fb4d8; line-height:1.45;">${esc(t.s3gates)} <span style="color:#b07fff;">${esc(t.s3auto)}</span></div>
-      </div>
-    </div>
-    <div style="margin-top:34px; padding-top:22px; border-top:2px dashed #1d2740;">
-      <h3 style="${PS} font-size:14px; color:#8bd6ff; margin:0 0 10px; letter-spacing:1px; line-height:1.5;">${esc(t.mcpTitle)}</h3>
-      <p style="font-size:21px; color:#9fb4d8; margin:0 0 14px;">${esc(t.mcpDesc)}</p>
-      <div style="${codeBox} overflow-x:auto;"><pre style="margin:0; font:inherit; line-height:1.3; color:#e9f1ff; white-space:pre-wrap; overflow-wrap:anywhere;">{
+    <div style="margin-top:20px; border-radius:24px; background:#EEEAF9; padding:clamp(20px,4vw,32px); display:flex; flex-direction:column; gap:12px;">
+      <h3 style="font-size:24px;">${esc(t.mcpTitle)}</h3>
+      <p style="margin:0; font-size:17px; line-height:1.55; color:#3A3650;">${esc(t.mcpDesc)}</p>
+      <pre class="code" style="line-height:1.6;">{
   "mcpServers": {
     "halphy": {
       "command": "npx",
@@ -413,22 +470,34 @@ function render() {
       "env": { "HALPHY_PROJECT_DIR": "/absolute/path/to/your/project" }
     }
   }
-}</pre></div>
-      <p style="font-size:19px; color:#9fb4d8; margin:12px 0 0;">${esc(t.mcpNote)} <a href="https://github.com/lordiwa/halphy/blob/main/docs/MCP-PORTABLE.md" target="_blank" rel="noopener" style="color:#8bd6ff;">${esc(t.mcpLink)}</a></p>
+}</pre>
+      <p style="margin:0; font-size:16px; line-height:1.55; color:#3A3650;">${esc(t.mcpNote)} <a href="https://github.com/lordiwa/halphy/blob/main/docs/MCP-PORTABLE.md" target="_blank" rel="noopener" style="font-weight:800; display:inline-block; padding:11px 0;">${esc(t.mcpLink)}</a></p>
     </div>
   </section>
 
-  <section style="max-width:1080px; margin:56px auto 0;">
-    ${sectionHead(t.secCommands, "#ff7a1f")}
-    ${commands}
+  <section id="commands" class="wrap sec">
+    ${sectionHead(t.eyCmds, t.secCommands)}
+    <div style="display:flex; flex-direction:column; gap:20px;">${commands}</div>
   </section>
+  </main>
 
-  <div style="max-width:1080px; margin:52px auto 0; border-top:2px solid #1d2740; padding-top:22px; text-align:center;">
-    <p style="font-size:20px; color:#9fb4d8; margin:0 auto 22px; max-width:760px; line-height:1.45;">${esc(t.footer)} (<span style="color:#ff9a1f;">/halphy:task-status</span>).</p>
-    <a href="skills.html" style="${PS} font-size:12px; padding:14px 20px; background:#0d1220; color:#8bd6ff; border:3px solid #2b4a66; box-shadow:4px 4px 0 #061019; display:inline-block; margin:0 12px 12px 0;">&#128214; SKILLS &amp; PACKS</a>
-    <a href="releases.html" style="${PS} font-size:12px; padding:14px 20px; background:#0d1220; color:#b07fff; border:3px solid #3a2b66; box-shadow:4px 4px 0 #1a1030; display:inline-block; margin:0 12px 12px 0;">&#9733; ${esc(t.relNotes.toUpperCase())}</a>
-    <button type="button" id="donateBtn" data-donate style="${PS} font-size:12px; padding:14px 20px; background:#ffb85c; color:#05060a; border:3px solid #ffd39a; box-shadow:4px 4px 0 #7a3d00; display:inline-block; cursor:pointer;">${esc(t.btnDonate)}<span style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;"> (${esc(t.donSr)})</span></button>
-  </div>`;
+  <footer class="wrap foot" style="padding-top:clamp(56px,8vw,96px); padding-bottom:40px;">
+    <div class="dk" style="border-radius:32px; background:#1E1B2E; color:#FFFFFF; padding:clamp(28px,5vw,48px); display:flex; flex-wrap:wrap; align-items:center; gap:28px 40px;">
+      ${CROW("crow-celebrate", "", "flex:none; width:150px; height:auto; display:block; margin:0 auto;")}
+      <div style="flex:1 1 340px; min-width:0; display:flex; flex-direction:column; gap:20px;">
+        <p style="margin:0; font-size:19px; line-height:1.55; color:#E3E0F2; max-width:680px;">${esc(t.footer)} (<code style="font-family:'DM Mono',monospace; font-size:16px; color:#FFC93C;">/halphy:task-status</code>).</p>
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <a class="btn b-wht" href="skills.html">${esc(t.btnSkills)}</a>
+          <a class="btn b-pri" href="releases.html" style="outline-offset:3px;">${esc(t.relNotes.charAt(0).toUpperCase() + t.relNotes.slice(1))}</a>
+          ${donBtn("donateBtn", "")}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; padding-top:20px;">
+      <div style="display:flex; align-items:center; gap:8px;"><img src="assets/halphy/head.svg" alt="" width="32" height="32" style="display:block;"><span style="font-size:18px; font-weight:800;">Halphy</span><span style="font-family:'DM Mono',monospace; font-size:13px; color:#4E4A63; margin-left:6px;">${esc(t.tagline)}</span></div>
+      <a class="rel" href="releases.html">v${esc(VERSION)} · ${esc(t.relNotes)}</a>
+    </div>
+  </footer>`;
   fillDonate();
 }
 
@@ -450,20 +519,20 @@ const donDlg = document.createElement("dialog");
 donDlg.id = "donDlg";
 donDlg.setAttribute("aria-labelledby", "donTitle");
 donDlg.innerHTML = `
-  <form id="donForm" novalidate style="width:min(440px,92vw); background:linear-gradient(180deg,#0d1220,#080b14); border:3px solid #ffb85c; box-shadow:6px 6px 0 #7a3d00, 0 0 40px rgba(255,154,31,.2); padding:26px; font-family:'VT323',monospace; position:relative; margin:0;">
-    <button type="button" id="donX" style="position:absolute; top:10px; right:12px; background:transparent; border:0; color:#5a6f9c; ${PS} font-size:14px; cursor:pointer;"><span aria-hidden="true">&#10005;</span></button>
-    <h2 id="donTitle" style="${PS} font-size:14px; line-height:1.5; color:#ffb85c; margin:0 28px 16px 0; letter-spacing:1px;"></h2>
-    <label for="donAmt" id="donLabel" style="display:block; font-size:20px; color:#cfe3ff; margin-bottom:6px;"></label>
-    <input id="donAmt" type="number" inputmode="numeric" min="1" step="1" value="5" aria-describedby="donUrl donErr" style="${PS} font-size:16px; width:100%; padding:12px; background:#070a12; color:#e9f1ff; border:2px solid #2a3a5f;">
-    <p id="donErr" role="alert" style="font-size:19px; color:#ff6b6b; margin:8px 0 0; min-height:22px;"></p>
-    <p id="donUrl" style="font-size:19px; color:#9fb4d8; margin:8px 0 18px; word-break:break-all;"></p>
+  <form id="donForm" novalidate style="width:min(440px,92vw); background:#FFFFFF; border-radius:28px; box-shadow:0 18px 60px rgba(30,27,46,.35); padding:28px; font-family:'Nunito',sans-serif; position:relative; margin:0;">
+    <button type="button" id="donX" style="position:absolute; top:10px; right:10px; width:44px; height:44px; border-radius:50%; background:#EEEAF9; color:#1E1B2E; font-size:18px; display:flex; align-items:center; justify-content:center;"><span aria-hidden="true">&#10005;</span></button>
+    <h2 id="donTitle" style="font-size:26px; line-height:1.2; color:#1E1B2E; margin:0 52px 16px 0;"></h2>
+    <label for="donAmt" id="donLabel" style="display:block; font-size:17px; font-weight:600; color:#1E1B2E; margin-bottom:6px;"></label>
+    <input id="donAmt" type="number" inputmode="numeric" min="1" step="1" value="5" aria-describedby="donUrl donErr" style="font-family:'DM Mono',monospace; font-size:18px; width:100%; min-height:48px; padding:10px 14px; background:#FBF8F3; color:#1E1B2E; border:2px solid #C9C4E8; border-radius:14px;">
+    <p id="donErr" role="alert" style="font-size:16px; color:#B3261E; margin:8px 0 0; min-height:22px;"></p>
+    <p id="donUrl" style="font-family:'DM Mono',monospace; font-size:13px; color:#4E4A63; margin:8px 0 18px; word-break:break-all;"></p>
     <div style="display:flex; gap:12px; flex-wrap:wrap;">
-      <button type="submit" id="donGo" style="${PS} font-size:11px; padding:12px 16px; background:#ffb85c; color:#05060a; border:2px solid #ffd39a; box-shadow:3px 3px 0 #7a3d00; cursor:pointer;"></button>
-      <button type="button" id="donCancel" style="${PS} font-size:11px; padding:12px 16px; background:#0a0f1c; color:#b07fff; border:2px solid #3a2b66; box-shadow:3px 3px 0 #1a1030; cursor:pointer;"></button>
+      <button type="submit" id="donGo" class="btn b-yel" style="min-height:48px; padding:0 22px; font-size:16px;"></button>
+      <button type="button" id="donCancel" class="btn b-wht" style="min-height:48px; padding:0 22px; font-size:16px; background:#EEEAF9; color:#23267A;"></button>
     </div>
   </form>`;
 const donStyle = document.createElement("style");
-donStyle.textContent = "#donDlg{padding:0;border:0;background:transparent;max-width:none;overflow:visible} #donDlg::backdrop{background:rgba(3,4,8,.82)} #donGo:disabled{opacity:.4;cursor:not-allowed} #donDlg button:focus-visible,#donDlg input:focus-visible{outline:2px solid #ff9a1f;outline-offset:2px}";
+donStyle.textContent = "#donDlg{padding:0;border:0;background:transparent;max-width:none;overflow:visible} #donDlg::backdrop{background:rgba(30,27,46,.6)} #donGo:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none} #donDlg input:focus-visible{outline:3px solid #3B3FB8;outline-offset:2px}";
 document.head.appendChild(donStyle);
 document.body.appendChild(donDlg);
 
@@ -512,16 +581,6 @@ document.addEventListener("click", ev => {
 
 function setLang(l) { lang = l; document.documentElement.lang = l; render(); }
 
-// Floating Halphy mascot — 8-frame flipbook (visor scan, antenna light, wave)
-(function animateMascot(){
-  var el = document.getElementById("rotmon");
-  if (!el) return;
-  var frames = [];
-  for (var i = 0; i < 8; i++) { var im = new Image(); im.src = "assets/halphy/" + i + ".png"; frames.push(im.src); }
-  var f = 0;
-  setInterval(function(){ f = (f + 1) % 8; el.src = frames[f]; }, 250);
-})();
-
 render();
 
 // ── One-time release-notes pop-up ─────────────────────────────────────────
@@ -545,7 +604,7 @@ render();
       "Reviewer fijado a Fable 5 — la revisión independiente corre en el modelo más capaz.",
       "Endurecido el intake de init (chars de control/invisibles, estructura Markdown) + varios arreglos de robustez.",
     ],
-    full: "Ver todas las notas ►", close: "ENTENDIDO",
+    full: "Ver todas las notas", close: "Entendido",
   } : {
     tag: "NEW RELEASE",
     title: "What's new in v" + VERSION,
@@ -556,10 +615,9 @@ render();
       "Reviewer pinned to Fable 5 — the independent gate runs on the most capable model.",
       "Init-intake hardening (control/invisible chars, Markdown structure) + robustness fixes.",
     ],
-    full: "Read the full notes ►", close: "GOT IT",
+    full: "Read the full notes", close: "Got it",
   };
 
-  var PSf = "font-family:'Press Start 2P',monospace;";
   function escp(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
   function dismiss(){
@@ -569,32 +627,34 @@ render();
   }
 
   var items = C.items.map(function(h){
-    return '<li style="font-size:19px; line-height:1.4; color:#9fb4d8; margin:0 0 9px; list-style:none; position:relative; padding-left:22px;">'
-      + '<span style="position:absolute; left:0; color:#ff9a1f;">&#9626;</span>' + escp(h) + '</li>';
+    return '<li style="font-size:17px; line-height:1.5; color:#4E4A63; margin:0 0 10px; list-style:none; position:relative; padding-left:24px;">'
+      + '<span style="position:absolute; left:0; top:8px; width:10px; height:10px; border-radius:50%; background:#7BD3C4; box-shadow:0 0 0 2px #1E1B2E;"></span>' + escp(h) + '</li>';
   }).join("");
 
   var wrap = document.createElement("div");
   wrap.id = "relpop";
   wrap.setAttribute("role", "dialog");
   wrap.setAttribute("aria-label", "Release notes");
-  wrap.style.cssText = "position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(3,4,8,.82);";
+  wrap.style.cssText = "position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(30,27,46,.6);";
   wrap.innerHTML =
-    '<div style="max-width:540px; width:100%; max-height:88vh; overflow:auto; background:linear-gradient(180deg,#0d1220,#080b14); border:3px solid #ff9a1f; box-shadow:6px 6px 0 #7a3d00, 0 0 40px rgba(255,154,31,.2); padding:26px 26px 24px; font-family:\'VT323\',monospace; position:relative;">'
-      + '<button id="relpopX" aria-label="Close" style="position:absolute; top:10px; right:12px; background:transparent; border:0; color:#5a6f9c; ' + PSf + ' font-size:14px; cursor:pointer;">&#10005;</button>'
-      + '<div style="' + PSf + ' font-size:9px; color:#05060a; background:#ff9a1f; display:inline-block; padding:5px 8px; letter-spacing:1px;">' + escp(C.tag) + ' &middot; v' + escp(VERSION) + '</div>'
-      + '<h2 style="' + PSf + ' font-size:15px; line-height:1.5; color:#ff9a1f; margin:16px 0 12px; letter-spacing:1px;">' + escp(C.title) + '</h2>'
-      + '<p style="font-size:20px; color:#cfe3ff; margin:0 0 14px;">' + escp(C.lead) + '</p>'
-      + '<ul style="margin:0 0 20px; padding:0;">' + items + '</ul>'
+    '<div style="max-width:540px; width:100%; max-height:88vh; overflow:auto; background:#FFFFFF; border-radius:28px; box-shadow:0 18px 60px rgba(30,27,46,.35); padding:28px; font-family:\'Nunito\',sans-serif; position:relative;">'
+      + '<button id="relpopX" aria-label="Close" style="position:absolute; top:10px; right:10px; width:44px; height:44px; border-radius:50%; background:#EEEAF9; color:#1E1B2E; font-size:18px; display:flex; align-items:center; justify-content:center;">&#10005;</button>'
+      + '<div style="font-family:\'DM Mono\',monospace; font-size:13px; letter-spacing:1px; color:#1E1B2E; background:#FFC93C; display:inline-block; padding:6px 14px; border-radius:999px;">' + escp(C.tag) + ' &middot; v' + escp(VERSION) + '</div>'
+      + '<h2 style="font-size:28px; line-height:1.15; color:#1E1B2E; margin:16px 52px 12px 0;">' + escp(C.title) + '</h2>'
+      + '<p style="font-size:18px; line-height:1.5; color:#1E1B2E; margin:0 0 14px;">' + escp(C.lead) + '</p>'
+      + '<ul style="margin:0 0 22px; padding:0;">' + items + '</ul>'
       + '<div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">'
-        + '<a href="releases.html" style="' + PSf + ' font-size:11px; padding:12px 16px; background:#0a0f1c; color:#b07fff; border:2px solid #3a2b66; box-shadow:3px 3px 0 #1a1030;">' + escp(C.full) + '</a>'
-        + '<button id="relpopOk" style="' + PSf + ' font-size:11px; padding:12px 16px; background:#ff9a1f; color:#05060a; border:2px solid #ffd39a; box-shadow:3px 3px 0 #7a3d00; cursor:pointer;">' + escp(C.close) + '</button>'
+        + '<a class="btn b-wht" href="releases.html" style="min-height:48px; padding:0 22px; font-size:16px; background:#EEEAF9; color:#23267A;">' + escp(C.full) + '</a>'
+        + '<button id="relpopOk" class="btn b-pri" style="min-height:48px; padding:0 22px; font-size:16px;">' + escp(C.close) + '</button>'
       + '</div>'
     + '</div>';
 
   document.body.appendChild(wrap);
+  document.getElementById("relpopOk").focus();
   document.getElementById("relpopOk").addEventListener("click", dismiss);
   document.getElementById("relpopX").addEventListener("click", dismiss);
   wrap.addEventListener("click", function(ev){ if (ev.target === wrap) dismiss(); });
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && document.getElementById("relpop")) dismiss(); });
   // Dismissing on the "full notes" link too — the visitor has engaged with it.
   wrap.querySelector('a[href="releases.html"]').addEventListener("click", function(){
     try { localStorage.setItem(KEY, VERSION); } catch (e) {}

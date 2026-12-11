@@ -6,27 +6,36 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Halphy — Release Notes</title>
+<meta name="theme-color" content="#FBF8F3">
 <meta name="description" content="Halphy release notes: the full history of changes across every version.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  html, body { margin: 0; padding: 0; background: #05060a; overflow-x: hidden; }
-  ::selection { background: #ff9a1f; color: #05060a; }
-  a { color: #b07fff; text-decoration: none; }
-  a:hover { color: #ff9a1f; }
-  ::-webkit-scrollbar { width: 12px; }
-  ::-webkit-scrollbar-track { background: #0a0d16; }
-  ::-webkit-scrollbar-thumb { background: #ff9a1f; border: 2px solid #0a0d16; }
+  html, body { margin: 0; padding: 0; background: #FBF8F3; }
+  body { font-family: 'Nunito', sans-serif; font-size: 17px; line-height: 1.55; color: #1E1B2E; overflow-x: hidden; }
+  ::selection { background: #FFC93C; color: #1E1B2E; }
+  a { color: #3B3FB8; }
+  a:hover { color: #23267A; }
+  :focus-visible { outline: 3px solid #3B3FB8; outline-offset: 3px; border-radius: 8px; }
+  .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 16px 0 8px; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: #1E1B2E; text-decoration: none; margin-right: auto; font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
+  .brand:hover { color: #3B3FB8; }
+  .nl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16px; font-weight: 600; color: #1E1B2E; text-decoration: none; }
+  .nl:hover { background: #EEEAF9; color: #1E1B2E; }
+  .nl[aria-current="page"] { background: #EEEAF9; color: #23267A; font-weight: 800; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #3B3FB8; color: #FFFFFF; font-size: 16px; font-weight: 800; text-decoration: none; transition: transform .12s, box-shadow .12s, background .12s; }
+  .btn:hover { background: #2D3199; color: #FFFFFF; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(30,27,46,.16); }
+  .eyebrow, .kick { font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 2px; color: #3B3FB8; }
+  code { font-family: 'DM Mono', monospace; font-size: .88em; background: #EEEAF9; color: #23267A; padding: 2px 7px; border-radius: 8px; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } .btn:hover { transform: none; } }
 </style>
 </head>
 <body>
 
-<div style="position:fixed; inset:0; z-index:2; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0px, rgba(0,0,0,.28) 1px, transparent 1px, transparent 3px);"></div>
-
-<div id="app" style="position:relative; z-index:3; min-height:100vh; padding:0 20px 56px; font-family:'VT323',monospace; color:#cfe3ff;"></div>
+<div id="app" style="min-height:100vh; padding:0 20px 56px;"></div>
 
 <script>
 // The canonical human record is CHANGELOG.md at the repo root. This array is the
@@ -230,25 +239,23 @@ const RELEASES = [
   },
 ];
 
-const PS = "font-family:'Press Start 2P',monospace;";
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
 const cards = RELEASES.map((r, i) => {
   const latest = i === 0;
-  const accent = latest ? "#ff9a1f" : "#b07fff";
   const items = r.highlights.map(h =>
-    `<li style="font-size:20px; line-height:1.45; color:#9fb4d8; margin:0 0 12px; list-style:none; position:relative; padding-left:24px;">
-       <span style="position:absolute; left:0; top:1px; color:${accent};">▚</span>${esc(h)}</li>`).join("");
+    `<li style="font-size:17px; line-height:1.55; color:#4E4A63; margin:0 0 12px; list-style:none; position:relative; padding-left:26px;">
+       <span style="position:absolute; left:0; top:8px; width:10px; height:10px; border-radius:50%; background:${latest ? "#FFC93C" : "#7BD3C4"}; box-shadow:0 0 0 2px #1E1B2E;"></span>${esc(h)}</li>`).join("");
   const summary = r.summary
-    ? `<p style="font-size:21px; line-height:1.4; color:#cfe3ff; margin:0 0 16px; padding-left:14px; border-left:3px solid ${accent};">${esc(r.summary)}</p>`
+    ? `<p style="font-size:19px; line-height:1.5; color:#1E1B2E; margin:0 0 16px; padding:12px 16px; background:#EEEAF9; border-radius:16px;">${esc(r.summary)}</p>`
     : "";
   return `
-  <article style="border:2px solid ${latest ? "#ff9a1f" : "#1d2740"}; background:linear-gradient(180deg,rgba(13,18,32,.92),rgba(8,11,20,.92)); padding:20px 22px 22px; margin-bottom:20px; box-shadow:${latest ? "0 0 26px rgba(255,154,31,.14)" : "inset 0 0 40px rgba(176,127,255,.05)"};">
-    <div style="display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:14px;">
-      <span style="${PS} font-size:16px; color:${accent}; letter-spacing:1px;">v${esc(r.v)}</span>
-      ${latest ? `<span style="${PS} font-size:9px; color:#05060a; background:#ff9a1f; padding:5px 8px; letter-spacing:1px;">LATEST</span>` : ""}
-      <span style="font-size:19px; color:#e9f1ff;">${esc(r.tag)}</span>
-      <span style="font-size:18px; color:#5a6f9c; margin-left:auto;">${esc(r.date)}</span>
+  <article style="background:#FFFFFF; border-radius:24px; padding:24px; margin-bottom:20px; box-shadow:0 6px 24px rgba(30,27,46,.06);">
+    <div style="display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:14px;">
+      <h2 style="margin:0; font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:#3B3FB8;">v${esc(r.v)}</h2>
+      ${latest ? `<span style="font-family:'DM Mono',monospace; font-size:12px; letter-spacing:1px; color:#1E1B2E; background:#FFC93C; padding:5px 12px; border-radius:999px;">LATEST</span>` : ""}
+      <span style="font-size:18px; font-weight:800;">${esc(r.tag)}</span>
+      <span style="font-family:'DM Mono',monospace; font-size:14px; color:#4E4A63; margin-left:auto;">${esc(r.date)}</span>
     </div>
     ${summary}
     <ul style="margin:0; padding:0;">${items}</ul>
@@ -257,28 +264,27 @@ const cards = RELEASES.map((r, i) => {
 
 document.getElementById("app").innerHTML = `
   <div style="max-width:900px; margin:0 auto;">
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:18px 2px 0; flex-wrap:wrap; gap:10px;">
-      <a href="index.html" style="${PS} font-size:11px; letter-spacing:1px; padding:10px 14px; background:#0d1220; color:#8bd6ff; border:2px solid #2b4a66; box-shadow:3px 3px 0 #061019;">◄ HOME</a>
-      <a href="skills.html" style="${PS} font-size:11px; letter-spacing:1px; padding:10px 14px; background:#0d1220; color:#8bd6ff; border:2px solid #2b4a66; box-shadow:3px 3px 0 #061019;">SKILLS &amp; PACKS</a>
-    </div>
+    <nav class="bar" aria-label="Main">
+  <a class="brand" href="index.html"><img src="assets/halphy/head.svg" alt="" width="44" height="44" style="display:block;">Halphy</a>
+  <a class="nl" href="index.html">Home</a>
+  <a class="nl" href="skills.html">Skills &amp; Packs</a>
+  <a class="nl" href="releases.html" aria-current="page">Release notes</a>
+</nav>
 
-    <header style="text-align:center; padding:30px 0 24px;">
-      <img src="assets/halphy/logo.png" alt="" style="display:block; margin:0 auto 14px; width:72px; height:auto; image-rendering:pixelated;">
-      <h1 style="${PS} font-size:clamp(22px,5vw,40px); margin:0; letter-spacing:2px; color:#ff9a1f; text-shadow:3px 3px 0 #7a3d00, 0 0 22px rgba(255,154,31,.5); -webkit-text-stroke:1px #ffd39a;">RELEASE NOTES</h1>
-      <p style="${PS} font-size:clamp(8px,1.5vw,11px); color:#b07fff; letter-spacing:2px; margin:16px 0 0;">H A L P H Y&nbsp;&nbsp;·&nbsp;&nbsp;T H E&nbsp;&nbsp;H I S T O R Y</p>
-      <p style="font-size:21px; line-height:1.4; color:#9fb4d8; max-width:660px; margin:20px auto 0;">
+    <header style="padding:36px 0 28px;">
+      <div class="eyebrow">THE HISTORY</div>
+      <h1 style="margin:8px 0 12px; font-size:clamp(40px,7vw,64px); font-weight:800; line-height:1; letter-spacing:-1.5px;">Release notes</h1>
+      <p style="font-size:19px; line-height:1.5; color:#4E4A63; max-width:660px; margin:0;">
         Every version, newest first — what changed and why it mattered.
         Written to be readable without knowing the codebase.
       </p>
     </header>
 
-    <div style="height:2px; background:repeating-linear-gradient(90deg,#ff9a1f 0 14px,transparent 14px 22px); margin-bottom:26px;"></div>
-
     ${cards}
 
-    <div style="text-align:center; margin-top:30px; border-top:2px solid #1d2740; padding-top:22px;">
-      <p style="font-size:19px; line-height:1.4; color:#5a6f9c; margin:0 auto; max-width:640px;">This page is the readable mirror. The canonical record, with ticket numbers and file-level detail, is
-        <a href="https://github.com/lordiwa/halphy/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a>.</p>
+    <div style="text-align:center; margin-top:30px; padding-top:22px;">
+      <p style="font-size:17px; line-height:1.5; color:#4E4A63; margin:0 auto; max-width:640px;">This page is the readable mirror. The canonical record, with ticket numbers and file-level detail, is
+        <a href="https://github.com/lordiwa/halphy/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" style="display:inline-block; padding:11px 0;">CHANGELOG.md</a>.</p>
     </div>
   </div>`;
 </script>
