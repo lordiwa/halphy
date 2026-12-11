@@ -3,12 +3,14 @@
 // file format. Open-finding detection reuses collectFindingMarkerState (the parser the close guards use).
 //
 // Contract: the FINAL text is at most BRIEF_MAX_TOKENS (chars/CHARS_PER_TOKEN, the context-budget estimator)
-// for any ticket shape. When everything fits, everything is shown complete. Only when it does not, parts are
-// shortened in this order of sacrifice (last to first kept): header, open FINDING-HIGHs, acceptance criteria,
-// description, newest comments inline, the numbered comment list. Nothing disappears without a visible
-// [SHORTENED]/[OMITTED] marker saying how to open it whole. Comment numbers are 1-based array positions.
+// for any ticket shape. When everything fits, everything is shown complete. Otherwise STRICT priority, first kept
+// first: header, open FINDING-HIGHs (ids always; excerpts shrink first), acceptance criteria (complete), description,
+// the numbered comment list (widest first-line width that fits, then narrower, then newest entries only with an OMITTED
+// marker), then the newest comments inline with whatever is left. Acceptance criteria / description are shortened only when
+// they alone, with header + findings, do not fit. Nothing disappears without a visible [SHORTENED]/[OMITTED] marker
+// saying how to open it whole. Comment numbers are 1-based array positions.
 
-import { collectFindingMarkerState } from './finding-markers.js';
+import { collectFindingMarkerState, blankQuotedAndFencedSpans } from './finding-markers.js';
 
 export const BRIEF_MAX_TOKENS = 4000;
 export const CHARS_PER_TOKEN = 2.75; // must equal context-budget.js CHARS_PER_TOKEN (locked by a test; no import: cycle)
@@ -17,6 +19,7 @@ export const DEFAULT_INVOKE = 'node bin/init.js';
 
 const HEADER_CAP = 900;
 const FINDINGS_CAP = 2400;
+const FINDINGS_HARD_CAP = 4500; // only the compact id@comment list may use this much
 const FINDING_EXCERPT_CAP = 450;
 const MALFORMED_CAP = 700;
 const FIRST_LINE_CAPS = [90, 60, 40, 24];
@@ -66,13 +69,12 @@ export function buildComment(text, key, n, { where } = {}) {
 
 // The text of the marker that opens `id` in this body (not a quoted/fenced mention, not another id's marker).
 function excerptFor(body, id) {
+  // Same live-text view the close guard parses (fenced / backtick / double-quoted spans blanked, same length), so a quoted
+  // mention is skipped and a blockquoted marker (which the guard counts) is found.
+  const live = blankQuotedAndFencedSpans(body);
   const re = /\[FINDING.HIGH:[^\]]*\]?/gi;
   let m;
-  for (let tries = 0; tries < 60 && (m = re.exec(body)); tries++) { // bounded: hundreds of markers in one comment stay cheap
-    const line = body.slice(body.lastIndexOf('\n', m.index) + 1, m.index);
-    if ((line.match(/`/g) || []).length % 2) continue; // inside a backtick span
-    if (/^\s*>/.test(line)) continue; // blockquote
-    if ((body.slice(0, m.index).match(/```/g) || []).length % 2) continue; // inside a fence
+  for (let tries = 0; tries < 60 && (m = re.exec(live)); tries++) { // bounded: hundreds of markers in one comment stay cheap
     if (collectFindingMarkerState([{ body: m[0] }]).opened.has(id)) return body.slice(m.index);
   }
   return body;
@@ -91,7 +93,7 @@ function analyseFindings(comments) {
   return { open, malformed };
 }
 
-export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEFAULT_INVOKE, where } = {}) {
+export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEFAULT_INVOKE, where, file } = {}) {
   const { task, error } = parseTask(text, key, where);
   if (error) return { ok: false, text: error, chars: error.length };
   const cmd = (n) => `--task-comment ${key} ${n}`;
@@ -104,30 +106,42 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
   // ---- 1. header (always) ----
   const H = [];
   const whole = (field) => ` [SHORTENED; whole: tasks/${key}.json "${field}"]`;
-  H.push(`TASK BRIEF ${clip(oneLine(task.key ?? key), 40)} - ${(() => { const x = oneLine(task.title ?? '(no title)'); return x.length > 200 ? `${clip(x, 200)}${whole('title')}` : x; })()}`);
-  H.push(`status: ${clip(oneLine(task.status ?? '?'), 30)} | verification_tier: ${clip(oneLine(task.verification_tier ?? '(none)'), 30)} | requires_uat: ${clip(oneLine(task.requires_uat ?? '(unset)'), 10)} | priority: ${clip(oneLine(task.priority ?? '?'), 20)} | source_tier: ${clip(oneLine(task.source_tier ?? '?'), 20)} | marker: ${clip(oneLine(task.marker ?? '(none)'), 30)} | confidence: ${clip(oneLine(task.confidence ?? '(none)'), 30)}`);
+  const fld = (v, n, field, dflt = '?') => { const x = oneLine(v ?? dflt); return x.length > n ? `${clip(x, n)}${whole(field)}` : x; };
+  const conf = task.confidence !== null && typeof task.confidence === 'object' && !Array.isArray(task.confidence)
+    ? Object.entries(task.confidence).map(([k, v]) => `${clip(oneLine(k), 24)}=${clip(oneLine(v), 8)}`).join(' ') || '(empty)' : task.confidence;
+  H.push(`TASK BRIEF ${fld(task.key, 40, 'key', key)} - ${fld(task.title, 200, 'title', '(no title)')}`);
+  H.push(`status: ${fld(task.status, 30, 'status')} | verification_tier: ${fld(task.verification_tier, 30, 'verification_tier', '(none)')} | requires_uat: ${fld(task.requires_uat, 10, 'requires_uat', '(unset)')} | priority: ${fld(task.priority, 20, 'priority')} | source_tier: ${fld(task.source_tier, 20, 'source_tier')} | marker: ${fld(task.marker, 30, 'marker', '(none)')} | confidence: ${fld(conf, 120, 'confidence', '(none)')}`);
   const listStr = (v, n, field) => { const x = arr(v).map(oneLine).join(', ') || 'none'; return x.length > n ? `${clip(x, n)}${whole(field)}` : x; };
   H.push(`labels: ${listStr(task.labels, 120, 'labels')} | depends_on: ${listStr(task.depends_on, 120, 'depends_on')} | linked_commits: ${arr(task.linked_commits).length} | linked_prs: ${arr(task.linked_prs).length}`);
-  H.push(`(bounded view of tasks/${key}.json; open any comment whole: ${invoke} ${cmd('<N>')})`);
+  H.push(`(bounded view of ${file ?? `tasks/${key}.json`}; open any comment whole: ${invoke} ${cmd('<N>')})`);
+  // SHAPE PROBLEM lines are never clipped or dropped
   if (commentsRaw !== undefined && !Array.isArray(commentsRaw)) H.push(`SHAPE PROBLEM: "comments" is not an array (${typeof commentsRaw}); no comments could be listed - check tasks/${key}.json`);
   if (task.acceptance_criteria !== undefined && !Array.isArray(task.acceptance_criteria)) H.push(`SHAPE PROBLEM: "acceptance_criteria" is not an array (${typeof task.acceptance_criteria}); none could be listed - check tasks/${key}.json`);
-  const header = clip(H.join('\n'), HEADER_CAP + 400);
+  const header = H.join('\n');
+  const cl = (v, n) => { const x = oneLine(v ?? '?'); return x.length > n ? `${clip(x, n)} [SHORTENED]` : x; };
 
   // ---- 2. open FINDING-HIGH (ids + comment numbers always; excerpt while the cap allows) ----
   const { open, malformed } = analyseFindings(comments);
   const F = [`OPEN [FINDING-HIGH] (unresolved, any age): ${open.length || 'none'}`];
-  let fLen = F[0].length;
-  let shownF = 0;
-  for (const f of open) {
-    const base = `- ${clip(f.id, 60)} (comment ${f.n})`;
-    const ex = oneLine(f.excerpt);
-    const room = FINDINGS_CAP - fLen - base.length - 90;
-    let line = base;
-    if (room > 120 && ex) line = `${base}: ${clip(ex, Math.min(FINDING_EXCERPT_CAP, room))}${ex.length > Math.min(FINDING_EXCERPT_CAP, room) ? ` [SHORTENED; whole: ${cmd(f.n)}]` : ''}`;
-    else if (fLen + base.length > FINDINGS_CAP) break;
-    F.push(line); fLen += line.length + 1; shownF += 1;
+  const base = open.map((f) => `- ${clip(f.id, 60)} (comment ${f.n})`);
+  const baseSum = base.reduce((n, x) => n + x.length + 1, 0);
+  if (baseSum <= FINDINGS_CAP) {
+    // excerpts shrink before any id is dropped: equal share of what is left, id + comment number only below 120 chars
+    const share = open.length ? Math.floor((FINDINGS_CAP - F[0].length - baseSum - 90 * open.length) / open.length) : 0;
+    open.forEach((f, i) => {
+      const ex = oneLine(f.excerpt);
+      const w = Math.min(FINDING_EXCERPT_CAP, share);
+      F.push(share >= 120 && ex ? `${base[i]}: ${clip(ex, w)}${ex.length > w ? ` [SHORTENED; whole: ${cmd(f.n)}]` : ''}` : base[i]);
+    });
+    if (share < 120 && open.length) F.push(`[SHORTENED: excerpts omitted (${open.length} open findings); open the comment named on each line: ${cmd('<N>')}]`);
+  } else { // very many: compact id@comment list, every id kept up to the hard cap
+    const items = open.map((f) => `${clip(f.id, 40)}@${f.n}`);
+    let used = 0; let k = 0;
+    while (k < items.length && used + items[k].length + 2 <= FINDINGS_HARD_CAP) { used += items[k].length + 2; k++; }
+    F.push(`ids@comment: ${items.slice(0, k).join(', ')}`);
+    if (k < items.length) F.push(`[OMITTED: ${items.length - k} more open finding(s) beyond the brief cap; find them in tasks/${key}.json comments, or open a comment with ${cmd('<N>')}]`);
+    else F.push(`[SHORTENED: excerpts omitted; open the comment named on each id: ${cmd('<N>')}]`);
   }
-  if (shownF < open.length) F.push(`[OMITTED: ${open.length - shownF} more open finding(s): ${clip(open.slice(shownF).map((f) => `${clip(f.id, 40)}@${f.n}`).join(', '), 400)}; open each with ${cmd('<N>')}]`);
   if (malformed.length) {
     const parts = []; let len = 0;
     for (const x of malformed) { const p = `comment ${x.n}: ${clip(oneLine(x.msg), 100)}`; if (len + p.length > MALFORMED_CAP) break; parts.push(p); len += p.length + 2; }
@@ -146,7 +160,7 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
   const listHead = `ALL COMMENTS (${total}) - number, author, first line; open one whole: ${invoke} ${cmd('<N>')}`;
   const line = (c, i, w) => `${i + 1}. ${clip(oneLine(c?.author ?? '?'), 24)}: ${clip(oneLine(firstLine(c?.body)), w)}`;
   const listAt = (w) => comments.map((c, i) => line(c, i, w));
-  const inlineFull = (i) => { const c = comments[i] ?? {}; return `--- comment ${i + 1}/${total} - ${clip(oneLine(c.author ?? '?'), 40)} @ ${clip(oneLine(c.at ?? '?'), 40)}\n${String(c.body ?? '')}\n--- end comment ${i + 1}`; };
+  const inlineFull = (i) => { const c = comments[i] ?? {}; return `--- comment ${i + 1}/${total} - ${cl(c.author, 40)} @ ${cl(c.at, 40)}\n${String(c.body ?? '')}\n--- end comment ${i + 1}`; };
 
   const fixedLen = header.length + findings.length + 4;
   // Everything complete: try with the list, then without it (all comments complete and numbered below make it
@@ -159,22 +173,22 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
     if (t.length <= maxChars - SLACK / 2) return { ok: true, text: t, chars: t.length, tokens: tok(t.length) };
   }
 
-  // Does not fit. Priority kept: header, findings, ACs, description, then the FULL numbered list (narrowest width
-  // before any entry is omitted), then the newest comments with whatever is left. compose() is re-run with a
-  // smaller budget if the measured final text still overshoots (long keys / invoke paths), so the cap always holds.
+  // Does not fit. STRICT priority: header, findings, ACs (complete), description, then the numbered list, then the newest
+  // comments with what is left. ACs / description are shortened only when they alone, with header + findings, do not fit.
+  // compose() is re-run with a smaller budget if the measured final text still overshoots (long keys / invoke paths).
   const HEAD_RC = 130; // the "RECENT COMMENTS (...)" heading
   const nar = FIRST_LINE_CAPS[FIRST_LINE_CAPS.length - 1];
   const fitBlock = (head, items, room, kind, loc) => {
     const full = [head, ...items].join('\n');
     if (full.length <= room) return full;
-    const per = Math.floor((room - head.length - 140) / Math.max(1, items.length));
+    const inner = Math.max(0, room - head.length - 150); // 150: the [SHORTENED] marker line, reserved once
+    const per = Math.floor(inner / Math.max(1, items.length)) - 1;
     const lines = [head];
-    let used = head.length;
+    let used = 0;
     let shown = 0;
-    for (let i = 0; i < items.length; i++) {
-      const want = per >= 60 ? clip(items[i], per) : null;
-      const l = want ?? (used + 40 < room - 140 ? clip(items[i], 40) : null);
-      if (l === null || used + l.length + 1 > room - 140) break;
+    for (const it of items) {
+      const l = clip(it, Math.max(per, 40));
+      if (used + l.length + 1 > inner) break;
       lines.push(l); used += l.length + 1; shown += 1;
     }
     lines.push(`[SHORTENED: ${kind} cut to fit the ${BRIEF_MAX_TOKENS}-token brief${shown < items.length ? `; ${items.length - shown} item(s) omitted` : ''}. Whole: ${loc}]`);
@@ -183,12 +197,9 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
   const acItems = ac.map((x) => `- ${x}`);
   const compose = (shrink) => {
     const bud = budget - shrink;
-    const narList = total ? listHead.length + listAt(nar).join('\n').length + 2 : 0;
-    const avail = Math.max(300, bud - fixedLen - narList - (total ? HEAD_RC : 0) - 4);
-    let acRoom = Math.min(acFull.length, avail - Math.min(descFull.length, 300));
-    acRoom = Math.max(acRoom, Math.min(acFull.length, 200));
-    const acBlock = fitBlock(acHead, acItems, acRoom, 'acceptance criteria', `tasks/${key}.json "acceptance_criteria"`);
-    const descRoom = Math.max(160, avail - acBlock.length);
+    const avail = Math.max(300, bud - fixedLen - 4);
+    const acBlock = fitBlock(acHead, acItems, avail, 'acceptance criteria', `tasks/${key}.json "acceptance_criteria"`);
+    const descRoom = Math.max(160, avail - acBlock.length - 2);
     let descBlock = descFull;
     if (descFull.length > descRoom) {
       const m = `\n[SHORTENED: description is ${desc.length} chars. Whole: tasks/${key}.json "description"]`;
@@ -218,7 +229,7 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
       const w = inlineFull(i);
       if (w.length + 1 <= region) { inline.push(w); region -= w.length + 1; continue; }
       const c = comments[i] ?? {};
-      const head = `--- comment ${i + 1}/${total} - ${clip(oneLine(c.author ?? '?'), 40)} @ ${clip(oneLine(c.at ?? '?'), 40)}\n`;
+      const head = `--- comment ${i + 1}/${total} - ${cl(c.author, 40)} @ ${cl(c.at, 40)}\n`;
       const mk = `\n[SHORTENED: comment ${i + 1} is ${String(c.body ?? '').length} chars; whole: ${invoke} ${cmd(i + 1)}]\n--- end comment ${i + 1}`;
       const room = region - head.length - mk.length - 2;
       if (room >= 300) inline.push(`${head}${cut(String(c.body ?? ''), room).trimEnd()}${mk}`);

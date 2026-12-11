@@ -2981,7 +2981,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref);
+      let _sch = resolve4.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
@@ -3008,7 +3008,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref) {
+    function resolve4(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3639,7 +3639,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options2) {
+    function resolve4(baseURI, relativeURI, options2) {
       const schemelessOptions = options2 ? Object.assign({ scheme: "null" }, options2) : { scheme: "null" };
       const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
@@ -3897,7 +3897,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve3,
+      resolve: resolve4,
       resolveComponent,
       equal,
       serialize,
@@ -23308,7 +23308,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
+        await new Promise((resolve4) => setTimeout(resolve4, pollInterval));
         options2?.signal?.throwIfAborted();
       }
     } catch (error2) {
@@ -23325,7 +23325,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options2) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options2 ?? {};
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve4, reject) => {
       const earlyReject = (error2) => {
         reject(error2);
       };
@@ -23403,7 +23403,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve3(parseResult.data);
+            resolve4(parseResult.data);
           }
         } catch (error2) {
           reject(error2);
@@ -23664,12 +23664,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve4, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve3, interval);
+      const timeoutId = setTimeout(resolve4, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -24991,7 +24991,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
+      await new Promise((resolve4) => setTimeout(resolve4, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -25664,12 +25664,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve3) => {
+    return new Promise((resolve4) => {
       const json = serializeMessage(message);
       if (this._stdout.write(json)) {
-        resolve3();
+        resolve4();
       } else {
-        this._stdout.once("drain", resolve3);
+        this._stdout.once("drain", resolve4);
       }
     });
   }
@@ -26344,7 +26344,7 @@ async function atomicWriteFiles(entries) {
   return results;
 }
 function sleep(ms) {
-  return new Promise((resolve3) => setTimeout(resolve3, ms));
+  return new Promise((resolve4) => setTimeout(resolve4, ms));
 }
 
 // src/intake-sanitizer.js
@@ -27158,7 +27158,7 @@ var TASKS_LOCK_MAX_WAIT_MS = 6e3;
 var INDEX_REPAIR_MAX_WAIT_MS = 750;
 var TASKS_LOCK_HEARTBEAT_MS = 750;
 function sleepMs(ms) {
-  return new Promise((resolve3) => setTimeout(resolve3, ms));
+  return new Promise((resolve4) => setTimeout(resolve4, ms));
 }
 function isImplausiblyFuture(mtimeMs) {
   return mtimeMs - Date.now() > TASKS_LOCK_STALE_MS;
@@ -32721,8 +32721,8 @@ var BRIEF_MAX_TOKENS = 4e3;
 var CHARS_PER_TOKEN = 2.75;
 var BRIEF_MAX_CHARS = Math.floor(BRIEF_MAX_TOKENS * CHARS_PER_TOKEN);
 var DEFAULT_INVOKE = "node bin/init.js";
-var HEADER_CAP = 900;
 var FINDINGS_CAP = 2400;
+var FINDINGS_HARD_CAP = 4500;
 var FINDING_EXCERPT_CAP = 450;
 var MALFORMED_CAP = 700;
 var FIRST_LINE_CAPS = [90, 60, 40, 24];
@@ -32770,13 +32770,10 @@ function buildComment(text2, key, n, { where } = {}) {
 ${String(c.body ?? "")}` };
 }
 function excerptFor(body, id) {
+  const live = blankQuotedAndFencedSpans(body);
   const re = /\[FINDING.HIGH:[^\]]*\]?/gi;
   let m;
-  for (let tries = 0; tries < 60 && (m = re.exec(body)); tries++) {
-    const line = body.slice(body.lastIndexOf("\n", m.index) + 1, m.index);
-    if ((line.match(/`/g) || []).length % 2) continue;
-    if (/^\s*>/.test(line)) continue;
-    if ((body.slice(0, m.index).match(/```/g) || []).length % 2) continue;
+  for (let tries = 0; tries < 60 && (m = re.exec(live)); tries++) {
     if (collectFindingMarkerState([{ body: m[0] }]).opened.has(id)) return body.slice(m.index);
   }
   return body;
@@ -32793,7 +32790,7 @@ function analyseFindings(comments) {
   per.forEach((p, i) => p.malformed.forEach((msg) => malformed.push({ n: i + 1, msg })));
   return { open, malformed };
 }
-function buildBrief(text2, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEFAULT_INVOKE, where } = {}) {
+function buildBrief(text2, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEFAULT_INVOKE, where, file } = {}) {
   const { task, error: error2 } = parseTask(text2, key, where);
   if (error2) return { ok: false, text: error2, chars: error2.length };
   const cmd = (n) => `--task-comment ${key} ${n}`;
@@ -32804,36 +32801,50 @@ function buildBrief(text2, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEFAULT_I
   const budget = maxChars - SLACK;
   const H = [];
   const whole = (field) => ` [SHORTENED; whole: tasks/${key}.json "${field}"]`;
-  H.push(`TASK BRIEF ${clip(oneLine3(task.key ?? key), 40)} - ${(() => {
-    const x = oneLine3(task.title ?? "(no title)");
-    return x.length > 200 ? `${clip(x, 200)}${whole("title")}` : x;
-  })()}`);
-  H.push(`status: ${clip(oneLine3(task.status ?? "?"), 30)} | verification_tier: ${clip(oneLine3(task.verification_tier ?? "(none)"), 30)} | requires_uat: ${clip(oneLine3(task.requires_uat ?? "(unset)"), 10)} | priority: ${clip(oneLine3(task.priority ?? "?"), 20)} | source_tier: ${clip(oneLine3(task.source_tier ?? "?"), 20)} | marker: ${clip(oneLine3(task.marker ?? "(none)"), 30)} | confidence: ${clip(oneLine3(task.confidence ?? "(none)"), 30)}`);
+  const fld = (v, n, field, dflt = "?") => {
+    const x = oneLine3(v ?? dflt);
+    return x.length > n ? `${clip(x, n)}${whole(field)}` : x;
+  };
+  const conf = task.confidence !== null && typeof task.confidence === "object" && !Array.isArray(task.confidence) ? Object.entries(task.confidence).map(([k, v]) => `${clip(oneLine3(k), 24)}=${clip(oneLine3(v), 8)}`).join(" ") || "(empty)" : task.confidence;
+  H.push(`TASK BRIEF ${fld(task.key, 40, "key", key)} - ${fld(task.title, 200, "title", "(no title)")}`);
+  H.push(`status: ${fld(task.status, 30, "status")} | verification_tier: ${fld(task.verification_tier, 30, "verification_tier", "(none)")} | requires_uat: ${fld(task.requires_uat, 10, "requires_uat", "(unset)")} | priority: ${fld(task.priority, 20, "priority")} | source_tier: ${fld(task.source_tier, 20, "source_tier")} | marker: ${fld(task.marker, 30, "marker", "(none)")} | confidence: ${fld(conf, 120, "confidence", "(none)")}`);
   const listStr = (v, n, field) => {
     const x = arr(v).map(oneLine3).join(", ") || "none";
     return x.length > n ? `${clip(x, n)}${whole(field)}` : x;
   };
   H.push(`labels: ${listStr(task.labels, 120, "labels")} | depends_on: ${listStr(task.depends_on, 120, "depends_on")} | linked_commits: ${arr(task.linked_commits).length} | linked_prs: ${arr(task.linked_prs).length}`);
-  H.push(`(bounded view of tasks/${key}.json; open any comment whole: ${invoke} ${cmd("<N>")})`);
+  H.push(`(bounded view of ${file ?? `tasks/${key}.json`}; open any comment whole: ${invoke} ${cmd("<N>")})`);
   if (commentsRaw !== void 0 && !Array.isArray(commentsRaw)) H.push(`SHAPE PROBLEM: "comments" is not an array (${typeof commentsRaw}); no comments could be listed - check tasks/${key}.json`);
   if (task.acceptance_criteria !== void 0 && !Array.isArray(task.acceptance_criteria)) H.push(`SHAPE PROBLEM: "acceptance_criteria" is not an array (${typeof task.acceptance_criteria}); none could be listed - check tasks/${key}.json`);
-  const header = clip(H.join("\n"), HEADER_CAP + 400);
+  const header = H.join("\n");
+  const cl = (v, n) => {
+    const x = oneLine3(v ?? "?");
+    return x.length > n ? `${clip(x, n)} [SHORTENED]` : x;
+  };
   const { open, malformed } = analyseFindings(comments);
   const F = [`OPEN [FINDING-HIGH] (unresolved, any age): ${open.length || "none"}`];
-  let fLen = F[0].length;
-  let shownF = 0;
-  for (const f of open) {
-    const base = `- ${clip(f.id, 60)} (comment ${f.n})`;
-    const ex = oneLine3(f.excerpt);
-    const room = FINDINGS_CAP - fLen - base.length - 90;
-    let line2 = base;
-    if (room > 120 && ex) line2 = `${base}: ${clip(ex, Math.min(FINDING_EXCERPT_CAP, room))}${ex.length > Math.min(FINDING_EXCERPT_CAP, room) ? ` [SHORTENED; whole: ${cmd(f.n)}]` : ""}`;
-    else if (fLen + base.length > FINDINGS_CAP) break;
-    F.push(line2);
-    fLen += line2.length + 1;
-    shownF += 1;
+  const base = open.map((f) => `- ${clip(f.id, 60)} (comment ${f.n})`);
+  const baseSum = base.reduce((n, x) => n + x.length + 1, 0);
+  if (baseSum <= FINDINGS_CAP) {
+    const share = open.length ? Math.floor((FINDINGS_CAP - F[0].length - baseSum - 90 * open.length) / open.length) : 0;
+    open.forEach((f, i) => {
+      const ex = oneLine3(f.excerpt);
+      const w = Math.min(FINDING_EXCERPT_CAP, share);
+      F.push(share >= 120 && ex ? `${base[i]}: ${clip(ex, w)}${ex.length > w ? ` [SHORTENED; whole: ${cmd(f.n)}]` : ""}` : base[i]);
+    });
+    if (share < 120 && open.length) F.push(`[SHORTENED: excerpts omitted (${open.length} open findings); open the comment named on each line: ${cmd("<N>")}]`);
+  } else {
+    const items = open.map((f) => `${clip(f.id, 40)}@${f.n}`);
+    let used = 0;
+    let k = 0;
+    while (k < items.length && used + items[k].length + 2 <= FINDINGS_HARD_CAP) {
+      used += items[k].length + 2;
+      k++;
+    }
+    F.push(`ids@comment: ${items.slice(0, k).join(", ")}`);
+    if (k < items.length) F.push(`[OMITTED: ${items.length - k} more open finding(s) beyond the brief cap; find them in tasks/${key}.json comments, or open a comment with ${cmd("<N>")}]`);
+    else F.push(`[SHORTENED: excerpts omitted; open the comment named on each id: ${cmd("<N>")}]`);
   }
-  if (shownF < open.length) F.push(`[OMITTED: ${open.length - shownF} more open finding(s): ${clip(open.slice(shownF).map((f) => `${clip(f.id, 40)}@${f.n}`).join(", "), 400)}; open each with ${cmd("<N>")}]`);
   if (malformed.length) {
     const parts = [];
     let len = 0;
@@ -32857,7 +32868,7 @@ ${desc || "(empty)"}`;
   const listAt = (w) => comments.map((c, i) => line(c, i, w));
   const inlineFull = (i) => {
     const c = comments[i] ?? {};
-    return `--- comment ${i + 1}/${total} - ${clip(oneLine3(c.author ?? "?"), 40)} @ ${clip(oneLine3(c.at ?? "?"), 40)}
+    return `--- comment ${i + 1}/${total} - ${cl(c.author, 40)} @ ${cl(c.at, 40)}
 ${String(c.body ?? "")}
 --- end comment ${i + 1}`;
   };
@@ -32875,14 +32886,14 @@ ${comments.map((_, i) => inlineFull(i)).join("\n")}` : null;
   const fitBlock = (head, items, room, kind, loc) => {
     const full = [head, ...items].join("\n");
     if (full.length <= room) return full;
-    const per = Math.floor((room - head.length - 140) / Math.max(1, items.length));
+    const inner = Math.max(0, room - head.length - 150);
+    const per = Math.floor(inner / Math.max(1, items.length)) - 1;
     const lines = [head];
-    let used = head.length;
+    let used = 0;
     let shown = 0;
-    for (let i = 0; i < items.length; i++) {
-      const want = per >= 60 ? clip(items[i], per) : null;
-      const l = want ?? (used + 40 < room - 140 ? clip(items[i], 40) : null);
-      if (l === null || used + l.length + 1 > room - 140) break;
+    for (const it of items) {
+      const l = clip(it, Math.max(per, 40));
+      if (used + l.length + 1 > inner) break;
       lines.push(l);
       used += l.length + 1;
       shown += 1;
@@ -32893,12 +32904,9 @@ ${comments.map((_, i) => inlineFull(i)).join("\n")}` : null;
   const acItems = ac.map((x) => `- ${x}`);
   const compose = (shrink) => {
     const bud = budget - shrink;
-    const narList = total ? listHead.length + listAt(nar).join("\n").length + 2 : 0;
-    const avail = Math.max(300, bud - fixedLen - narList - (total ? HEAD_RC : 0) - 4);
-    let acRoom = Math.min(acFull.length, avail - Math.min(descFull.length, 300));
-    acRoom = Math.max(acRoom, Math.min(acFull.length, 200));
-    const acBlock = fitBlock(acHead, acItems, acRoom, "acceptance criteria", `tasks/${key}.json "acceptance_criteria"`);
-    const descRoom = Math.max(160, avail - acBlock.length);
+    const avail = Math.max(300, bud - fixedLen - 4);
+    const acBlock = fitBlock(acHead, acItems, avail, "acceptance criteria", `tasks/${key}.json "acceptance_criteria"`);
+    const descRoom = Math.max(160, avail - acBlock.length - 2);
     let descBlock = descFull;
     if (descFull.length > descRoom) {
       const m = `
@@ -32943,7 +32951,7 @@ ${clip(desc, Math.max(40, descRoom - 14 - m.length))}${m}`.replace("...\n[SHORTE
         continue;
       }
       const c = comments[i] ?? {};
-      const head = `--- comment ${i + 1}/${total} - ${clip(oneLine3(c.author ?? "?"), 40)} @ ${clip(oneLine3(c.at ?? "?"), 40)}
+      const head = `--- comment ${i + 1}/${total} - ${cl(c.author, 40)} @ ${cl(c.at, 40)}
 `;
       const mk = `
 [SHORTENED: comment ${i + 1} is ${String(c.body ?? "").length} chars; whole: ${invoke} ${cmd(i + 1)}]
@@ -33831,7 +33839,7 @@ async function runInit({
     const text2 = readTaskText(read, key);
     const invoke = /init\.cjs$/.test(process.argv[1] || "") ? `node "${process.argv[1]}"` : "node bin/init.js";
     const where = ((0, import_node_fs22.existsSync)((0, import_node_path22.join)(root, "tasks", `${key}.json`)) ? [root] : searched).map((d) => (0, import_node_path22.join)(d, "tasks")).join(", ");
-    const result = parsed.taskBrief !== null ? buildBrief(text2, key, { invoke, where }) : buildComment(text2, key, parsed.taskComment.n, { where });
+    const result = parsed.taskBrief !== null ? buildBrief(text2, key, { invoke, where, file: (0, import_node_path22.resolve)(root) !== (0, import_node_path22.resolve)(process.cwd()) ? (0, import_node_path22.join)(root, "tasks", `${key}.json`) : void 0 }) : buildComment(text2, key, parsed.taskComment.n, { where });
     console.log(result.text);
     if (!result.ok) process.exitCode = 1;
     return { state: "task_brief", projectMdPath, sessionId: null, result };
@@ -36088,7 +36096,7 @@ ${context}`);
   return scrubSecrets(raw);
 }
 function asyncRunner(cmd, args, { input: input2, timeout } = {}) {
-  return new Promise((resolve3) => {
+  return new Promise((resolve4) => {
     let out = "";
     let err = "";
     let timedOut = false;
@@ -36097,14 +36105,14 @@ function asyncRunner(cmd, args, { input: input2, timeout } = {}) {
       if (!settled) {
         settled = true;
         clearTimeout(timer);
-        resolve3(r);
+        resolve4(r);
       }
     };
     let child;
     try {
       child = (0, import_node_child_process3.spawn)(cmd, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     } catch (error2) {
-      resolve3({ status: null, stdout: "", stderr: "", error: error2 });
+      resolve4({ status: null, stdout: "", stderr: "", error: error2 });
       return;
     }
     const timer = timeout ? setTimeout(() => {

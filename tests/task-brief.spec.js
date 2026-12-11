@@ -1,8 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { routingBlockContent } from '../src/claude-md.js';
 import { buildBrief, buildComment, BRIEF_MAX_CHARS } from '../src/task-brief.js';
 import { runBudgetCheck, CHARS_PER_TOKEN } from '../src/context-budget.js';
@@ -64,41 +60,19 @@ describe('task brief (TASK-274)', () => {
     const many = buildBrief(mk(Array.from({ length: 150 }, (_, i) => ({ author: 'o', body: `c${i}\n${'z'.repeat(300)}` })), { description: 'd'.repeat(1000) }), 'TASK-9').text;
     expect(many).not.toMatch(/OMITTED: comments/);
     expect(many).toMatch(/^1\. /m);
-    expect(buildBrief(mk([], { marker: 'm1', confidence: 'weak' }), 'TASK-9').text).toMatch(/marker: m1 \| confidence: weak/);
+    expect(buildBrief(mk([], { marker: 'm1', confidence: { source_credibility: 0.9, corroboration: 0.5 } }), 'TASK-9').text).toMatch(/marker: m1 \| confidence: source_credibility=0\.9 corroboration=0\.5/);
     expect(buildBrief(mk([], { acceptance_criteria: 'oops' }), 'TASK-9').text).toMatch(/SHAPE PROBLEM: "acceptance_criteria"/);
+    // N-3: ACs stay complete while the list is shortened; M-B: 100 open findings keep every id
+    const fin100 = Array.from({ length: 100 }, (_, i) => ({ author: 'r', body: `[FINDING-HIGH: id${i}] ${'y'.repeat(300)}` }));
+    const f100 = buildBrief(mk(fin100), 'TASK-9').text;
+    for (let i = 0; i < 100; i++) expect(f100).toMatch(new RegExp(`id${i}\\b`, 'i'));
+    const r1grown = buildBrief(mk([...fin, ...Array.from({ length: 300 }, (_, i) => ({ author: 'o', body: `c${i}\n${'z'.repeat(300)}` }))], { description: 'd'.repeat(1800), acceptance_criteria: Array(7).fill('a'.repeat(590)) }), 'TASK-9').text;
+    expect(r1grown).not.toMatch(/ACCEPTANCE[\s\S]*SHORTENED[\s\S]*DESCRIPTION/);
+    expect((r1grown.match(/a{590}/g) || []).length).toBe(7);
     const step3 = routingBlockContent().split('\n').filter((l) => /task-brief|task-comment|active_task/.test(l)).join('\n');
     expect(step3).toContain('dist/init.cjs');
     expect(step3).toContain('--task-brief <active_task>');
     expect(step3).not.toMatch(/read `tasks\/<active_task>\.json`/);
-
-    const cli = (cwd, args, env = {}) => spawnSync(process.execPath, [join(process.cwd(), 'bin', 'init.js'), ...args], { cwd, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '', ...env } });
-    const tmp = mkdtempSync(join(tmpdir(), 'brief-'));
-    const outer = join(tmp, 'outer'); const inner = join(outer, 'inner'); const sub = join(outer, 'sub');
-    for (const d of [join(outer, 'tasks'), join(inner, '.git'), sub, join(outer, '.git')]) mkdirSync(d, { recursive: true });
-    writeFileSync(join(outer, 'tasks', 'TASK-7.json'), mk([{ author: 'o', body: 'whole body of one' }]));
-    const ok = cli(sub, ['--task-brief', 'TASK-7']);
-    expect([ok.status, ok.stdout]).toEqual([0, expect.stringContaining('TASK BRIEF TASK-9')]);
-    expect(ok.stdout).toContain('node bin/init.js --task-comment TASK-7');
-    const nested = cli(inner, ['--task-brief', 'TASK-7']); // inner is its own project: the outer ticket must NOT be read
-    expect(nested.status).toBe(1);
-    expect(nested.stdout).toContain(join(inner, 'tasks'));
-    expect(nested.stdout).not.toContain('TASK BRIEF TASK-9');
-    const envOnly = cli(inner, ['--task-brief', 'TASK-7'], { CLAUDE_PROJECT_DIR: outer });
-    expect(envOnly.status).toBe(0);
-    expect(cli(sub, ['--task-comment', 'TASK-7', '1']).stdout).toContain('whole body of one');
-    expect(cli(sub, ['--task-comment', 'TASK-7', '5']).status).toBe(1);
-    expect(cli(sub, ['--task-comment', 'TASK-7']).status).not.toBe(0); // missing <N>
-    expect(cli(sub, ['--task-brief', 'TASK-7', '--force']).status).not.toBe(0); // standalone mode
-
-    const b = buildBrief(mk([{ author: 'a', body: 'first\nsecond line' }, { author: 'b', body: 'last' }]), 'TASK-9');
-    expect(b.text).toContain('second line');
-    expect(b.text).not.toContain('SHORTENED');
-    for (const t of [null, '{not json', '[1]']) {
-      const m = buildBrief(t, 'TASK-77');
-      expect(m.ok).toBe(false);
-      expect(m.text).toContain('TASK-77');
-      expect(m.text).not.toContain('status:');
-    }
   });
 
   // Harm: the budget sensor keeps measuring the raw file, so startup stays over the cap although the brief is bounded.

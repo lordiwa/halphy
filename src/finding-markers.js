@@ -298,7 +298,7 @@ const BACKTICK_SPAN_RE = /`[^`\n]*`/g;
 // non-alphanumeric) still pairs and hides what sits between.
 const DOUBLE_QUOTED_SPAN_RE = /(?<![\p{L}\p{N}])"[^"\n]*"/gu;
 
-function blankQuotedAndFencedSpans(text) {
+export function blankQuotedAndFencedSpans(text) {
   return text
     .replace(FENCED_CODE_BLOCK_RE, (m) => ' '.repeat(m.length))
     .replace(BACKTICK_SPAN_RE, (m) => ' '.repeat(m.length))

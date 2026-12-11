@@ -139,3 +139,35 @@ describe('dist-parity — committed bundles match a fresh build', () => {
     ).toHaveLength(0);
   });
 });
+
+// TASK-274 — the shipped dist/init.cjs serves the bounded ticket brief (RESUME FIRST step 3) with the project-root boundary.
+// Harm: a consumer project reads another project's ticket (nested project / worktree), or the plugin CLI mis-parses its flags.
+describe('dist/init.cjs --task-brief / --task-comment (TASK-274)', () => {
+  it('finds the ticket inside its own project only, honours CLAUDE_PROJECT_DIR, and rejects bad usage', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const tmp = mkdtempSync(join(tmpdir(), 'brief-'));
+    try {
+      const cli = (cwd, args, env = {}) => spawnSync(process.execPath, [join(REPO_ROOT, 'dist', 'init.cjs'), ...args], { cwd, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '', ...env } });
+      const outer = join(tmp, 'outer'); const inner = join(outer, 'inner'); const sub = join(outer, 'sub');
+      for (const d of [join(outer, 'tasks'), join(inner, '.git'), sub, join(outer, '.git')]) mkdirSync(d, { recursive: true });
+      writeFileSync(join(outer, 'tasks', 'TASK-7.json'), JSON.stringify({ key: 'TASK-7', title: 'T', status: 'todo', description: 'd', acceptance_criteria: ['CU1: a'], comments: [{ author: 'o', body: 'whole body of one' }] }));
+      const ok = cli(sub, ['--task-brief', 'TASK-7']);
+      expect(ok.status).toBe(0);
+      expect(ok.stdout).toContain('TASK BRIEF TASK-7');
+      expect(ok.stdout).toContain('init.cjs" --task-comment TASK-7'); // hint names the form actually invoked
+      expect(ok.stdout).toContain(outer); // resolved root differs from cwd: named
+      const nested = cli(inner, ['--task-brief', 'TASK-7']);
+      expect(nested.status).toBe(1);
+      expect(nested.stdout).toContain(join(inner, 'tasks'));
+      expect(nested.stdout).not.toContain('TASK BRIEF TASK-7');
+      expect(cli(inner, ['--task-brief', 'TASK-7'], { CLAUDE_PROJECT_DIR: outer }).status).toBe(0);
+      expect(cli(sub, ['--task-comment', 'TASK-7', '1']).stdout).toContain('whole body of one');
+      expect(cli(sub, ['--task-comment', 'TASK-7', '5']).status).toBe(1);
+      expect(cli(sub, ['--task-comment', 'TASK-7']).status).not.toBe(0);
+      expect(cli(sub, ['--task-brief', 'TASK-7', '--force']).status).not.toBe(0);
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  });
+});

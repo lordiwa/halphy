@@ -24,7 +24,7 @@
 //     contract, unlike bin/new-task.js which wraps a legacy (text)=>string.
 
 import { existsSync, readFileSync, readdirSync, copyFileSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
@@ -1215,7 +1215,7 @@ export async function runInit({
     // hints name the form actually invoked (dev repo: bin/init.js; consumer: the plugin's dist/init.cjs)
     const invoke = /init\.cjs$/.test(process.argv[1] || '') ? `node "${process.argv[1]}"` : 'node bin/init.js';
     const where = (existsSync(join(root, 'tasks', `${key}.json`)) ? [root] : searched).map((d) => join(d, 'tasks')).join(', ');
-    const result = parsed.taskBrief !== null ? buildBrief(text, key, { invoke, where }) : buildComment(text, key, parsed.taskComment.n, { where });
+    const result = parsed.taskBrief !== null ? buildBrief(text, key, { invoke, where, file: resolve(root) !== resolve(process.cwd()) ? join(root, 'tasks', `${key}.json`) : undefined }) : buildComment(text, key, parsed.taskComment.n, { where });
     // eslint-disable-next-line no-console
     console.log(result.text);
     if (!result.ok) process.exitCode = 1;
