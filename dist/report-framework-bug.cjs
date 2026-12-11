@@ -238,16 +238,19 @@ function replaceSpans(text, re, spanOf) {
   }
   return any ? res + text.slice(pos) : text;
 }
-var NAME_LINE_RE = /^\s*(?:-\s*)?["']?(?:name|key)["']?\s*:\s*["']?([\w.-]{1,80})["']?\s*,?\s*(?:#.*)?$/i;
+var NAME_LINE_RE = /^\s*(?:-\s*)?["']?(?:name|key)["']?\s*:\s*["']?([\w.-]{1,80})["']?(?:\s*,)?\s*(?:#.*)?$/i;
 var VALUE_LINE_RE = /^(\s*(?:-\s*)?["']?value["']?\s*:\s*)(\S.*)$/i;
 var VALUE_EMPTY_RE = /^\s*(?:-\s*)?["']?value["']?\s*:\s*(?:#.*)?$/i;
 var BLOCK_LINE_RE = /^(\s*(?:-\s*)?["']?([\w.-]{1,80})["']?\s*:\s*(?:![^\s]*\s*)?)[|>][+\-\d]*\s*(?:#.*)?$/;
-var BLOCK_KV_RE = /((?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key)["'”’]?[^\S\r\n]*:[^\S\r\n]*(?:![^\s]*[^\S\r\n]*)?)[|>][+\-\d]*[^\S\r\n]*(?:#.*)?$/i;
+var BLOCK_KV_RE = /((?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key)["'”’]?[^\S\r\n]*:[^\S\r\n]*(?:![^\s]{0,64}[^\S\r\n]*)?)[|>][+\-\d]*[^\S\r\n]*(?:#.*)?$/i;
 var BLOCK_MARK_RE = /^[|>][+\-\d]*\s*(?:#.*)?$/;
 function keepKeyTail(trimmed) {
   const d = DANGLING_RE.exec(trimmed);
   if (d) return " " + d[0];
-  return BARE_KEY_END_RE.test(trimmed) ? " " + trimmed.slice(trimmed.search(/\S+$/)) : "";
+  if (!BARE_KEY_END_RE.test(trimmed)) return "";
+  let i = trimmed.length;
+  while (i > 0 && !/\s/.test(trimmed[i - 1])) i--;
+  return " " + trimmed.slice(i);
 }
 function maskYamlForms(text, mode) {
   if (!text.includes(":")) return text;
@@ -255,7 +258,7 @@ function maskYamlForms(text, mode) {
   let pending = false, maskNext = false, blk = null, changed = false;
   const endBlock = () => {
     if (blk && !blk.masked) {
-      lines[blk.idx] = blk.prefix + rd("yaml_block") + blk.cr;
+      lines[blk.idx] = blk.prefix + rd("yaml_block") + blk.tail + blk.cr;
       changed = true;
     }
     blk = null;
@@ -284,11 +287,11 @@ function maskYamlForms(text, mode) {
     if (mode === "block") {
       const b = BLOCK_LINE_RE.exec(line);
       if (b && isSecretName(b[2])) {
-        blk = { indent: lead(line), idx: li, prefix: b[1], cr, masked: false };
+        blk = { indent: lead(line), idx: li, prefix: b[1], tail: keepKeyTail(trimmed), cr, masked: false };
         continue;
       }
       const k = BLOCK_KV_RE.exec(line);
-      if (k) blk = { indent: lead(line), idx: li, prefix: line.slice(0, k.index + k[1].length), cr, masked: false };
+      if (k) blk = { indent: lead(line), idx: li, prefix: line.slice(0, k.index + k[1].length), tail: keepKeyTail(trimmed), cr, masked: false };
       continue;
     }
     if (maskNext) {
@@ -306,7 +309,7 @@ function maskYamlForms(text, mode) {
       pending = false;
       const v = VALUE_LINE_RE.exec(line);
       if (v) {
-        if (BLOCK_MARK_RE.test(v[2])) blk = { indent: lead(line), idx: li, prefix: v[1], cr, masked: false };
+        if (BLOCK_MARK_RE.test(v[2])) blk = { indent: lead(line), idx: li, prefix: v[1], tail: keepKeyTail(trimmed), cr, masked: false };
         else if (!v[2].startsWith("#")) {
           lines[li] = v[1] + rd("k8s_value") + cr;
           changed = true;
@@ -350,7 +353,6 @@ function maskTriple(text) {
   });
 }
 var ESC_JSON_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|_key|_credential|_auth)\\+["'][^\S\r\n]*:[^\S\r\n]*(\\+["'])?/gi;
-var ESC_CLOSE_RE = /\\+["']/g;
 var BARE_VALUE_RE = /[^\s,}\]]+/y;
 function maskEscapedJson(text) {
   if (!text.includes('\\"') && !text.includes("\\'")) return text;
@@ -359,12 +361,18 @@ function maskEscapedJson(text) {
     const le = lineEnd(text, s);
     if (m[1]) {
       let e = le;
-      ESC_CLOSE_RE.lastIndex = s;
-      for (let c = ESC_CLOSE_RE.exec(text); c && c.index < le; c = ESC_CLOSE_RE.exec(text)) {
-        if (c[0].length === m[1].length) {
-          e = c.index;
+      for (let p = s; p < le; ) {
+        if (text[p] !== "\\") {
+          p++;
+          continue;
+        }
+        let q = p;
+        while (q < le && text[q] === "\\") q++;
+        if (q < le && (text[q] === '"' || text[q] === "'") && q - p === m[1].length - 1) {
+          e = p;
           break;
         }
+        p = q;
       }
       return [s, e, "json_escaped"];
     }
@@ -382,10 +390,12 @@ function maskBracketKeys(text) {
     return sp ? [sp[0], sp[1], "env_assign"] : null;
   });
 }
-var XML_TAG_RE = /<[A-Za-z](?:"[^"\r\n]*"?|'[^'\r\n]*'?|[^<>"'])*>?/g;
+var QV = String.raw`"[^"\r\n]*"|"[^"\r\n]*\r?\n[^"\r\n]*"(?=\s*\/?>)|"[^"\r\n]*|'[^'\r\n]*'|'[^'\r\n]*\r?\n[^'\r\n]*'(?=\s*\/?>)|'[^'\r\n]*`;
+var XML_TAG_RE = new RegExp(String.raw`<[A-Za-z](?:${QV}|[^<>"'])*>?`, "g");
 var XML_KEYATTR_RE = /\b(?:key|name)\s*=\s*(["'])([^"'\r\n]{1,80})\1/gi;
-var XML_VALUE_ATTR_RE = /(\bvalue\s*=\s*)(?:"[^"\r\n]*"?|'[^'\r\n]*'?|[^\s"'>/]+)/gi;
+var XML_VALUE_ATTR_RE = new RegExp(String.raw`(\bvalue\s*=\s*)(?:${QV}|[^\s"'>/]+)`, "gi");
 var XML_ELEM_RE = /<([A-Za-z_][\w.:-]{0,80})(?:\s[^<>\r\n]*)?>/g;
+var CLOSE_TAG_RE = /<\/([A-Za-z_][\w.:-]{0,80})/g;
 var PLIST_RE = /<key>\s*([\w.-]{1,80})\s*<\/key>\s*<(?:string|data)>/g;
 function maskXml(text) {
   if (!text.includes("<")) return text;
@@ -399,22 +409,36 @@ function maskXml(text) {
     }
     return secret ? t.replace(XML_VALUE_ATTR_RE, `$1"${rd("xml_attr")}"`) : t;
   });
-  const noClose = /* @__PURE__ */ new Set();
+  let closes = null;
+  const closeAfter = (name, from) => {
+    if (!closes) {
+      closes = /* @__PURE__ */ new Map();
+      for (let c = CLOSE_TAG_RE.exec(out); c; c = CLOSE_TAG_RE.exec(out)) {
+        const a2 = closes.get(c[1]);
+        if (a2) a2.push(c.index);
+        else closes.set(c[1], [c.index]);
+      }
+    }
+    const a = closes.get(name);
+    if (!a) return -1;
+    let lo = 0, hi = a.length;
+    while (lo < hi) {
+      const mid = lo + hi >> 1;
+      if (a[mid] < from) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo < a.length ? a[lo] : -1;
+  };
+  CLOSE_TAG_RE.lastIndex = 0;
   const content = (m) => {
     const s = m.index + m[0].length;
-    if (!noClose.has(m[1])) {
-      const c = out.indexOf("</" + m[1], s);
-      if (c < 0) noClose.add(m[1]);
-      else return c > s ? [s, c] : null;
-    }
-    const lt = out.indexOf("<", s), le = lineEnd(out, s);
-    const e = Math.min(lt < 0 ? out.length : lt, le);
-    if (e > s && out.slice(s, e).trim() !== "") return [s, e];
-    if (e < le || le >= out.length) return null;
-    const nx = nextValueLine(out, s);
-    if (!nx) return null;
-    const lt2 = out.indexOf("<", nx[0]);
-    return [nx[0], lt2 >= 0 && lt2 < nx[1] ? lt2 : nx[1]];
+    const c = closeAfter(m[1], s);
+    if (c >= 0) return c > s ? [s, c] : null;
+    const le = lineEnd(out, s);
+    let e = le;
+    while (e > s && /\s/.test(out[e - 1])) e--;
+    if (e > s) return [s, e];
+    return le >= out.length ? null : nextValueLine(out, s);
   };
   out = replaceSpans(out, XML_ELEM_RE, (m) => {
     if (!isSecretName(m[1])) {
@@ -441,7 +465,15 @@ var nextPipe = (body, from) => {
   return -1;
 };
 var CELL_NAME_RE = /^[\w. :`*"'()\/-]+$/;
-var SEP_ROW_RE = /^[\s>|:-]*-[\s>|:-]*$/;
+var isSepRow = (row) => {
+  let dash = false;
+  for (let i = 0; i < row.length; i++) {
+    const ch = row[i];
+    if (ch === "-") dash = true;
+    else if (ch !== ">" && ch !== "|" && ch !== ":" && !/\s/.test(ch)) return false;
+  }
+  return dash;
+};
 function tableRow(body) {
   const first = nextPipe(body, 0);
   if (first < 0) return null;
@@ -475,8 +507,8 @@ function maskTables(text) {
       cols = null;
       continue;
     }
-    if (SEP_ROW_RE.test(body)) continue;
-    const isHeader = li + 1 < lines.length && SEP_ROW_RE.test(lines[li + 1].trimEnd()) && lines[li + 1].includes("|");
+    if (isSepRow(body)) continue;
+    const isHeader = li + 1 < lines.length && isSepRow(lines[li + 1]) && lines[li + 1].includes("|");
     const edits = [];
     if (isHeader) {
       cols = [];
@@ -553,22 +585,27 @@ function maskAuthSchemes(text) {
       B64_TOKEN_RE.lastIndex = s;
       const t = B64_TOKEN_RE.exec(text);
       if (!t) return null;
-      const e2 = s + t[0].length, nx = text[e2];
-      let q = e2;
-      while (q < le && text[q] !== "\n" && /[^\S\r\n]/.test(text[q])) q++;
-      if ((text[q] === ":" || text[q] === "=" && text[q + 1] !== "=") && isSecretName(t[0])) return null;
-      const atEnd = e2 >= le || nx === '"' || nx === "'" || nx === "," || nx === "}" || nx === "\r";
-      return t[0].length >= 8 || atEnd ? [s, e2, "bearer_token"] : null;
+      const e = s + t[0].length, nx = text[e];
+      let ce = e;
+      while (ce > s && text[ce - 1] === "=") ce--;
+      if (isSecretName(text.slice(s, ce))) {
+        let q = ce;
+        while (q < text.length && /\s/.test(text[q])) q++;
+        if (text[q] === ":" || text[q] === "=") return null;
+      }
+      const atEnd = e >= le || nx === '"' || nx === "'" || nx === "," || nx === "}" || nx === "\r";
+      return t[0].length >= 8 || atEnd ? [s, e, "bearer_token"] : null;
     }
-    if (!m[1]) {
-      const sp = valueSpan(text, s, 1, false);
-      return sp ? [sp[0], sp[1], "bearer_token"] : null;
+    if (m[1]) {
+      const c = closeQuote(text, s, m[1], le);
+      if (c >= 0) {
+        let e = c;
+        while (e > s && /\s/.test(text[e - 1])) e--;
+        return [s, e, "bearer_token"];
+      }
     }
-    let e = le;
-    const c = text.indexOf(m[1], s);
-    if (c >= 0 && c < le) e = c;
-    while (e > s && /\s/.test(text[e - 1])) e--;
-    return [s, e, "bearer_token"];
+    const sp = valueSpan(text, s, 1, false);
+    return sp ? [sp[0], sp[1], "bearer_token"] : null;
   });
 }
 var SECRET_PATTERNS = [
@@ -620,7 +657,7 @@ var SECRET_PATTERNS = [
   // Bearer / Authorization header values — redact the token value that follows.
   // Matches: "Authorization: Bearer <token>", "Authorization: <token>",
   // or standalone "Bearer <token>" lines.
-  { re: /(?:Authorization:[^\S\r\n]*(?!(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)\b)(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, label: "bearer_token" },
+  { re: /(?:Authorization:[^\S\r\n]*(?!(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)(?:\s|$))(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, label: "bearer_token" },
   // Env-var assignment patterns: FOO_TOKEN=value, BAR_SECRET="value",
   // FOO_AUTH=value, bare PASSWORD=value, etc.
   // The whole match is replaced unconditionally; no capture group is needed.
