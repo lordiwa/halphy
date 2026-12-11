@@ -651,7 +651,8 @@ describe('AC4 — scrubSecrets: hyphenated identifier pass-through (regression: 
     // Regression for pattern #6: \b anchor ensures xox- is only matched when
     // "xox" starts at a word boundary, not as a suffix of a compound word.
     const text = 'myxoxb-123456789012-1234567890123-abcdefghijklmnop';
-    expect(scrubSecrets(text)).not.toContain('slack_token'); // the keyword-independent entropy pass may still mask it (round 11)
+    // no slack_token label (the slack pattern's \b anchor does not match here); the keyword-independent entropy pass masks the 32+ char mixed run instead
+    expect(scrubSecrets(text)).toBe('[REDACTED:high_entropy]');
   });
 });
 
@@ -1157,10 +1158,10 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     const tp = Date.now();
     scrubSecrets(pemHead.repeat(Math.ceil(640_000 / pemHead.length)));
     expect(Date.now() - tp).toBeLessThan(1000);
-    // R5: a normal PEM block is masked whole and what follows stays; a PEM with no END masks a bounded stretch, never its start
+    // R5: a normal PEM block is masked whole and what follows stays; a PEM with no END masks to the end of the text
     expect(scrubSecrets('k:\n-----BEGIN PRIVATE KEY-----\n' + 'MIIE'.repeat(800) + '\n-----END PRIVATE KEY-----\nTAIL')).toBe('k:\n[REDACTED:pem_private_key]\nTAIL');
     expect(scrubSecrets('-----BEGIN PRIVATE KEY-----\nTRUNCATEDKEY123\nabcdefghijkl')).toBe('[REDACTED:pem_private_key]');
-    // R6: an orphan BEGIN masks only the base64 lines after it, never the prose that follows
+    // round 11: an orphan BEGIN masks everything to the end of the text, prose after it included
     expect(scrubSecrets('-----BEGIN PRIVATE KEY----- header expected but not found in file key.pem')).toBe('[REDACTED:pem_private_key]');
     expect(scrubSecrets('openssl: no start line: Expecting: -----BEGIN PRIVATE KEY-----\nstep 2 failed\nstep 3 ok')).toBe('openssl: no start line: Expecting: [REDACTED:pem_private_key]');
     // R6: no length window: a 25,000-character body is masked whole; a header mention followed by 16,000 characters of text and then a real key masks the key; two keys both go
@@ -1205,6 +1206,21 @@ describe('TASK-264 — scrubber shapes and gh call hardening', () => {
     // accepted over-masking stays bounded to the line / keeps exempt shapes: a git sha, a UUID and a kebab branch name are not masked
     expect(scrubSecrets('password=hunter2 failed, see below\nnext line')).toBe('[REDACTED:env_secret]\nnext line');
     for (const keep of ['commit 0123456789abcdef0123456789abcdef01234567', 'id 123e4567-e89b-12d3-a456-426614174000', 'branch feat/task-264-pack-bug-tools-v2-final-name-here']) expect(scrubSecrets(keep)).toBe(keep);
+    // round 12 (R11-H1): a secret key swallowed by an earlier end-of-line mask still masks its next-line value
+    for (const [input, secret] of Object.entries({
+      'user=bob password=abcd1234 token:\n  hunter2value': 'hunter2value', 'A_KEY=\nB_KEY=\nrealsecretvalue9': 'realsecretvalue9',
+      'token:\npassword:\n  hunter2value': 'hunter2value', 'api_key:\n  secret:\n    hunter2value': 'hunter2value',
+      'GITHUB_TOKEN:\r\n  5jV2xyz& -e dbPwd:\n\n  71xn26#828qabc': '71xn26#828qabc',
+    })) expect(scrubSecrets(input), input).not.toContain(secret);
+    // ... but a value that merely ends in "=" does not swallow the next line
+    expect(scrubSecrets('password=abc=\nnext line')).toBe('[REDACTED:env_secret]\nnext line');
+    // R11-L1: GitHub URL path segments that are a commit sha or numeric run/job ids stay readable (nothing else is exempt)
+    for (const keep of ['https://github.com/lordiwa/halphy/blob/' + 'a1b2c3d4'.repeat(5) + '/src/framework-bug-report.js#L136', 'https://github.com/lordiwa/halphy/actions/runs/1234567890/job/9876543210']) expect(scrubSecrets(keep)).toBe(keep);
+    expect(scrubSecrets('https://github.com/o/r/blob/' + 'Zq9aXw1kLm3Np5Rt7Vy2Bc4Df6Hj8Ks0')).toContain('[REDACTED:high_entropy]');
+    // R11-M1: many closed quoted values on ONE long line are linear (480 KB took > 1 s when each head rescanned to the line end)
+    const tq = Date.now();
+    scrubSecrets('token:"a"'.repeat(480_000 / 9));
+    expect(Date.now() - tq).toBeLessThan(300);
     // R6: two keys on one line, separated by , | / ; & (also quoted second key): both values masked
     for (const line of ['PGPASSWORD=abcd1,JWT_SECRET="defg2"', 'userPassword=abcd1,PASSWORD="defg2"', "authToken=abcd1|JWT_SECRET : 'defg2'",
       'sessionToken: abcd1/password: "defg2"', 'dbPwd: abcd1/password: "defg2"', 'oldpwd=abcd1/token: "defg2"', 'password=abcd1&token="defg2"', "A_TOKEN=abcd1&B_TOKEN='defg2'", 'pwd:abcd1&B_TOKEN=xyz12;"secretKey": “defg2”']) {

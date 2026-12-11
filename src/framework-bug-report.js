@@ -72,7 +72,41 @@ function maskPemBlocks(text) {
 // Manual head-first loop (not String#replace) so an exact OLDPWD can be skipped "as if the key had not matched".
 const QUOTE_CLOSE = { '"': '"', "'": "'", '“': '”', '‘': '’' };
 // Returns [valueStart, valueEnd] to mask, or null. minLen = shortest value (kv 4, env 1).
+const DANGLING_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|private[_-]?key|_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH))["'”’]?[^\S\r\n]*[=:][^\S\r\n]*(?:[=>:][^\S\r\n]*)?$/i;
 function valueSpan(text, i, minLen, kv) {
+  const span = valueSpan0(text, i, minLen, kv);
+  if (!span) return span;
+  const n = text.length;
+  let [s, e] = span;
+  // only spans that end at a line end can have swallowed a key whose value sits on the next line
+  for (;;) {
+    let q = e; while (q < n && text[q] !== '\n' && /\s/.test(text[q])) q++;
+    if (q < n && text[q] !== '\n') break;            // span ended before the end of its line (closed quote)
+    if (!DANGLING_RE.test(text.slice(Math.max(s, e - 120), e))) break;
+    let p = q, found = false;
+    while (p < n) {                                   // next non-blank line
+      const ls0 = p + 1; let ls = ls0; while (ls < n && text[ls] !== '\n' && /\s/.test(text[ls])) ls++;
+      if (ls >= n) break;
+      if (text[ls] === '\n') { p = ls; continue; }
+      let le = text.indexOf('\n', ls); if (le < 0) le = n;
+      while (le > ls && /\s/.test(text[le - 1])) le--;
+      e = le; found = true; break;
+    }
+    if (!found) break;
+  }
+  return [s, e];
+}
+// End of the line holding index i (index of its "\n", or text.length). The last answer is cached while i stays at or below it,
+// so many values on one long line cost one scan instead of one scan per head (R11-M1).
+let leText = null, leFrom = 0, leEnd = 0;
+function lineEnd(text, i) {
+  if (text === leText && i >= leFrom && i <= leEnd) { leFrom = i; return leEnd; }
+  let le = text.indexOf('\n', i);
+  if (le < 0) le = text.length;
+  leText = text; leFrom = i; leEnd = le;
+  return le;
+}
+function valueSpan0(text, i, minLen, kv) {
   const n = text.length;
   const skipH = (p) => { while (p < n && text[p] !== '\n' && text[p] !== '\r' && /\s/.test(text[p])) p++; return p; };
   i = skipH(i);
@@ -92,8 +126,7 @@ function valueSpan(text, i, minLen, kv) {
       return le > ls ? [ls, le] : null;
     }
   }
-  let le = text.indexOf('\n', i);
-  if (le < 0) le = n;
+  let le = lineEnd(text, i);
   if (text[le - 1] === '\r') le--;
   const close = QUOTE_CLOSE[text[i]];
   if (close) {
@@ -132,13 +165,23 @@ const maskEnv = (text) => maskAssign(text, ENV_HEAD_RE, 'env_secret', false);
 
 // Keyword-independent pass: a run of 32+ chars of the base64 / base64url / hex alphabet that holds a letter and a digit
 // is masked even when no key was recognised. Exempt: UUIDs, a 40-hex git sha, and kebab/snake/path-like runs
-// (more than 1 separator per 8 chars). Linear (one pass, no backtracking).
+// (more than 1 separator per 8 chars). One targeted exemption (R11-L1): inside a GitHub URL the path is judged per "/"
+// segment, and a segment that is a 7-40 hex commit sha (digit-only run/job ids carry no letter, so are never masked) stays
+// readable. Linear: one regex pass; the URL context check looks at 200 chars before a run, and only for a run holding "/".
+const ENTROPY_RUN = /[A-Za-z0-9+/_=-]{32,}/g;
+const GITHUB_URL_TAIL = /https?:\/\/(?:www\.)?github\.com\/[^\s]*$/i;
+function entropyVerdict(run) {
+  if (!/[A-Za-z]/.test(run) || !/[0-9]/.test(run)) return false;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(run) || /^[0-9a-f]{40}$/i.test(run)) return false;
+  if ((run.match(/[-_/]/g) ?? []).length * 8 > run.length) return false;
+  return true;
+}
 function maskEntropy(text) {
-  return text.replace(/[A-Za-z0-9+/_=-]{32,}/g, (run) => {
-    if (!/[A-Za-z]/.test(run) || !/[0-9]/.test(run)) return run;
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(run) || /^[0-9a-f]{40}$/i.test(run)) return run;
-    if ((run.match(/[-_/]/g) ?? []).length * 8 > run.length) return run;
-    return REDACT_PREFIX + ':high_entropy]';
+  return text.replace(ENTROPY_RUN, (run, offset) => {
+    if (run.includes('/') && GITHUB_URL_TAIL.test(text.slice(Math.max(0, offset - 200), offset + run.length))) {
+      return run.split('/').map((seg) => (seg.length >= 32 && !/^[0-9a-f]{7,40}$/i.test(seg) && entropyVerdict(seg) ? REDACT_PREFIX + ':high_entropy]' : seg)).join('/');
+    }
+    return entropyVerdict(run) ? REDACT_PREFIX + ':high_entropy]' : run;
   });
 }
 
@@ -171,7 +214,7 @@ const SECRET_PATTERNS = [
   { re: /\bxox[baprs]-[A-Za-z0-9_-]{10,}/g, label: 'slack_token' },
   // Google API keys (AIza prefix + 35 chars)
   { re: /AIza[0-9A-Za-z_-]{35}/g, label: 'google_api_key' },
-  // PEM private key blocks — redact the entire block (non-greedy, bounded by END marker).
+  // PEM private key blocks — redact through the END marker, or to the end of the text when there is none (see maskPemBlocks).
   // (?:[A-Z]+ )* matches the optional type word(s) (e.g. "RSA ", "ENCRYPTED ") before
   // "PRIVATE KEY", including the empty-string case (plain PKCS#8 "PRIVATE KEY").
   { label: 'pem_private_key', apply: maskPemBlocks },
