@@ -1327,6 +1327,33 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     ['CU19 unclosed xml attr', '<add key="PASSWORD" value="{S}\nkeepme', 'keepme'],
     ['CU19 unclosed element', '<PASSWORD>{S}\nkeepme', 'keepme'],
     ['CU19 table without closing |', '| PASSWORD | {S}\nkeepme', 'keepme'],
+    // CU15 (rule 1): forms that swallow the key/separator an older pass needed; the old end-of-line / next-line mask must still fire
+    ['CU15 flag = value', 'mytool --password = {S}', ''], ['CU15 flag : value', '--password : {S}', ''], ['CU15 flag = "value"', '--token = "{S}"', ''],
+    ['CU15 flag =, value next line', '--password =\n{S}', ''], ['CU15 flag + env key', '--token PASSWORD=x {S}', ''],
+    ['CU15 flag + kv key', '--password password: {S}', ''], ['CU15 flag := ', '--password := {S}', ''], ['CU15 flag =>', '--password => {S}', ''],
+    ['CU15 --api-key :', '--api-key : {S}', ''], ['CU15 -password =', '-password = {S}', ''], ['CU15 --db_password =', 'run --db_password = {S}', ''],
+    ['CU15 k8s value + dangling key', '- name: PASSWORD\n  value: abc password:\n{S}', ''], ['CU15 block + dangling env key', 'password: |\n  API_KEY=\n{S}', ''],
+    ['CU15 curl -u + key', '-u x:password: {S}', ''], ['CU15 Basic + key', 'Authorization: Basic password: {S}', ''],
+    // CU20: a value carrying the form's own delimiter is masked whole
+    ['CU20 > in xml attr', '<add key="PASSWORD" value="a>{S}"/>', ''], ['CU20 multiline element', '<password>\n  l1{S}\n  l2{S}\n</password>', ''],
+    ['CU20 CDATA', '<password><![CDATA[{S}]]></password>', ''], ['CU20 escaped pipe', '| PASSWORD | ab\\|{S} |', ''],
+    ['CU20 escaped quote in flag', 'mytool --password "ab\\"{S}"', ''], ['CU20 escaped quote in json', '"{\\"password\\": \\"ab\\\\\\"{S}\\"}"', ''],
+    ['CU20 flag backslash continuation', 'mytool --password \\\n  {S}', ''], ['CU20 curl -u continuation', 'curl -u \\\n  admin:{S}', ''],
+    // CU22 (R5)
+    ['CU22 Basic quoted/json', '"Authorization": "Basic dXNlcjpodW50ZXIy"', ''], ['CU22 Basic lowercase', 'authorization: "Basic dXNlcjpodW50ZXIy"', ''],
+    ['CU22 Basic =', 'Authorization=Basic dXNlcjpodW50ZXIy', ''], ['CU22 Token', 'Authorization: Token {S}', 'Token'],
+    ['CU22 ApiKey', 'Authorization: ApiKey {S}', 'ApiKey'], ['CU22 Digest', 'Authorization: Digest username="u", response="{S}"', 'Digest'],
+    ['CU22 Negotiate', 'Authorization: Negotiate {S}', 'Negotiate'], ['CU22 k8s name comment', '- name: PASSWORD # the pw\n  value: {S}', ''],
+    ['CU22 k8s json lines', '"name": "PASSWORD",\n "value": "{S}"', ''], ['CU22 k8s json one line', '{"name": "PASSWORD", "value": "{S}"}', ''],
+    ['CU22 k8s value next line', '- name: PASSWORD\n  value:\n    {S}', ''], ['CU22 comment on key line', 'password: # the pw\n  {S}', ''],
+    ['CU22 block my password', 'my password: |\n  {S}', ''], ['CU22 block x: 1 password', 'x: 1 password: |\n  {S}', ''],
+    ['CU22 block accented key', 'contraseña_password: |\n  {S}', ''], ['CU22 block long key', 'k'.repeat(90) + ' password: |\n  {S}', ''],
+    ['CU22 block !!binary', 'password: !!binary |\n  {S}', ''], ['CU22 block with comment', 'password: | # c\n  {S}', ''],
+    ['CU22 table more columns', '| PASSWORD | x | {S} |', ''], ['CU22 table empty cell', '| PASSWORD | | {S} |', ''],
+    ['CU22 table no leading pipe', 'PASSWORD | {S} |', ''], ['CU22 table in quote', '> | PASSWORD | {S} |', ''],
+    ['CU22 table (prod)', '| PASSWORD (prod) | {S} |', ''], ['CU22 table by columns', '| Name | Password |\n|---|---|\n| bob | {S} |\n| al | {S} |\n\nafter | x', 'bob'],
+    ['CU22 xml property', '<property name="password">{S}</property>', ''], ['CU22 xml entry', '<entry key="password">{S}</entry>', ''],
+    ['CU22 flag value with dash', 'mytool --password -{S}', ''], ['CU22 curl -su', 'curl -su admin:{S}', ''],
   ];
   // prevents: a credential written in one of the 13 forms (or as a 40-hex value) being published to the public issue tracker
   it('CU1-CU14, CU19: no secret value survives, unrelated text does', () => {
@@ -1339,11 +1366,11 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
   });
 
   // prevents: the new forms over-masking prose a human needs (bare git sha, empty Basic, a plain table, a trailing flag)
-  it('CU16/CU17: bare sha, key-less table, and a valueless --password stay readable', () => {
-    for (const t of [`fixed in ${SHA} yesterday`, '| a | b |\n|---|---|\n| 1 | 2 |', 'run mytool --password\nnext line']) {
+  it('CU16/CU17: bare sha, empty Basic, key-less table, and a valueless --password stay readable', () => {
+    for (const t of [`fixed in ${SHA} yesterday`, '| a | b |\n|---|---|\n| 1 | 2 |', 'run mytool --password\nnext line',
+      'Authorization: Basic', 'Authorization: Basic\nnext', 'Authorization: Basic auth is rejected with 401', 'cat password.txt | grep foo']) {
       expect(scrubSecrets(t)).toBe(t);
     }
-    expect(scrubSecrets('Authorization: Basic\nnext')).toContain('\nnext');
     expect(scrubSecrets('password: |\nnext: line')).toContain('next: line');   // CU19 block with no indented lines
   });
 
@@ -1353,6 +1380,10 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       'password:'.repeat(20000), 'password: |\n' + '  block line\n'.repeat(20000), 'export API_TOKEN=a\\\n' + '  more\\\n'.repeat(20000),
       '\\'.repeat(200000), 'password:\n' + '# c\n'.repeat(20000), '<a key="PASSWORD" '.repeat(10000), '| PASSWORD | x |\n'.repeat(10000),
       '--password x '.repeat(10000), '\\"password\\": \\"'.repeat(10000), "PASSWORD = '''x\n".repeat(10000),
+      // R1-H2 / R1-H3 shapes and the CU22 column table
+      'password:\n#'.repeat(20000), 'A_KEY=\n#'.repeat(20000), '<password>\n#'.repeat(20000), '["password"]=\n#'.repeat(20000),
+      '--user='.repeat(20000), '=-u'.repeat(20000), '(-u'.repeat(20000), '--user=x,'.repeat(20000), '| Name | Password |\n|---|---|\n' + '| bob | s |\n'.repeat(20000),
+      'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
     for (const t of inputs) {
       const t0 = performance.now();
