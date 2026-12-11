@@ -19,10 +19,9 @@ const HEADER_CAP = 900;
 const FINDINGS_CAP = 2400;
 const FINDING_EXCERPT_CAP = 450;
 const MALFORMED_CAP = 700;
-const RESERVE_COMMENTS = 2200; // kept for the comment list + newest comments before description/AC may take the rest
 const FIRST_LINE_CAPS = [90, 60, 40, 24];
 const SLACK = 60;
-const KEY_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const KEY_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
 const cut = (s, n) => { // never splits a surrogate pair
   if (s.length <= n) return s;
@@ -69,9 +68,11 @@ export function buildComment(text, key, n, { where } = {}) {
 function excerptFor(body, id) {
   const re = /\[FINDING.HIGH:[^\]]*\]?/gi;
   let m;
-  while ((m = re.exec(body))) {
+  for (let tries = 0; tries < 60 && (m = re.exec(body)); tries++) { // bounded: hundreds of markers in one comment stay cheap
     const line = body.slice(body.lastIndexOf('\n', m.index) + 1, m.index);
     if ((line.match(/`/g) || []).length % 2) continue; // inside a backtick span
+    if (/^\s*>/.test(line)) continue; // blockquote
+    if ((body.slice(0, m.index).match(/```/g) || []).length % 2) continue; // inside a fence
     if (collectFindingMarkerState([{ body: m[0] }]).opened.has(id)) return body.slice(m.index);
   }
   return body;
@@ -102,12 +103,14 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
 
   // ---- 1. header (always) ----
   const H = [];
-  H.push(`TASK BRIEF ${clip(oneLine(task.key ?? key), 40)} - ${clip(oneLine(task.title ?? '(no title)'), 200)}`);
-  H.push(`status: ${clip(oneLine(task.status ?? '?'), 30)} | verification_tier: ${clip(oneLine(task.verification_tier ?? '(none)'), 30)} | requires_uat: ${clip(oneLine(task.requires_uat ?? '(unset)'), 10)} | priority: ${clip(oneLine(task.priority ?? '?'), 20)} | source_tier: ${clip(oneLine(task.source_tier ?? '?'), 20)}`);
-  const listStr = (v, n) => clip(arr(v).map(oneLine).join(', ') || 'none', n);
-  H.push(`labels: ${listStr(task.labels, 120)} | depends_on: ${listStr(task.depends_on, 120)} | linked_commits: ${arr(task.linked_commits).length} | linked_prs: ${arr(task.linked_prs).length}`);
+  const whole = (field) => ` [SHORTENED; whole: tasks/${key}.json "${field}"]`;
+  H.push(`TASK BRIEF ${clip(oneLine(task.key ?? key), 40)} - ${(() => { const x = oneLine(task.title ?? '(no title)'); return x.length > 200 ? `${clip(x, 200)}${whole('title')}` : x; })()}`);
+  H.push(`status: ${clip(oneLine(task.status ?? '?'), 30)} | verification_tier: ${clip(oneLine(task.verification_tier ?? '(none)'), 30)} | requires_uat: ${clip(oneLine(task.requires_uat ?? '(unset)'), 10)} | priority: ${clip(oneLine(task.priority ?? '?'), 20)} | source_tier: ${clip(oneLine(task.source_tier ?? '?'), 20)} | marker: ${clip(oneLine(task.marker ?? '(none)'), 30)} | confidence: ${clip(oneLine(task.confidence ?? '(none)'), 30)}`);
+  const listStr = (v, n, field) => { const x = arr(v).map(oneLine).join(', ') || 'none'; return x.length > n ? `${clip(x, n)}${whole(field)}` : x; };
+  H.push(`labels: ${listStr(task.labels, 120, 'labels')} | depends_on: ${listStr(task.depends_on, 120, 'depends_on')} | linked_commits: ${arr(task.linked_commits).length} | linked_prs: ${arr(task.linked_prs).length}`);
   H.push(`(bounded view of tasks/${key}.json; open any comment whole: ${invoke} ${cmd('<N>')})`);
   if (commentsRaw !== undefined && !Array.isArray(commentsRaw)) H.push(`SHAPE PROBLEM: "comments" is not an array (${typeof commentsRaw}); no comments could be listed - check tasks/${key}.json`);
+  if (task.acceptance_criteria !== undefined && !Array.isArray(task.acceptance_criteria)) H.push(`SHAPE PROBLEM: "acceptance_criteria" is not an array (${typeof task.acceptance_criteria}); none could be listed - check tasks/${key}.json`);
   const header = clip(H.join('\n'), HEADER_CAP + 400);
 
   // ---- 2. open FINDING-HIGH (ids + comment numbers always; excerpt while the cap allows) ----
@@ -156,9 +159,11 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
     if (t.length <= maxChars - SLACK / 2) return { ok: true, text: t, chars: t.length, tokens: tok(t.length) };
   }
 
-  // Does not fit: AC and description take what is left after the comment reserve; AC first.
-  const reserve = total ? Math.min(RESERVE_COMMENTS, Math.floor(budget * 0.25)) : 0;
-  const avail = Math.max(300, budget - fixedLen - reserve);
+  // Does not fit. Priority kept: header, findings, ACs, description, then the FULL numbered list (narrowest width
+  // before any entry is omitted), then the newest comments with whatever is left. compose() is re-run with a
+  // smaller budget if the measured final text still overshoots (long keys / invoke paths), so the cap always holds.
+  const HEAD_RC = 130; // the "RECENT COMMENTS (...)" heading
+  const nar = FIRST_LINE_CAPS[FIRST_LINE_CAPS.length - 1];
   const fitBlock = (head, items, room, kind, loc) => {
     const full = [head, ...items].join('\n');
     if (full.length <= room) return full;
@@ -175,54 +180,55 @@ export function buildBrief(text, key, { maxChars = BRIEF_MAX_CHARS, invoke = DEF
     lines.push(`[SHORTENED: ${kind} cut to fit the ${BRIEF_MAX_TOKENS}-token brief${shown < items.length ? `; ${items.length - shown} item(s) omitted` : ''}. Whole: ${loc}]`);
     return lines.join('\n');
   };
-  const descLines = `DESCRIPTION:\n${desc || '(empty)'}`;
-  const acItems = ac.map((s) => `- ${s}`);
-  let acRoom = Math.min(acFull.length, avail - Math.min(descLines.length, 300));
-  acRoom = Math.max(acRoom, Math.min(acFull.length, 200));
-  const acBlock = fitBlock(acHead, acItems, acRoom, 'acceptance criteria', `tasks/${key}.json "acceptance_criteria"`);
-  const descRoom = Math.max(160, avail - acBlock.length);
-  let descBlock = descFull;
-  if (descFull.length > descRoom) {
-    const m = `\n[SHORTENED: description is ${desc.length} chars. Whole: tasks/${key}.json "description"]`;
-    descBlock = `DESCRIPTION:\n${clip(desc, Math.max(40, descRoom - 14 - m.length))}${m}`.replace('...\n[SHORTENED', '\n[SHORTENED');
-  }
-  out.push(header, findings, acBlock, descBlock);
-
-  // comments region = everything left
-  let region = budget - out.join('\n\n').length - 4 - 130; // 130: the "RECENT COMMENTS (...)" heading
-  if (!total) { out.push('ALL COMMENTS (0): none'); const t = out.join('\n\n'); return { ok: true, text: t, chars: t.length, tokens: tok(t.length) }; }
-  // list: widest first-line cap that fits in half the region; else newest-K only with an OMITTED marker
-  const listBudget = Math.floor(region * 0.5);
-  let list = null;
-  for (const w of FIRST_LINE_CAPS) {
-    const ls = listAt(w);
-    if (listHead.length + ls.join('\n').length + 2 <= listBudget) { list = [listHead, ...ls].join('\n'); break; }
-  }
-  if (list === null) {
-    const ls = listAt(FIRST_LINE_CAPS[FIRST_LINE_CAPS.length - 1]);
-    const keep = [];
-    let len = listHead.length + 160;
-    for (let i = ls.length - 1; i >= 0; i--) { if (len + ls[i].length + 1 > listBudget) break; keep.unshift(ls[i]); len += ls[i].length + 1; }
-    const omitted = ls.length - keep.length;
-    list = [listHead, omitted ? `[OMITTED: comments 1..${omitted} are not in this list (${omitted} of ${total}); open any with ${invoke} ${cmd('<N>')}]` : null, ...keep].filter(Boolean).join('\n');
-  }
-  out.push(list);
-  region -= list.length + 2;
-
-  // newest comments inline, whole while they fit; the first that does not fit is shortened with a marker
-  const inline = [];
-  for (let i = total - 1; i >= 0; i--) {
-    const w = inlineFull(i);
-    if (w.length + 1 <= region) { inline.push(w); region -= w.length + 1; continue; }
-    const c = comments[i] ?? {};
-    const head = `--- comment ${i + 1}/${total} - ${clip(oneLine(c.author ?? '?'), 40)} @ ${clip(oneLine(c.at ?? '?'), 40)}\n`;
-    const mk = `\n[SHORTENED: comment ${i + 1} is ${String(c.body ?? '').length} chars; whole: ${invoke} ${cmd(i + 1)}]\n--- end comment ${i + 1}`;
-    const room = region - head.length - mk.length - 2;
-    if (room >= 300) inline.push(`${head}${cut(String(c.body ?? ''), room).trimEnd()}${mk}`);
-    break;
-  }
-  out.push(inline.length === total ? `COMMENTS (all ${total}, complete):\n${inline.reverse().join('\n')}`
-    : `RECENT COMMENTS (${inline.length} of ${total} shown, newest last; the others only in the list above${inline.length ? '' : ' - none fit'}):\n${inline.reverse().join('\n')}`);
-  const t = out.join('\n\n');
+  const acItems = ac.map((x) => `- ${x}`);
+  const compose = (shrink) => {
+    const bud = budget - shrink;
+    const narList = total ? listHead.length + listAt(nar).join('\n').length + 2 : 0;
+    const avail = Math.max(300, bud - fixedLen - narList - (total ? HEAD_RC : 0) - 4);
+    let acRoom = Math.min(acFull.length, avail - Math.min(descFull.length, 300));
+    acRoom = Math.max(acRoom, Math.min(acFull.length, 200));
+    const acBlock = fitBlock(acHead, acItems, acRoom, 'acceptance criteria', `tasks/${key}.json "acceptance_criteria"`);
+    const descRoom = Math.max(160, avail - acBlock.length);
+    let descBlock = descFull;
+    if (descFull.length > descRoom) {
+      const m = `\n[SHORTENED: description is ${desc.length} chars. Whole: tasks/${key}.json "description"]`;
+      descBlock = `DESCRIPTION:\n${clip(desc, Math.max(40, descRoom - 14 - m.length))}${m}`.replace('...\n[SHORTENED', '\n[SHORTENED');
+    }
+    const o = [header, findings, acBlock, descBlock];
+    if (!total) { o.push('ALL COMMENTS (0): none'); return o.join('\n\n'); }
+    let region = bud - o.join('\n\n').length - 4 - HEAD_RC;
+    // the full list: widest first-line width that still leaves room for some inline comments, else the narrowest that fits whole
+    let list = null;
+    for (const w of FIRST_LINE_CAPS) {
+      const sz = listHead.length + listAt(w).join('\n').length + 2;
+      if (sz <= region - (w === nar ? 0 : 600)) { list = [listHead, ...listAt(w)].join('\n'); break; }
+    }
+    if (list === null) { // even the narrowest full list does not fit: newest entries only, oldest omitted with a marker
+      const ls = listAt(nar);
+      const keep = [];
+      let len = listHead.length + 200 + invoke.length;
+      for (let i = ls.length - 1; i >= 0; i--) { if (len + ls[i].length + 1 > region) break; keep.unshift(ls[i]); len += ls[i].length + 1; }
+      const omitted = ls.length - keep.length;
+      list = [listHead, omitted ? `[OMITTED: comments 1..${omitted} are not in this list (${omitted} of ${total}); open any with ${invoke} ${cmd('<N>')}]` : null, ...keep].filter(Boolean).join('\n');
+    }
+    o.push(list);
+    region -= list.length + 2;
+    const inline = [];
+    for (let i = total - 1; i >= 0; i--) {
+      const w = inlineFull(i);
+      if (w.length + 1 <= region) { inline.push(w); region -= w.length + 1; continue; }
+      const c = comments[i] ?? {};
+      const head = `--- comment ${i + 1}/${total} - ${clip(oneLine(c.author ?? '?'), 40)} @ ${clip(oneLine(c.at ?? '?'), 40)}\n`;
+      const mk = `\n[SHORTENED: comment ${i + 1} is ${String(c.body ?? '').length} chars; whole: ${invoke} ${cmd(i + 1)}]\n--- end comment ${i + 1}`;
+      const room = region - head.length - mk.length - 2;
+      if (room >= 300) inline.push(`${head}${cut(String(c.body ?? ''), room).trimEnd()}${mk}`);
+      break;
+    }
+    o.push(inline.length === total ? `COMMENTS (all ${total}, complete):\n${inline.reverse().join('\n')}`
+      : `RECENT COMMENTS (${inline.length} of ${total} shown, newest last; the others only in the list above${inline.length ? '' : ' - none fit'}):\n${inline.reverse().join('\n')}`);
+    return o.join('\n\n');
+  };
+  let t = compose(0);
+  for (let shrink = 0, n = 0; t.length > maxChars && n < 8; n++) { shrink += t.length - maxChars + 20; t = compose(shrink); }
   return { ok: true, text: t, chars: t.length, tokens: tok(t.length) };
 }

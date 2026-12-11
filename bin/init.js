@@ -1198,17 +1198,23 @@ export async function runInit({
   // Read-only. Prints plain text (not JSON): the bounded brief of a ticket, or one whole comment.
   if (parsed.taskBrief !== null || parsed.taskComment !== null) {
     const key = parsed.taskBrief ?? parsed.taskComment.key;
-    // project root: repoRoot, else the nearest parent holding tasks/<KEY>.json (run from a subdirectory); name where we looked
+    // Project root. CLAUDE_PROJECT_DIR set: only it. Otherwise walk up from the cwd to the nearest project root (the first
+    // directory holding state/session.json, PROJECT.md or .git) and no further, so a nested project or a git worktree never
+    // reads an outer project's ticket. The directories searched are named when the ticket is not found.
+    const searched = [];
     let root = repoRoot;
-    for (let d = repoRoot; ; d = dirname(d)) {
-      if (existsSync(join(d, 'tasks', `${key}.json`))) { root = d; break; }
-      if (dirname(d) === d) break;
-    }
+    if (!String(process.env.CLAUDE_PROJECT_DIR || '').trim()) {
+      for (let d = repoRoot; ; d = dirname(d)) {
+        searched.push(d);
+        if (existsSync(join(d, 'tasks', `${key}.json`))) { root = d; break; }
+        if (existsSync(join(d, 'state', 'session.json')) || existsSync(join(d, 'PROJECT.md')) || existsSync(join(d, '.git')) || dirname(d) === d) break;
+      }
+    } else searched.push(repoRoot);
     const read = (rel) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), 'utf8') : null);
     const text = readTaskText(read, key);
     // hints name the form actually invoked (dev repo: bin/init.js; consumer: the plugin's dist/init.cjs)
     const invoke = /init\.cjs$/.test(process.argv[1] || '') ? `node "${process.argv[1]}"` : 'node bin/init.js';
-    const where = join(root, 'tasks');
+    const where = (existsSync(join(root, 'tasks', `${key}.json`)) ? [root] : searched).map((d) => join(d, 'tasks')).join(', ');
     const result = parsed.taskBrief !== null ? buildBrief(text, key, { invoke, where }) : buildComment(text, key, parsed.taskComment.n, { where });
     // eslint-disable-next-line no-console
     console.log(result.text);
