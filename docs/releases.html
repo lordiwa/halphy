@@ -3,35 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>Halphy — Release Notes</title>
+<meta name="theme-color" content="#FBF8F3">
 <meta name="description" content="Halphy release notes: the full history of changes across every version.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  html, body { margin: 0; padding: 0; background: #05060a; overflow-x: hidden; }
-  ::selection { background: #ff9a1f; color: #05060a; }
-  a { color: #b07fff; text-decoration: none; }
-  a:hover { color: #ff9a1f; }
-  ::-webkit-scrollbar { width: 12px; }
-  ::-webkit-scrollbar-track { background: #0a0d16; }
-  ::-webkit-scrollbar-thumb { background: #ff9a1f; border: 2px solid #0a0d16; }
+  html, body { margin: 0; padding: 0; background: #FBF8F3; }
+  body { font-family: 'Nunito', sans-serif; font-size: 17px; line-height: 1.55; color: #1E1B2E; overflow-x: hidden; }
+  ::selection { background: #FFC93C; color: #1E1B2E; }
+  a { color: #1E1B2E; }
+  a:hover { color: #3B3FB8; }
+  :focus-visible { outline: 3px solid #3B3FB8; outline-offset: 3px; }
+  .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; padding: 18px 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: #1E1B2E; text-decoration: none; margin-right: auto; font-size: 26px; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+  .brand:hover { color: #1E1B2E; }
+  .nl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border-bottom: 2px solid transparent; font-size: 16px; font-weight: 800; color: #1E1B2E; text-decoration: none; }
+  .nl:hover { border-bottom-color: #FFC93C; color: #1E1B2E; }
+  .nl[aria-current="page"] { border-bottom-color: #1E1B2E; }
+  .eyebrow { display: inline-block; font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: .12em; background: #1E1B2E; color: #FBF8F3; padding: 4px 10px; }
+  .lang { display: flex; border: 2px solid #1E1B2E; border-radius: 4px; overflow: hidden; }
+  .lang button { min-width: 46px; min-height: 44px; border: 0; background: transparent; color: #1E1B2E; font: 800 14px 'Nunito', sans-serif; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: #1E1B2E; color: #FBF8F3; }
+  code { font-family: 'DM Mono', monospace; font-size: .88em; background: #EEEAF9; color: #1E1B2E; padding: 1px 6px; border-radius: 0; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 
-<div style="position:fixed; inset:0; z-index:2; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0px, rgba(0,0,0,.28) 1px, transparent 1px, transparent 3px);"></div>
-
-<div id="app" style="position:relative; z-index:3; min-height:100vh; padding:0 20px 56px; font-family:'VT323',monospace; color:#cfe3ff;"></div>
+<div id="app" style="min-height:100vh; padding:0 24px 56px;"></div>
 
 <script>
 // The canonical human record is CHANGELOG.md at the repo root. This array is the
 // site-rendered mirror. When you cut a release: prepend the new entry below to
-// this RELEASES array, bump `const VERSION` in index.html to match, and update
-// CHANGELOG.md to match.
+// this RELEASES array AND to RELEASES_ES (the Spanish copy, joined by version),
+// bump `const VERSION` in index.html to match, and update CHANGELOG.md to match.
 const RELEASES = [
+  {
+    v: "0.25.0", date: "2026-12-11", tag: "Halphy outside Claude Code, and lighter chats",
+    summary: "Halphy can now be used from any MCP client (Claude Desktop, Cursor, ...), not only as a Claude Code plugin, and a new chat starts with much less context.",
+    highlights: [
+      "New portable MCP server, halphy-mcp, started with npx -y -p github:lordiwa/halphy halphy-mcp. It carries the task tools and adds project init, mode, skill and role loading, and the Halphy commands as prompts. The project folder comes from HALPHY_PROJECT_DIR, else the client's first MCP root.",
+      "The design pack is available from an MCP client through pack_plan and pack_apply. The plan is read-only; apply installs it under the project's skills folder, and a second run changes nothing.",
+      "report_framework_bug works in two steps: without confirm it returns the secret-scrubbed issue and a preview id and sends nothing; with confirm it files the issue on GitHub, or saves it locally and says why gh (the GitHub CLI) was not used.",
+      "The bug-report scrubber errs toward masking: after a secret keyword the value is masked to the end of the line, and it also catches JWTs, AWS secret keys, npm and GitLab tokens, short GitHub tokens and long random-looking runs. The preview shows exactly what will be published.",
+      "New chats start with much less context: the bundle history moves to a referenced store with a bounded index, the active ticket is read as a bounded brief, and CLAUDE.md and the orchestrator skill load their rules on demand. A new sensor fails if startup grows past 20,000 tokens.",
+      "The npx download dropped from about 4.7 MB (1104 files) to about 0.9 MB (111 files). The Claude Code plugin's tools are unchanged.",
+    ],
+  },
+  {
+    v: "0.24.0", date: "2026-12-10", tag: "Wrecker by default, and a stricter close guard",
+    summary: "Wrecker becomes the default wargaming engine, the close guard stops accepting records and markers it would later ignore, and the task store survives real write contention on Windows.",
+    highlights: [
+      "Wrecker is the default wargaming engine: with no wargame_engine line in PROJECT.md the orchestrator uses it without asking, and its output becomes the wargaming record and the finding markers.",
+      "Test policy revised for Wrecker: new specs per ticket are capped at the smaller of the acceptance-criteria count and 3, and a test that executes no code of its own is unnecessary.",
+      "The test:all and test:e2e commands run in two lanes, a parallel one and a serial one for process-race specs. The e2e tier went from about 200 s to about 113 s on the same 1184 tests.",
+      "Close guard: a wargaming record must carry a well-formed Atacado line, and quoted, indented, fenced or commented lines do not count. A finding marker the guard would reject or ignore is now rejected when it is written.",
+      "Task store under contention on Windows: a transient permission error on the lock no longer leaks to the caller, and a real permission error fails in bounded time instead of spinning forever.",
+      "Mode state fails closed when a state file is corrupt, and the subagent log keeps the final message of a handback.",
+    ],
+  },
+  {
+    v: "0.23.0", date: "2026-09-17", tag: "TDD eliminated",
+    summary: "TDD is eliminated, not narrowed and not re-tiered. Gating by process had produced large volumes of tests that proved nothing, because a test written by the same agent that wrote the implementation confirms what that agent believed, not what the ticket asked for.",
+    highlights: [
+      "The new order of work: define the use cases and paths of use, the human approves that list before any code exists, implement, add tests after, wargame against the approved list, and run UAT if asked for. The middle is the Developer's territory.",
+      "The manifest gate and the six impl skills that said to generate the manifest before code are gone. The two ends are written down: docs/PLANTILLA-PEDIDO.md for the request and docs/PLANTILLA-ENTREGA.md for the delivery.",
+      "A QA-versus-Halphy wargame broke the framework 23 times with zero false positives, and those breaks became the hardening tickets of this release: close guards, task-store concurrency, the operating mode's fail-open, and agent and skill parity.",
+      "A close now requires a real delivery body, commit SHAs that resolve against git, and no open finding marker. A closing comment that was literally \"OK\" used to pass every guard.",
+      "Known state at the cut: two problems, a lock with no heartbeat (TASK-235) and mirror pairs with different names left unlocked (TASK-237), are recorded and open, not fixed here. All five tickets remain in review.",
+    ],
+  },
+  {
+    v: "0.22.0", date: "2026-08-15", tag: "Subagent results survive on disk",
+    summary: "A subagent used to finish, report that it was free, and deliver nothing. It was a user report, and it reproduced twice during this release's own work. A subagent's result now survives on disk whether or not anyone is alive to relay it.",
+    highlights: [
+      "A new SubagentStop hook appends every subagent's final answer to a log beside the active session, with no orchestrator involvement. It captures the result even when the agent never reports it, which is exactly the failure that was observed.",
+      "The hook files each record against the active ticket by itself, so there is no naming convention to follow.",
+      "The investigation corrected three claims the docs carried about hooks, none of them ever tested: which fields a hook payload always has, how a SubagentStop matcher behaves (it fails open when the agent type is empty, so the shipped hook registers none), and that hook events fire per turn, not once per subagent.",
+      "The hook ships with the plugin, and stays inert until this release is published and the plugin is updated.",
+    ],
+  },
   {
     v: "0.21.0", date: "2026-08-06", tag: "The hooks that never ran",
     summary: "A user said the plugin stopped being found after an update. Following that report uncovered something bigger: the context-monitor hooks written into every project used a shape Claude Code rejects, so they had never run at all — since June.",
@@ -228,25 +286,304 @@ const RELEASES = [
   },
 ];
 
-const PS = "font-family:'Press Start 2P',monospace;";
+// Spanish copy of RELEASES. Entries are joined to RELEASES by `v` (order does not matter);
+// dates come from RELEASES. A version with no entry here is shown in English.
+const RELEASES_ES = [
+  {
+    v: "0.25.0", tag: "Halphy fuera de Claude Code, y chats más livianos",
+    summary: "Halphy ahora se puede usar desde cualquier cliente MCP (Claude Desktop, Cursor, ...), no solo como plugin de Claude Code, y un chat nuevo arranca con mucho menos contexto.",
+    highlights: [
+      "Nuevo servidor MCP portátil, halphy-mcp, que se inicia con npx -y -p github:lordiwa/halphy halphy-mcp. Trae las herramientas de tickets y suma init del proyecto, modo, carga de skills y roles, y los comandos de Halphy como prompts. La carpeta del proyecto sale de HALPHY_PROJECT_DIR, o si no, de la primera raíz MCP del cliente.",
+      "El design pack está disponible desde un cliente MCP con pack_plan y pack_apply. El plan es de solo lectura; apply lo instala en la carpeta de skills del proyecto, y una segunda ejecución no cambia nada.",
+      "report_framework_bug funciona en dos pasos: sin confirm devuelve el issue con los secretos limpiados y un id de vista previa, y no envía nada; con confirm abre el issue en GitHub, o lo guarda localmente y explica por qué no se usó gh (la CLI de GitHub).",
+      "El limpiador de secretos del reporte de bugs se inclina por enmascarar: después de una palabra clave de secreto se enmascara el valor hasta el final de la línea, y además detecta JWT, claves secretas de AWS, tokens de npm y de GitLab, tokens cortos de GitHub y tramos largos de aspecto aleatorio. La vista previa muestra exactamente lo que se va a publicar.",
+      "Los chats nuevos arrancan con mucho menos contexto: el historial del bundle pasa a un almacén referenciado con un índice acotado, el ticket activo se lee como un resumen acotado, y CLAUDE.md y la skill del orquestador cargan sus reglas a demanda. Un nuevo sensor falla si el arranque supera los 20.000 tokens.",
+      "La descarga de npx bajó de unos 4,7 MB (1104 archivos) a unos 0,9 MB (111 archivos). Las herramientas del plugin de Claude Code no cambian.",
+    ],
+  },
+  {
+    v: "0.24.0", tag: "Wrecker por defecto y una guarda de cierre más estricta",
+    summary: "Wrecker pasa a ser el motor de wargaming por defecto, la guarda de cierre deja de aceptar registros y marcadores que después ignoraría, y el almacén de tickets aguanta la contención real de escrituras en Windows.",
+    highlights: [
+      "Wrecker es el motor de wargaming por defecto: sin una línea wargame_engine en PROJECT.md el orquestador lo usa sin preguntar, y su salida se convierte en el registro de wargaming y en los marcadores de hallazgos.",
+      "Política de tests revisada para Wrecker: los specs nuevos por ticket se limitan al menor valor entre la cantidad de criterios de aceptación y 3, y un test que no ejecuta código propio es innecesario.",
+      "Los comandos test:all y test:e2e corren en dos carriles, uno paralelo y otro serial para los specs de carreras entre procesos. El nivel e2e pasó de unos 200 s a unos 113 s con los mismos 1184 tests.",
+      "Guarda de cierre: un registro de wargaming debe traer una línea Atacado bien formada, y las líneas citadas, con sangría, en bloques cercados o comentadas no cuentan. Un marcador de hallazgo que la guarda rechazaría o ignoraría ahora se rechaza al escribirlo.",
+      "Almacén de tickets bajo contención en Windows: un error de permisos transitorio sobre el lock ya no le llega al llamador, y un error de permisos real falla en un tiempo acotado en vez de quedarse reintentando para siempre.",
+      "El estado del modo falla cerrado cuando un archivo de estado está corrupto, y el log de subagentes conserva el mensaje final de un handback.",
+    ],
+  },
+  {
+    v: "0.23.0", tag: "TDD eliminado",
+    summary: "El TDD se elimina: no se acota ni se reubica en otro nivel. Poner compuertas por proceso había producido grandes volúmenes de tests que no probaban nada, porque un test escrito por el mismo agente que escribió la implementación confirma lo que ese agente creía, no lo que pedía el ticket.",
+    highlights: [
+      "El nuevo orden de trabajo: definir los casos de uso y los caminos de uso, el humano aprueba esa lista antes de que exista código, se implementa, se agregan tests después, se hace wargaming contra la lista aprobada y se hace UAT si se pide. El medio es territorio del Developer.",
+      "Desaparecen la compuerta de manifiestos y las seis skills impl que indicaban generar el manifiesto antes del código. Los dos extremos quedan escritos: docs/PLANTILLA-PEDIDO.md para el pedido y docs/PLANTILLA-ENTREGA.md para la entrega.",
+      "Un wargame de QA contra Halphy rompió el framework 23 veces con cero falsos positivos, y esas roturas se volvieron los tickets de endurecimiento de esta versión: guardas de cierre, concurrencia del almacén de tickets, el fallo abierto del modo de operación y la paridad de agentes y skills.",
+      "Ahora un cierre exige un cuerpo de entrega real, SHAs de commit que resuelvan contra git y ningún marcador de hallazgo abierto. Un comentario de cierre que decía literalmente \"OK\" antes pasaba todas las guardas.",
+      "Estado conocido al corte: dos problemas, un lock sin heartbeat (TASK-235) y pares espejo con nombres distintos que quedan sin bloquear (TASK-237), están registrados y abiertos, sin corregir en esta versión. Los cinco tickets siguen en revisión.",
+    ],
+  },
+  {
+    v: "0.22.0", tag: "Los resultados de los subagentes sobreviven en disco",
+    summary: "Un subagente terminaba, avisaba que estaba libre y no entregaba nada. Fue un reporte de un usuario, y se reprodujo dos veces durante el trabajo de esta misma versión. Ahora el resultado de un subagente sobrevive en disco haya o no alguien vivo para retransmitirlo.",
+    highlights: [
+      "Un nuevo hook SubagentStop agrega la respuesta final de cada subagente a un log junto a la sesión activa, sin intervención del orquestador. Captura el resultado incluso cuando el agente nunca lo reporta, que es justo la falla que se observó.",
+      "El hook archiva cada registro contra el ticket activo por sí solo, así que no hay ninguna convención de nombres que seguir.",
+      "La investigación corrigió tres afirmaciones que la documentación sostenía sobre los hooks, ninguna probada nunca: qué campos trae siempre el payload de un hook, cómo se comporta un matcher de SubagentStop (falla abierto cuando el tipo de agente está vacío, por eso el hook que se distribuye no registra ninguno) y que los eventos de hook se disparan por turno, no una vez por subagente.",
+      "El hook se distribuye con el plugin, y queda inerte hasta que esta versión se publique y el plugin se actualice.",
+    ],
+  },
+  {
+    v: "0.21.0", tag: "Los hooks que nunca corrieron",
+    summary: "Un usuario dijo que el plugin dejó de encontrarse después de una actualización. Seguir ese reporte destapó algo más grande: los hooks del monitor de contexto escritos en cada proyecto usaban una forma que Claude Code rechaza, así que nunca habían corrido, desde junio.",
+    highlights: [
+      "Las entradas de hooks escritas en el archivo de configuración de tu proyecto estaban mal formadas. Claude Code exige que el comando esté dentro de una lista hooks anidada; nosotros lo escribíamos directamente en la entrada. Su propio validador lo rechaza de plano, así que el auto-flush de contexto y la captura de traspaso estuvieron muertos en silencio en cada instalación desde junio. Confirmado ejecutando claude doctor contra ambas formas, no leyendo la documentación.",
+      "Los proyectos nuevos ahora reciben la forma correcta, y los que ya estaban rotos se reparan solos con un hook que corre al iniciar la sesión. Sin ningún comando que recordar ni notas de versión que leer. Solo toca sus propias entradas: los demás hooks y configuraciones vuelven byte por byte idénticos.",
+      "La autorreparación aparte para rutas viejas después de una actualización hacía solo la mitad de su trabajo: arreglaba la barra de estado y se saltaba en silencio todos los hooks, que es justo por qué el problema parecía volver una y otra vez. Ahora maneja ambas formas, y su mensaje de \"todo en orden\" lo calcula un escaneo independiente en lugar de confiar en la reparación, así que ya no puede informar éxito sobre su propio punto ciego.",
+      "El comando de reparación manual de la documentación de actualización en realidad no funcionaba. Dependía de una variable que solo existe dentro de los procesos de hook, nunca en una terminal. Ahora busca dónde vive realmente el plugin.",
+      "Eliminar un worktree aislado podía borrar la carpeta de dependencias del checkout principal, siguiendo el vínculo entre ambos. Ahora el vínculo se corta primero, verificado reproduciendo la destrucción sin la corrección y confirmando que con ella la carpeta sobrevive.",
+      "Handback antes fusionaba los bundles reconstruidos como si fueran texto común, empalmando dos builds distintos en un archivo que no coincidía con ninguno. Ahora se niega cuando ambos lados reconstruyeron el mismo archivo, y convierte una corrupción silenciosa en una detención visible.",
+      "La contabilidad de packs es honesta en ambos sentidos: adoptar una skill ya no borra la reclamación de otro pack sobre ella ni rebaja en silencio su marca de \"no eliminar\", y la verificación de éxito del instalador ya no deja que un excedente en un lugar oculte una falla en otro.",
+      "Nueva herramienta para preguntar si el servidor en ejecución sigue con el código actual: se carga desde una caché fijada a una versión que una reconstrucción local nunca toca, así que \"lo reconstruí\" y \"el servidor lo está ejecutando\" son preguntas realmente distintas.",
+    ],
+  },
+  {
+    v: "0.20.0", tag: "Aislamiento con worktrees y endurecimiento de la integridad de tickets",
+    summary: "Los agentes que corren al mismo tiempo dejaron de compartir una sola carpeta, y las reglas que deciden cuándo se puede cerrar un ticket se volvieron mucho más difíciles de sortear con argumentos.",
+    highlights: [
+      "Cada agente developer concurrente ahora recibe su propio git worktree: su propio checkout y su propio índice de git. Antes, dos agentes trabajando a la vez compartían una sola área de staging, y solo una convención cuidadosa de commits evitaba que se commitearan mutuamente archivos a medio hacer. Esto elimina el riesgo de raíz en lugar de pedirle a todos que tengan cuidado.",
+      "Se corrigió un bug real de pérdida de datos, encontrado la primera vez que se usaron worktrees de verdad. Un worktree se vincula al node_modules del proyecto principal en vez de reinstalarlo, y al borrar el worktree se podía seguir ese vínculo y vaciar la carpeta de dependencias del proyecto principal. Ahora el vínculo se corta antes de borrar, verificado en ambos sentidos: la destrucción se reprodujo sin la corrección, y con ella la carpeta sobrevivió intacta.",
+      "Integridad de tickets: un veredicto de test manual ahora debe cumplir una gramática estricta (así una nota enterrada arriba o abajo de los pasos no puede colar una falla por la compuerta), un ticket solo puede llegar a done desde in_review, la evidencia exigida escala con cómo se verificó el ticket, los autores de comentarios son una lista fija, y los caracteres Unicode invisibles se eliminan de los comentarios.",
+      "Se inició una regla de todo el proyecto que llamamos el contrato del resultado vacío: una operación que no encuentra nada debe decir si eso significa que no había nada por hacer o que lo que busca trabajo está roto. Se aplicó a los comandos de selección de tests y al instalador de packs, que antes podían informar éxito a secas sin hacer nada.",
+      "Capa de packs: las copias de skills ahora se toman del plugin y no del proyecto que lo instala; el comportamiento anterior por defecto, en silencio, no instalaba nada en un proyecto consumidor real y aun así informaba éxito.",
+      "Seguridad de rutas: los nombres de referencia ahora rechazan espacios en blanco, saltos de línea, codificación porcentual y segmentos '..' sin anclar, y los criterios de aceptación que no afirman nada se rechazan en el intake.",
+    ],
+  },
+  {
+    v: "0.19.0", tag: "La skill watch funciona al instalar",
+    summary: "Una corrección de entrega: la skill para ver videos llegó en la 0.18.0 pero nunca apareció realmente para quien instalaba el plugin.",
+    highlights: [
+      "Claude Code solo descubre skills automáticamente desde una carpeta específica de un plugin, y watch no estaba en ella. Instalar el plugin no te daba ninguna skill watch a menos que supieras ejecutar un comando de reconciliación manual. Ahora se distribuye en el lugar correcto y se carga de inmediato.",
+      "Se agregó un sensor de deriva que compara la copia distribuida con el original verificado, archivo por archivo y byte por byte, scripts incluidos. El comportamiento de watch vive en sus scripts de Python, así que una verificación que solo comparara la documentación dejaría pasar sin notarlo un descargador modificado.",
+      "El camino de instalación de add-ons anterior sigue funcionando y se dejó a propósito. Quitarlo habría hecho que el reconciliador borrara una skill que funcionaba en proyectos que ya la tenían.",
+    ],
+  },
+  {
+    v: "0.18.0", tag: "Ampliación del design pack",
+    summary: "Se agregó una skill de video como parte integrada, y una forma consentida de traer herramientas de diseño de terceros bien consideradas sin copiarlas dentro del proyecto.",
+    highlights: [
+      "La skill de video watch (de github.com/bradautomates/claude-video, licencia MIT) fue verificada, copiada y registrada como pack integrado, así que se instala por el paso normal de reconciliación.",
+      "Los packs ahora pueden activarse de forma independiente del cuestionario de diseño. Antes, cada recurso de un pack estaba atado al perfil de diseño, lo cual no tenía sentido para una skill de video.",
+      "Cuatro herramientas de diseño externas (Impeccable, Taste Skill, Higgsfield, 21st.dev Magic) se registran por nombre y versión fijada, pero a propósito no se instalan automáticamente.",
+      "El comando del design pack ofrece instalar esas herramientas de una en una, y cada una necesita un sí explícito de tu parte. Ningún permiso permanente puede volver eso automático.",
+    ],
+  },
+  {
+    v: "0.17.0", tag: "El grafo de conocimiento se volvió consultable",
+    summary: "El grafo de conocimiento interno del proyecto dejó de ser un archivo que los agentes leían a mano y pasó a ser una herramienta real que se mantiene al día sola.",
+    highlights: [
+      "Nueva herramienta kb_graph_query para consultas estructuradas al grafo. Cada filtro que pasas o tiene efecto o devuelve un error tipado: nunca ignora uno en silencio para devolver resultados que parecen completos pero no lo son.",
+      "Un sensor de frescura ahora hace fallar la compuerta de release cuando un ticket terminado no tiene nodo en el grafo, y cerrar un ticket crea ese nodo automáticamente. Antes dependía de que alguien se acordara. El sensor detectó deriva real dos veces a las pocas horas de salir.",
+      "Ahora los agentes consultan el grafo con la herramienta, junto con la búsqueda en la base de conocimiento, antes de recurrir a una búsqueda web, en lugar de leer el archivo crudo del grafo.",
+      "El asistente de configuración ahora crea un ticket de planificación con el problema, los objetivos y el alcance que describiste, así la conversación de descubrimiento llega de verdad al backlog en vez de evaporarse.",
+      "Se corrigió una viñeta vacía suelta en el archivo de proyecto generado cuando omitías una pregunta con Enter.",
+    ],
+  },
+  {
+    v: "0.16.0", tag: "Endurecimiento de seguridad y automejora",
+    summary: "La automejora se dividió en una mitad constructiva y una mitad de seguridad, y el asistente de configuración se endureció contra entradas hostiles.",
+    highlights: [
+      "Nueva skill halphy-self-improve para trabajo de calidad: simplificación, código muerto, huecos de cobertura. Cualquier hallazgo que toque seguridad o un límite de confianza se pasa a la skill adversarial en vez de resolverse ahí mismo.",
+      "Las skills ahora tienen alcance: las que operan sobre el framework mismo se quedan locales, y las variantes para consumidores se distribuyen a los proyectos instalados. Ninguna se puede ejecutar contra el objetivo equivocado.",
+      "El agente reviewer se volvió a fijar a Fable 5, el modelo más potente, para que la compuerta de calidad independiente se mantenga en el mejor modelo disponible sin importar con qué corra la sesión.",
+      "Endurecimiento del asistente de configuración: se rechazan los caracteres de control, se eliminan los caracteres invisibles y se escapa la estructura Markdown, de modo que las respuestas ya no pueden falsificar encabezados, claves de configuración ni instrucciones dentro de los archivos que los agentes leen después como confiables.",
+      "Se acotó el nivel tests-first a trabajo de seguridad, parsing, esquemas y estado; todo lo demás usa por defecto un nivel más liviano. Rigor donde vale lo que cuesta.",
+    ],
+  },
+  {
+    v: "0.15.0", tag: "Endurecimiento por wargame de la cadena de suministro",
+    summary: "Atacamos nuestro propio pipeline de adopción de skills de terceros y arreglamos todo lo que se rompió.",
+    highlights: [
+      "La compuerta del veredicto de seguridad fallaba abierta: cualquier cosa que no fuera exactamente la palabra 'suspicious' se trataba como segura. Ahora por defecto deniega.",
+      "La integridad se verifica con dos hashes y se vuelve a verificar en el momento de escribir los archivos, cerrando una ventana en la que el contenido podía cambiar entre la verificación y la copia.",
+      "Una skill ya no puede falsificar su propio bloque de procedencia para parecer que ya fue aprobada.",
+      "El revisor de seguridad pasó a ser un agente de primera clase con su propia definición, en lugar de un paso informal dentro de un prompt.",
+    ],
+  },
+  {
+    v: "0.14.2", tag: "Corrección de usabilidad del design pack",
+    summary: "Correcciones de seguimiento al flujo de instalación de design-power después del uso real.",
+    highlights: ["Correcciones de usabilidad al flujo de instalación del pack design-power, sobre la superficie distribuida en la 0.14.0."],
+  },
+  {
+    v: "0.14.1", tag: "Hotfix de hooks",
+    summary: "Hotfix del mismo día para la configuración de hooks del plugin.",
+    highlights: ["Se corrigió la configuración de hooks del plugin distribuida en la 0.14.0."],
+  },
+  {
+    v: "0.14.0", tag: "La superficie de add-ons, conectada",
+    summary: "La maquinaria para los packs de add-ons ya existía; esta versión la hizo accesible desde una instalación real.",
+    highlights: [
+      "Se distribuyó pack-ctl como herramienta de línea de comandos empaquetada, así funciona en una instalación del plugin donde los archivos fuente del framework no están en disco.",
+      "Se agregó la skill assimilate, que recorre el protocolo completo de adopción con control humano para una skill de terceros: traer y fijar, clasificar la licencia, escanear patrones riesgosos, obtener un veredicto de seguridad y luego pedirte la aprobación.",
+      "Se conectó de punta a punta el flujo de instalación de design-power, informando con honestidad qué recursos se instalaron y cuáles todavía tienes que agregar tú.",
+    ],
+  },
+  {
+    v: "0.13.0", tag: "Pack design-power",
+    summary: "Un pack para proyectos con mucho diseño, elegido con un cuestionario corto durante la configuración.",
+    highlights: ["Perfilado de diseño durante el intake, y un conjunto de recursos de skills de diseño que se instalan según las respuestas."],
+  },
+  {
+    v: "0.12.0", tag: "Página de skills y packs",
+    summary: "Pulido de documentación y empaquetado.",
+    highlights: ["Se agregó a este sitio la subpágina de skills y packs, además de correcciones de empaquetado."],
+  },
+  {
+    v: "0.11.0", tag: "Corrección del loop autónomo",
+    summary: "Un esfuerzo centrado en que el loop autónomo elija el trabajo correcto y sobreviva a una caída.",
+    highlights: [
+      "Se corrigió qué ticket elige el loop a continuación, y se distribuyó la herramienta de control del loop como bundle para que corra en una instalación del plugin.",
+      "Se reactivó la compuerta de calibración, se protegió el camino de cierre de tickets y se corrigió la reanudación tras una caída: una caída a mitad de un ticket ya no deja ese ticket invisible para el loop para siempre.",
+      "Se agregó el punto de consulta y captura de la base de conocimiento, para que lo que aprende el loop se pueda dejar escrito.",
+    ],
+  },
+  {
+    v: "0.10.0", tag: "Bloqueo de sesión y resiliencia del estado",
+    summary: "Se hizo seguro que una sola sesión maneje a la vez, y que una caída sea recuperable.",
+    highlights: [
+      "Lock de sesión endurecido con una adquisición exclusiva y un robo por compare-and-swap para locks realmente abandonados, así dos sesiones no pueden manejar el mismo tablero a la vez.",
+      "El loop registra en qué punto está, así que tras una caída retoma en la fase correcta en lugar de empezar de cero o dejar un ticket varado.",
+      "El cierre de ticket pasó a ser una única operación de todo o nada: una falla de guarda o una entrada mal formada deja el archivo del ticket sin cambios byte por byte en lugar de escrito a medias.",
+    ],
+  },
+  {
+    v: "0.9.0", tag: "Robustez del lock y del almacén",
+    summary: "Trabajo de confiabilidad sobre el lock de sesión y el almacén de estado que tiene debajo.",
+    highlights: ["Correcciones de robustez al lock de sesión y al almacén de estado."],
+  },
+  {
+    v: "0.8.0", tag: "Auto-flush de contexto",
+    summary: "Las sesiones largas dejaron de caerse cuando se llenaba la ventana de contexto.",
+    highlights: ["Auto-flush de contexto, más reparación de rutas para las referencias que se rompían con el flush."],
+  },
+  {
+    v: "0.7.0", tag: "Promovido a framework agéntico",
+    summary: "El punto en el que la línea beta pasó a ser el framework que es hoy.",
+    highlights: [
+      "Se distribuyó el motor de loop que lleva los tickets hacia un objetivo declarado sin instrucciones paso a paso.",
+      "Se introdujeron los dos modos de operación: harness, donde un humano aprueba cada paso, y loop, donde la sesión se maneja sola dentro de compuertas explícitas.",
+      "Se agregó la vista previa de apps.",
+    ],
+  },
+  {
+    v: "0.6.0", tag: "Trío de ergonomía",
+    summary: "Tres mejoras de comodidad.",
+    highlights: [
+      "Un lanzador de consola que abre directamente dentro de un proyecto.",
+      "Un comando /update para traer los comandos y agentes recién distribuidos.",
+      "La skill graphify y la vista /graph para mirar el grafo de conocimiento.",
+    ],
+  },
+  {
+    v: "0.5.0", tag: "Consola web (eliminada después)",
+    summary: "Una consola web con un lanzador de un clic. Se eliminó en una versión posterior; queda registrada aquí por completitud.",
+    highlights: ["Lanzador de un clic y un comando /console. Ambos se eliminaron después."],
+  },
+  {
+    v: "0.4.0", tag: "Configuración que empieza por descubrir",
+    summary: "La configuración empezó preguntando qué estás construyendo en lugar de saltar directo a configurar.",
+    highlights: [
+      "Asistente de intake que empieza por el descubrimiento.",
+      "Se agregó la compuerta de paridad de artefactos de build: los bundles commiteados se reconstruyen y se comparan byte por byte durante la verificación de release, para que un bundle desactualizado no pueda salir en silencio.",
+    ],
+  },
+  {
+    v: "0.3.0", tag: "Flujos profundos",
+    summary: "Flujos multiagente para los casos en que un solo revisor o un solo investigador no alcanza.",
+    highlights: [
+      "deep-review abre varios ángulos de revisión en paralelo y luego verifica cada hallazgo de forma adversarial, para compuertas de release y cambios inusualmente grandes.",
+      "deep-research abre varios ángulos de investigación a la vez para preguntas amplias o desconocidas.",
+      "Un flag de retrofit agrega estos flujos a los proyectos que se configuraron antes de que existieran.",
+    ],
+  },
+  {
+    v: "0.2.0", tag: "Refinamiento",
+    summary: "Una pasada de consolidación sobre la versión inicial.",
+    highlights: ["Refinamiento de las superficies distribuidas en la 0.1.0."],
+  },
+  {
+    v: "0.1.1", tag: "Correcciones de empaquetado",
+    summary: "Primeras correcciones a cómo el plugin se empaqueta y se instala.",
+    highlights: ["Correcciones de empaquetado encontradas inmediatamente después de la primera versión."],
+  },
+  {
+    v: "0.1.0", tag: "Primera versión",
+    summary: "Todo lo necesario para llevar un ticket de la idea al cierre.",
+    highlights: [
+      "Un asistente de configuración que te entrevista sobre el proyecto, y un backlog inicial generado a partir de esas respuestas.",
+      "Los cuatro roles: un orquestador que planifica y delega, más los agentes developer, reviewer y researcher que hacen el trabajo, cada uno en su propio contexto limpio.",
+      "Estado de sesión portátil, para que un chat nuevo retome exactamente donde terminó el anterior.",
+      "Un almacén local de tickets con campos que reflejan los de Jira, para que pasarse a Jira más adelante no pierda nada.",
+    ],
+  },
+];
+
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-const cards = RELEASES.map((r, i) => {
+const UI = {
+  en: {
+    title: "Halphy — Release Notes", desc: "Halphy release notes: the full history of changes across every version.",
+    navAria: "Main", home: "Home", skills: "Skills & Packs", rel: "Release notes", langAria: "Language",
+    eyebrow: "THE HISTORY", h1: "Release notes", latest: "LATEST",
+    intro: "Every version, newest first \u2014 what changed and why it mattered. Written to be readable without knowing the codebase.",
+    foot1: "This page is the readable mirror. The canonical record, with ticket numbers and file-level detail, is",
+  },
+  es: {
+    title: "Halphy \u2014 Notas de versión", desc: "Notas de versión de Halphy: el historial completo de cambios de cada versión.",
+    navAria: "Principal", home: "Inicio", skills: "Skills y Packs", rel: "Notas de versión", langAria: "Idioma",
+    eyebrow: "LA HISTORIA", h1: "Notas de versión", latest: "ÚLTIMA",
+    intro: "Cada versión, de la más nueva a la más antigua: qué cambió y por qué importó. Escritas para leerse sin conocer el código.",
+    foot1: "Esta página es el espejo legible. El registro canónico, con números de ticket y detalle a nivel de archivo, está en",
+  },
+};
+
+// Same language switch as index.html. The choice is kept in localStorage ("halphy_lang")
+// and read by both pages; the default is English.
+let lang = "en";
+try { if (localStorage.getItem("halphy_lang") === "es") lang = "es"; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("halphy_lang", l); } catch (e) {}
+  render();
+  // render() rebuilds the page, so put keyboard focus back on the button just pressed.
+  const b = document.querySelector('.lang button[aria-pressed="true"]');
+  if (b) b.focus();
+}
+
+function render() {
+const u = UI[lang];
+document.documentElement.lang = lang;
+document.title = u.title;
+document.querySelector('meta[name="description"]').setAttribute("content", u.desc);
+const esByVersion = new Map(RELEASES_ES.map(e => [e.v, e]));
+const cards = RELEASES.map((r0, i) => {
+  const r = lang === "es" && esByVersion.has(r0.v) ? Object.assign({}, r0, esByVersion.get(r0.v)) : r0;
   const latest = i === 0;
-  const accent = latest ? "#ff9a1f" : "#b07fff";
   const items = r.highlights.map(h =>
-    `<li style="font-size:20px; line-height:1.45; color:#9fb4d8; margin:0 0 12px; list-style:none; position:relative; padding-left:24px;">
-       <span style="position:absolute; left:0; top:1px; color:${accent};">▚</span>${esc(h)}</li>`).join("");
+    `<li style="font-size:17px; line-height:1.55; color:#3A3650; margin:0 0 12px; list-style:none; position:relative; padding-left:26px; overflow-wrap:anywhere;">
+       <span style="position:absolute; left:0; top:8px; width:10px; height:10px; background:${latest ? "#FFC93C" : "#7BD3C4"}; border:2px solid #1E1B2E;"></span>${esc(h)}</li>`).join("");
   const summary = r.summary
-    ? `<p style="font-size:21px; line-height:1.4; color:#cfe3ff; margin:0 0 16px; padding-left:14px; border-left:3px solid ${accent};">${esc(r.summary)}</p>`
+    ? `<p style="font-size:19px; line-height:1.5; color:#1E1B2E; margin:0 0 16px; padding:12px 16px; background:#EEEAF9; border:2px solid #1E1B2E; border-radius:4px; overflow-wrap:anywhere;">${esc(r.summary)}</p>`
     : "";
   return `
-  <article style="border:2px solid ${latest ? "#ff9a1f" : "#1d2740"}; background:linear-gradient(180deg,rgba(13,18,32,.92),rgba(8,11,20,.92)); padding:20px 22px 22px; margin-bottom:20px; box-shadow:${latest ? "0 0 26px rgba(255,154,31,.14)" : "inset 0 0 40px rgba(176,127,255,.05)"};">
-    <div style="display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:14px;">
-      <span style="${PS} font-size:16px; color:${accent}; letter-spacing:1px;">v${esc(r.v)}</span>
-      ${latest ? `<span style="${PS} font-size:9px; color:#05060a; background:#ff9a1f; padding:5px 8px; letter-spacing:1px;">LATEST</span>` : ""}
-      <span style="font-size:19px; color:#e9f1ff;">${esc(r.tag)}</span>
-      <span style="font-size:18px; color:#5a6f9c; margin-left:auto;">${esc(r.date)}</span>
+  <article style="border-top:3px solid #1E1B2E; padding:22px 0 12px; margin-bottom:28px;">
+    <div style="display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:14px;">
+      <h2 style="margin:0; font-family:'DM Mono',monospace; font-size:24px; font-weight:500; color:#3B3FB8;">v${esc(r.v)}</h2>
+      ${latest ? `<span style="font-family:'DM Mono',monospace; font-size:12px; letter-spacing:1px; color:#1E1B2E; background:#FFC93C; border:2px solid #1E1B2E; padding:3px 10px;">${esc(u.latest)}</span>` : ""}
+      <span style="font-size:18px; font-weight:800;">${esc(r.tag)}</span>
+      <span style="font-family:'DM Mono',monospace; font-size:14px; color:#4E4A63; margin-left:auto;">${esc(r.date)}</span>
     </div>
     ${summary}
     <ul style="margin:0; padding:0;">${items}</ul>
@@ -254,30 +591,34 @@ const cards = RELEASES.map((r, i) => {
 }).join("");
 
 document.getElementById("app").innerHTML = `
-  <div style="max-width:900px; margin:0 auto;">
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:18px 2px 0; flex-wrap:wrap; gap:10px;">
-      <a href="index.html" style="${PS} font-size:11px; letter-spacing:1px; padding:10px 14px; background:#0d1220; color:#8bd6ff; border:2px solid #2b4a66; box-shadow:3px 3px 0 #061019;">◄ HOME</a>
-      <a href="skills.html" style="${PS} font-size:11px; letter-spacing:1px; padding:10px 14px; background:#0d1220; color:#8bd6ff; border:2px solid #2b4a66; box-shadow:3px 3px 0 #061019;">SKILLS &amp; PACKS</a>
-    </div>
+  <div style="max-width:960px; margin:0 auto;">
+    <nav class="bar" aria-label="${esc(u.navAria)}">
+  <a class="brand" href="index.html"><img src="assets/halphy/head.svg" alt="" width="40" height="40" style="display:block;">Halphy</a>
+  <a class="nl" href="index.html">${esc(u.home)}</a>
+  <a class="nl" href="skills.html">${esc(u.skills)}</a>
+  <a class="nl" href="releases.html" aria-current="page">${esc(u.rel)}</a>
+  <div class="lang" role="group" aria-label="${esc(u.langAria)}">
+    <button type="button" aria-pressed="${lang === "en"}" onclick="setLang('en')">EN</button>
+    <button type="button" aria-pressed="${lang === "es"}" onclick="setLang('es')">ES</button>
+  </div>
+</nav>
 
-    <header style="text-align:center; padding:30px 0 24px;">
-      <h1 style="${PS} font-size:clamp(22px,5vw,40px); margin:0; letter-spacing:2px; color:#ff9a1f; text-shadow:3px 3px 0 #7a3d00, 0 0 22px rgba(255,154,31,.5); -webkit-text-stroke:1px #ffd39a;">RELEASE NOTES</h1>
-      <p style="${PS} font-size:clamp(8px,1.5vw,11px); color:#b07fff; letter-spacing:2px; margin:16px 0 0;">H I V E M I N D&nbsp;&nbsp;·&nbsp;&nbsp;T H E&nbsp;&nbsp;H I S T O R Y</p>
-      <p style="font-size:21px; line-height:1.4; color:#9fb4d8; max-width:660px; margin:20px auto 0;">
-        Every version, newest first — what changed and why it mattered.
-        Written to be readable without knowing the codebase.
-      </p>
+    <header style="padding:36px 0 28px;">
+      <div class="eyebrow">${esc(u.eyebrow)}</div>
+      <h1 style="margin:14px 0 16px; font-size:clamp(48px,9vw,96px); font-weight:900; line-height:.95; letter-spacing:-.03em;">${esc(u.h1)}</h1>
+      <p style="font-size:19px; line-height:1.5; color:#3A3650; max-width:660px; margin:0;">${esc(u.intro)}</p>
     </header>
-
-    <div style="height:2px; background:repeating-linear-gradient(90deg,#ff9a1f 0 14px,transparent 14px 22px); margin-bottom:26px;"></div>
 
     ${cards}
 
-    <div style="text-align:center; margin-top:30px; border-top:2px solid #1d2740; padding-top:22px;">
-      <p style="font-size:19px; line-height:1.4; color:#5a6f9c; margin:0 auto; max-width:640px;">This page is the readable mirror. The canonical record, with ticket numbers and file-level detail, is
-        <a href="https://github.com/lordiwa/halphy/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a>.</p>
+    <div style="text-align:center; margin-top:30px; padding-top:22px;">
+      <p style="font-size:17px; line-height:1.5; color:#4E4A63; margin:0 auto; max-width:640px;">${esc(u.foot1)}
+        <a href="https://github.com/lordiwa/halphy/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" style="display:inline-block; padding:11px 0;">CHANGELOG.md</a>.</p>
     </div>
   </div>`;
+}
+
+render();
 </script>
 </body>
 </html>
