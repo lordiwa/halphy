@@ -1932,6 +1932,12 @@
       "type": "task",
       "ref": "tasks/TASK-272.json",
       "label": "Partir CLAUDE.md en núcleo + docs/rules/ cargados a demanda (≤6k tokens al arrancar)"
+    },
+    {
+      "id": "task-274",
+      "type": "task",
+      "ref": "tasks/TASK-274.json",
+      "label": "El archivo del ticket activo crece sin límite y rompe el tope de 20k del arranque"
     }
   ],
   "edges": [

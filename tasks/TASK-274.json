@@ -3,21 +3,204 @@
   "title": "El archivo del ticket activo crece sin límite y rompe el tope de 20k del arranque",
   "description": "Hallazgo del UAT de TASK-268 (2026-12-10), ticket pedido por el humano (\"All PASS, ticket for growth\"). RESUME FIRST paso 3 carga tasks/<active_task>.json entero, y los tickets crecen con cada comentario (review, re-review, wargaming, UAT): medido TASK-264 32,218 chars, TASK-268 28,839, TASK-267 21,239. En un fixture con historia de 500 registros, el arranque da 12,233 tokens con un ticket típico (TASK-269, 3k chars) pero 21,539 con TASK-268 como ticket activo, sobre el tope de 20k de TASK-267; el exceso viene solo del archivo del ticket (10,406 tokens). TASK-268 acota la historia y TASK-269 migra el bundle viejo; ninguno cubre el crecimiento de los archivos de ticket. Superficie peligrosa probable: forma de tasks/*.json y del flujo de lectura de RESUME FIRST. Los casos de uso se derivan y se aprueban en el paso 2 antes de cualquier código.",
   "acceptance_criteria": [
-    "Pendiente: completar el pedido contra docs/PLANTILLA-PEDIDO.md y derivar los casos de uso (CU<n>) para aprobación del humano antes de implementar. Punto de partida medido: con un ticket activo de ~29k chars el arranque supera 20k tokens aunque la historia esté acotada."
+    "CU1: Principal — retomar con un ticket activo grande (p. ej. TASK-264) carga el brief: estado, resumen, descripción, criterios de aceptación completos, FINDING-HIGH abiertos y los últimos comentarios; el brief pesa como máximo 4,000 tokens, check:context-budget mide el brief y no el archivo, y el arranque queda bajo 20k.",
+    "CU2: Alternativo — el orquestador necesita un comentario viejo: el brief lista cada comentario por número, autor y primera línea, y abrir el comentario N por su número devuelve su texto completo.",
+    "CU3: Alternativo — un ticket chico que entra bajo el tope da un brief con todos los comentarios completos; no se corta nada.",
+    "CU4: Fallo — un campo o comentario solo más grande que el tope se acorta con una marca visible que dice dónde abrirlo completo; nunca se corta en silencio.",
+    "CU5: Fallo — un [FINDING-HIGH] sin resolver en un comentario viejo aparece siempre en el brief, sin importar su antigüedad.",
+    "CU6: Fallo — si el ticket activo falta o su archivo está roto, el brief dice que no encuentra el ticket y lo nombra; nunca inventa contenido.",
+    "CU7: Negativo — el archivo del ticket, append_comment, close_task y los guards de cierre se comportan exactamente igual que antes; cerrar un ticket con muchos comentarios da el mismo resultado que hoy."
   ],
-  "status": "todo",
+  "status": "done",
   "priority": "medium",
   "labels": [],
   "assignee": null,
   "depends_on": [
     "TASK-268"
   ],
-  "linked_commits": [],
+  "linked_commits": [
+    "c2ebc91",
+    "3710109",
+    "f5691f7",
+    "7095d29",
+    "c96f0b2",
+    "43207f6"
+  ],
   "linked_prs": [],
-  "comments": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:11:50.937Z",
+      "body": "PEDIDO (completado contra docs/PLANTILLA-PEDIDO.md; decisiones del humano el 2026-12-11 por pregunta explícita: enfoque \"Brief view (Recommended)\", tope \"4,000 tokens (Recommended)\").\n1. Objetivo: al retomar una sesión se carga un resumen acotado (brief) del ticket activo en lugar del archivo entero, para que el arranque quede bajo 20k tokens sin importar cuántos comentarios junte el ticket.\n2. Actor: el Orquestador en RESUME FIRST paso 3, y el humano que retoma un chat.\n3. Problema: los comentarios son ~90% de un archivo de ticket (TASK-269: 33k de 36k chars; TASK-264: 43 comentarios). Medido hoy con TASK-269 activo: arranque 20,981 tokens, sobre el tope; 10,598 son el ticket.\n4. Caminos: CU1-CU7 (acceptance_criteria).\n5. Hecho: \"Retomo un chat sobre un ticket largo, el orquestador sigue sabiendo el estado, los casos, los hallazgos abiertos y el último avance, y check:context-budget pasa.\"\n6. Restricciones: el archivo del ticket, append_comment, close_task y todos los guards de cierre (uat, reviewer, WARGAMING, marcadores FINDING) sin cambios; el brief nunca oculta algo sin decirlo; la parte del ticket en el arranque es como máximo 4,000 tokens.\n7. Fuera de alcance: achicar los archivos de ticket existentes; mover comentarios al almacén de historia; topear el tamaño de un comentario al escribirlo.\nPaso 1: verification_tier tests-after; requires_uat true (los números de arranque y el brief los lee una persona). Campos y acceptance_criteria escritos por edición cruda (no hay tool de actualización de campos; no toca status, comments ni linked_*), validada contra tasks/schema.json con ajv."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:11:51.070Z",
+      "body": "CASOS DE USO APROBADOS por el humano el 2026-12-11 (respuesta literal: \"Approve\"), tal como están en acceptance_criteria: CU1 (brief de un ticket grande, ≤4,000 tokens, sensor mide el brief, arranque <20k), CU2 (abrir el comentario N completo desde la lista), CU3 (ticket chico: todo completo), CU4 (campo sobre el tope: marca visible, nunca corte silencioso), CU5 (FINDING-HIGH abierto siempre visible), CU6 (ticket faltante o roto: lo dice y lo nombra, no inventa), CU7 (archivo de ticket, append_comment, close_task y guards sin cambios)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:16:53.687Z",
+      "body": "Hand-off del Developer (commit c2ebc91, 10 archivos), verificado por el orquestador: check:context-budget en el repo PASS 14,543 / 20,000 tokens con TASK-269 activo (antes 20,981), línea \"tasks/TASK-269.json (brief)\" 3,970 tokens; --task-brief TASK-264 muestra cabecera, ACs completos, los 4 FINDING-HIGH abiertos (R10-H1..H4) y la lista numerada de 43 comentarios; --task-comment TASK-264 43 devuelve el comentario entero; --task-brief TASK-999 sale 1 nombrando el ticket sin inventar.\nDiseño: src/task-brief.js; node bin/init.js --task-brief <KEY> / --task-comment <KEY> <N> (también dist/init.cjs); tope 11,000 chars = 4,000 tokens; reutiliza collectFindingMarkerState de src/finding-markers.js; context-budget mide el brief y nombra OVER BRIEF CAP; CLAUDE.md, ambos SKILL.md (byte-idénticos) y src/claude-md.js apuntan el paso 3 al brief. Medido: briefs TASK-264 3,968 / TASK-268 3,971 / TASK-269 3,970 tokens (archivos crudos 32-36k chars). Developer reporta npm test 117 files / 1471 passed / 2 skipped; 3 specs nuevos en tests/task-brief.spec.js con red-green plantado. Sin cambios en task-store.js ni mcp-server.js (CU7). Sin opción brief en get_task del MCP."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T16:22:24.164Z",
+      "body": "REVIEW (contexto fresco) sobre c2ebc91 — VEREDICTO: REQUEST-CHANGES, 3 HIGH.\nVerificación: npm test 117 files / 1471 passed / 2 skipped; test:since a15f547 7 files / 23 passed; e2e claude-md-init, dist-parity, init, init-command, dist-init-workflows 5 files / 33 passed / 1 skipped, dist byte-idéntico a un build fresco; check:context-budget PASS 14,543 / 20,000.\nHIGH R-1 src/task-brief.js:107-118: el tope de 4,000 tokens solo se aplica al bloque de comentarios inline; cabecera, descripción, ACs, findings y lista de comentarios no tienen tope. Reproducido: descripción 1,800 + 7 ACs de 590 + 6 findings + 43 comentarios = 4,214 tokens; 500 comentarios chicos 4,843; 2,000 comentarios 19,754; título o autor de 50,000 chars ~18,350. Sale exit 0 sin aviso.\nHIGH R-2 src/task-brief.js:17-18,84,91: DESC_CAP 1800 y AC_ITEM_CAP 600 se aplican siempre; 47 tickets reales bajo 11,000 chars salen con [SHORTENED] (TASK-008, TASK-013), y TASK-014/141/219 cortan un AC. Contradice CU3 (\"no se corta nada\") y CU1 (\"criterios completos\").\nHIGH R-3 src/claude-md.js:56-58, src/task-brief.js:24: el bloque de ruteo que init escribe en un proyecto consumidor y las pistas del brief dicen node bin/init.js, que no existe en una instalación de plugin; dist/init.cjs funciona allí.\nMEDIUM M-1 :62-66 el extracto de un FINDING-HIGH empieza en el primer marcador del comentario, no en el de ese id (texto mal atribuido). M-2 :104 marcadores malformados recortados con \"...\" sin número de comentario. M-3 state/README.md:44 sigue diciendo leer tasks/<active_task>.json entero. M-4 depends_on, priority, labels, linked_commits, source_tier etc. omitidos sin aviso por campo. M-5 checklist pre-hand-off no visible en el ticket.\nLOW L-1 active_task que no cumple KEY_RE pero existe: el sensor mide el texto \"not found\" y pasa. L-2 desde un subdirectorio dice \"not found\" con causa equivocada. L-3 slice puede partir un par sustituto. L-4 comments no-array se muestra \"(no comments)\" sin aviso. L-5 cuerpo inline puede imitar secciones del brief. L-6 CHARS_PER_TOKEN duplicado sin test. L-7 author sin normalizar.\nSe sostuvo: CU2, CU5 (detección igual al guard), CU6, CU4 para un comentario gigante (3,971 tokens con marca), CU7 (task-store.js y mcp-server.js sin cambios), paridad de SKILL.md y src/dist."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:22:24.410Z",
+      "body": "[FINDING-HIGH: R-1] The brief's 4,000-token cap is enforced only on the inline-comments block; long AC lists, many comments, or a huge title/author push the brief over the cap with exit 0 (2,000 comments: 19,754 tokens)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:22:24.648Z",
+      "body": "[FINDING-HIGH: R-2] Description (1,800) and per-AC (600) shortening applies even when the whole ticket fits under the cap: 47 real small tickets get a [SHORTENED] brief, contradicting CU3 and CU1's full acceptance criteria."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:22:24.879Z",
+      "body": "[FINDING-HIGH: R-3] The RESUME FIRST block init writes into consumer projects and the brief's open-it-whole hints name node bin/init.js, which does not exist in a plugin install; the dist/init.cjs form must be used there."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:27:53.453Z",
+      "body": "Ronda de fixes de la review en 3710109 (8 archivos), verificado por el orquestador: check:context-budget PASS 14,394 / 20,000 (brief TASK-269 3,821 tokens); --task-brief TASK-013 sin marcas SHORTENED/OMITTED. El Developer reporta npm test 117 files / 1471 passed / 2 skipped; formas de R-1 todas ≤ 3,954 tokens (2,000 comentarios 3,946; título 50k 219); 0 de 185 tickets reales bajo 11,000 chars con marcas nuevas (R-2); hints con la forma invocada y bloque de consumidor con ${CLAUDE_PLUGIN_ROOT}/dist/init.cjs (R-3); M-1..M-4 y L-1..L-7 corregidos.\nPunto a escalar al humano: con formas extremas (descripción enorme o miles de comentarios) la lista numerada de comentarios se trunca a los más nuevos con marca OMITTED (\"comments 1..K omitted\"), así que CU2 (\"el brief lista cada comentario\") cede ante el tope de CU1 en esas formas; --task-comment sigue abriendo cualquier N. En los 269 tickets reales la lista sale completa."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T16:44:41.358Z",
+      "body": "RE-REVIEW (contexto fresco) sobre c2ebc91..3710109 — VEREDICTO: REQUEST-CHANGES, 2 HIGH.\nVerificación: npm test 117 files / 1471 passed / 2 skipped; test:since a15f547 7 files / 23 passed; e2e claude-md-init + dist-parity 2 files / 8 passed, dist igual a build fresco; check:context-budget PASS 14,394 / 20,000; check:calibration sin violaciones; SKILL.md byte-idénticos.\nResueltos: R-1 (formas de la review ≤ 3,973 tokens; fuzz 1,828 formas 0 sobre el tope), R-2 (0 marcas nuevas en 185 tickets reales < 11,000 chars), R-3 (bloque CLAUDE.md del consumidor con ${CLAUDE_PLUGIN_ROOT}/dist/init.cjs, hints con la forma invocada), M-1, M-2, M-3, L-1, L-3, L-4 (comments), L-6, L-7. Parcial: M-4. Sin resolver: M-5, L-5.\nHIGH N-1 bin/init.js:1201-1206: la búsqueda hacia arriba de tasks/<KEY>.json no tiene límite de proyecto y corre aunque CLAUDE_PROJECT_DIR esté fijado; un proyecto anidado sin TASK-7 muestra el TASK-7 del proyecto padre, exit 0, sin decir de dónde salió (reproducido en scratch y en .claude/worktrees/agent-a25ec40928151af3e con TASK-274). Rompe CU6.\nHIGH N-2 src/task-brief.js:195-208: la lista de comentarios recibe un 50% fijo del espacio restante; con la forma de R-1 (43 comentarios) omite 1..25 aunque la lista completa entraría. Umbral real ~85 comentarios, o ~40 con descripción/ACs largos; TASK-264 pierde entradas tras 43 comentarios más. CU2 no se sostiene a tamaños ordinarios.\nMEDIUM M-1 :105-108 el campo marker (16 tickets con [INFERRED]) y confidence no llegan al brief. M-2 bin/init.js:1197-1217 y src/claude-md.js:56-59 sin test. M-3 :160-161 reserva fija de 2,200 chars para comentarios corta ACs/descripción dejando espacio sin usar. M-4 checklist pre-hand-off no visible.\nLOW L-1 tope excedible por 93 chars con clave de 120 chars. L-2 excerptFor no salta menciones en bloque cercado o cita. L-3 labels/depends_on/título recortados con \"...\" sin puntero. L-4 >30 findings abiertos: lista de ids recortada a 400 chars. L-5 cientos de marcadores en un comentario: cuadrático (800 ~5 s). L-6 acceptance_criteria no-array sin aviso. L-7 imitación de secciones por un cuerpo."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:44:41.565Z",
+      "body": "[FINDING-RESOLVED: R-1] Verified by the re-review of 3710109: every review shape ≤ 3,973 tokens and 0 of 1,828 fuzzed shapes over the cap (residual: L-1, a 120-char key)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:44:41.767Z",
+      "body": "[FINDING-RESOLVED: R-2] Verified by the re-review of 3710109: 0 of 185 real tickets under 11,000 raw chars get a new SHORTENED/OMITTED marker."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:44:41.974Z",
+      "body": "[FINDING-RESOLVED: R-3] Verified by the re-review of 3710109: a scratch consumer's CLAUDE.md names ${CLAUDE_PLUGIN_ROOT}/dist/init.cjs --task-brief, and the brief's hints use the invoked dist form."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:44:42.183Z",
+      "body": "[FINDING-HIGH: N-1] The --task-brief root walk-up has no project boundary and ignores CLAUDE_PROJECT_DIR: a nested project without TASK-7 is shown its parent project's TASK-7, exit 0, with no notice of where it came from."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:44:42.378Z",
+      "body": "[FINDING-HIGH: N-2] The comment list gets a fixed 50% of the remaining space, so CU2 drops old comments from the list at ordinary sizes (43 comments with a long description: 1..25 omitted) even when the full list would fit."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:48:11.229Z",
+      "body": "Segunda ronda de fixes en f5691f7 (5 archivos), verificado por el orquestador: check:context-budget PASS 14,408 / 20,000; desde .claude/worktrees/agent-a25ec40928151af3e, --task-brief TASK-274 ya no muestra el ticket del checkout principal: dice que no lo encuentra y nombra el tasks/ buscado (N-1). El Developer reporta npm test 117 files / 1471 passed / 2 skipped; 0 de 269 briefs reales sobre el tope; N-2: la lista numerada completa tiene prioridad, primer comentario omitido recién con 229 comentarios (descripción 1,000 + 6 ACs de 300) o 172 (forma R-1), y la forma R-1 con 43 comentarios lista los 43; M-1 marker/confidence en la cabecera; M-2 tests de la capa CLI y del texto de claude-md.js; M-3 sin reserva fija; L-1, L-2, L-3, L-5, L-6 corregidos; L-4, L-7 quedan.\nChecklist pre-hand-off: 1 camino no especificado ejercitado — hecho (barrido de tickets reales, clave larga, proyecto anidado, subdirectorio, CLAUDE_PROJECT_DIR, ticket y N faltantes); 2 red-green plantado — hecho (frontera .git; los de rondas anteriores siguen); 3 dist reconstruido — hecho, en f5691f7; 4 copias de paridad — n/a esta ronda (SKILL.md y CLAUDE.md sin tocar); 5 marcadores de calibración — n/a."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T16:48:43.176Z",
+      "body": "Decisión del humano (2026-12-11, respuesta literal \"Accept, keep the cap\"): para tickets extremos la lista numerada de CU2 puede mostrar solo los comentarios más nuevos con la marca visible \"[OMITTED: comments 1..K ...]\"; el tope de 4,000 tokens de CU1 gana. Umbral medido en f5691f7: el primer comentario se omite recién con 229 comentarios (descripción 1,000 + 6 ACs de 300) o 172 (forma R-1); --task-comment sigue abriendo cualquier N. CU2 se cumple tal como está escrito por debajo de ese umbral, que hoy no alcanza ningún ticket real (máximo 43)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T17:05:32.223Z",
+      "body": "TERCERA REVIEW (contexto fresco) sobre 3710109..f5691f7 — VEREDICTO: REQUEST-CHANGES, 1 HIGH nuevo; N-1 y N-2 resueltos.\nVerificación: npm test 117 files / 1471 passed / 2 skipped; test:since a15f547 7 files / 23 passed; e2e claude-md-init + dist-parity 2 files / 8 passed, dist igual a build fresco; check:context-budget PASS 14,408 / 20,000 (brief TASK-269 3,835 tokens); check:calibration sin violaciones en docs; checklist pre-hand-off presente. Fuzz 1,500 formas: 0 sobre el tope (peor 10,969 / 11,000), conteo de findings igual al guard; 269 tickets reales: 0 sobre el tope, 0 de 184 < 11,000 chars con marcas nuevas, listas completas.\nN-1 RESUELTO: proyecto anidado (.git, PROJECT.md o state/session.json), CLAUDE_PROJECT_DIR y worktree salen 1 nombrando el directorio buscado; sensor y CLI coinciden. N-2 RESUELTO: forma R-1 con 43 comentarios lista los 43; primera omisión a 178 (forma R-1) y 214-237 (tickets reales crecidos).\nHIGH N-3 src/task-brief.js:186-191 (y 162-163, 7-8): la lista mínima completa se reserva antes que ACs y descripción, así que éstos se cortan primero: forma R-1, descripción cortada a 48 comentarios, un AC omitido a 83, 0 ACs a 177; TASK-264 crecido corta ACs a 180. Contradice CU1 (\"criterios completos\") y el orden declarado en el propio archivo. Efecto lateral: fitBlock :170-178 aplica la reserva room-140 dos veces.\nMEDIUM M-A :108 confidence (objeto según tasks/schema.json:55-65) se muestra \"[object Object]\"; el spec usa un string que el schema prohíbe. M-B :116-130 con >~37 findings abiertos los ids dejan de nombrarse (100 abiertos: 63 ids perdidos en \"...\").\nLOW L-a excerpt degradado con >60 marcadores (id y número correctos). L-b cita > [FINDING-HIGH] viva para el guard pero saltada por el excerpt. L-c sin marcadores de proyecto en ningún ancestro, el walk-up llega a la raíz; el brief no imprime la raíz resuelta. L-d status/priority/marker/author recortados con \"...\" sin puntero; el clip de cabecera de 1,300 chars puede tirar las líneas SHAPE PROBLEM. L-e spec de CLI (9 spawns, mkdtemp sin limpiar) en el tier rápido. L-f imitación de secciones. L-g 800 marcadores ~0.7 s."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T17:05:32.346Z",
+      "body": "[FINDING-RESOLVED: N-1] Verified by the review of f5691f7: nested project, worktree and CLAUDE_PROJECT_DIR cases exit 1 naming the directory searched; sensor and CLI agree."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T17:05:32.459Z",
+      "body": "[FINDING-RESOLVED: N-2] Verified by the review of f5691f7: the R-1 shape lists all 43 comments; the first list omission comes at 178 (R-1 shape) and 214-237 (real tickets grown). Its side effect on ACs/description is tracked as N-3."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T17:05:32.573Z",
+      "body": "[FINDING-HIGH: N-3] The minimum full comment list is reserved before the acceptance criteria and description, so those are cut first (R-1 shape: description cut at 48 comments, an AC omitted at 83, zero ACs at 177), contradicting CU1 and the file's stated priority."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T17:09:00.680Z",
+      "body": "Tercera ronda de fixes en 7095d29 (7 archivos), verificado por el orquestador: check:context-budget PASS 14,408 / 20,000; el único cambio en src/finding-markers.js es la palabra export en blankQuotedAndFencedSpans (sin cambio de comportamiento del guard, CU7). El Developer reporta npm test 117 files / 1471 passed / 2 skipped; e2e dist-parity + claude-md-init 2 files / 9 passed (el test de CLI se movió a tests/e2e/dist-parity.spec.js); 0 de 269 briefs reales sobre el tope ni con marcas nuevas bajo 11,000 chars.\nN-3: prioridad estricta cabecera → findings abiertos → ACs completos → descripción → lista → comentarios inline; fitBlock aplica la reserva una vez. Umbrales nuevos (primer comentario omitido de la lista): forma R-1 (descripción 1,800 + 7 ACs de 590 + 6 findings) 48; descripción 1,000 + 6 ACs de 300: 172; TASK-264 con copias de sus comentarios: 168 en total. Dentro de la decisión \"Accept, keep the cap\". M-A confidence por componentes con un objeto válido del schema; M-B 100 findings abiertos con todos los ids; L-b, L-c, L-d (salvo author/at con [SHORTENED] sin comando), L-e corregidos.\nChecklist pre-hand-off: 1 hecho (100 findings, TASK-264 crecido, confidence objeto, proyecto anidado vía dist, barrido de 269); 2 hecho para N-3 (los de N-1 y R-2 siguen; M-A, M-B, L-b sin plantar); 3 hecho, en 7095d29; 4 n/a; 5 n/a."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T17:31:30.159Z",
+      "body": "CUARTA REVIEW (contexto fresco) sobre f5691f7..7095d29 — VEREDICTO: APPROVE WITH FIXES (sin HIGH).\nVerificación: npm test 117 files / 1471 passed / 2 skipped; test:since a15f547 41 files / 381 passed; e2e dist-parity + claude-md-init + init*.spec.js + dist-init-workflows 8 files / 44 passed / 1 skipped, dist igual a build fresco; check:context-budget PASS 14,408 / 20,000; checklist pre-hand-off presente.\nResueltos: N-3 (forma R-1 a 48/83/177/300 comentarios con 7/7 ACs y descripción enteros, lista con OMITTED marcado; TASK-264 crecido no corta ACs ni descripción hasta 500), M-A, M-B (300/300 ids), L-b (src/finding-markers.js solo gana export; task-store.js, mcp-server.js, close-guard.js intactos), L-c, L-e; L-d casi. Regresión: 269 briefs reales ≤ tope (máx 10,921 chars), 0 marcas nuevas en 184 tickets < 11,000 chars, conteo de findings igual al guard en 269 reales y 2,900 formas, frontera N-1 intacta.\nMEDIUM M-1 src/task-brief.js:242-243 (con :202-210, :217-225), regresión de 7095d29: cuando cabecera+findings+ACs+descripción entran enteros pero dejan < ~345 chars, los encabezados de lista y la marca OMITTED se agregan igual y el bucle de achique (8 rondas de overshoot+20) no converge: 7 ACs de 590 + descripción 6,088..6,098 + 20 comentarios da 11,001..11,010 chars (4,001..4,004 tokens). Ningún ticket real cerca (máx 8,227).\nMEDIUM M-2 tests/task-brief.spec.js: se borraron las aserciones CU6 de archivo roto ([null, '{not json', '[1]']); un parseTask que inventa contenido queda verde.\nLOW L-1 umbral forma R-1 48-53 según primeras líneas (antes 172/229 citado al humano). L-2 la descripción también se corta a ~450 chars bajo el tope por los marcadores obligatorios. L-3 HEADER_CAP sin uso. L-4 clips residuales sin puntero (author/at inline, author de lista, confidence a 8 chars, id >60). L-5 4 tests nuevos vs tope 3 (el cuarto es el CLI movido a e2e a pedido). L-6 dirs temporales brief-* de rondas previas en %TEMP%."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T17:31:30.266Z",
+      "body": "[FINDING-RESOLVED: N-3] Verified by the review of 7095d29: strict priority header → findings → ACs → description → list → inline; the R-1 shape keeps all 7 ACs and the description whole at 48, 83, 177 and 300 comments, and grown TASK-264 never cuts either up to 500."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T17:39:27.914Z",
+      "body": "Ronda final de la cuarta review en c96f0b2 (fix) + 43207f6 (spec), verificado por el orquestador con los scripts del reviewer: win.mjs — el caso del fuzz da 10,791 chars (antes 11,007) y los barridos de descripción (7 ACs de 590 + 20 comentarios, 5,500..6,800; 4 ACs de 1,500; 2 ACs cortos) no tienen ninguna longitud sobre el tope; el mutante de parseTask que inventa contenido (vitest.mutA.config.mjs) ahora sale rojo en la aserción de archivo roto (M-2). npm test 117 files / 1471 passed / 2 skipped; e2e dist-parity + claude-md-init + dist-init-workflows + init*.spec.js 8 files / 44 passed / 1 skipped; check:context-budget PASS 14,408 / 20,000. El Developer reporta fuzz de 9,002 formas 0 sobre el tope (máx 10,956) y 269 tickets reales máx 10,921. M-1: reserva del bloque mínimo de lista antes de dimensionar la descripción, bucle que converge (≤400 rondas) y guard final [TRUNCATED] visible que el fuzz nunca alcanzó. L-2, L-3 corregidos. Quedan como deuda LOW: L-1 (umbral forma R-1 ~48-53 comentarios), L-4 (clips residuales sin puntero), L-5 (4 tests vs tope 3, el cuarto es el CLI movido a e2e a pedido), L-6, y L-a/L-f/L-g de la tercera review.\nChecklist pre-hand-off: 1 hecho (fuzz y barrido); 2 hecho (reserva, bucle y fallback revertidos → rojo); 3 hecho, en c96f0b2; 4 n/a; 5 n/a."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T17:41:28.861Z",
+      "body": "[WARGAMING] engine: wrecker (mode full, seed 274, version 0.2.1).\nAttacked (case + path): CU1 path main: lint clean, spec_version CU1-v1, sha256 8b24e7347d00501f019b5c0f1821d48e07b4ac897403919f37d673cb09f42da2; coverage 4/4 steps, 4/4 transitions, 16/16 forbidden pairs (100%); 4 gap; session S-CU1-274-r1 | CU2 path main: lint clean, CU2-v1, sha256 ace5b4362f6429b652700aca103909625ce1890427367083d3e7551411c4e464; coverage 3/3 (100%); 3 gap; S-CU2-274-r1 | CU3 path main: lint clean, CU3-v1, sha256 00acd5c3f85b6ef0376a2675ef7817039269979e21540fb1a06b1390fed218fd; coverage 3/3 (100%); 3 gap; S-CU3-274-r1 | CU4 path main: lint clean, CU4-v1, sha256 a5e7a420881df2989dbf5b280eb642aa244379187dc9e6c1bd6d1a386bc0e5a7; coverage 3/3 (100%); 3 gap; S-CU4-274-r1 | CU5 path main: lint clean, CU5-v1, sha256 3cf381c93d504d2477b58279520b20c5e4d96207fc3166754bc10699cfbc7220; coverage 4/4 (100%); 4 gap; S-CU5-274-r1 | CU6 path main: lint clean, CU6-v1, sha256 92c7cc09cab5e61d6ea5bd5056e9a76b62f15c659345d4a2f821c14f8fa2ad8e; coverage 3/3 (100%); 3 gap; S-CU6-274-r1 | CU7 path main: lint clean, CU7-v1, sha256 a059137ec970d6ffb6feda5e66704c97838bc95b183ab3b023f8c4acc8723413; coverage 3/3 (100%); 3 gap; S-CU7-274-r1. Specs and skill output in design/wargame/TASK-274/. Every dry run stopped on saturation, finished, 0 resumes.\nAtacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main), CU5 (main), CU6 (main), CU7 (main)\nNot attacked: for all seven cases the model roles (naive red player, per-profile planner, rung-2 classifier, referee rung 3, analyst) and the live anchor did not run; model session skipped because the dry run covered every transition.\nHIGH candidates opened: 0. Blocking candidates (counterexample, contradiction, dead_end): 0. Non-blocking questions for the spec owner: 23, all gaps of actions done out of order (W-CU1-29f6c83b01c6, W-CU1-246f35e396fc, W-CU1-bfa36da18a07, W-CU1-f77a38e412ff, W-CU2-fe2512a67dcc, W-CU2-5f58339cca02, W-CU2-80ab20757ede, W-CU3-1059e27566a4, W-CU3-46666445a223, W-CU3-79eb97803c17, W-CU4-2bd040dfea96, W-CU4-0958fcd4e0c4, W-CU4-8594edb1e4fd, W-CU5-d85c876e1085, W-CU5-5aaa3c4db9b4, W-CU5-fbda652e6de3, W-CU5-fa3444a2ae27, W-CU6-600efc2afd64, W-CU6-ddf04a048698, W-CU6-8654ea51bc3b, W-CU7-9c45757f57ce, W-CU7-306329e016d8, W-CU7-00537345de99).\nTriage: the out-of-order gaps are not blocking — the brief command is a single read-only call whose order is fixed by RESUME FIRST and the CLI. E2E of this step (vitest.config.all.js): tests/e2e/dist-parity.spec.js, claude-md-init.spec.js, dist-init-workflows.spec.js, init*.spec.js — 8 files / 44 passed / 1 skipped. Limit: Wrecker attacks the text; the code was attacked by four fresh-context reviews (fuzz up to 9,002 shapes, 269 real tickets).\nZero counterexamples proves nothing by itself: read the coverage above."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-11T18:29:13.691Z",
+      "body": "1. CU1: with TASK-264 (43 comments) as the ticket, run node bin/init.js --task-brief TASK-264 and npm run check:context-budget. Observed: brief shows status, summary, description, all 11 acceptance criteria, the 4 open FINDING-HIGHs (R10-H1..H4) and the newest comments at 3,959 tokens (cap 4,000); check:context-budget measures \"tasks/TASK-269.json (brief)\" and passes at 14,408 / 20,000 (before: 20,981). Verdict: PASS\n2. CU2: read the numbered comment list in the TASK-264 brief and run node bin/init.js --task-comment TASK-264 43. Observed: all 43 comments listed by number, author and first line; comment 43 printed whole. Verdict: PASS\n3. CU3: run the brief for a small ticket (TASK-013) and across the 185 tickets under the cap. Observed: every comment complete, no SHORTENED/OMITTED marker on any of them. Verdict: PASS\n4. CU4: brief of a ticket with one field or comment larger than the cap. Observed: a 500,000-char comment gives a 3,971-token brief with a visible marker naming the --task-comment command that opens it whole; never cut silently. Verdict: PASS\n5. CU5: brief of a ticket with an unresolved FINDING-HIGH in an old comment followed by many newer ones. Observed: open findings always listed with id and comment number, on all 269 real tickets and with up to 300 open findings, matching the close guard's count. Verdict: PASS\n6. CU6: run --task-brief for a missing ticket (TASK-999), a broken file, and from a nested project / worktree. Observed: exit 1 naming the ticket and the tasks directory searched; no content invented; no outer project's ticket borrowed. Verdict: PASS\n7. CU7: ticket files, append_comment, close_task and close guards. Observed: task-store.js, mcp-server.js and close-guard.js untouched; src/finding-markers.js only gained an export; close-guard suites pass in npm test (117 files / 1471 passed / 2 skipped). Verdict: PASS\n\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T18:29:29.023Z",
+      "body": "ENTREGA — TASK-274\n\n1. CASOS DE USO APROBADOS (aprobados por el humano el 2026-12-11, respuesta literal \"Approve\"; texto en acceptance_criteria)\n   1. CU1 brief de un ticket grande ≤ 4,000 tokens, sensor mide el brief, arranque < 20k -> cumplido\n   2. CU2 lista numerada de comentarios y abrir el N completo -> cumplido, con la decisión del humano \"Accept, keep the cap\": en tickets extremos la lista muestra los más nuevos con marca OMITTED (forma pesada: desde ~48-53 comentarios; típico: ~172; máximo real hoy 43)\n   3. CU3 ticket chico completo, nada cortado -> cumplido\n   4. CU4 campo sobre el tope con marca visible y dónde abrirlo -> cumplido\n   5. CU5 FINDING-HIGH abierto siempre visible -> cumplido\n   6. CU6 ticket faltante o roto nombrado, nada inventado -> cumplido\n   7. CU7 archivo de ticket, append_comment, close_task y guards sin cambios -> cumplido\n\n2. RESULTADO\n   - El actor ahora puede: retomar una sesión con un ticket activo de cualquier tamaño cargando un brief acotado (node bin/init.js --task-brief <KEY>, o node \"${CLAUDE_PLUGIN_ROOT}/dist/init.cjs\" --task-brief <KEY> en un proyecto consumidor) y abrir cualquier comentario completo con --task-comment <KEY> <N>.\n   - Donde quedo: src/task-brief.js, bin/init.js, src/context-budget.js (mide el brief, OVER BRIEF CAP / BRIEF FAILED), src/claude-md.js, CLAUDE.md, ambos SKILL.md (byte-idénticos), state/README.md, dist/. Arranque medido 20,981 -> 14,408 tokens con TASK-269 activo.\n   - Commits / PR: c2ebc91, 3710109, f5691f7, 7095d29, c96f0b2, 43207f6, más el commit chore(tasks) con design/wargame/TASK-274/ y este cierre. Sin PR, sin push.\n   - Fuera de alcance a proposito: achicar archivos de ticket existentes, mover comentarios al almacén de historia, topear el tamaño de un comentario al escribirlo; sin opción brief en get_task del MCP.\n\n3. WARGAMING\n   - Atacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main), CU5 (main), CU6 (main), CU7 (main)\n   - Motor: Wrecker 0.2.1, mode full, seed 274, specs en design/wargame/TASK-274/ (registro en el comentario [WARGAMING]).\n   - Sobrevivio: los 7 casos; lint limpio, 100% de pasos, estados, transiciones y forbidden pairs, dry runs terminados por saturación.\n   - No sobrevivio: ningún candidato bloqueante; 23 gap de acciones fuera de orden (no bloqueantes). Los HIGH de review R-1, R-2, R-3, N-1, N-2, N-3 quedaron resueltos con marcador.\n   - E2E corridos aca: tests/e2e/dist-parity.spec.js, claude-md-init.spec.js, dist-init-workflows.spec.js, init*.spec.js -> 8 archivos / 44 passed / 1 skipped.\n   - Veredicto: sin hallazgos bloqueantes; el código lo atacaron cuatro reviews de contexto fresco (fuzz hasta 9,002 formas, 269 tickets reales).\n\n4. UAT\n   - Solicitado: si (requires_uat true).\n   - Guion CU1-CU7 reusado, registrado en el comentario uat: los 7 pasos Verdict: PASS, Overall result: PASS (veredicto del humano \"All PASS\", 2026-12-11).\n\n5. ESTADO Y DEUDAS\n   - LOW: umbral de la lista en forma pesada ~48-53 comentarios (decisión aceptada); clips residuales sin puntero (author/at inline, author de lista, confidence, id > 60); 4 tests nuevos vs tope 3 (el cuarto es el CLI movido a e2e a pedido); L-a/L-f/L-g de la tercera review (excerpt con > 60 marcadores, imitación de secciones, 800 marcadores ~0.7 s); ids de findings en mayúsculas por el parser compartido; dirs temporales brief-* viejos en %TEMP%."
+    }
+  ],
   "created_at": "2026-12-11T03:28:31.777Z",
-  "updated_at": "2026-12-11T03:28:31.777Z",
+  "updated_at": "2026-12-11T18:29:29.023Z",
   "jira_key": null,
   "marker": "[EXPLICIT]",
-  "source_tier": "T1"
+  "source_tier": "T1",
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "closed_at": "2026-12-11T18:29:29.023Z",
+  "linked_commits_verification": {
+    "at": "2026-12-11T18:29:29.023Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "c2ebc91",
+        "state": "verified"
+      },
+      {
+        "sha": "3710109",
+        "state": "verified"
+      },
+      {
+        "sha": "f5691f7",
+        "state": "verified"
+      },
+      {
+        "sha": "7095d29",
+        "state": "verified"
+      },
+      {
+        "sha": "c96f0b2",
+        "state": "verified"
+      },
+      {
+        "sha": "43207f6",
+        "state": "verified"
+      }
+    ]
+  }
 }
