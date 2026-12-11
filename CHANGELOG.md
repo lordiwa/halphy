@@ -10,8 +10,13 @@ release is the `main` HEAD at the tagged version.
 
 ## [Unreleased]
 
+## [0.25.0] — 2026-12-11
+
 Halphy can now be used from any MCP client (Claude Desktop, Cursor, ...), not only
-as a Claude Code plugin (TASK-263, TASK-264). The Claude Code plugin is unchanged.
+as a Claude Code plugin (TASK-263, TASK-264), and a new chat starts with much less
+context: the bundle history moves to a referenced store, the active ticket is read as a
+bounded brief, and CLAUDE.md and the orchestrator skill load their rules on demand
+(TASK-267 to TASK-274). The Claude Code plugin's tools are unchanged.
 
 ### Added
 - **Portable MCP server `halphy-mcp`** (TASK-263): `npx -y -p github:lordiwa/halphy halphy-mcp`.
@@ -30,13 +35,34 @@ as a Claude Code plugin (TASK-263, TASK-264). The Claude Code plugin is unchange
   URL, or saves it under `<project>/.claude/framework-bug-reports/` and says why `gh` was
   not used. A confirm whose content differs from the preview is rejected.
 
+- **Startup context budget sensor** (TASK-267): `npm run check:context-budget` measures what
+  RESUME FIRST loads and fails over 20,000 tokens or when startup grows with the project.
+- **Referenced history store** (TASK-268): decisions, subagent results and session closes are
+  written as small detail files under `state/history/` with a bounded root index and monthly
+  roll-up; `--record-history` and `--check-history` (`npm run check:history`, now in `npm test`).
+- **One-time history migration** (TASK-269): `node bin/init.js --migrate-history [--dry-run|--compare]`
+  moves the bundle arrays, `archive.jsonl`, `lifecycle.log` and `subagent-log.jsonl` into the store
+  without loss (subagent-log goes to the git-ignored `state/history-local/`); a second run writes
+  nothing and an interrupted run can be re-run.
+- **Ticket brief** (TASK-274): RESUME FIRST step 3 runs `--task-brief <KEY>` instead of reading the
+  whole ticket file: header, every acceptance criterion, every open HIGH finding and a numbered
+  comment list within 4,000 tokens; `--task-comment <KEY> <N>` opens any comment whole.
+
 ### Fixed
+- **Bug-report scrubber errs toward masking** (TASK-264): after a secret keyword the value is
+  masked to the end of the line (or its closing quote), an empty value masks the next non-blank
+  line, an orphan PEM BEGIN masks to the end, and a final pass masks long random-looking runs.
+  Some non-secret text on the same line, GitHub commit/run links and integrity hashes are masked
+  too; the preview shows exactly what will be published. Shapes no version masked yet
+  (`--password x`, `curl -u`, `Authorization: Basic`, YAML block scalars, XML, ...) are tracked in TASK-275.
 - The addon-pack applier (CLI and `pack_apply`) rejects lock-file skill ids that are not a single safe name and never deletes or copies outside `<project>/.claude/skills` (TASK-264).
 - The bug-report scrubber also masks `password:`/`token=`/`secret=`/`api_key=` pairs, JWTs, AWS secret keys, npm and GitLab tokens and short GitHub tokens; the issue body now goes to `gh` on stdin, `gh issue create` has a 60 s timeout that warns the issue may exist, and the project name in the context block is read correctly (TASK-264). Quoted secret values containing spaces are masked up to the closing quote, `SecretAccessKey` JSON and `PGPASSWORD=` are masked, the scrubber no longer takes tens of seconds on a long unbroken token, `report_framework_bug` rejects over-long fields (title 300, other text 20 000 chars), and `gh issue create` no longer blocks the portable server while it runs. `pack_plan` now flags a `.claude/skills` that resolves outside the project, and skill ids ending in `.`/space or named like a Windows device (`NUL`, `CON`, `COM1`...) are rejected (TASK-264).
 
 ### Changed
+- CLAUDE.md is a short core plus `docs/rules/` files read on demand (TASK-272), and the
+  orchestrator-routing skill is a core plus `references/` (TASK-270).
 - `init_project` from the portable server no longer writes context-monitor hooks/statusLine into the project's `.claude/settings.json` (they pointed at the temporary npx cache), and `context-monitor/` is no longer part of the npx package (TASK-264, CU11). The plugin's init is unchanged.
-- `npx` now downloads about 0.9 MB (99 files) instead of 4.7 MB (1104 files): `package.json`
+- `npx` now downloads about 0.9 MB (111 files) instead of 4.7 MB (1104 files): `package.json`
   has a `files` list limited to what `halphy-mcp` reads at runtime (TASK-264).
 - The portable server no longer exposes `mcp_build_status`, which only makes sense for the
   plugin bundle (TASK-264). The plugin server's tool list is unchanged.
