@@ -65,7 +65,7 @@ describe('task brief (TASK-274)', () => {
     }
     // core (header + ACs + description) nearly fills the cap while comments exist: the mandatory list markers must still fit
     const twenty = Array.from({ length: 20 }, (_, i) => ({ author: 'orchestrator', at: 't', body: `comment ${i} first line\n${'x'.repeat(800)}` }));
-    for (const d of [6088, 6093, 6098]) {
+    for (const d of [6106, 6111, 6116]) {
       const near = buildBrief(mk(twenty, { acceptance_criteria: Array.from({ length: 7 }, (_, i) => `CU${i + 1}: ${'a'.repeat(585)}`), description: 'd'.repeat(d) }), 'TASK-9');
       expect(near.chars).toBeLessThanOrEqual(BRIEF_MAX_CHARS);
     }
