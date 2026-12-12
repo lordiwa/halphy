@@ -16,10 +16,10 @@ The correlative obligation: the Orchestrator updates the bundle's `session.json`
 
 Each subagent declares its model in the `model:` frontmatter field of its agent definition file:
 
-- **reviewer** → `fable` — the independent quality gate runs on **Fable 5**, the most capable model, regardless of the session's main model, so the gate stays on the strongest available model and gains model-diversity from the Opus-run orchestrator. Pinned via `PROJECT.md`'s `agent_models` map (`node bin/init.js --apply-models`). (History: TASK-042 had retired the `fable` pin to `inherit` while Fable 5 was unavailable to this account; it is available again as of 2026-07-14, so the explicit pin was restored on human directive.)
+- **reviewer** → `fable` — the independent quality gate runs on the current Fable model, the most capable one available to this account, regardless of the session's main model, so the gate stays on the strongest available model and gains model-diversity from the orchestrator. Pinned via `PROJECT.md`'s `agent_models` map (`node bin/init.js --apply-models`). If Fable becomes unavailable to the account, set the reviewer to `inherit` there.
 - **developer** → `sonnet` — high-volume role (spawned once per ticket; every new test/spec/lock must be red-green planted per `agents/developer.md`, not just `tests-after` regression locks); Sonnet delivers strong coding capability at a lower cost tier.
 - **researcher** → `sonnet` — also high-volume; Sonnet handles search synthesis and skill authoring well.
-- **orchestrator** — no agent file; it runs as the main session thread and inherits whatever model the session is started with (Opus 4.8 in production). TASK-032 removed the orchestrator agent file — the role is the session itself, equipped with the orchestrator-routing skill.
+- **orchestrator** — no agent file; it runs as the main session thread and inherits whatever model the session is started with. The role is the session itself, equipped with the orchestrator-routing skill.
 
 **Canonical knob: `PROJECT.md`.**  The `agent_models` map in `PROJECT.md` frontmatter is the single source of truth for per-agent model overrides in a given project. To change the model for reviewer, developer, or researcher, edit the `agent_models` block in `PROJECT.md` and re-apply with `node bin/init.js --apply-models`. The `--apply-models` flag reads `PROJECT.md` and surgically patches only the `model:` frontmatter line of each mapped agent file (both `.claude/agents/` and the plugin-root `agents/` parity copies in the dev repo) without re-running the wizard or touching any other content.
 
@@ -29,7 +29,7 @@ Valid alias source: Claude Code sub-agents documentation (`model:` frontmatter f
 
 ## Knowledge Sharing
 
-- This file (`CLAUDE.md`) is the canonical source of team-wide guidelines. Update it whenever a workflow decision changes.
+- `CLAUDE.md`, together with the `docs/rules/` files its trigger table names, is the canonical source of team-wide guidelines. When a workflow decision changes, update the file that holds that rule.
 - Per-stack guidance lives in `.claude/skills/<stack-name>/SKILL.md` using progressive disclosure (lightweight frontmatter, deeper detail in `references/`).
 - Persistent session transcripts should be configured via the SDK's `sessionStore` adapter so cross-session context is preserved.
 - **Framework-only vs current-project skills:** `halphy-self-improve`, `halphy-adversarial-improve`, and `halphy-assimilate-skill` operate on the halphy framework repo itself and live in `.claude/skills/` only (never shipped to consumers); their `-current-project` counterparts (`halphy-self-improve-current-project`, `halphy-adversarial-improve-current-project`, `assimilate-current-project`) are the consumer-project entry points and ship at plugin-root `skills/`. The split is enforced at load time by `isFrameworkRepo` (`src/framework-context.js`) — see the orchestrator-routing skill's "Framework-only vs current-project skill variants" section (references/addon-packs.md) for the routing table.

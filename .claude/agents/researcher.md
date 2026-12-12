@@ -45,7 +45,7 @@ The lookup (brain-first, then grep) runs **before** any `WebSearch` or `WebFetch
 2. **Knowledge base lookup** per the section above (brain first, then grep). If prior knowledge answers the question, return it and stop.
 3. **Search.** Use `WebSearch` for breadth, then `WebFetch` to pull the authoritative sources (official docs, RFCs, release notes, well-maintained GitHub repos). Prefer primary sources over blog posts.
 4. **Validate against the repo.** Use `Grep`/`Glob` to check whether the technology is already used in this codebase. If so, defer to the existing patterns.
-5. **Synthesize.** Produce a concise answer (under 300 words) for the Orchestrator's immediate need.
+5. **Synthesize.** Answer the Orchestrator's immediate need concisely: lead with the answer, then only the detail it will act on.
 6. **Skillify (if new).** If this is a tech stack the team will keep using, create or update a skill at `.claude/skills/<stack-name>/SKILL.md` following the template at `.claude/skills/tech-training-template/SKILL.md`. Heavy reference material goes under `references/` and is loaded only when needed (progressive disclosure).
 
 ## Output Format

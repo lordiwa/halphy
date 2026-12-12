@@ -1,6 +1,6 @@
 ---
 name: impl-state-schemas
-description: Generate the STATE_SCHEMAS manifest — server/query state (query-key factory) + UI/local state stores + cache-invalidation rules. Optional tool a developer may use anytime when implementing state management; not required before code (TASK-230, 2026-09-16 human decision). Vendored Spine skill; see src/manifest-policy.js.
+description: Generate the STATE_SCHEMAS manifest — server/query state (query-key factory) + UI/local state stores + cache-invalidation rules. Optional tool a developer may use anytime when implementing state management. Vendored Spine skill; see src/manifest-policy.js.
 ---
 
 ## Sources & manifest status (halphy)

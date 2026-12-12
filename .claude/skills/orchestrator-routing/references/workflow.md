@@ -67,9 +67,10 @@ manifest as a HIGH finding" era falsa (nunca estuvo cableada en `agents/reviewer
 `reviews/REVIEWER-CHECKLIST.md`) y fue retirada. ${CLAUDE_PLUGIN_ROOT}/docs/rules/workflow.md (dev-repo equivalent: docs/rules/workflow.md) § Workflow es la copia canónica de este
 registro.
 
-1. **Fetch ticket.** Read the task JSON from `tasks/<KEY>.json` (or pick the next
-   `status: todo` task by scanning `tasks/index.json`). Extract title, description,
-   acceptance criteria, and `depends_on`.
+1. **Fetch ticket.** Load the ticket as a bounded brief with `--task-brief <KEY>` (see
+   RESUME-FIRST step 3; open one comment whole with `--task-comment <KEY> <N>`), or pick
+   the next `status: todo` task by scanning `tasks/index.json`. Extract title,
+   description, acceptance criteria, and `depends_on`.
 2. **Plan.** Assign `verification_tier` at this step if the ticket does not already
    carry one, biasing toward the **lightest defensible tier**: `tests-after` is
    the DEFAULT for behavior provable by running the code with low edge-risk,
@@ -180,7 +181,7 @@ registro.
      never attacked is not verified.
    - **The named affected `tests/e2e/**` specs RUN HERE**, once the adversary has said what to
      attack — not at hand-off and not at review.
-   - The fast tier (`npm test`, ~3s) still runs at hand-off and at review as a smoke check; it is
+   - The fast tier (`npm test`, ~2s test-execution / ~7s wall-clock) still runs at hand-off and at review as a smoke check; it is
      the only sensor for fs-read-coupled specs.
    - **A HIGH-severity wargaming finding blocks the close**, exactly like a HIGH review finding.
    - **Record format (TASK-242).** The `[WARGAMING]` record must carry a line of fixed form `Atacado: CU1 (principal, fallo), CU3 (...)` (at the start of a line; `Attacked:` also accepted; a list on the following lines is not recognised, a line carrying the label behind a `+`, `###` or `1.` prefix is a shape error, a line only inside a blockquote, an indented code block, a `~~~` fence or a multi-line `<!-- -->` comment does not count (TASK-243), and the case id must be ASCII `CU<n>` with n at least 1 (TASK-244)) listing the approved cases actually attacked; the whole value must be a list of `CU<n> (what was attacked)` items, so `CU1..CU9 pendientes`, `ninguno` or free prose is rejected by shape. The close guard rejects a record with no such line, an empty one, one naming no `CU<n>`, or `Atacado: ninguno`. `--wrecker-record` emits it for you. Documented residual (TASK-242): el guard verifica la FORMA, no el origen. Un registro `[WARGAMING]` escrito a mano con la forma correcta (una linea `Atacado: CU<n> (...)` bien formada) PASA, aunque ningun wargaming haya corrido — incluso con contenido falso de forma correcta, p. ej. `Atacado: CU1 (pendiente)`: la procedencia no se puede probar sin identidad del que llama, por la misma razon que bin/audit-reviewer-verdict.js es solo corroboracion. Lo que el guard SI rechaza es el registro sin esa linea, con la linea vacia o con `Atacado: ninguno` — es decir, el que admite que no se ataco nada. No hay deteccion de negaciones en prosa libre, a proposito. The reviewer does not check this; the close guard does, after the wargaming.
