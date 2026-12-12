@@ -1952,6 +1952,12 @@
       "label": "El archivo del ticket activo crece sin límite y rompe el tope de 20k del arranque"
     },
     {
+      "id": "task-275",
+      "type": "task",
+      "ref": "tasks/TASK-275.json",
+      "label": "El limpiador de secretos del reporte de bugs no tapa 11 formas de escribir un secreto"
+    },
+    {
       "id": "task-276",
       "type": "task",
       "ref": "tasks/TASK-276.json",

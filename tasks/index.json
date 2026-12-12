@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T20:40:45.019Z",
+  "generated_at": "2026-12-12T01:50:07.956Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1618,7 +1618,7 @@
     {
       "key": "TASK-275",
       "title": "El limpiador de secretos del reporte de bugs no tapa 11 formas de escribir un secreto",
-      "status": "todo",
+      "status": "done",
       "priority": "high"
     },
     {
