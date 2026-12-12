@@ -36555,7 +36555,12 @@ function authRanges(text2) {
       const keyQuoted = /^Authorization["']/i.test(m[0]);
       const partner = m[1] || (!keyQuoted && /["'`]/.test(text2[m.index - 1] || "") ? text2[m.index - 1] : "");
       let end = s;
-      while (end < le && !/\s/.test(text2[end]) && text2[end] !== partner) end++;
+      if ((text2[s] === '"' || text2[s] === "'") && text2[s] !== partner) {
+        const c = closeQuote(text2, s + 1, text2[s], le);
+        if (c >= 0) end = c + 1;
+      }
+      while (end < le && !/\s/.test(text2[end]) && text2[end] !== partner) end += text2[end] === "\\" ? 2 : 1;
+      if (end > le) end = le;
       if (end === s) return null;
       const nx = text2[end], word = text2.slice(s, end);
       if (word.length < 8 && /^[a-z]+\.?$/.test(word) && end < le && nx !== "\r" && /\s/.test(nx)) return null;

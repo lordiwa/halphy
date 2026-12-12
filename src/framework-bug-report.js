@@ -677,7 +677,10 @@ function authRanges(text) {
       const keyQuoted = /^Authorization["']/i.test(m[0]);
       const partner = m[1] || (!keyQuoted && /["'`]/.test(text[m.index - 1] || '') ? text[m.index - 1] : '');
       let end = s;
-      while (end < le && !/\s/.test(text[end]) && text[end] !== partner) end++;
+      // R6-L1: a run that opens with its own quote extends to the closing quote (spaces inside); R6-M1: "\x" pairs are stepped over
+      if ((text[s] === '"' || text[s] === "'") && text[s] !== partner) { const c = closeQuote(text, s + 1, text[s], le); if (c >= 0) end = c + 1; }
+      while (end < le && !/\s/.test(text[end]) && text[end] !== partner) end += text[end] === '\\' ? 2 : 1;
+      if (end > le) end = le;
       if (end === s) return null;
       const nx = text[end], word = text.slice(s, end);
       // "Basic auth is rejected": a short lowercase word followed by whitespace is prose, not a credential (R2-M1 / R4-L3)

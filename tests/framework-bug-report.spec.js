@@ -1382,6 +1382,10 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     ['R5-L1 Basic semicolon', 'Authorization: Basic admin;{S}', ''], ['R5-L1 Basic quoted pair', 'Authorization: Basic "user:{S}"', ''],
     ['R5-L2 Basic in JSON keeps the rest', '{"Authorization":"Basic user:{S}","keep":"visible"}', ',"keep":"visible"}'],
     ['R5-L2 Basic in curl -H keeps the rest', "curl -H 'Authorization: Basic user:{S}' https://x", "' https://x"],
+    ['R6-M1 Basic escaped quote in JSON', '{"Authorization":"Basic user:ab\\"{S}"}', '"}'],
+    ['R6-M1 Basic escaped quote in curl -H', 'curl -H "Authorization: Basic user:ab\\"{S}" https://x', '" https://x'],
+    ['R6-M1 Basic escaped backslash keeps the rest', '{"Authorization":"Basic user:{S}\\\\","keep":"visible"}', ',"keep":"visible"}'],
+    ['R6-L1 Basic quoted run with a space', 'Authorization: Basic "user name:{S}"', ''],
     // round-2 partial leaks
     ['R2-H8 escaped quote in scheme', '{"Authorization": "Digest username=\\"bob\\", response=\\"{S}\\""}', ''],
     ['R2-H8 escaped single quote', "'Authorization': 'Token abc\\'{S}'", ''],
