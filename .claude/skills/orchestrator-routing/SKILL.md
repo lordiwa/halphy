@@ -138,7 +138,9 @@ command (the project intake wizard) before any other workflow step. If
 ## Ticket source
 
 **Currently:** local JSON files in `tasks/` (one per task, conforming to
-`tasks/schema.json`). To read tasks, use `Read` and `Glob` against `tasks/*.json`.
+`tasks/schema.json`). To read a ticket, load it as a bounded brief with
+`--task-brief <KEY>` (as in RESUME-FIRST step 3), not the whole `tasks/<KEY>.json`;
+find tickets with `Glob` on `tasks/` or `tasks/index.json`.
 To update, route the write through the MCP task-store tools
 (`close_task`/`transition_status`/`append_comment` — see "Ticket-update
 protocol" (references/ticket-update-protocol.md)). A direct `Edit` of the task file is a documented, degraded
@@ -160,8 +162,8 @@ same workflow applies; only the I/O surface changes.
 - **MCP task-store tools** (`mcp__plugin_halphy_halphy-tasks__*` —
   `close_task`/`transition_status`/`append_comment`/`create_task`/`get_task`/
   `list_todos`/`list_ready`) — THE write path for every ticket mutation (see
-  "Ticket-update protocol" (references/ticket-update-protocol.md)); `Read`/`Glob` on `tasks/` remains the read
-  path.
+  "Ticket-update protocol" (references/ticket-update-protocol.md)); the `--task-brief`
+  brief (RESUME-FIRST step 3) plus `Glob` on `tasks/` is the read path.
 - **Local task store fallback** (`Edit` on `tasks/`) — documented, degraded
   fallback only, used when the MCP server is unavailable, and (TASK-188)
   narrowed to non-status, non-comment edits (`title`/`description`/`labels`/
@@ -173,7 +175,7 @@ same workflow applies; only the I/O surface changes.
 - **GitHub MCP server** (`mcp__github__*`) — read repo state, open/close PRs,
   link commits to tickets.
 - **`Agent` tool** — spawn the `researcher`, `developer`, and `reviewer`
-  subagents. This is the primary mechanism for getting work done.
+  subagents at the Workflow steps that name them.
 
 ## Delegation protocol
 

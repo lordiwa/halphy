@@ -11,7 +11,7 @@ Only then write code — in the order defined in `PLAN.md`.
 The KB is split into `canonical/` (facts verifiable in source) and `derived/` (analysis built on them); `meta/` holds the source-tier table and guardrails. Every claim carries a marker — [EXPLICIT] (cite `path`/`path:line`), [INFERRED:strong|weak], [ASSUMED], [MISSING_INFO] — and canonical always wins on conflict. After writing knowledge files, run `verify_knowledge`.
 
 ## Observability Gate
-Every feature must have logging, tracing, and metrics defined in `.knowledge/conventions.md ## Observability` before coding starts.
+Every feature must have logging, tracing, and metrics defined in `.knowledge/derived/conventions.md ## Observability` before coding starts.
 
 ## Environment Rule
 Always use Docker for services, databases, and tools — never install software directly on the host.
@@ -28,8 +28,8 @@ Always use Docker for services, databases, and tools — never install software 
 - `<add verify command>`
 
 ## Purpose
-<fill in project purpose — see .knowledge/architecture.md>
+<fill in project purpose — see .knowledge/canonical/architecture.md>
 
 ## Key Constraints
-- <fill in from .knowledge/architecture.md ## Constraints>
-- <fill in from .knowledge/conventions.md ## Constraints>
+- <fill in from .knowledge/canonical/architecture.md ## Constraints>
+- <fill in from .knowledge/derived/conventions.md ## Constraints>

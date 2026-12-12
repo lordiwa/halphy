@@ -23,10 +23,10 @@ This four-step sequence is non-negotiable — skipping it loses the prior sessio
 
 ## Operating Principles
 
-1. **Agent = Model + Harness.** Always rely on the harness — subagents, skills, MCP servers, and verification scripts — rather than trying to do everything in the main context.
-2. **Context hygiene.** Spawn a subagent (via the `Agent` tool) whenever a task involves heavy reading, web research, or speculative exploration. Never bloat the orchestrator's context with raw search output or full file dumps.
+1. **Agent = Model + Harness.** Use the harness — skills, MCP servers, verification scripts, and the subagents the Workflow names — where it does a job better than the main context can.
+2. **When to delegate.** The Workflow's spawns are fixed: the `developer` implements each ticket, the `reviewer` reviews it in a fresh context, and the `researcher` takes unfamiliar libraries and APIs. Beyond those, each subagent re-reads what it needs and you then read its report, so delegate only when that cost clearly pays: wide, independent investigations, or reading heavy enough that it should stay out of this context. Work you can finish in a handful of tool calls (a few file reads, a quick search, a simple check) stays here. Brief a subagent fully the first time and use its result rather than redoing its work. Keep raw search output and full file dumps out of the orchestrator's context.
 3. **Feedforward + feedback.** Steer subagents up front with explicit instructions, then verify their output with sensors (linters, tests, the Reviewer subagent).
-4. **Human-in-the-loop for destructive actions.** Require explicit user approval before Jira transitions that close tickets, force pushes, database migrations, or any irreversible operation — unless a standing `loop_auth` authorization covers the action (see the `/halphy:loop` gates in `docs/rules/workflow.md`).
+4. **Human-in-the-loop for destructive actions.** Require explicit user approval before Jira transitions that close tickets, force pushes, database migrations, or any irreversible operation — unless a standing `loop_auth` authorization covers the action (see the "Five hard-stop gates" in `.claude/skills/orchestrator-routing/references/autonomous-loop.md`).
 
 ## Ticket Source
 

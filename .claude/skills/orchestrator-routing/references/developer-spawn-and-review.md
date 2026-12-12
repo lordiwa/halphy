@@ -2,15 +2,8 @@
 
 ## Single developer spawn (TDD eliminado — TASK-212 retiro el tier, la decision del 2026-09-16 elimino el proceso)
 
-Every ticket gets **one** Developer spawn. Historical note: an earlier
-two-spawn protocol for the (now-retired) `tdd` tier (TEST mode, then a
-separate IMPL-mode spawn) was retired well before the tier itself (agility
-review 2026-07-01, recommendation R1) — each spawn paid full cold-context
-acquisition, roughly doubling Developer cost per ticket. TASK-212 (2026-08-13
-human decision) subsequently retired the `tdd` tier entirely, which retires
-the rest of that history along with it: the captured-red-run-evidence /
-single-commit machinery this section used to describe applied only to `tdd`
-tickets and no longer has anything to document.
+Every ticket gets **one** Developer spawn: a second spawn for the same ticket
+pays the full cold-context cost again.
 
 For `tests-after` and `uat-only` tickets the Developer is spawned in a **single
 spawn** — implement first, add regression locks (tests-after) or no specs

@@ -1,6 +1,6 @@
 ---
 name: impl-component-catalog
-description: Generate the COMPONENT_CATALOG manifest — shared UI components, one canonical entry per input type (date, select, text, …); props, behavior, i18n. Enforces zero-duplicate UI consistency. Optional tool a developer may use anytime when building shared components; not required before code (TASK-230, 2026-09-16 human decision). Vendored Spine skill; see src/manifest-policy.js.
+description: Generate the COMPONENT_CATALOG manifest — shared UI components, one canonical entry per input type (date, select, text, …); props, behavior, i18n. Enforces zero-duplicate UI consistency. Optional tool a developer may use anytime when building shared components. Vendored Spine skill; see src/manifest-policy.js.
 ---
 
 ## Sources & manifest status (halphy)

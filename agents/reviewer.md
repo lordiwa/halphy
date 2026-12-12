@@ -56,7 +56,7 @@ TASK-212 (2026-08-13 human decision) retired the `tdd` tier; `tests-after` is no
 
 **Concreteness criterion (do not accept a restated assertion):** the named harm must describe an observable consequence on data, state, or a user. See ${CLAUDE_PLUGIN_ROOT}/docs/rules/dangerous-surface.md (dev-repo equivalent: docs/rules/dangerous-surface.md)'s "Dangerous surface" section for the full definition and both a qualifying and a non-qualifying worked example. A harm statement that only restates what the test's own assertion already checks does not satisfy this gate.
 
-This check is unconditional, for a different reason than it used to be: TASK-216 retired the review-depth rubric entirely (see "Review process" above), so there is no longer a depth this could be scoped to, and — per the paragraph above — it was never really about tier either. It runs on every review, regardless of the ticket's declared `verification_tier`, whenever the diff touches dangerous surface.
+This check runs on every review, regardless of the ticket's declared `verification_tier`, whenever the diff touches dangerous surface.
 
 ## Wargaming gate (2026-09-16, decision humana de Mato)
 

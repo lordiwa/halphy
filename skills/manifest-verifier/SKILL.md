@@ -1,6 +1,6 @@
 ---
 name: manifest-verifier
-description: Run the objective cross-manifest coverage checks (npm run check:manifests, backed by src/manifest-verify.js) and emit a pass/fail matrix to reviews/VERIFY.md. Optional consistency check for a developer who chose to write the impl-* manifests — not a gate before code (TASK-230, 2026-09-16 human decision). Load whenever that consistency check is wanted.
+description: Run the objective cross-manifest coverage checks (npm run check:manifests, backed by src/manifest-verify.js) and emit a pass/fail matrix to reviews/VERIFY.md. Optional consistency check for a developer who chose to write the impl-* manifests. Load whenever that consistency check is wanted.
 ---
 
 # manifest-verifier — optional cross-manifest consistency check
