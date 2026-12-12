@@ -96,10 +96,20 @@ function extendContinuation(text, e) {
 }
 var nvText = null;
 var nvFrom = 0;
+var nnText = null;
+var nnFrom = 0;
 function nextValueLine(text, p) {
   const n = text.length;
+  if (text === nnText && p >= nnFrom) return null;
+  const pin = p;
   p = text.indexOf("\n", p);
-  if (p < 0) return null;
+  if (p < 0) {
+    if (nnText !== text || pin < nnFrom) {
+      nnText = text;
+      nnFrom = pin;
+    }
+    return null;
+  }
   const cached = text === nvText && p >= nvFrom;
   const p0 = p;
   let first = -1, last = -1;
@@ -126,6 +136,9 @@ function nextValueLine(text, p) {
   if (first >= 0) {
     nvText = text;
     nvFrom = p0;
+  } else if (nnText !== text || pin < nnFrom) {
+    nnText = text;
+    nnFrom = pin;
   }
   return first < 0 ? null : [first, last];
 }
@@ -138,6 +151,12 @@ var clearLineEnd = () => {
   leEnd = 0;
   nvText = null;
   nvFrom = 0;
+  nnText = null;
+  nnFrom = 0;
+  lnText = null;
+  lnFrom = 0;
+  lwText = null;
+  lwFrom = 0;
 };
 function lineEnd(text, i) {
   if (text === leText && i >= leFrom && i <= leEnd) {
@@ -182,7 +201,107 @@ function valueSpan0(text, i, minLen, kv) {
   while (e > i && /\s/.test(text[e - 1])) e--;
   return e - i >= minLen ? [i, e] : null;
 }
-function assignEdits(text, headRe, label, kv, edits) {
+var lnText = null;
+var lnFrom = 0;
+var lwText = null;
+var lwFrom = 0;
+function legacyValueSpan(text, i, minLen, kv) {
+  const span = legacyValueSpan0(text, i, minLen, kv);
+  if (!span) return span;
+  const n = text.length;
+  let [s, e] = span;
+  for (; ; ) {
+    let q = e;
+    while (q < n && text[q] !== "\n" && /\s/.test(text[q])) q++;
+    if (q < n && text[q] !== "\n") break;
+    let te = e;
+    while (te > s && /\s/.test(text[te - 1])) te--;
+    const ts = Math.max(s, text.lastIndexOf("\n", te - 1) + 1);
+    const tail = text.slice(ts, te);
+    let p = q, found = false;
+    if (!DANGLING_RE.test(tail)) {
+      if (!BARE_KEY_END_RE.test(tail)) break;
+      let ls = q;
+      while (ls < n && /\s/.test(text[ls])) ls++;
+      if (text[ls] !== "=") break;
+    }
+    if (text === lwText && q >= lwFrom) break;
+    const p0 = p;
+    while (p < n) {
+      const ls0 = p + 1;
+      let ls = ls0;
+      while (ls < n && text[ls] !== "\n" && /\s/.test(text[ls])) ls++;
+      if (ls >= n) break;
+      if (text[ls] === "\n") {
+        p = ls;
+        continue;
+      }
+      let le = text.indexOf("\n", ls);
+      if (le < 0) le = n;
+      while (le > ls && /\s/.test(text[le - 1])) le--;
+      e = le;
+      found = true;
+      break;
+    }
+    if (!found) {
+      if (lwText !== text || p0 < lwFrom) {
+        lwText = text;
+        lwFrom = p0;
+      }
+      break;
+    }
+  }
+  return [s, e];
+}
+function legacyValueSpan0(text, i, minLen, kv) {
+  const n = text.length;
+  const skipH = (p) => {
+    while (p < n && text[p] !== "\n" && text[p] !== "\r" && /\s/.test(text[p])) p++;
+    return p;
+  };
+  i = skipH(i);
+  if (kv && /[=>:]/.test(text[i] ?? "")) i = skipH(i + 1);
+  if (i >= n || text[i] === "\n" || text[i] === "\r") {
+    if (text === lnText && i >= lnFrom) return null;
+    const i0 = i;
+    const none = () => {
+      if (lnText !== text || i0 < lnFrom) {
+        lnText = text;
+        lnFrom = i0;
+      }
+      return null;
+    };
+    let p = i;
+    for (; ; ) {
+      const nl = text.indexOf("\n", p);
+      if (nl < 0) return none();
+      const ls = skipH(nl + 1);
+      if (ls >= n) return none();
+      if (text[ls] === "\n" || text[ls] === "\r") {
+        p = ls;
+        continue;
+      }
+      let le2 = text.indexOf("\n", ls);
+      if (le2 < 0) le2 = n;
+      if (text[le2 - 1] === "\r") le2--;
+      return le2 > ls ? [ls, le2] : null;
+    }
+  }
+  let le = lineEnd(text, i);
+  if (text[le - 1] === "\r") le--;
+  const close = QUOTE_CLOSE[text[i]];
+  if (close) {
+    let p = i + 1;
+    const ascii = close === text[i];
+    while (p < le && text[p] !== close) p += ascii && text[p] === "\\" ? 2 : 1;
+    if (p < le) return p - i - 1 >= (ascii ? minLen : 1) ? [i, p + 1] : null;
+    return le - i - 1 >= (ascii ? minLen : 1) ? [i, le] : null;
+  }
+  let e = le;
+  while (e > i && /\s/.test(text[e - 1])) e--;
+  return e - i >= minLen ? [i, e] : null;
+}
+function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
   headRe.lastIndex = 0;
   for (let h = headRe.exec(text); h; h = headRe.exec(text)) {
     const offset = h.index;
@@ -190,7 +309,7 @@ function assignEdits(text, headRe, label, kv, edits) {
       headRe.lastIndex = offset + 1;
       continue;
     }
-    const span = valueSpan(text, offset + h[0].length, kv ? 4 : 1, kv);
+    const span = spanOf(text, offset + h[0].length, kv ? 4 : 1, kv);
     if (!span) {
       headRe.lastIndex = offset + 1;
       continue;
@@ -419,7 +538,13 @@ function xmlRanges(text) {
     if (!secret) continue;
     XML_VALUE_ATTR_RE.lastIndex = 0;
     for (let v = XML_VALUE_ATTR_RE.exec(tag); v; v = XML_VALUE_ATTR_RE.exec(tag)) {
-      if (v[0].length > v[1].length) out.push([t.index + v.index + v[1].length, t.index + v.index + v[0].length, "xml_attr"]);
+      let a = v[1].length, b = v[0].length;
+      const q = v[0][a];
+      if (q === '"' || q === "'") {
+        a++;
+        if (b - a >= 1 && v[0][b - 1] === q) b--;
+      }
+      if (b > a) out.push([t.index + v.index + a, t.index + v.index + b, "xml_attr"]);
     }
   }
   let closes = null;
@@ -531,8 +656,9 @@ function tableRanges(text) {
       cols = [];
       for (let i = 0; i < r.cells.length; i++) if (keyCell(body, r, i)) cols.push(i);
     } else {
-      if (cols) {
-        for (const i of cols) if (i < r.cells.length && body.slice(r.cells[i][0], r.cells[i][1]).trim() !== "") edits.push(r.cells[i]);
+      if (cols) for (const i of cols) {
+        if (i >= r.cells.length) break;
+        if (body.slice(r.cells[i][0], r.cells[i][1]).trim() !== "") edits.push(r.cells[i]);
       }
       if (!edits.length) {
         for (let i = 0; i < r.cells.length; i++) {
@@ -603,9 +729,13 @@ function authRanges(text) {
       const e = s + t[0].length, nx = text[e];
       if (t[0].length < 8) {
         const atEnd = e >= le || nx === '"' || nx === "'" || nx === "," || nx === "}" || nx === "\r";
-        if (!atEnd && /^[a-z]+\.?$/.test(t[0])) return null;
+        if (!atEnd && /^[a-z]+\.?$/.test(t[0]) && /\s/.test(nx)) return null;
       }
-      return [s, e, "bearer_token"];
+      let end = e;
+      if (nx === ":") {
+        while (end < le && !/\s/.test(text[end])) end++;
+      }
+      return [s, end, "bearer_token"];
     }
     if (m[1]) {
       const c = closeQuote(text, s, m[1], le);
@@ -619,7 +749,15 @@ function authRanges(text) {
     return sp ? [sp[0], sp[1], "bearer_token"] : null;
   });
 }
+function extendedAssignRanges(text) {
+  const out = [];
+  assignEdits(text, ENV_HEAD_RE, "env_secret", false, out, valueSpan);
+  clearLineEnd();
+  assignEdits(text, KV_HEAD_RE, "kv_secret", true, out, valueSpan);
+  return out;
+}
 var FORM_PASSES = [
+  extendedAssignRanges,
   authRanges,
   (t) => yamlRanges(t, "block"),
   (t) => yamlRanges(t, "k8s"),

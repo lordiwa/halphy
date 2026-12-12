@@ -1367,9 +1367,14 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     ['R3-H5 run masked whole', 'Authorization: Basic dXNlcjpodW50ZXIy==c2VjcmV0cGFzczEyMzQ1', ''], ['R3-H6 block line ends as key', 'password: |\n  my{S}password\nkeepme: 1', 'keepme'],
     ['R3-H7 glued block marker + comment', 'password:|# c\n  {S}\nkeepme: 1', 'keepme'], ['R3-H8 escaped json quote kinds', '"{\\"password\\": \\"ab\\\'{S}\\"}"', ''],
     ['R3-M2 multi-line xml attr', '<add key="PASSWORD" value="a\nb{S}" other="x"/> keepme', 'keepme'], ['R3-M3 plist value with markup', '<key>password</key><string>a<b>{S}</string> keepme', 'keepme'],
-    ['R3-L1 long yaml tag', 'password: !' + 'x'.repeat(90) + ' |\n  {S}\nkeepme: 1', 'keepme'],
+    ['R4-L2 long yaml tag, key not whole line', 'my password: !' + 'x'.repeat(90) + ' |\n  {S}\nkeepme: 1', 'keepme'],
     ['R2-M1 short Basic + prose', 'Authorization: Basic YTpi and more', 'and more'], ['R2-M1 short Basic in backticks', 'see `Authorization: Basic YTpi`', 'see'],
     ['R2-M1 short Basic in parens', '(Authorization: Basic YTpi)', ''],
+    // round-4: the legacy unit must stay byte-faithful to 008eea1 (no continuation / comment skip / "#" branch in it); each was masked there
+    ['R4-H1 continuation swallows key line', 'export API_KEY=abc123 \\\npassword:\n{S}', ''], ['R4-H1 kv continuation swallows key line', 'token: abcd1234\\\npassword:\n{S}', ''],
+    ['R4-H1 env continuation + empty key', 'A_KEY=x\\\nMY_TOKEN=\n{S}', ''], ['R4-H2 lone CR line', 'A_KEY=\n\rabc\n{S}\nnext', ''],
+    ['R4-H2 # branch + CR', 'pwd:#\ntoken=\r2\n{S}', ''], ['R4-H2 comment skip + CR', '_KEY=\n#\nPASSWORD=\r2\n{S}', ''],
+    ['R4-L3 Basic user:pass', 'Authorization: Basic user:{S}', ''], ['R4-L3 Basic abc:pass', 'Authorization: Basic abc:{S}', ''],
     // round-2 partial leaks
     ['R2-H8 escaped quote in scheme', '{"Authorization": "Digest username=\\"bob\\", response=\\"{S}\\""}', ''],
     ['R2-H8 escaped single quote', "'Authorization': 'Token abc\\'{S}'", ''],
@@ -1452,6 +1457,11 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       }
       corpus.push(text);
     }
+    // R4-M2: the shapes of R4-H1/H2 (a "\\"-newline head, a key line, a lone CR / comment between, then the value line) as a full cross product
+    const XH = ['export API_KEY=abc123 \\\n', 'token: abcd1234\\\n', 'A_KEY=x\\\n', 'A_KEY=\n\r', 'pwd:#\n', '_KEY=\n#\n', 'password:\r\n', ''];
+    const XK = ['password:', 'MY_TOKEN=', 'token=\r', 'PASSWORD=\r', 'password:\r', 'A_KEY=', 'abc'];
+    const XM = ['\n', '\n\r', '\r', '\n#\n', '\n\r\n', '\n \r'];
+    for (const h of XH) for (const k of XK) for (const m of XM) corpus.push(h + k + m + 'Zq7x1000\nnext', h + k + m + '\rZq7x1000\nnext');
     const regress = [];
     for (const text of corpus) {
       const at = leakAt(text, oldMod.scrubSecrets(text), scrubSecrets(text));
@@ -1467,10 +1477,14 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       expect(scrubSecrets(t)).toBe(t);
     }
     expect(scrubSecrets('password: |\nnext: line')).toContain('next: line');   // CU19 block with no indented lines
+    expect(scrubSecrets('Basic auth is rejected with 401')).toBe('Basic auth is rejected with 401');   // R4-L3: the lowercase-word exemption stays
+    expect(scrubSecrets('<add key="PASSWORD" value="hunter2"/>')).toBe('<add key="PASSWORD" value="[REDACTED:xml_attr]"/>');   // R4-L1: quotes stay
   });
 
   // prevents: a quadratic rescan making the issue-body scrub hang on adversarial pasted logs (rule 2, <= 300 ms)
   it('CU18: adversarial input scrubs in <= 300 ms', () => {
+    // R4-H3: a header with thousands of secret-named columns followed by thousands of short rows (cost was columns x rows)
+    const wide = (size) => '| password '.repeat(Math.floor(size / 20)) + '|\n|-|\n' + '|\n'.repeat(Math.floor(size / 4));
     const inputs = [
       'password:'.repeat(20000), 'password: |\n' + '  block line\n'.repeat(20000), 'export API_TOKEN=a\\\n' + '  more\\\n'.repeat(20000),
       '\\'.repeat(200000), 'password:\n' + '# c\n'.repeat(20000), '<a key="PASSWORD" '.repeat(10000), '| PASSWORD | x |\n'.repeat(10000),
@@ -1478,12 +1492,12 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       // R1-H2 / R1-H3 shapes and the CU22 column table
       'password:\n#'.repeat(20000), 'A_KEY=\n#'.repeat(20000), '<password>\n#'.repeat(20000), '["password"]=\n#'.repeat(20000),
       '--user='.repeat(20000), '=-u'.repeat(20000), '(-u'.repeat(20000), '--user=x,'.repeat(20000), '| Name | Password |\n|---|---|\n' + '| bob | s |\n'.repeat(20000),
-      'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
+      wide(160000), 'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
     // CLASS GUARD, rule 2: every delimiter / space / short key-separator pattern, as ~160 KB runs on one line and across many lines, alone and
     // behind each key-like prefix, with a tail that cannot match (the shape that exposes a backtracking or rescanning regex).
     const units = [' ', '\t', '|', '-', ':', '=', '\\', '"', "'", '<', '>', '!', '#', '[', ']', ',', '/', '.', '_', '*', '(', '\n', '\r', '\u2028',
-      'password:', 'password:!', 'password:|#', 'password=', 'name: a', '- name: PASSWORD\n', '<a key="x" ', '<pwd0>\n', 'Authorization: Basic ', 'Authorization: "Token ', '--password ', '-u a:', '| a ', '| - ', '\\"password\\": \\"', '<key>password</key><string>', '<add key="PASSWORD" value="a\n'];
+      'password:', 'password:\r', 'A_KEY=\r', '["password"]=\r', 'name: PASSWORD, value:\r', 'password:!', 'password:|#', 'password=', 'name: a', '- name: PASSWORD\n', '<a key="x" ', '<pwd0>\n', 'Authorization: Basic ', 'Authorization: "Token ', '--password ', '-u a:', '| a ', '| - ', '\\"password\\": \\"', '<key>password</key><string>', '<add key="PASSWORD" value="a\n'];
     const prefixes = ['', 'password: ', 'name: ', 'name: a', '\\"password\\": \\"', '| ', '<password>', 'Authorization: Basic ', '"password": "', 'password: | #', 'password:|#'];
     const sweep = [];
     for (const u of units) {
@@ -1512,8 +1526,10 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     // Only readings above the noise floor are compared as ratios.
     const big = [];
     const shapes = [(u, size) => u.repeat(Math.ceil(size / u.length)) + 'x', (u, size) => (u + '\n').repeat(Math.ceil(size / (u.length + 1))) + 'x'];
-    for (const u of units) for (const shape of shapes) {
-      const t160 = shape(u, 160000), t = shape(u, 640000);
+    const pairs = [];
+    for (const u of units) for (const shape of shapes) pairs.push([u, shape(u, 160000), shape(u, 640000)]);
+    pairs.push(['wide table', wide(160000), wide(640000)]);
+    for (const [u, t160, t] of pairs) {
       let small = times.get(t160) ?? 0, ms = timeOf(t);
       if (ms >= 1200 || (small >= 25 && ms > small * 8)) {   // suspicious: re-measure both ends (best of three) before calling it
         small = Math.min(small, timeOf(t160), timeOf(t160)); ms = Math.min(ms, timeOf(t), timeOf(t));
