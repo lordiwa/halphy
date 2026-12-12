@@ -35839,31 +35839,30 @@ var import_node_fs31 = require("node:fs");
 var import_node_path31 = require("node:path");
 var import_node_os3 = require("node:os");
 var REDACT_PREFIX = "[REDACTED";
-function maskJwts(run2) {
-  if (!run2.includes(".eyJ")) return run2;
+var rd = (label) => REDACT_PREFIX + ":" + label + "]";
+function jwtEdits(run2, base, edits) {
+  if (!run2.includes(".eyJ")) return;
   const segs = run2.split(".");
-  const parts = [];
+  const off = new Array(segs.length + 1);
+  off[0] = 0;
+  for (let i = 0; i < segs.length; i++) off[i + 1] = off[i] + segs[i].length + 1;
   for (let i = 0; i < segs.length; ) {
     if (i + 2 < segs.length && segs[i + 1].length >= 11 && segs[i + 1].startsWith("eyJ") && segs[i + 2].length >= 4) {
       const h = segs[i];
       let p = h.indexOf("eyJ");
       while (p >= 0 && h.length - p >= 11 && p > 0 && /[A-Za-z0-9]/.test(h[p - 1])) p = h.indexOf("eyJ", p + 1);
       if (p >= 0 && h.length - p >= 11) {
-        parts.push(h.slice(0, p) + REDACT_PREFIX + ":jwt]");
+        edits.push([base + off[i] + p, base + off[i + 2] + segs[i + 2].length, "jwt"]);
         i += 3;
         continue;
       }
     }
-    parts.push(segs[i]);
     i += 1;
   }
-  return parts.join(".");
 }
-function maskPemBlocks(text2) {
+function pemEdits(text2, edits) {
   const head = /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g;
   const endRe = /-----END (?:[A-Z]+ )*PRIVATE KEY-----/g;
-  let res = "";
-  let pos = 0;
   let noEnd = false;
   for (let m = head.exec(text2); m; m = head.exec(text2)) {
     const bodyStart = m.index + m[0].length;
@@ -35874,11 +35873,9 @@ function maskPemBlocks(text2) {
       if (e) end = e.index + e[0].length;
       else noEnd = true;
     }
-    res += text2.slice(pos, m.index) + REDACT_PREFIX + ":pem_private_key]";
-    pos = end;
+    edits.push([m.index, end, "pem_private_key"]);
     head.lastIndex = end;
   }
-  return pos === 0 && res === "" ? text2 : res + text2.slice(pos);
 }
 var QUOTE_CLOSE = { '"': '"', "'": "'", "\u201C": "\u201D", "\u2018": "\u2019" };
 var DANGLING_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|private[_-]?key|_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH))["'”’]?[^\S\r\n]*[=:][^\S\r\n]*(?:[=>:][^\S\r\n]*)?$/i;
@@ -36015,10 +36012,8 @@ function valueSpan0(text2, i, minLen, kv) {
   while (e > i && /\s/.test(text2[e - 1])) e--;
   return e - i >= minLen ? [i, e] : null;
 }
-function maskAssign(text2, headRe, label, kv) {
+function assignEdits(text2, headRe, label, kv, edits) {
   headRe.lastIndex = 0;
-  let res = "";
-  let pos = 0;
   for (let h = headRe.exec(text2); h; h = headRe.exec(text2)) {
     const offset = h.index;
     if (kv && h[0].startsWith("PWD") && text2.slice(Math.max(0, offset - 3), offset) === "OLD" && !/[A-Za-z0-9_]/.test(text2[offset - 4] ?? "")) {
@@ -36030,16 +36025,12 @@ function maskAssign(text2, headRe, label, kv) {
       headRe.lastIndex = offset + 1;
       continue;
     }
-    res += text2.slice(pos, offset) + (kv || text2.slice(offset, span[0]).includes("\n") ? text2.slice(offset, span[0]) : "") + REDACT_PREFIX + ":" + label + "]";
-    pos = span[1];
-    headRe.lastIndex = pos;
+    edits.push([kv || text2.slice(offset, span[0]).includes("\n") ? span[0] : offset, span[1], label]);
+    headRe.lastIndex = span[1];
   }
-  return pos === 0 && res === "" ? text2 : res + text2.slice(pos);
 }
 var KV_HEAD_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?[^\S\r\n]*[=:]/gi;
 var ENV_HEAD_RE = /\b(?:\w*_(?:TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH)|\w*PASSWORD)\s*=/gi;
-var maskKv = (text2) => maskAssign(text2, KV_HEAD_RE, "kv_secret", true);
-var maskEnv = (text2) => maskAssign(text2, ENV_HEAD_RE, "env_secret", false);
 var ENTROPY_RUN = /[A-Za-z0-9+/_=-]{32,}/g;
 function entropyVerdict(run2) {
   if (!/[A-Za-z]/.test(run2) || !/[0-9]/.test(run2)) return false;
@@ -36047,50 +36038,64 @@ function entropyVerdict(run2) {
   if ((run2.match(/[-_/]/g) ?? []).length * 8 > run2.length) return false;
   return true;
 }
-function maskEntropy(text2) {
-  return text2.replace(ENTROPY_RUN, (run2, offset) => {
-    return entropyVerdict(run2) ? REDACT_PREFIX + ":high_entropy]" : run2;
-  });
+function entropyEdits(text2, edits) {
+  ENTROPY_RUN.lastIndex = 0;
+  for (let m = ENTROPY_RUN.exec(text2); m; m = ENTROPY_RUN.exec(text2)) {
+    if (entropyVerdict(m[0])) edits.push([m.index, m.index + m[0].length, "high_entropy"]);
+  }
 }
 var SECRET_NAME_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|_key|_credential|_auth)/i;
 var isSecretName = (name) => name.length <= 100 && SECRET_NAME_RE.test(name);
-var rd = (label) => REDACT_PREFIX + ":" + label + "]";
-function replaceSpans(text2, re, spanOf) {
+function spans(text2, re, spanOf) {
   re.lastIndex = 0;
-  let res = "", pos = 0, any = false;
+  const out = [];
+  let pos = 0;
   for (let m = re.exec(text2); m; m = re.exec(text2)) {
     const sp = spanOf(m);
     if (!sp || sp[1] <= sp[0] || sp[0] < pos) continue;
-    res += text2.slice(pos, sp[0]) + rd(sp[2]);
+    out.push(sp);
     pos = sp[1];
     if (pos > re.lastIndex) re.lastIndex = pos;
-    any = true;
   }
-  return any ? res + text2.slice(pos) : text2;
+  return out;
 }
-var NAME_LINE_RE = /^\s*(?:-\s*)?["']?(?:name|key)["']?\s*:\s*["']?([\w.-]{1,80})["']?(?:\s*,)?\s*(?:#.*)?$/i;
-var VALUE_LINE_RE = /^(\s*(?:-\s*)?["']?value["']?\s*:\s*)(\S.*)$/i;
-var VALUE_EMPTY_RE = /^\s*(?:-\s*)?["']?value["']?\s*:\s*(?:#.*)?$/i;
-var BLOCK_LINE_RE = /^(\s*(?:-\s*)?["']?([\w.-]{1,80})["']?\s*:\s*(?:![^\s]*\s*)?)[|>][+\-\d]*\s*(?:#.*)?$/;
-var BLOCK_KV_RE = /((?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key)["'”’]?[^\S\r\n]*:[^\S\r\n]*(?:![^\s]{0,64}[^\S\r\n]*)?)[|>][+\-\d]*[^\S\r\n]*(?:#.*)?$/i;
-var BLOCK_MARK_RE = /^[|>][+\-\d]*\s*(?:#.*)?$/;
-function keepKeyTail(trimmed) {
-  const d = DANGLING_RE.exec(trimmed);
-  if (d) return " " + d[0];
-  if (!BARE_KEY_END_RE.test(trimmed)) return "";
-  let i = trimmed.length;
-  while (i > 0 && !/\s/.test(trimmed[i - 1])) i--;
-  return " " + trimmed.slice(i);
+var NAME_LINE_RE = /^\s*(?:-\s*)?["']?(?:name|key)["']?\s*:\s*["']?([\w.-]{1,80})["']?(?:\s*,)?\s*(?:#[^\n]*)?$/i;
+var VALUE_LINE_RE = /^(\s*(?:-\s*)?["']?value["']?\s*:\s*)(\S[^\n]*)$/i;
+var VALUE_EMPTY_RE = /^\s*(?:-\s*)?["']?value["']?\s*:\s*(?:#[^\n]*)?$/i;
+var BLOCK_LINE_RE = /^(\s*(?:-\s*)?["']?([\w.-]{1,80})["']?\s*:\s*(?:![^\s]*\s*)?)[|>][+\-\d]*\s*(?:#[^\n]*)?$/;
+var BLOCK_MARK_RE = /^[|>][+\-\d]*\s*(?:#[^\n]*)?$/;
+var BLOCK_KEY_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key)["'”’]?[^\S\r\n]*:[^\S\r\n]*/gi;
+function blockMarkerAt(line, p) {
+  if (line[p] !== "|" && line[p] !== ">") return false;
+  p++;
+  while (p < line.length && /[+\-\d]/.test(line[p])) p++;
+  while (p < line.length && /\s/.test(line[p])) p++;
+  return p >= line.length || line[p] === "#";
 }
-function maskYamlForms(text2, mode) {
-  if (!text2.includes(":")) return text2;
-  const lines = text2.split("\n");
-  let pending = false, maskNext = false, blk = null, changed = false;
-  const endBlock = () => {
-    if (blk && !blk.masked) {
-      lines[blk.idx] = blk.prefix + rd("yaml_block") + blk.tail + blk.cr;
-      changed = true;
+function blockKvPrefix(line) {
+  BLOCK_KEY_RE.lastIndex = 0;
+  let runFrom = -1, runTo = -1;
+  for (let m = BLOCK_KEY_RE.exec(line); m; m = BLOCK_KEY_RE.exec(line)) {
+    let p = m.index + m[0].length;
+    if (line[p] === "!") {
+      if (!(p >= runFrom && p < runTo)) {
+        runFrom = p;
+        runTo = p;
+        while (runTo < line.length && !/\s/.test(line[runTo])) runTo++;
+      }
+      p = runTo;
+      while (p < line.length && /\s/.test(line[p])) p++;
     }
+    if (blockMarkerAt(line, p)) return p;
+  }
+  return -1;
+}
+function yamlRanges(text2, mode) {
+  if (!text2.includes(":")) return [];
+  const out = [], n = text2.length;
+  let pending = false, maskNext = false, blk = null;
+  const endBlock = () => {
+    if (blk && !blk.masked) out.push([blk.start, blk.end, "yaml_block"]);
     blk = null;
   };
   const lead = (l) => {
@@ -36098,80 +36103,80 @@ function maskYamlForms(text2, mode) {
     while (k < l.length && (l[k] === " " || l[k] === "	")) k++;
     return k;
   };
-  for (let li = 0; li < lines.length; li++) {
-    const raw = lines[li];
-    const cr = raw.endsWith("\r") ? "\r" : "";
-    const line = cr ? raw.slice(0, -1) : raw;
+  const step = (pos, le) => {
+    const ce = le > pos && text2[le - 1] === "\r" ? le - 1 : le;
+    const line = text2.slice(pos, ce);
     const trimmed = line.trim();
+    const tEnd = () => pos + line.trimEnd().length;
     if (blk) {
-      if (trimmed === "") continue;
+      if (trimmed === "") return;
       const ind = lead(line);
       if (ind > blk.indent) {
-        lines[li] = line.slice(0, ind) + rd("yaml_block") + keepKeyTail(trimmed) + cr;
+        out.push([pos + ind, tEnd(), "yaml_block"]);
         blk.masked = true;
-        changed = true;
-        continue;
+        return;
       }
       endBlock();
     }
     if (mode === "block") {
       const b = BLOCK_LINE_RE.exec(line);
       if (b && isSecretName(b[2])) {
-        blk = { indent: lead(line), idx: li, prefix: b[1], tail: keepKeyTail(trimmed), cr, masked: false };
-        continue;
+        blk = { indent: lead(line), start: pos + b[1].length, end: tEnd(), masked: false };
+        return;
       }
-      const k = BLOCK_KV_RE.exec(line);
-      if (k) blk = { indent: lead(line), idx: li, prefix: line.slice(0, k.index + k[1].length), tail: keepKeyTail(trimmed), cr, masked: false };
-      continue;
+      const k = blockKvPrefix(line);
+      if (k >= 0) blk = { indent: lead(line), start: pos + k, end: tEnd(), masked: false };
+      return;
     }
     if (maskNext) {
-      if (trimmed === "") continue;
+      if (trimmed === "") return;
       maskNext = false;
       if (!BLOCK_MARK_RE.test(trimmed)) {
-        const ind = lead(line);
-        lines[li] = line.slice(0, ind) + rd("k8s_value") + cr;
-        changed = true;
-        continue;
+        out.push([pos + lead(line), tEnd(), "k8s_value"]);
+        return;
       }
     }
     if (pending) {
-      if (trimmed === "" || trimmed[0] === "#") continue;
+      if (trimmed === "" || trimmed[0] === "#") return;
       pending = false;
       const v = VALUE_LINE_RE.exec(line);
       if (v) {
-        if (BLOCK_MARK_RE.test(v[2])) blk = { indent: lead(line), idx: li, prefix: v[1], tail: keepKeyTail(trimmed), cr, masked: false };
-        else if (!v[2].startsWith("#")) {
-          lines[li] = v[1] + rd("k8s_value") + cr;
-          changed = true;
-        } else maskNext = true;
-        continue;
+        if (BLOCK_MARK_RE.test(v[2])) blk = { indent: lead(line), start: pos + v[1].length, end: tEnd(), masked: false };
+        else if (!v[2].startsWith("#")) out.push([pos + v[1].length, tEnd(), "k8s_value"]);
+        else maskNext = true;
+        return;
       }
       if (VALUE_EMPTY_RE.test(line)) {
         maskNext = true;
-        continue;
+        return;
       }
     }
     const nm = NAME_LINE_RE.exec(line);
     if (nm && isSecretName(nm[1])) pending = true;
+  };
+  for (let pos = 0; pos <= n; ) {
+    let le = text2.indexOf("\n", pos);
+    if (le < 0) le = n;
+    step(pos, le);
+    pos = le + 1;
   }
   endBlock();
-  return changed ? lines.join("\n") : text2;
+  return out;
 }
 var K8S_INLINE_RE = /["']?(?:name|key)["']?[^\S\r\n]*:[^\S\r\n]*["']?([\w.-]{1,80})["']?[^\S\r\n]*,[^\S\r\n]*["']?value["']?[^\S\r\n]*:[^\S\r\n]*/gi;
-function maskK8sInline(text2) {
-  if (!/value/i.test(text2)) return text2;
-  return replaceSpans(text2, K8S_INLINE_RE, (m) => {
+function k8sInlineRanges(text2) {
+  if (!/value/i.test(text2)) return [];
+  return spans(text2, K8S_INLINE_RE, (m) => {
     if (!isSecretName(m[1])) return null;
     const sp = valueSpan(text2, m.index + m[0].length, 1, false);
     return sp ? [sp[0], sp[1], "k8s_value"] : null;
   });
 }
-var maskYamlBlocks = (text2) => maskYamlForms(text2, "block");
 var TRIPLE_HEAD_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|_key|_credential|_auth)["']?[^\S\r\n]*=[^\S\r\n]*("""|''')/gi;
-function maskTriple(text2) {
-  if (!text2.includes("'''") && !text2.includes('"""')) return text2;
+function tripleRanges(text2) {
+  if (!text2.includes("'''") && !text2.includes('"""')) return [];
   const noClose = { '"""': false, "'''": false };
-  return replaceSpans(text2, TRIPLE_HEAD_RE, (m) => {
+  return spans(text2, TRIPLE_HEAD_RE, (m) => {
     const d = m[1], s = m.index + m[0].length;
     let e = noClose[d] ? -1 : text2.indexOf(d, s);
     if (e < 0) {
@@ -36184,12 +36189,13 @@ function maskTriple(text2) {
 }
 var ESC_JSON_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|_key|_credential|_auth)\\+["'][^\S\r\n]*:[^\S\r\n]*(\\+["'])?/gi;
 var BARE_VALUE_RE = /[^\s,}\]]+/y;
-function maskEscapedJson(text2) {
-  if (!text2.includes('\\"') && !text2.includes("\\'")) return text2;
-  return replaceSpans(text2, ESC_JSON_RE, (m) => {
+function escapedJsonRanges(text2) {
+  if (!text2.includes('\\"') && !text2.includes("\\'")) return [];
+  return spans(text2, ESC_JSON_RE, (m) => {
     const s = m.index + m[0].length;
     const le = lineEnd(text2, s);
     if (m[1]) {
+      const quote = m[1][m[1].length - 1], depth = m[1].length - 1;
       let e = le;
       for (let p = s; p < le; ) {
         if (text2[p] !== "\\") {
@@ -36198,7 +36204,7 @@ function maskEscapedJson(text2) {
         }
         let q = p;
         while (q < le && text2[q] === "\\") q++;
-        if (q < le && (text2[q] === '"' || text2[q] === "'") && q - p === m[1].length - 1) {
+        if (q < le && text2[q] === quote && q - p === depth) {
           e = p;
           break;
         }
@@ -36212,38 +36218,46 @@ function maskEscapedJson(text2) {
   });
 }
 var BRACKET_KEY_RE = /\[[^\S\r\n]*(["'])([\w.-]{1,80})\1[^\S\r\n]*\][^\S\r\n]*=(?!=)/g;
-function maskBracketKeys(text2) {
-  if (!text2.includes("[")) return text2;
-  return replaceSpans(text2, BRACKET_KEY_RE, (m) => {
+function bracketKeyRanges(text2) {
+  if (!text2.includes("[")) return [];
+  return spans(text2, BRACKET_KEY_RE, (m) => {
     if (!isSecretName(m[2])) return null;
     const sp = valueSpan(text2, m.index + m[0].length, 1, false);
     return sp ? [sp[0], sp[1], "env_assign"] : null;
   });
 }
-var QV = String.raw`"[^"\r\n]*"|"[^"\r\n]*\r?\n[^"\r\n]*"(?=\s*\/?>)|"[^"\r\n]*|'[^'\r\n]*'|'[^'\r\n]*\r?\n[^'\r\n]*'(?=\s*\/?>)|'[^'\r\n]*`;
+var QV = String.raw`"[^"\r\n]*"|"[^"]*"(?=\s*(?:\/?>|[\w:.-]+\s*=))|"[^"\r\n]*|'[^'\r\n]*'|'[^']*'(?=\s*(?:\/?>|[\w:.-]+\s*=))|'[^'\r\n]*`;
 var XML_TAG_RE = new RegExp(String.raw`<[A-Za-z](?:${QV}|[^<>"'])*>?`, "g");
 var XML_KEYATTR_RE = /\b(?:key|name)\s*=\s*(["'])([^"'\r\n]{1,80})\1/gi;
 var XML_VALUE_ATTR_RE = new RegExp(String.raw`(\bvalue\s*=\s*)(?:${QV}|[^\s"'>/]+)`, "gi");
 var XML_ELEM_RE = /<([A-Za-z_][\w.:-]{0,80})(?:\s[^<>\r\n]*)?>/g;
 var CLOSE_TAG_RE = /<\/([A-Za-z_][\w.:-]{0,80})/g;
-var PLIST_RE = /<key>\s*([\w.-]{1,80})\s*<\/key>\s*<(?:string|data)>/g;
-function maskXml(text2) {
-  if (!text2.includes("<")) return text2;
-  let out = text2.replace(XML_TAG_RE, (t) => {
-    if (!/(?:key|name)\s*=/i.test(t)) return t;
+var PLIST_RE = /<key>\s*([\w.-]{1,80})\s*<\/key>\s*<(string|data)>/g;
+function xmlRanges(text2) {
+  if (!text2.includes("<")) return [];
+  const out = [];
+  XML_TAG_RE.lastIndex = 0;
+  for (let t = XML_TAG_RE.exec(text2); t; t = XML_TAG_RE.exec(text2)) {
+    const tag = t[0];
+    if (!/(?:key|name)\s*=/i.test(tag)) continue;
     XML_KEYATTR_RE.lastIndex = 0;
     let secret = false;
-    for (let m = XML_KEYATTR_RE.exec(t); m; m = XML_KEYATTR_RE.exec(t)) if (isSecretName(m[2])) {
+    for (let m = XML_KEYATTR_RE.exec(tag); m; m = XML_KEYATTR_RE.exec(tag)) if (isSecretName(m[2])) {
       secret = true;
       break;
     }
-    return secret ? t.replace(XML_VALUE_ATTR_RE, `$1"${rd("xml_attr")}"`) : t;
-  });
+    if (!secret) continue;
+    XML_VALUE_ATTR_RE.lastIndex = 0;
+    for (let v = XML_VALUE_ATTR_RE.exec(tag); v; v = XML_VALUE_ATTR_RE.exec(tag)) {
+      if (v[0].length > v[1].length) out.push([t.index + v.index + v[1].length, t.index + v.index + v[0].length, "xml_attr"]);
+    }
+  }
   let closes = null;
   const closeAfter = (name, from) => {
     if (!closes) {
       closes = /* @__PURE__ */ new Map();
-      for (let c = CLOSE_TAG_RE.exec(out); c; c = CLOSE_TAG_RE.exec(out)) {
+      CLOSE_TAG_RE.lastIndex = 0;
+      for (let c = CLOSE_TAG_RE.exec(text2); c; c = CLOSE_TAG_RE.exec(text2)) {
         const a2 = closes.get(c[1]);
         if (a2) a2.push(c.index);
         else closes.set(c[1], [c.index]);
@@ -36259,18 +36273,20 @@ function maskXml(text2) {
     }
     return lo < a.length ? a[lo] : -1;
   };
-  CLOSE_TAG_RE.lastIndex = 0;
+  const lineRest = (s) => {
+    let e = lineEnd(text2, s);
+    while (e > s && /\s/.test(text2[e - 1])) e--;
+    return e;
+  };
   const content = (m) => {
     const s = m.index + m[0].length;
     const c = closeAfter(m[1], s);
     if (c >= 0) return c > s ? [s, c] : null;
-    const le = lineEnd(out, s);
-    let e = le;
-    while (e > s && /\s/.test(out[e - 1])) e--;
+    const e = lineRest(s);
     if (e > s) return [s, e];
-    return le >= out.length ? null : nextValueLine(out, s);
+    return lineEnd(text2, s) >= text2.length ? null : nextValueLine(text2, s);
   };
-  out = replaceSpans(out, XML_ELEM_RE, (m) => {
+  const els = spans(text2, XML_ELEM_RE, (m) => {
     if (!isSecretName(m[1])) {
       if (m[0].endsWith("/>") || !/(?:key|name)\s*=/i.test(m[0])) return null;
       XML_KEYATTR_RE.lastIndex = 0;
@@ -36284,11 +36300,12 @@ function maskXml(text2) {
     const c = content(m);
     return c ? [c[0], c[1], "xml_element"] : null;
   });
-  return replaceSpans(out, PLIST_RE, (m) => {
+  const plist = spans(text2, PLIST_RE, (m) => {
     if (!isSecretName(m[1])) return null;
-    const s = m.index + m[0].length, e = out.indexOf("<", s);
-    return [s, e < 0 ? lineEnd(out, s) : e, "xml_element"];
+    const s = m.index + m[0].length, c = closeAfter(m[2], s);
+    return [s, c >= 0 ? c : lineRest(s), "xml_element"];
   });
+  return out.concat(els, plist);
 }
 var nextPipe = (body, from) => {
   for (let b = body.indexOf("|", from); b >= 0; b = body.indexOf("|", b + 1)) if (b === 0 || body[b - 1] !== "\\") return b;
@@ -36318,20 +36335,20 @@ function tableRow(body) {
   if (!closed) cells.push([lastPipe + 1, body.length]);
   return { cells, lead, closed, lastPipe, pipes: pipes.length };
 }
-function maskTables(text2) {
-  if (!text2.includes("|")) return text2;
+function tableRanges(text2) {
+  if (!text2.includes("|")) return [];
   const lines = text2.split("\n");
-  let changed = false, cols = null;
+  const out = [];
+  let cols = null, base = 0;
   const keyCell = (body, r, i) => {
     const [cs, ce] = r.cells[i];
     const cell = body.slice(cs, ce).trim();
     if (cell.length === 0 || cell.length > 80 || !isSecretName(cell)) return false;
     return r.lead && i === 0 ? /^[\w.-]+$/.test(cell) && r.pipes >= 2 : CELL_NAME_RE.test(cell);
   };
-  for (let li = 0; li < lines.length; li++) {
+  for (let li = 0; li < lines.length; base += lines[li].length + 1, li++) {
     const line = lines[li];
-    const cr = line.endsWith("\r") ? "\r" : "";
-    const body = cr ? line.slice(0, -1) : line;
+    const body = line.endsWith("\r") ? line.slice(0, -1) : line;
     const r = tableRow(body);
     if (!r) {
       cols = null;
@@ -36356,16 +36373,13 @@ function maskTables(text2) {
         }
       }
     }
-    if (!edits.length) continue;
-    let res = "", pos = 0;
-    for (const [st, en] of edits) {
-      res += body.slice(pos, st) + " " + rd("table_cell") + (en < body.length ? " " : "");
-      pos = en;
+    for (let [st, en] of edits) {
+      while (st < en && /\s/.test(body[st])) st++;
+      while (en > st && /\s/.test(body[en - 1])) en--;
+      if (en > st) out.push([base + st, base + en, "table_cell"]);
     }
-    lines[li] = res + body.slice(pos) + cr;
-    changed = true;
   }
-  return changed ? lines.join("\n") : text2;
+  return out;
 }
 var SECRET_FLAG_RE = /(?<![\w-])--?([A-Za-z][\w-]{0,60})[^\S\r\n]+(?=[^\s-]|-[^\s-])/g;
 var CURL_USER_RE = /(?<![\w-])(?:-[A-Za-z]{0,8}u(?:[^\S\r\n]+(?:\\[^\S\r\n]*\r?\n\s*)?|=)?|--(?:proxy-)?user(?:[^\S\r\n]+(?:\\[^\S\r\n]*\r?\n\s*)?|=))(["']?)[^\s:"']{0,128}:(?=\S)/g;
@@ -36391,24 +36405,25 @@ function tokenSpan(text2, s, quote) {
   }
   return [s, e];
 }
-function maskFlags(text2) {
-  if (!text2.includes("-")) return text2;
-  const a = replaceSpans(text2, SECRET_FLAG_RE, (m) => {
+function flagRanges(text2) {
+  if (!text2.includes("-")) return [];
+  const flags = spans(text2, SECRET_FLAG_RE, (m) => {
     if (!isSecretName(m[1])) return null;
     const sp = tokenSpan(text2, m.index + m[0].length, "");
     return sp ? [sp[0], sp[1], "cli_flag"] : null;
   });
-  return replaceSpans(a, CURL_USER_RE, (m) => {
-    const sp = tokenSpan(a, m.index + m[0].length, m[1]);
+  clearLineEnd();
+  const curl = spans(text2, CURL_USER_RE, (m) => {
+    const sp = tokenSpan(text2, m.index + m[0].length, m[1]);
     return sp ? [sp[0], sp[1], "curl_user"] : null;
   });
+  return flags.concat(curl);
 }
-var maskForms = (text2) => maskFlags(maskTables(maskXml(maskBracketKeys(maskEscapedJson(maskTriple(maskK8sInline(maskYamlForms(text2, "k8s"))))))));
 var AUTH_SCHEME_RE = /Authorization["']?[^\S\r\n]*[:=][^\S\r\n]*(["']?)(Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)[^\S\r\n]+(?=\S)/gi;
 var B64_TOKEN_RE = /[A-Za-z0-9+/_.~-]+=*/y;
-function maskAuthSchemes(text2) {
-  if (!/authorization/i.test(text2)) return text2;
-  return replaceSpans(text2, AUTH_SCHEME_RE, (m) => {
+function authRanges(text2) {
+  if (!/authorization/i.test(text2)) return [];
+  return spans(text2, AUTH_SCHEME_RE, (m) => {
     const s = m.index + m[0].length;
     const le = lineEnd(text2, s);
     if (m[2].toLowerCase() === "basic") {
@@ -36416,15 +36431,11 @@ function maskAuthSchemes(text2) {
       const t = B64_TOKEN_RE.exec(text2);
       if (!t) return null;
       const e = s + t[0].length, nx = text2[e];
-      let ce = e;
-      while (ce > s && text2[ce - 1] === "=") ce--;
-      if (isSecretName(text2.slice(s, ce))) {
-        let q = ce;
-        while (q < text2.length && /\s/.test(text2[q])) q++;
-        if (text2[q] === ":" || text2[q] === "=") return null;
+      if (t[0].length < 8) {
+        const atEnd = e >= le || nx === '"' || nx === "'" || nx === "," || nx === "}" || nx === "\r";
+        if (!atEnd && /^[a-z]+\.?$/.test(t[0])) return null;
       }
-      const atEnd = e >= le || nx === '"' || nx === "'" || nx === "," || nx === "}" || nx === "\r";
-      return t[0].length >= 8 || atEnd ? [s, e, "bearer_token"] : null;
+      return [s, e, "bearer_token"];
     }
     if (m[1]) {
       const c = closeQuote(text2, s, m[1], le);
@@ -36438,84 +36449,141 @@ function maskAuthSchemes(text2) {
     return sp ? [sp[0], sp[1], "bearer_token"] : null;
   });
 }
-var SECRET_PATTERNS = [
+var FORM_PASSES = [
+  authRanges,
+  (t) => yamlRanges(t, "block"),
+  (t) => yamlRanges(t, "k8s"),
+  k8sInlineRanges,
+  tripleRanges,
+  escapedJsonRanges,
+  bracketKeyRanges,
+  xmlRanges,
+  tableRanges,
+  flagRanges
+];
+var reEdits = (re, label) => (w, edits) => {
+  re.lastIndex = 0;
+  for (let m = re.exec(w); m; m = re.exec(w)) edits.push([m.index, m.index + m[0].length, label]);
+};
+var LEGACY_PASSES = [
   // GitHub fine-grained PAT (longer prefix — must come before classic ghp_)
   // Loosened lower bound: `github_pat_` prefix alone is a strong signal; 20+ suffix chars
-  { re: /github_pat_[A-Za-z0-9_]{20,}/g, label: "github_pat" },
+  reEdits(/github_pat_[A-Za-z0-9_]{20,}/g, "github_pat"),
   // GitHub classic tokens
-  { re: /ghp_[A-Za-z0-9]{20,}/g, label: "ghp_token" },
-  { re: /gho_[A-Za-z0-9]{20,}/g, label: "gho_token" },
-  { re: /ghs_[A-Za-z0-9]{20,}/g, label: "ghs_token" },
-  { re: /ghu_[A-Za-z0-9]{20,}/g, label: "ghu_token" },
-  { re: /ghr_[A-Za-z0-9]{20,}/g, label: "ghr_token" },
+  reEdits(/ghp_[A-Za-z0-9]{20,}/g, "ghp_token"),
+  reEdits(/gho_[A-Za-z0-9]{20,}/g, "gho_token"),
+  reEdits(/ghs_[A-Za-z0-9]{20,}/g, "ghs_token"),
+  reEdits(/ghu_[A-Za-z0-9]{20,}/g, "ghu_token"),
+  reEdits(/ghr_[A-Za-z0-9]{20,}/g, "ghr_token"),
   // TASK-264 R-6: npm, GitLab tokens and JWTs (header.payload.signature, both JSON parts start "eyJ")
-  { re: /\bnpm_[A-Za-z0-9]{30,}/g, label: "npm_token" },
-  { re: /\bglpat-[A-Za-z0-9_-]{20,}/g, label: "gitlab_token" },
-  // JWTs are found per run of [A-Za-z0-9_.-] (one scan start per run, no length caps), see maskJwts.
-  { re: /[A-Za-z0-9_.-]+/g, label: "jwt", replace: (run2) => maskJwts(run2) },
-  // Anthropic API keys (must come before generic sk-)
-  { re: /sk-ant-[A-Za-z0-9\-_]{10,}/g, label: "sk_ant_key" },
-  // Modern OpenAI keys: sk-proj-..., sk-svcacct-..., sk-admin-..., and legacy sk-<chars>
-  // Placed AFTER sk-ant- so Anthropic keys match their specific pattern first.
-  // Allows hyphens and underscores in the body (segmented key format).
-  // \b anchor prevents matching the "sk" tail of ordinary words like task-, risk-, disk-, ask-, desk-.
-  { re: /\bsk-(?:proj|svcacct|admin)?-?[A-Za-z0-9_-]{20,}/g, label: "sk_key" },
-  // AWS access key IDs (AKIA* and ASIA*)
-  { re: /(?:AKIA|ASIA)[A-Z0-9]{16}/g, label: "aws_akid" },
-  // Slack tokens: xoxb- (bot), xoxa- (app), xoxp- (user), xoxr- (refresh), xoxs- (socket)
-  // \b anchor prevents matching if "xox" is a suffix of a longer word (e.g. myxoxb-...).
-  { re: /\bxox[baprs]-[A-Za-z0-9_-]{10,}/g, label: "slack_token" },
-  // Google API keys (AIza prefix + 35 chars)
-  { re: /AIza[0-9A-Za-z_-]{35}/g, label: "google_api_key" },
-  // PEM private key blocks — redact through the END marker, or to the end of the text when there is none (see maskPemBlocks).
-  // (?:[A-Z]+ )* matches the optional type word(s) (e.g. "RSA ", "ENCRYPTED ") before
-  // "PRIVATE KEY", including the empty-string case (plain PKCS#8 "PRIVATE KEY").
-  { label: "pem_private_key", apply: maskPemBlocks },
-  // URI-userinfo credentials: scheme://user:pass@host — e.g. a connection
-  // string like bolt://neo4j:hunter2@db:7687. The username is `*` (not `+`)
-  // because RFC 3986 userinfo allows an empty username, e.g. the common
-  // redis://:password@host form. Only the credential portion (between
-  // "://" and "@") is replaced; the captured scheme ($1) is kept so scheme
-  // and host both stay legible for triage.
-  {
-    re: /(\w{1,64}:\/\/)[^/\s:@]*:[^/\s@]+@/gi,
-    label: "uri_userinfo",
-    replace: (_match, scheme) => `${scheme}${REDACT_PREFIX}:uri_userinfo]@`
+  reEdits(/\bnpm_[A-Za-z0-9]{30,}/g, "npm_token"),
+  reEdits(/\bglpat-[A-Za-z0-9_-]{20,}/g, "gitlab_token"),
+  // JWTs are found per run of [A-Za-z0-9_.-] (one scan start per run, no length caps), see jwtEdits.
+  (w, edits) => {
+    const re = /[A-Za-z0-9_.-]+/g;
+    for (let m = re.exec(w); m; m = re.exec(w)) jwtEdits(m[0], m.index, edits);
   },
-  // TASK-275 R5/R6: Authorization with a named scheme: scheme stays legible, only a credential after it is masked (see maskAuthSchemes)
-  { label: "auth_scheme", apply: maskAuthSchemes },
-  // Bearer / Authorization header values — redact the token value that follows.
-  // Matches: "Authorization: Bearer <token>", "Authorization: <token>",
-  // or standalone "Bearer <token>" lines.
-  { re: /(?:Authorization:[^\S\r\n]*(?!(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)(?:\s|$))(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, label: "bearer_token" },
-  // Env-var assignment patterns: FOO_TOKEN=value, BAR_SECRET="value",
-  // FOO_AUTH=value, bare PASSWORD=value, etc.
-  // The whole match is replaced unconditionally; no capture group is needed.
-  // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see maskAssign.
-  { label: "yaml_blocks", apply: maskYamlBlocks },
-  // TASK-275: before env/kv (see maskYamlForms)
-  { label: "env_secret", apply: maskEnv },
-  // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked (see maskAssign).
+  // Anthropic API keys (must come before generic sk-)
+  reEdits(/sk-ant-[A-Za-z0-9\-_]{10,}/g, "sk_ant_key"),
+  // Modern OpenAI keys: sk-proj-..., sk-svcacct-..., sk-admin-..., and legacy sk-<chars>
+  // \b anchor prevents matching the "sk" tail of ordinary words like task-, risk-, disk-, ask-, desk-.
+  reEdits(/\bsk-(?:proj|svcacct|admin)?-?[A-Za-z0-9_-]{20,}/g, "sk_key"),
+  // AWS access key IDs (AKIA* and ASIA*)
+  reEdits(/(?:AKIA|ASIA)[A-Z0-9]{16}/g, "aws_akid"),
+  // Slack tokens: xoxb- (bot), xoxa- (app), xoxp- (user), xoxr- (refresh), xoxs- (socket); \b: not the suffix of a longer word
+  reEdits(/\bxox[baprs]-[A-Za-z0-9_-]{10,}/g, "slack_token"),
+  // Google API keys (AIza prefix + 35 chars)
+  reEdits(/AIza[0-9A-Za-z_-]{35}/g, "google_api_key"),
+  // PEM private key blocks — redact through the END marker, or to the end of the text when there is none (see pemEdits).
+  pemEdits,
+  // URI-userinfo credentials: scheme://user:pass@host. The username is `*` (RFC 3986 allows an empty one: redis://:password@host).
+  // Only the credential portion (between "://" and "@") is replaced; scheme and host stay legible for triage.
+  (w, edits) => {
+    const re = /(\w{1,64}:\/\/)[^/\s:@]*:[^/\s@]+@/gi;
+    for (let m = re.exec(w); m; m = re.exec(w)) edits.push([m.index + m[1].length, m.index + m[0].length - 1, "uri_userinfo"]);
+  },
+  // Bearer / Authorization header values — redact the token value that follows. A named scheme ("Authorization: Basic ...") keeps its
+  // scheme word legible (CU17); the credential after it is the forms' business (authRanges).
+  reEdits(/(?:Authorization:[^\S\r\n]*(?!(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)(?:\s|$))(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, "bearer_token"),
+  // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
+  (w, edits) => assignEdits(w, ENV_HEAD_RE, "env_secret", false, edits),
+  // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked.
   // Only the exact upper-case shell variable OLDPWD is exempt from the "pwd" key. Last: keyword-independent entropy pass.
-  { label: "kv_secret", apply: maskKv },
-  // TASK-275 R1-H1: AFTER env/kv, so everything an earlier version masked (to end of line, through a swallowed key) is still masked first
-  { label: "forms", apply: maskForms },
-  { label: "high_entropy", apply: maskEntropy }
+  (w, edits) => assignEdits(w, KV_HEAD_RE, "kv_secret", true, edits),
+  entropyEdits
 ];
+function legacyRanges(text2) {
+  const ranges = [];
+  let w = text2, lo = null, hi = null;
+  for (let pi = 0; pi < LEGACY_PASSES.length; pi++) {
+    clearLineEnd();
+    const edits = [];
+    LEGACY_PASSES[pi](w, edits);
+    if (!edits.length) continue;
+    const last = pi === LEGACY_PASSES.length - 1;
+    let newLen = w.length;
+    if (!last) for (const [a, b, l] of edits) newLen += rd(l).length - (b - a);
+    const nlo = last ? null : new Int32Array(newLen), nhi = last ? null : new Int32Array(newLen);
+    const parts = [];
+    let pos = 0, k = 0;
+    for (const [a, b, label] of edits) {
+      const ol = lo ? lo[a] : a, oh = hi ? hi[b - 1] : b;
+      ranges.push([ol, oh, label]);
+      if (last) continue;
+      for (let i = pos; i < a; i++, k++) {
+        nlo[k] = lo ? lo[i] : i;
+        nhi[k] = hi ? hi[i] : i + 1;
+      }
+      const mk = rd(label);
+      for (let j = 0; j < mk.length; j++, k++) {
+        nlo[k] = ol;
+        nhi[k] = oh;
+      }
+      parts.push(w.slice(pos, a), mk);
+      pos = b;
+    }
+    if (last) break;
+    for (let i = pos; i < w.length; i++, k++) {
+      nlo[k] = lo ? lo[i] : i;
+      nhi[k] = hi ? hi[i] : i + 1;
+    }
+    parts.push(w.slice(pos));
+    w = parts.join("");
+    lo = nlo;
+    hi = nhi;
+  }
+  return ranges;
+}
 function scrubSecrets(text2) {
-  let out = text2;
   try {
-    for (const { re, label, replace, apply } of SECRET_PATTERNS) {
-      if (apply) {
-        out = apply(out);
+    const all = legacyRanges(text2);
+    for (const pass of FORM_PASSES) {
+      clearLineEnd();
+      for (const r of pass(text2)) all.push(r);
+    }
+    if (!all.length) return text2;
+    all.sort((x, y) => x[0] - y[0] || y[1] - x[1]);
+    let res = "", pos = 0, [cs, ce, cl] = all[0];
+    const flush = () => {
+      res += text2.slice(pos, cs) + rd(cl);
+      pos = ce;
+    };
+    for (let i = 1; i < all.length; i++) {
+      const [s, e, l] = all[i];
+      if (s < ce) {
+        if (e > ce) ce = e;
         continue;
       }
-      out = out.replace(re, replace ?? `${REDACT_PREFIX}:${label}]`);
+      flush();
+      cs = s;
+      ce = e;
+      cl = l;
     }
+    flush();
+    return res + text2.slice(pos);
   } finally {
     clearLineEnd();
   }
-  return out;
 }
 function collectContext({
   pluginRoot,

@@ -1361,6 +1361,15 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     ['R2-H3 quoted scheme + dangling key', 'Authorization: "Token abc password:\n{S}', ''], ['R2-H3 single-quoted', "Authorization: 'Digest abc A_KEY=\n{S}", ''],
     ['R2-H4 block head comment key', 'password: | # A_KEY=\n{S}', ''], ['R2-H4 block head comment kv', 'password: |  # token:\n{S}', ''],
     ['R2-H4 block head bare key', 'A_KEY: | # MY_PASSWORD\n={S}', ''],
+    // round-3 (union of masks): each was a leak or a rule-1 regression in cc2135d
+    ['R3-H1 Basic padding', 'Authorization: Basic dXNlcjpwd2Q=', ''], ['R3-H2 Basic + key quote sep', 'Authorization: Basic password": {S}', ''],
+    ['R3-H3 Basic + long token + key', 'Authorization: Basic ' + 'x'.repeat(95) + '_API_TOKEN={S}', ''], ['R3-H4 closed quoted scheme + key', 'Authorization: "Token abc password:" {S}', ''],
+    ['R3-H5 run masked whole', 'Authorization: Basic dXNlcjpodW50ZXIy==c2VjcmV0cGFzczEyMzQ1', ''], ['R3-H6 block line ends as key', 'password: |\n  my{S}password\nkeepme: 1', 'keepme'],
+    ['R3-H7 glued block marker + comment', 'password:|# c\n  {S}\nkeepme: 1', 'keepme'], ['R3-H8 escaped json quote kinds', '"{\\"password\\": \\"ab\\\'{S}\\"}"', ''],
+    ['R3-M2 multi-line xml attr', '<add key="PASSWORD" value="a\nb{S}" other="x"/> keepme', 'keepme'], ['R3-M3 plist value with markup', '<key>password</key><string>a<b>{S}</string> keepme', 'keepme'],
+    ['R3-L1 long yaml tag', 'password: !' + 'x'.repeat(90) + ' |\n  {S}\nkeepme: 1', 'keepme'],
+    ['R2-M1 short Basic + prose', 'Authorization: Basic YTpi and more', 'and more'], ['R2-M1 short Basic in backticks', 'see `Authorization: Basic YTpi`', 'see'],
+    ['R2-M1 short Basic in parens', '(Authorization: Basic YTpi)', ''],
     // round-2 partial leaks
     ['R2-H8 escaped quote in scheme', '{"Authorization": "Digest username=\\"bob\\", response=\\"{S}\\""}', ''],
     ['R2-H8 escaped single quote', "'Authorization': 'Token abc\\'{S}'", ''],
@@ -1371,47 +1380,82 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
   it('CU1-CU22: no secret value survives in any listed form, unrelated text does, and nothing 008eea1 masked leaks (rule-1 corpus)', async () => {
     for (const [name, tpl, keep] of MASKED) {
       const out = scrubSecrets(tpl.replaceAll('{SHA}', SHA).replaceAll('{S}', S));
-      for (const leak of [S, SHA, 'dXNlcjpodW50ZXIy']) expect(out, name).not.toContain(leak);
+      for (const leak of [S, SHA, 'dXNlcjpodW50ZXIy', 'dXNlcjpwd2Q', 'c2VjcmV0cGFzczEyMzQ1', 'YTpi']) expect(out, name).not.toContain(leak);
       expect(out, name).toContain('[REDACTED');
       if (keep) expect(out, name).toContain(keep);
     }
-    // CLASS GUARD, rule 1: a frozen copy of 008eea1's scrubSecrets and a generated corpus of key/separator/delimiter fragments. Every unique
-    // secret-looking token the OLD version hid must still be hidden by the NEW one, whatever form it sits in.
+    // CLASS GUARD, rule 1 (R3-M1, union of masks): CHARACTER-level subset. A frozen copy of 008eea1's scrubSecrets and a generated corpus (the
+    // fixtures above, key/separator/quote/delimiter fragments, base64/hex/JWT runs). Every character the OLD version masked must be masked by the
+    // NEW one, whatever form it sits in; the only intended exception is the "Authorization: <scheme>" prefix of a credentialed header, left legible by CU17.
+    // Visible characters are recovered by aligning each output's literal pieces (between [REDACTED:..] markers) with the input, leftmost and
+    // rightmost; a violation needs both alignments to agree.
+    const MARK = /\[REDACTED:[a-z0-9_]+\]/g;
+    const visibleOf = (text, out, rightmost) => {
+      const pieces = out.split(MARK), vis = new Uint8Array(text.length);
+      if (pieces.length === 1) return vis.fill(1);
+      const k = pieces.length - 1, lastStart = text.length - pieces[k].length, pos = [0];
+      if (!text.startsWith(pieces[0]) || lastStart < pieces[0].length || !text.endsWith(pieces[k])) return null;
+      let p = pieces[0].length;
+      if (!rightmost) {
+        for (let i = 1; i < k; i++) { const q = text.indexOf(pieces[i], p + 1); if (q < 0) return null; pos.push(q); p = q + pieces[i].length; }
+      } else {
+        const back = []; let e = lastStart;
+        for (let i = k - 1; i >= 1; i--) { const q = text.lastIndexOf(pieces[i], e - 1 - pieces[i].length); if (q < 0) return null; back.push(q); e = q; }
+        pos.push(...back.reverse());
+      }
+      pos.push(lastStart);
+      for (let i = 0; i <= k; i++) vis.fill(1, pos[i], pos[i] + pieces[i].length);
+      return vis;
+    };
+    const SCHEME_WORD = /Authorization["']?[^\S\r\n]*[:=][^\S\r\n]*["']?(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)(?=\s|$)/gi;
+    const leakAt = (text, oldOut, newOut) => {
+      const exempt = new Uint8Array(text.length);
+      for (const m of text.matchAll(SCHEME_WORD)) exempt.fill(1, m.index, m.index + m[0].length);
+      for (const rightmost of [false, true]) {
+        const vo = visibleOf(text, oldOut, rightmost), vn = visibleOf(text, newOut, rightmost);
+        if (!vo || !vn) continue;
+        let bad = -1;
+        for (let i = 0; i < text.length && bad < 0; i++) if (vn[i] && !vo[i] && !exempt[i] && !/\s/.test(text[i])) bad = i;
+        if (bad < 0) return -1;
+        if (rightmost) return bad;
+      }
+      return -1;
+    };
     let seed = 7;
     const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
     const pick = (a) => a[Math.floor(rnd() * a.length)];
     const frags = ['password', 'PASSWORD', 'token', 'API_TOKEN', 'A_KEY', 'secret', 'name', 'value', 'key', 'Authorization', 'Basic', 'Bearer', 'Token', 'Digest',
       'export', 'curl', '-u', '-su', '--password', '--user', 'admin', 'os.environ', ':', ':', '=', '=', ' ', ' ', ' ', '\n', '\n', '\n', '\t', '"', "'", '\\', '\\"',
-      '|', '|', '>', '<', '/', '#', '-', '- ', '[', ']', '{', '}', ',', "'''", '>-', '  ', '!!binary', '<![CDATA[', '</', '.', '_'];
+      '|', '|', '>', '<', '/', '#', '-', '- ', '[', ']', '{', '}', ',', "'''", '>-', '  ', '!!binary', '<![CDATA[', '</', '.', '_', '\r', '\u2028', '==',
+      'dXNlcjpwd2Q=', 'Zq7x1000abcdEFGH2345ijklMNOP6789', SHA, 'eyJhbGciOiJIUzI1NiJ9', '.eyJzdWIiOiIxMjM0NTY3ODkwIn0.', 'abcd1234', 'password"', 'api_key\'', '\\\''];
     const chunks = ['Authorization: ', '"Authorization": "', 'Basic ', 'Token ', 'Digest ', 'API_TOKEN=', 'PASSWORD=', 'A_KEY=', 'A_TOKEN', 'MY_PASSWORD', 'password:', 'password: ',
       'token: ', 'secret=', '--password ', '--token ', '-u ', 'admin:', '| ', ' | ', 'name: ', 'value: ', '- name: PASSWORD', '# c', ' # c', '<password>', '<add key="PASSWORD" value="',
-      '"/>', '</password>', 'password: |', ' >-', '\n', '\n', '\n  ', ' ', '\t', '=', ':', '"', "'", '\\\n', 'x', 'abc', '-', '.', '/', '~', '_', '{', '}', ',', '<b>', '!!binary '];
-    // structured: [head][scheme or key][key or separator][secret][tail]; this is the shape every round-1/2 rule-1 leak had
+      '"/>', '</password>', 'password: |', ' >-', '\n', '\n', '\n  ', ' ', '\t', '=', ':', '"', "'", '\\\n', 'x', 'abc', '-', '.', '/', '~', '_', '{', '}', ',', '<b>', '!!binary ',
+      'dXNlcjpodW50ZXIy==', 'c2VjcmV0cGFzczEyMzQ1', 'password":', 'Authorization: Basic password": '];
+    // structured: [head][scheme or key][key or separator][secret][tail]; this is the shape every round-1/2/3 rule-1 leak had
     const SA = ['Authorization: ', 'Authorization:', '"Authorization": "', '-u ', '--password ', '| ', 'name: PASSWORD\n', '- name: PASSWORD\n  value: ', 'password: ', '', '<password>',
       '<add key="PASSWORD" value="', 'x password: ', 'curl -u a:'];
-    const SB = ['Basic ', 'Token ', 'Digest ', '"', "'", 'API_TOKEN=', 'A_KEY=', 'password:', 'password: |', 'MY_PASSWORD', '\n', '', '# c\n', 'abc ', '--token ', '|', 'Basic\t', 'Token-', 'Digest/'];
-    const SC = ['API_TOKEN=', 'A_TOKEN\n=', 'password:', 'A_KEY=', '# A_KEY=\n', '-', '/', '.', 'x ', '', '\n  ', '\\\n', '<b>', 'PASSWORD=', 'token: ', ' # token:\n'];
-    const SD = ['', '\n', '"', ' next', '</password>', '|', '\n  more', '='];
+    const SB = ['Basic ', 'Token ', 'Digest ', '"', "'", 'API_TOKEN=', 'A_KEY=', 'password:', 'password: |', 'MY_PASSWORD', '\n', '', '# c\n', 'abc ', '--token ', '|', 'Basic\t', 'Token-', 'Digest/',
+      'password": ', 'Basic ' + 'x'.repeat(95), 'Token abc password:" ', 'Basic dXNlcjpwd2Q=', 'Basic YTpi '];
+    const SC = ['API_TOKEN=', 'A_TOKEN\n=', 'password:', 'A_KEY=', '# A_KEY=\n', '-', '/', '.', 'x ', '', '\n  ', '\\\n', '<b>', 'PASSWORD=', 'token: ', ' # token:\n', '==', 'dXNlcjpodW50ZXIy==', '"'];
+    const SD = ['', '\n', '"', ' next', '</password>', '|', '\n  more', '=', '\u2028', '\r'];
     const oldMod = await import(pathToFileURL(join(REPO_ROOT, 'tests', 'fixtures', 'framework-bug-report-008eea1.mjs')).href);
-    const corpus = [];
-    for (const [, tpl] of MASKED) corpus.push([tpl.replaceAll('{SHA}', SHA).replaceAll('{S}', 'Zq7x1000'), ['Zq7x1000']]);
+    const corpus = MASKED.map(([, tpl]) => tpl.replaceAll('{SHA}', SHA).replaceAll('{S}', 'Zq7x1000'));
     for (let it = 0; it < 40000; it++) {
-      let text = ''; const secs = [];
+      let text = '';
       if (it % 4 === 3) {
-        text = pick(SA) + pick(SB) + pick(SC) + 'Zq7x1000' + pick(SD); secs.push('Zq7x1000');
-        if (rnd() < 0.5) { text += pick(SC) + 'Zq7x1001'; secs.push('Zq7x1001'); }
+        text = pick(SA) + pick(SB) + pick(SC) + 'Zq7x1000' + pick(SD);
+        if (rnd() < 0.5) text += pick(SC) + 'Zq7x1001';
       } else {
         const F = it % 2 ? chunks : frags;
-        for (let k = 0, len = it % 2 ? 2 + Math.floor(rnd() * 7) : 3 + Math.floor(rnd() * 22); k < len; k++) {
-          if (rnd() < 0.22) { const t = 'Zq7x' + (1000 + secs.length) + (rnd() < 0.3 ? 'Wk' : ''); secs.push(t); text += t; } else text += pick(F);
-        }
+        for (let k = 0, len = it % 2 ? 2 + Math.floor(rnd() * 7) : 3 + Math.floor(rnd() * 22); k < len; k++) text += rnd() < 0.2 ? 'Zq7x' + (1000 + k) + (rnd() < 0.3 ? 'Wk' : '') : pick(F);
       }
-      corpus.push([text, secs]);
+      corpus.push(text);
     }
     const regress = [];
-    for (const [text, secs] of corpus) {
-      const o = oldMod.scrubSecrets(text), w = scrubSecrets(text);
-      for (const t of secs) if (!o.includes(t) && w.includes(t)) { regress.push(JSON.stringify(text)); break; }
+    for (const text of corpus) {
+      const at = leakAt(text, oldMod.scrubSecrets(text), scrubSecrets(text));
+      if (at >= 0) regress.push(JSON.stringify(text) + ' @' + at);
     }
     expect(regress.slice(0, 5)).toEqual([]);
   }, 60000);
@@ -1438,9 +1482,9 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     ];
     // CLASS GUARD, rule 2: every delimiter / space / short key-separator pattern, as ~160 KB runs on one line and across many lines, alone and
     // behind each key-like prefix, with a tail that cannot match (the shape that exposes a backtracking or rescanning regex).
-    const units = [' ', '\t', '|', '-', ':', '=', '\\', '"', "'", '<', '>', '!', '#', '[', ']', ',', '/', '.', '_', '*', '(', '\n',
-      'password:', 'password:!', 'password=', 'name: a', '- name: PASSWORD\n', '<a key="x" ', '<pwd0>\n', 'Authorization: Basic ', 'Authorization: "Token ', '--password ', '-u a:', '| a ', '| - ', '\\"password\\": \\"'];
-    const prefixes = ['', 'password: ', 'name: ', 'name: a', '\\"password\\": \\"', '| ', '<password>', 'Authorization: Basic ', '"password": "', 'password: | #'];
+    const units = [' ', '\t', '|', '-', ':', '=', '\\', '"', "'", '<', '>', '!', '#', '[', ']', ',', '/', '.', '_', '*', '(', '\n', '\r', '\u2028',
+      'password:', 'password:!', 'password:|#', 'password=', 'name: a', '- name: PASSWORD\n', '<a key="x" ', '<pwd0>\n', 'Authorization: Basic ', 'Authorization: "Token ', '--password ', '-u a:', '| a ', '| - ', '\\"password\\": \\"', '<key>password</key><string>', '<add key="PASSWORD" value="a\n'];
+    const prefixes = ['', 'password: ', 'name: ', 'name: a', '\\"password\\": \\"', '| ', '<password>', 'Authorization: Basic ', '"password": "', 'password: | #', 'password:|#'];
     const sweep = [];
     for (const u of units) {
       const run = u.repeat(Math.ceil(160000 / u.length));
@@ -1448,17 +1492,35 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       for (const pre of prefixes) sweep.push(pre + run + 'x');
     }
     // distinct element names: a per-name search of the text is quadratic here
-    for (const mk of [(i) => '<pwd' + i + '>\n', (i) => '<e' + i + ' name="pwd">\n', (i) => '<k_key' + i + '>']) {
-      let t = ''; for (let i = 0; t.length < 160000; i++) t += mk(i);
-      sweep.push(t);
-    }
-    const slow = [];
+    const distinct = (size) => [(i) => '<pwd' + i + '>\n', (i) => '<e' + i + ' name="pwd">\n', (i) => '<k_key' + i + '>', (i) => '<key>pwd' + i + '</key><string>'].map((mk) => {
+      let t = ''; for (let i = 0; t.length < size; i++) t += mk(i);
+      return t;
+    });
+    sweep.push(...distinct(160000), 'password:|#'.repeat(14546) + '\u2028', 'password:|#'.repeat(7000) + '\rx' + 'password:|#'.repeat(7000));
+    // R3-L2: a single timing can fail on a slow CI box, so a slow first reading is re-measured and the MEDIAN of three is judged
+    const timeOf = (t) => { const t0 = performance.now(); scrubSecrets(t); return performance.now() - t0; };
+    const median = (t, first) => [first, timeOf(t), timeOf(t)].sort((x, y) => x - y)[1];
+    const slow = [], times = new Map();
     for (const t of [...inputs, ...sweep]) {
-      const t0 = performance.now();
-      scrubSecrets(t);
-      const ms = performance.now() - t0;
+      const first = timeOf(t);
+      const ms = first >= 300 ? median(t, first) : first;
+      times.set(t, ms);
       if (ms >= 300) slow.push(Math.round(ms) + 'ms: ' + JSON.stringify(t.slice(0, 40)));
     }
     expect(slow).toEqual([]);
-  }, 120000);
+    // R3-M4: linear, not just fast at 160 KB: the same shapes at 640 KB (4x the text) cost well under 4x*2 the 160 KB time, and stay <= 1200 ms.
+    // Only readings above the noise floor are compared as ratios.
+    const big = [];
+    const shapes = [(u, size) => u.repeat(Math.ceil(size / u.length)) + 'x', (u, size) => (u + '\n').repeat(Math.ceil(size / (u.length + 1))) + 'x'];
+    for (const u of units) for (const shape of shapes) {
+      const t160 = shape(u, 160000), t = shape(u, 640000);
+      let small = times.get(t160) ?? 0, ms = timeOf(t);
+      if (ms >= 1200 || (small >= 25 && ms > small * 8)) {   // suspicious: re-measure both ends (best of three) before calling it
+        small = Math.min(small, timeOf(t160), timeOf(t160)); ms = Math.min(ms, timeOf(t), timeOf(t));
+        if (ms >= 1200 || (small >= 25 && ms > small * 8)) big.push(Math.round(small) + 'ms -> ' + Math.round(ms) + 'ms: ' + JSON.stringify(u));
+      }
+    }
+    for (const t of distinct(640000)) { const ms = timeOf(t); if (ms >= 1200) big.push(Math.round(ms) + 'ms: ' + JSON.stringify(t.slice(0, 30))); }
+    expect(big).toEqual([]);
+  }, 180000);
 });
