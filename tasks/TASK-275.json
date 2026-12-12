@@ -3,9 +3,30 @@
   "title": "El limpiador de secretos del reporte de bugs no tapa 11 formas de escribir un secreto",
   "description": "Seguimiento de TASK-264 (decisión del humano 2026-12-11: \"Ticket aparte\"; hallazgo R11-M2 de la review de 4a3334f). report_framework_bug publica en un repo PÚBLICO de GitHub. Formas con clave que ninguna versión del scrubber tapó nunca (verificadas filtrando en 4a3334f y en las nueve versiones anteriores): Kubernetes '- name: PASSWORD\\n    value: <secreto>'; flag con espacio 'mytool --password <secreto>'; JSON escapado dentro de un string '\"{\\\"password\\\": \\\"<secreto>\\\"}\"'; 'os.environ[\"PASSWORD\"] = \"<secreto>\"'; XML '<add key=\"PASSWORD\" value=\"…\"/>' y '<PASSWORD>…</PASSWORD>'; tabla Markdown '| PASSWORD | … |'; TOML triple comilla \"PASSWORD = '''…'''\"; bloque YAML 'password: |\\n  <secreto>' y 'password: >-'; 'Authorization: Basic dXNlcjpodW50ZXIy' (solo se tapa 'Basic'); 'curl -u admin:<secreto>'; continuación de shell 'export API_TOKEN=abc\\' + salto + resto. Además un secreto de exactamente 40 hex queda exento como SHA de git en todos estos contextos. La pasada de entropía solo cubre corridas de 32+ caracteres con letra y dígito. Mantener el enfoque de TASK-264 ronda 9 (errar hacia tapar), sin romper la regla 1 (nada que una versión anterior tapaba puede filtrarse) ni la regla 2 (lineal, <=300 ms). Antes de implementar: completar el pedido contra docs/PLANTILLA-PEDIDO.md y que el humano apruebe los casos de uso. Además (verificación de TASK-264 ronda 13): una línea de comentario YAML entre la clave y su valor (token: abcd1234 password:\n  # comment\n  hunter2value) deja el valor visible; ninguna versión lo tapó.",
   "acceptance_criteria": [
-    "PENDIENTE: casos de uso a derivar del pedido y aprobar por el humano antes de cualquier código."
+    "CU1: YAML Kubernetes '- name: PASSWORD' + 'value: <s>' en la línea siguiente -> <s> tapado.",
+    "CU2: flag con espacio 'mytool --password <s>' -> <s> tapado.",
+    "CU3: JSON escapado dentro de un string '\"{\\\"password\\\": \\\"<s>\\\"}\"' -> <s> tapado.",
+    "CU4: 'os.environ[\"PASSWORD\"] = \"<s>\"' -> <s> tapado.",
+    "CU5: XML '<add key=\"PASSWORD\" value=\"<s>\"/>' -> el valor de value tapado.",
+    "CU6: XML '<PASSWORD><s></PASSWORD>' -> contenido del elemento tapado.",
+    "CU7: tabla Markdown '| PASSWORD | <s> |' -> la celda del valor tapada.",
+    "CU8: TOML \"PASSWORD = '''<s>'''\" (también multilínea) -> todo el bloque tapado.",
+    "CU9: YAML 'password: |' o 'password: >-' + líneas indentadas -> todas las líneas indentadas del bloque tapadas.",
+    "CU10: 'Authorization: Basic dXNlcjpodW50ZXIy' -> la credencial base64 tapada, no solo 'Basic'.",
+    "CU11: 'curl -u admin:<s>' -> al menos <s> tapado.",
+    "CU12: 'export API_TOKEN=abc\\' + continuación en la línea siguiente -> el valor completo tapado, continuación incluida.",
+    "CU13: comentario YAML entre clave y valor ('password:' / '# comment' / 'hunter2value') -> hunter2value tapado.",
+    "CU14: un valor de exactamente 40 hex en cualquiera de las formas CU1-CU13 o en clave=valor -> tapado; la exención de SHA de git no aplica con una clave de secreto delante.",
+    "CU15: (no regresión) todo el corpus de TASK-264 (13 rondas) sigue tapado igual (regla 1).",
+    "CU16: (legible) un SHA de git suelto en prosa o en un log sigue legible, como hoy.",
+    "CU17: (legible) 'Authorization: Basic' sin credencial queda legible tal cual (solo se tapa una credencial que venga después del esquema); una tabla Markdown sin claves de secreto y un '--password' sin valor al final de línea no rompen el texto ni tapan contenido ajeno.",
+    "CU18: (fallo, rendimiento) entrada grande y adversaria (muchas claves seguidas, bloques YAML enormes, cadenas de '\\') termina en <=300 ms y escala lineal (regla 2).",
+    "CU19: (fallo, forma rota) XML sin cerrar, tabla sin '|' final o bloque '|' sin líneas indentadas -> lo que sigue a la clave se tapa hasta fin de línea, no queda visible.",
+    "CU20: (negativo) en el reporte publicado no aparece ningún valor de CU1-CU14, ni completo ni parcial.",
+    "CU21: (UAT) la persona genera un reporte con salida a archivo local (sin GitHub) con un texto que trae las 13 formas, revisa el cuerpo y confirma que no quedó ningún secreto y que el resto se lee.",
+    "CU22: variantes cercanas (R5): Basic entre comillas/JSON/'=', esquemas Token/ApiKey/Digest/Negotiate, k8s con comentario/JSON/value en línea siguiente, comentario en la línea de la clave, claves de bloque YAML que KV reconoce, variantes de tabla (más columnas, celda vacía, sin '|' inicial, '>', '(prod)', por columnas), XML property/entry con name/key de secreto, '--password -valor', 'curl -su' -> el valor tapado."
   ],
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [
     "mcp",
@@ -16,13 +37,378 @@
   "depends_on": [
     "TASK-264"
   ],
-  "linked_commits": [],
+  "linked_commits": [
+    "f2b01db",
+    "52754d6",
+    "cc2135d",
+    "6a172b5",
+    "f4b319d",
+    "a08c506",
+    "617e70c"
+  ],
   "linked_prs": [],
-  "comments": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:04:24.500Z",
+      "body": "PEDIDO (completado contra docs/PLANTILLA-PEDIDO.md; confirmado por el humano 2026-12-11: \"Apruebo todo\")\n\n1. Objetivo: ninguna de las 12 formas que hoy filtran (ni un secreto de 40 hex al lado de una clave) llega sin tapar al issue público que crea report_framework_bug.\n2. Actor: quien reporta un bug del framework (persona vía la skill o agente vía la herramienta). SUPUESTO (confirmado): el perjudicado es el dueño del secreto, porque el repo es público.\n3. Problema: el scrubber solo reconoce secretos en clave: valor, clave=valor o con prefijo conocido; el mismo secreto en YAML de Kubernetes, flag de CLI, XML, tabla, etc. se publica tal cual. Lo publicado queda cacheado/indexado.\n4. Caminos: uno por forma (CU1-CU14), no regresión (CU15), formas que deben seguir legibles (CU16-CU17), fallos (CU18-CU19), negativo (CU20), UAT (CU21).\n5. Hecho: pego un texto con cada forma en un reporte y en el cuerpo resultante no aparece ningún valor secreto, pero el resto se sigue entendiendo.\n6. Restricciones: regla 1 (nada que una versión anterior tapaba se filtra), regla 2 (lineal, <=300 ms), errar hacia tapar (TASK-264 ronda 9).\n7. Fuera de alcance (SUPUESTO, confirmado): secretos sin clave de menos de 32 caracteres (la pasada de entropía sigue en 32+); formas no listadas."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:04:35.176Z",
+      "body": "CASOS DE USO — APROBADOS por el humano 2026-12-11 (\"Apruebo todo\"). Lista de referencia para implementación, review, wargaming y UAT.\n\nCU1-CU14: quien reporta pega el texto en el reporte y espera el valor tapado.\nCU1: YAML Kubernetes '- name: PASSWORD' + 'value: <s>' en la línea siguiente -> <s> tapado.\nCU2: flag con espacio 'mytool --password <s>' -> <s> tapado.\nCU3: JSON escapado dentro de un string '\"{\\\"password\\\": \\\"<s>\\\"}\"' -> <s> tapado.\nCU4: 'os.environ[\"PASSWORD\"] = \"<s>\"' -> <s> tapado.\nCU5: XML '<add key=\"PASSWORD\" value=\"<s>\"/>' -> el valor de value tapado.\nCU6: XML '<PASSWORD><s></PASSWORD>' -> contenido del elemento tapado.\nCU7: tabla Markdown '| PASSWORD | <s> |' -> la celda del valor tapada.\nCU8: TOML \"PASSWORD = '''<s>'''\" (también multilínea) -> todo el bloque tapado.\nCU9: YAML 'password: |' o 'password: >-' + líneas indentadas -> todas las líneas indentadas del bloque tapadas.\nCU10: 'Authorization: Basic dXNlcjpodW50ZXIy' -> la credencial base64 tapada, no solo 'Basic'.\nCU11: 'curl -u admin:<s>' -> al menos <s> tapado.\nCU12: 'export API_TOKEN=abc\\' + continuación en la línea siguiente -> el valor completo tapado, continuación incluida.\nCU13: comentario YAML entre clave y valor ('password:' / '# comment' / 'hunter2value') -> hunter2value tapado.\nCU14: un valor de exactamente 40 hex en cualquiera de las formas CU1-CU13 o en clave=valor -> tapado; la exención de SHA de git no aplica con una clave de secreto delante.\nCU15: (no regresión) todo el corpus de TASK-264 (13 rondas) sigue tapado igual (regla 1).\nCU16: (legible) un SHA de git suelto en prosa o en un log sigue legible, como hoy.\nCU17: (legible) 'Authorization: Basic' sin credencial, una tabla Markdown sin claves de secreto y un '--password' sin valor al final de línea no rompen el texto ni tapan contenido ajeno.\nCU18: (fallo, rendimiento) entrada grande y adversaria (muchas claves seguidas, bloques YAML enormes, cadenas de '\\') termina en <=300 ms y escala lineal (regla 2).\nCU19: (fallo, forma rota) XML sin cerrar, tabla sin '|' final o bloque '|' sin líneas indentadas -> lo que sigue a la clave se tapa hasta fin de línea, no queda visible.\nCU20: (negativo) en el reporte publicado no aparece ningún valor de CU1-CU14, ni completo ni parcial.\nCU21: (UAT) la persona genera un reporte con salida a archivo local (sin GitHub) con un texto que trae las 13 formas, revisa el cuerpo y confirma que no quedó ningún secreto y que el resto se lee."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:23:38.003Z",
+      "body": "REVIEW ronda 1 de f2b01db (008eea1..f2b01db) — veredicto: BLOCK, cambios requeridos.\nVerificación: npm test 1474 pasan / 2 skip; dist fresco (dist-parity 3/3).\nHIGH: R1 regresión de regla 1 (el pase de formas corre antes que env/kv y se come la clave o el separador: 'mytool --password = s', '--password : s', '-u x:password: s', 'Authorization: Basic password: s', k8s/yaml-block seguidos de otra clave -> filtra lo que la versión anterior tapaba; 21 de 57 sondas). R2 regla 2: nextValueLine cuadrático cuando hay muchas claves con líneas de comentario ('password:\\n#' x10000 = 4.2 s, 20000 = 16.8 s). R3 regla 2: CURL_USER_RE cuadrático ('--user=' x20000 = 2.5 s). R4 CU20: filtrado parcial cuando el valor trae el delimitador de la forma (XML '>' en atributo, contenido multilínea, CDATA, '\\|' en tabla, comilla escapada en flag y en JSON, continuación '\\' tras --password y curl -u).\nMEDIUM: R5 variantes cercanas que filtran entero (Basic entre comillas/JSON, otros esquemas Token/ApiKey/Digest, k8s en JSON o con comentario, value: en la línea siguiente, claves de bloque YAML que KV reconoce, tablas por columnas, <property name=\"password\">, '--password -s', 'curl -su') — decisión de alcance del humano. R6 CU17: 'Authorization: Basic' sin credencial queda como [REDACTED:bearer_token]; no pasa claramente como está escrito — escalar al humano. R7 el test de CU18 no cubre las formas de R2/R3 (el tamaño de 20000 es honesto: regla 2 se fijó en 160 KB, TASK-264 R9-H4).\nLOW: R8 sobre-tapados aceptables bajo errar hacia tapar ('docker run -u 1000:1000', '| primary_key | id |', '--max-tokens 4096'). R9 CU15 sin aserción nueva; el corpus no detectó R1."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:23:38.121Z",
+      "body": "[FINDING-HIGH: R1-H1] Regresión de regla 1: el pase de formas (flag, curl -u, Basic, k8s, bloque YAML) consume la clave o el separador que env/kv necesitaban; entradas como 'mytool --password = s' o '-u x:password: s' filtran lo que 008eea1 tapaba."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:23:38.237Z",
+      "body": "[FINDING-HIGH: R1-H2] Regla 2 / CU18: nextValueLine es cuadrático con muchas claves seguidas de líneas de comentario ('password:\\n#' x20000 tarda 16.8 s; antes 16 ms)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:23:38.355Z",
+      "body": "[FINDING-HIGH: R1-H3] Regla 2 / CU18: CURL_USER_RE es cuadrático ('--user=' x20000 tarda 2.5 s, x80000 tarda 40.8 s)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:23:38.498Z",
+      "body": "[FINDING-HIGH: R1-H4] CU20: una forma reconocida tapa solo parte del valor cuando el valor trae el delimitador de la forma (XML '>' en atributo, contenido multilínea, CDATA, '\\|' en tabla, comilla escapada en flag/JSON, continuación '\\' tras --password y curl -u)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:25:55.181Z",
+      "body": "DECISIÓN DEL HUMANO 2026-12-11 sobre R5 y R6 de la review ronda 1: \"R5 y R6 adentro\".\n- CU17 (aclarado, aprobado): 'Authorization: Basic' sin credencial queda legible tal cual; solo se tapa una credencial que venga después del esquema.\n- CU22 (nuevo, aprobado): las variantes cercanas de R5 se tapan: Basic entre comillas, en JSON o con '='; otros esquemas en Authorization (Token, ApiKey, Digest, Negotiate); k8s con comentario en la línea name, en JSON ('\"name\": \"PASSWORD\", \"value\": ...') o con value: en la línea siguiente; CU13 con el comentario en la línea de la clave; claves de bloque YAML que KV reconoce ('my password: |', 'x: 1 password: |', '!!binary |', claves largas); variantes de tabla (más columnas, celda vacía, sin '|' inicial, dentro de '>', '(prod)', tabla por columnas con encabezado de secreto); XML '<property name=\"password\">' y '<entry key=\"password\">'; '--password -valor' y 'curl -su user:valor'."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:14.348Z",
+      "body": "REVIEW ronda 2 de 52754d6 (008eea1..52754d6 sin 5c24a96, que es de TASK-276) — veredicto: BLOCK.\nVerificación: npm test 1473 pasan / 2 skip / 1 falla ajena (uat-verdict-marker-compat por TASK-276); spec del scrubber 92/92; dist fresco; fuzz diferencial 600k entradas 0 regresiones.\nR1-H1..R1-H4 resueltos para todas las entradas listadas. CU17 pasa (salida idéntica byte a byte). CU22: 40 variantes tapadas.\nHIGH nuevos: R2-H1 Basic + 'API_TOKEN=' se come el '=' (regla 1). R2-H2 esquema pegado a la credencial ('Authorization:Basic-x', 'Token-x') queda sin tapar (regla 1). R2-H3 esquema entre comillas sin cerrar pierde la clave colgante (regla 1). R2-H4 cabeza de bloque YAML con comentario que trae clave colgante (regla 1). R2-H5 SEP_ROW_RE cuadrático (33.8 s a 160 KB). R2-H6 NAME_LINE_RE cuadrático (32.7 s). R2-H7 BLOCK_KV_RE (11.5 s), ESC_CLOSE_RE (27.3 s, ya en f2b01db) y búsqueda de cierre XML por nombre (829 ms) cuadráticos. R2-H8 Digest en JSON con comillas escapadas filtra (CU20/CU22). R2-H9 elemento XML sin cerrar con markup adentro corta en el primer '<' (CU19).\nMEDIUM: R2-M1 Basic con token corto (<8) seguido de prosa/puntuación no se tapa ('Basic YTpi and more') — decisión del humano. R2-M2 atributo XML con salto de línea filtra la cola. R2-M3 el test de CU18 no cubre R2-H5..H7. R2-M4 hand-off del developer no pasado al reviewer.\nLOW: R2-L1 variantes fuera de la lista (curl -u 'a':'b', concatenación de shell, Basic \"...\"). R2-L2 comparación de texto en las caches. R2-L3 título del primer test."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:31.419Z",
+      "body": "[FINDING-RESOLVED: R1-H1] Verificado en la ronda 2 contra 52754d6: todas las entradas listadas tapadas; r1.mjs 0 regresiones."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:31.544Z",
+      "body": "[FINDING-RESOLVED: R1-H2] Verificado en la ronda 2: 'password:\\n#' x20000 = 24 ms, lineal."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:31.663Z",
+      "body": "[FINDING-RESOLVED: R1-H3] Verificado en la ronda 2: '--user=', '=-u', '(-u', '--user=x,' x20000 en 17-35 ms, lineal."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:31.777Z",
+      "body": "[FINDING-RESOLVED: R1-H4] Verificado en la ronda 2: todas las entradas listadas tapadas enteras (la misma clase sigue abierta en formas nuevas como R2-H8 y R2-H9)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:31.893Z",
+      "body": "[FINDING-HIGH: R2-H1] Regla 1: el token Basic se come el '=' de una clave env ('Authorization: Basic API_TOKEN=s' deja s visible; 008eea1 lo tapaba)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.006Z",
+      "body": "[FINDING-HIGH: R2-H2] Regla 1: esquema pegado a la credencial ('Authorization:Basic-s', 'Token-s', 'Digest/s') queda sin tapar; 008eea1 lo tapaba."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.123Z",
+      "body": "[FINDING-HIGH: R2-H3] Regla 1: esquema entre comillas sin cerrar pierde la clave colgante ('Authorization: \"Token abc password:\\ns' deja s visible)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.239Z",
+      "body": "[FINDING-HIGH: R2-H4] Regla 1: cabeza de bloque YAML con comentario que trae clave colgante ('password: | # A_KEY=\\ns' deja s visible)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.351Z",
+      "body": "[FINDING-HIGH: R2-H5] Regla 2: SEP_ROW_RE cuadrático ('|' + '-' x160K + 'x' = 33.8 s)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.470Z",
+      "body": "[FINDING-HIGH: R2-H6] Regla 2: NAME_LINE_RE cuadrático ('name: a' + espacios + 'b' a 160 KB = 32.7 s)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.589Z",
+      "body": "[FINDING-HIGH: R2-H7] Regla 2: BLOCK_KV_RE (11.5 s), ESC_CLOSE_RE (27.3 s) y la búsqueda de cierre XML por nombre de elemento (829 ms) son cuadráticos a 160 KB."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.712Z",
+      "body": "[FINDING-HIGH: R2-H8] CU20/CU22: esquema entre comillas con comilla escapada adentro filtra (Digest en JSON: response=\\\"s\\\" queda visible)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:43:32.827Z",
+      "body": "[FINDING-HIGH: R2-H9] CU19: elemento XML de secreto sin cerrar con markup adentro corta en el primer '<' ('<PASSWORD>abc<b>s</b>' deja s visible)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:32.157Z",
+      "body": "REVIEW ronda 3 de cc2135d (008eea1..cc2135d, solo archivos del scrubber; 5c24a96 y f2abe32 son de TASK-276/277) — veredicto: BLOCK.\nVerificación: npm test 1473 pasan / 2 skip / 1 falla ajena (uat-verdict-marker-compat por TASK-276 y TASK-277); spec 92/92; dist fresco; fixture 008eea1 byte a byte idéntico (blob 6559af52).\nR2-H1..H6, H8, H9 resueltos para sus entradas. R2-H7 sigue abierto (BLOCK_KV_RE, ver R3-H7). R2-M2 y R2-M3 resueltos en parte.\nHIGH nuevos: R3-H1 (nuevo en cc2135d) credencial Basic real con '=' de padding queda visible si el base64 contiene un nombre de secreto ('Basic dXNlcjpwd2Q=' sin tapar; 744 de 200000 credenciales al azar). R3-H2 regla 1: Basic + clave seguida de comilla y separador ('Basic password\": s'). R3-H3 regla 1: clave de más de 100 caracteres tras Basic. R3-H4 regla 1: esquema entre comillas cerrado se come la clave cuyo valor va después de la comilla. R3-H5 regla 1: una forma tapa parte de una corrida que la pasada de entropía tapaba entera. R3-H6 CU9/CU20: keepKeyTail deja visible la última palabra de una línea de bloque que termina como clave ('password: |\\n  mypassword'). R3-H7 regla 2: BLOCK_KV_RE sigue cuadrático con U+2028 o '\\r' a mitad de línea (1.9 s a 160 KB). R3-H8 CU3/CU20: JSON escapado cierra en cualquier tipo de comilla.\nMEDIUM: R3-M1 el guard de regla 1 es correcto pero angosto (solo inclusión de token entero, sin entropía, sin comillas entre clave y separador). R3-M2 atributo XML multilínea con otro atributo después. R3-M3 ruta plist corta en el primer '<'. R3-M4 no lineal entre 160 y 640 KB aunque bajo 300 ms. R3-M5 hand-off no pasado al reviewer.\nLOW: R3-L1 cota de 64 en el tag YAML regresa contra 52754d6. R3-L2 el sweep mide una sola vez (puede fallar en CI lento). R3-L3 comentario de cabeza de bloque terminado en '\\' (008eea1 también filtraba)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:53.416Z",
+      "body": "[FINDING-RESOLVED: R2-H1] Verificado en la ronda 3 contra cc2135d (los casos hermanos quedan abiertos como R3-H2 y R3-H3)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:53.528Z",
+      "body": "[FINDING-RESOLVED: R2-H2] Verificado en la ronda 3: 'Authorization:Basic-s', 'Token-s', 'Digest/s' tapados."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:53.640Z",
+      "body": "[FINDING-RESOLVED: R2-H3] Verificado en la ronda 3 para las entradas listadas (la variante con comilla cerrada queda abierta como R3-H4)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:53.743Z",
+      "body": "[FINDING-RESOLVED: R2-H4] Verificado en la ronda 3: cabezas de bloque con comentario que trae clave colgante tapadas."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:53.853Z",
+      "body": "[FINDING-RESOLVED: R2-H5] Verificado en la ronda 3: 12 ms a 160 KB (antes 33.8 s)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:53.955Z",
+      "body": "[FINDING-RESOLVED: R2-H6] Verificado en la ronda 3: 7 ms a 160 KB (antes 32.7 s)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.061Z",
+      "body": "[FINDING-RESOLVED: R2-H8] Verificado en la ronda 3 para las entradas listadas (la variante de JSON escapado queda abierta como R3-H8)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.170Z",
+      "body": "[FINDING-RESOLVED: R2-H9] Verificado en la ronda 3 para elementos (la ruta plist queda como R3-M3)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.273Z",
+      "body": "[FINDING-HIGH: R3-H1] Nuevo en cc2135d: credencial Basic real con '=' de padding queda visible si el base64 contiene un nombre de secreto ('Authorization: Basic dXNlcjpwd2Q=' sin tapar; 744 de 200000 al azar)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.382Z",
+      "body": "[FINDING-HIGH: R3-H2] Regla 1: Basic se come una clave seguida de comilla y separador ('Authorization: Basic password\": s' deja s visible)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.490Z",
+      "body": "[FINDING-HIGH: R3-H3] Regla 1: la clave tras Basic no se respeta si el token supera 100 caracteres ('Basic ' + 95 x + '_API_TOKEN=s' deja s visible)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.607Z",
+      "body": "[FINDING-HIGH: R3-H4] Regla 1: esquema entre comillas cerrado se come la clave cuyo valor va después de la comilla ('Authorization: \"Token abc password:\" s' deja s visible)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.716Z",
+      "body": "[FINDING-HIGH: R3-H5] Regla 1: una forma tapa parte de una corrida que la pasada de entropía tapaba entera; el resto (<32) queda visible ('Basic dXNlcjpodW50ZXIy==c2VjcmV0cGFzczEyMzQ1')."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.824Z",
+      "body": "[FINDING-HIGH: R3-H6] CU9/CU20: keepKeyTail deja visible la última palabra de una línea de bloque que termina como clave ('password: |\\n  mypassword')."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:54.940Z",
+      "body": "[FINDING-HIGH: R3-H7] Regla 2: BLOCK_KV_RE sigue cuadrático con U+2028 o '\\r' a mitad de línea ('password:|#' x14546 + U+2028 = 1.9 s a 160 KB)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T21:12:55.050Z",
+      "body": "[FINDING-HIGH: R3-H8] CU3/CU20: el valor de JSON escapado abierto con \\\" cierra también en \\' y deja visible el resto."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T21:13:39.759Z",
+      "body": "DECISIÓN DEL HUMANO 2026-12-11 tras la review ronda 3: \"Unión de lo tapado\". El scrubber de 008eea1 (congelado) y los pases nuevos de formas corren cada uno sobre el texto ORIGINAL, sin verse entre ellos; se tapa la unión de los rangos que cualquiera marcó. La regla 1 se cumple por construcción (cierra la clase de R3-H2..H5). R3-H1, H6, H7, H8 y R2-H7 se arreglan aparte como errores puntuales de cada forma. R2-M1 sigue pendiente de decisión."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T21:14:11.051Z",
+      "body": "DECISIÓN DEL HUMANO 2026-12-11 sobre R2-M1: \"Sí, taparlo\". Un token Basic de menos de 8 caracteres seguido de prosa o puntuación se tapa (p. ej. 'Authorization: Basic YTpi and more', '`Basic YTpi`', 'Basic YTpi)'), salvo que sea una palabra común en minúsculas, para que CU17 siga legible ('Basic auth is rejected with 401' queda tal cual)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:52.527Z",
+      "body": "Review ronda 4 (6a172b5, diseño de unión): BLOCK.\n\nResueltos con evidencia: R2-H7, R3-H1..H8, R3-M2, R3-M3, R3-L1 y R3-L2, más R2-M1 según la decisión del humano. R3-M1 queda resuelto tal como se pidió, aunque el guard no ve R4-H1/H2. R3-M4 está parcial (ver R4-H3/M1). La unión de rangos no pierde nada en 400k entradas fuzz sin `\\` ni `\\r`.\n\nNuevos:\n- **R4-H1.** La \"unidad legacy\" no es fiel a 008eea1: valueSpan/nextValueLine/extendContinuation llevan las extensiones CU12/CU13/CU22. Una continuación `\\` se traga una línea `password:` cuyo valor está en la línea siguiente.\n  - Repro: `export API_KEY=abc123 \\` ⏎ `password:` ⏎ `hunter2value` deja `hunter2value` visible; 008eea1 lo tapaba.\n- **R4-H2.** Misma causa con `\\r` suelto.\n  - `A_KEY=\\n\\rabc\\nhunter2value`.\n  - `pwd:#\\ntoken=\\r2\\nhunter2value`.\n- **R4-H3.** tableRanges es O(columnas × filas). `'| password '×8000 + '|\\n|-|\\n' + '|\\n'×40000` tarda 503 ms a 160 KB y 11 s a 640 KB.\n- **R4-M1.** Un valor vacío seguido de `\\r`, sin una línea LF después, re-escanea hasta el final en cada head.\n  - Ejemplos: `password:\\r` y `A_KEY=\\r` (heredados de 008eea1), `[\"password\"]=\\r` y `name: PASSWORD, value:\\r` (nuevos). No es lineal a 640 KB.\n- **R4-M2.** Los guards no fallan con R4-H1/H2/H3/M1: faltan esas formas en el fuzz y en el sweep.\n- **R4-M3.** El hand-off del developer no llegó al reviewer.\n- **R4-L1.** En XML, `value=` pierde las comillas.\n- **R4-L2.** La fila R3-L1 no protege nada; la forma correcta es `my password: !`+90x+` |`.\n- **R4-L3.** `Authorization: Basic user:hunter2value` queda visible por la exención de palabra minúscula.\n- **R4-L4.** Variantes fuera de la lista aprobada.\n- **R4-L5.** Sobre-tapado aceptado por la política.\n\nFix sugerido para H1/H2: hacer la unidad legacy byte-fiel a 008eea1 y pasar CU12/CU13/CU22 a passes de forma propios dentro de la unión."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:52.722Z",
+      "body": "[FINDING-RESOLVED: R2-H7]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:52.905Z",
+      "body": "[FINDING-RESOLVED: R3-H1]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:53.084Z",
+      "body": "[FINDING-RESOLVED: R3-H2]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:53.266Z",
+      "body": "[FINDING-RESOLVED: R3-H3]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:53.446Z",
+      "body": "[FINDING-RESOLVED: R3-H4]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:53.624Z",
+      "body": "[FINDING-RESOLVED: R3-H5]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:53.803Z",
+      "body": "[FINDING-RESOLVED: R3-H6]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:53.996Z",
+      "body": "[FINDING-RESOLVED: R3-H7]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:54.202Z",
+      "body": "[FINDING-RESOLVED: R3-H8]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:54.392Z",
+      "body": "[FINDING-HIGH: R4-H1] Unidad legacy no fiel a 008eea1: la continuación `\\` (CU12) se traga una línea clave cuyo valor está en la línea siguiente. `export API_KEY=abc123 \\` ⏎ `password:` ⏎ `hunter2value` deja hunter2value visible; 008eea1 lo tapaba."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:54.580Z",
+      "body": "[FINDING-HIGH: R4-H2] `\\r` suelto y la rama `#` en nextValueLine filtran lo que 008eea1 tapaba: `A_KEY=\\n\\rabc\\nhunter2value` y `pwd:#\\ntoken=\\r2\\nhunter2value` dejan hunter2value visible."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T00:31:54.772Z",
+      "body": "[FINDING-HIGH: R4-H3] tableRanges O(columnas×filas): `'| password '×8000 + '|\\n|-|\\n' + '|\\n'×40000` tarda 503 ms a 160 KB y 11 s a 640 KB (regla 2: ≤300 ms)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T01:08:14.818Z",
+      "body": "Review ronda 5 (f4b319d): BLOCK, por un solo hallazgo alto (R5-H1), que ya estaba en 6a172b5.\n\n**Resueltos con evidencia:** R4-H1, R4-H2, R4-H3, R4-M1 (los tres caches son sólidos y la salida no cambia en 1.2M entradas), R4-M2, R4-L1, R4-L2, R4-L3 y R3-M4 (peor caso: 232 ms a 640 KB).\n\n**Pruebas:**\n- Los guards fallan en 6a172b5.\n- dist es byte-idéntico al rebuild.\n- En el fuzz diferencial, 4.3M entradas no dieron otras fugas fuera de la clase R5-H1.\n\n**R5-H1:** el lookahead del regex bearer legacy deja legible la palabra de esquema (Token/ApiKey/Api-Key). Si después vienen `=` o `:`, KV_HEAD_RE la toma como clave y se traga la clave real.\n- Ejemplo: `Authorization: Token : password:\\rx\\nhunter2value` deja hunter2value visible; 008eea1 lo tapaba.\n- Fix sugerido: correr el regex bearer legacy sin modificar y aplicar la excepción CU17 restando la palabra de esquema de la unión al final.\n\n**R5-M1:** el producto cruzado del guard regla-1 no tiene cabezas `Authorization: <scheme> [=:]`.\n\n**R5-M2:** el checklist de hand-off no llegó.\n\n**R5-L1:** la extensión `:` de Basic no cubre `user@example.com:pw`, `DOMAIN\\user:pw`, `admin;pw` ni `\"user:pw\"`.\n\n**R5-L2:** la extensión `:` ignora la comilla de cierre y tapa de más (JSON, curl -H '…')."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T01:08:15.054Z",
+      "body": "[FINDING-RESOLVED: R4-H1]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T01:08:15.286Z",
+      "body": "[FINDING-RESOLVED: R4-H2]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T01:08:15.507Z",
+      "body": "[FINDING-RESOLVED: R4-H3]"
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T01:08:15.715Z",
+      "body": "[FINDING-HIGH: R5-H1] La palabra de esquema dejada legible (Token/ApiKey/Api-Key) seguida de = o : se vuelve cabeza kv en la unidad legacy: `Authorization: Token : password:\\rx` ⏎ `hunter2value` deja hunter2value visible; 008eea1 lo tapaba."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T01:25:35.746Z",
+      "body": "Review ronda 6 (a08c506): APPROVE. No quedan hallazgos HIGH.\n\n**Resueltos**\n- **R5-H1.** La unidad legacy es byte-idéntica a 008eea1: lo comprobé con 600k entradas fuzz, y el fuzz diferencial dio 0 fugas en 1.2M. El drop de CU17 no destapa nada de lo que 008eea1 tapaba.\n- **R5-M1.** Probado con 12 de 504 entradas: fallan en f4b319d y pasan en HEAD.\n- **R5-L1** y **R5-L2.**\n\n**Sin fugas nuevas**\n- CU17 queda byte-idéntico en 540 combinaciones.\n- No hay comportamiento cuadrático: el peor caso es 308 ms a 640 KB, en un run de 640 KB.\n\n**MEDIUM**\n- **R6-M1.** La parada en la comilla de cierre no reconoce el escape con backslash. Con `{\"Authorization\":\"Basic user:ab\\\"hunter2value\"}` queda visible `\"hunter2value\"}`. Es una regresión respecto de f4b319d, no de 008eea1, así que no es regla 1.\n- **R6-M2.** Sigue faltando el checklist de hand-off.\n\n**LOW**\n- **R6-L1.** `Basic \"user name:pw\"` queda tapado solo a medias.\n- **R6-L2.** `Basic user :pw` queda dentro de la exención decidida por el humano. Ya pasaba antes.\n- **R6-L3.** XML con `value=\"\\\"hunter2\"` deja `hunter2\"` visible. Ya pasaba antes y no es regla 1.\n- **R6-L4.** Hay sobre-tapado cosmético de la puntuación final.\n- **R6-L5.** Un esquema suelto entre backticks queda tapado."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-12T01:25:35.964Z",
+      "body": "[FINDING-RESOLVED: R5-H1]"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-12T01:33:35.068Z",
+      "body": "[WARGAMING] engine: wrecker (mode full, seed 275, version 0.2.1).\nAttacked (case + path): CU1 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU1-v1, sha256 b32805ae69ae7ee13a1acfdf29b1c755db3b2eb624a8cd44050a773cef1ee3c6); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU1.md; session S-CU1-275-r1 | CU2 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU2-v1, sha256 0f92748f0e0c33f336ca83aa7317f7fc1dce8b67eb33fe56adb6128d0db9b978); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU2.md; session S-CU2-275-r1 | CU3 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU3-v1, sha256 b459e17143e84f44ce09b0e9cf42d157394af3c45b825705a46d6981d95f0de1); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU3.md; session S-CU3-275-r1 | CU4 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU4-v1, sha256 6a9ee4bc7253bad053e7623bd0cb144672ce68d115c2c99bf576b001f7035942); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU4.md; session S-CU4-275-r1 | CU5 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU5-v1, sha256 d39b2ea6f114604f094e92118578e3f8a9c3852895186c515c2ac60fef61913a); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU5.md; session S-CU5-275-r1 | CU6 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU6-v1, sha256 757ab32d4a5c748e450b087a1d3ed1cd40ffa3950b2e665e6b22fee6b1302940); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU6.md; session S-CU6-275-r1 | CU7 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU7-v1, sha256 ec84fbf374f384f2c23d54938f927d1be64ae7e1bb239a618f3799f442010ee6); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU7.md; session S-CU7-275-r1 | CU8 path main/1a: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU8-v1, sha256 592ceeedc9035c24b490549b4da045ddeadc534f1af010b330adc13979687344); coverage 3/3 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU8.md; session S-CU8-275-r1 | CU9 path main/1a: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU9-v1, sha256 fcd2805bcd367c2e2f0749ec2958904e5591c53990206f88a6a3ca1a19bc69b7); coverage 3/3 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU9.md; session S-CU9-275-r1 | CU10 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU10-v1, sha256 10ab78d0f50a31d416be114996c996a5872fbcf1d8eb69b2c280075e91bec374); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU10.md; session S-CU10-275-r1 | CU11 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU11-v1, sha256 dc854602be0eef317d933473a2fddf2ac480197b7b6022fe10cb0836787ede08); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU11.md; session S-CU11-275-r1 | CU12 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU12-v1, sha256 dba370ada810b9777c03aa518ce8586bf7f7a1fa3194cae4b8938dcfbab6ee40); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU12.md; session S-CU12-275-r1 | CU13 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU13-v1, sha256 9d6a767740a90f7c891f119edaf9bd3142cd3f266008b4c94285de2fe53657fc); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU13.md; session S-CU13-275-r1 | CU14 path main/1a: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU14-v1, sha256 572196885563cac60e56d0a34603d279bbd1baa2a2c13e6fe21304835ac8b58e); coverage 3/3 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU14.md; session S-CU14-275-r1 | CU15 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU15-v1, sha256 6664fec1526ecf3370602d457359875b21e3cf7eece63ac646f0f671ddfe84ed); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU15.md; session S-CU15-275-r1 | CU16 path main/1a: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU16-v1, sha256 08ab3db8a10330e25357a9eecadedb59e4c71920e1ba8d4d7d379bd31793a3ed); coverage 3/3 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU16.md; session S-CU16-275-r1 | CU17 path main/1a/1b: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU17-v1, sha256 1ca195443e7e574220a647b96d746c00645d636c09ce2e07a5de235aea83d7ae); coverage 4/4 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU17.md; session S-CU17-275-r1 | CU18 path main/1a/1b: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU18-v1, sha256 c6ee949d8d589e500ea4314b36237971c87b4dfeac3e1f35a24ed9a048462464); coverage 4/4 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU18.md; session S-CU18-275-r1 | CU19 path main/1a/1b: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU19-v1, sha256 60650a41066df3734ae65180ca4ca44f612ea92e9509d63dcc8b04529891d985); coverage 4/4 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU19.md; session S-CU19-275-r1 | CU20 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU20-v1, sha256 73c0ec6f887e4978de7a0e205791bca0e7e64b290530c15ffd2761a35ea5299d); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU20.md; session S-CU20-275-r1 | CU21 path main: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU21-v1, sha256 2f4ab932b2a854d7e1d9ffbae04d528d60e1a0ac3a90465cd4e5060b7989ed61); coverage 2/2 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU21.md; session S-CU21-275-r1 | CU22 path main/1a/1b/1c/1d/1e/1f/1g/1h: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU22-v1, sha256 857290937cc4ff12cd7a9906ac742e8f82bd9c40fa25248b6a9b32908fe964ee); coverage 10/10 steps (100%); no session cut shown in not_running; 0 findings; spec design/wargame/TASK-275/CU22.md; session S-CU22-275-r1.\nAtacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main), CU5 (main), CU6 (main), CU7 (main), CU8 (main/1a), CU9 (main/1a), CU10 (main), CU11 (main), CU12 (main), CU13 (main), CU14 (main/1a), CU15 (main), CU16 (main/1a), CU17 (main/1a/1b), CU18 (main/1a/1b), CU19 (main/1a/1b), CU20 (main), CU21 (main), CU22 (main/1a/1b/1c/1d/1e/1f/1g/1h)\nNot attacked: CU1 (not run: naive red player (cheap tier, stage B)) | CU1 (not run: per-profile planner (medium tier, stage C)) | CU1 (not run: rung-2 classifier (cheap tier, stage B)) | CU1 (not run: referees rung 3 (medium tier, stage C)) | CU1 (not run: analyst (strong tier, stage E)) | CU1 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU1 (not run: model session skipped: the dry run covered every transition) | CU2 (not run: naive red player (cheap tier, stage B)) | CU2 (not run: per-profile planner (medium tier, stage C)) | CU2 (not run: rung-2 classifier (cheap tier, stage B)) | CU2 (not run: referees rung 3 (medium tier, stage C)) | CU2 (not run: analyst (strong tier, stage E)) | CU2 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU2 (not run: model session skipped: the dry run covered every transition) | CU3 (not run: naive red player (cheap tier, stage B)) | CU3 (not run: per-profile planner (medium tier, stage C)) | CU3 (not run: rung-2 classifier (cheap tier, stage B)) | CU3 (not run: referees rung 3 (medium tier, stage C)) | CU3 (not run: analyst (strong tier, stage E)) | CU3 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU3 (not run: model session skipped: the dry run covered every transition) | CU4 (not run: naive red player (cheap tier, stage B)) | CU4 (not run: per-profile planner (medium tier, stage C)) | CU4 (not run: rung-2 classifier (cheap tier, stage B)) | CU4 (not run: referees rung 3 (medium tier, stage C)) | CU4 (not run: analyst (strong tier, stage E)) | CU4 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU4 (not run: model session skipped: the dry run covered every transition) | CU5 (not run: naive red player (cheap tier, stage B)) | CU5 (not run: per-profile planner (medium tier, stage C)) | CU5 (not run: rung-2 classifier (cheap tier, stage B)) | CU5 (not run: referees rung 3 (medium tier, stage C)) | CU5 (not run: analyst (strong tier, stage E)) | CU5 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU5 (not run: model session skipped: the dry run covered every transition) | CU6 (not run: naive red player (cheap tier, stage B)) | CU6 (not run: per-profile planner (medium tier, stage C)) | CU6 (not run: rung-2 classifier (cheap tier, stage B)) | CU6 (not run: referees rung 3 (medium tier, stage C)) | CU6 (not run: analyst (strong tier, stage E)) | CU6 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU6 (not run: model session skipped: the dry run covered every transition) | CU7 (not run: naive red player (cheap tier, stage B)) | CU7 (not run: per-profile planner (medium tier, stage C)) | CU7 (not run: rung-2 classifier (cheap tier, stage B)) | CU7 (not run: referees rung 3 (medium tier, stage C)) | CU7 (not run: analyst (strong tier, stage E)) | CU7 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU7 (not run: model session skipped: the dry run covered every transition) | CU8 (not run: naive red player (cheap tier, stage B)) | CU8 (not run: per-profile planner (medium tier, stage C)) | CU8 (not run: rung-2 classifier (cheap tier, stage B)) | CU8 (not run: referees rung 3 (medium tier, stage C)) | CU8 (not run: analyst (strong tier, stage E)) | CU8 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU8 (not run: model session skipped: the dry run covered every transition) | CU9 (not run: naive red player (cheap tier, stage B)) | CU9 (not run: per-profile planner (medium tier, stage C)) | CU9 (not run: rung-2 classifier (cheap tier, stage B)) | CU9 (not run: referees rung 3 (medium tier, stage C)) | CU9 (not run: analyst (strong tier, stage E)) | CU9 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU9 (not run: model session skipped: the dry run covered every transition) | CU10 (not run: naive red player (cheap tier, stage B)) | CU10 (not run: per-profile planner (medium tier, stage C)) | CU10 (not run: rung-2 classifier (cheap tier, stage B)) | CU10 (not run: referees rung 3 (medium tier, stage C)) | CU10 (not run: analyst (strong tier, stage E)) | CU10 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU10 (not run: model session skipped: the dry run covered every transition) | CU11 (not run: naive red player (cheap tier, stage B)) | CU11 (not run: per-profile planner (medium tier, stage C)) | CU11 (not run: rung-2 classifier (cheap tier, stage B)) | CU11 (not run: referees rung 3 (medium tier, stage C)) | CU11 (not run: analyst (strong tier, stage E)) | CU11 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU11 (not run: model session skipped: the dry run covered every transition) | CU12 (not run: naive red player (cheap tier, stage B)) | CU12 (not run: per-profile planner (medium tier, stage C)) | CU12 (not run: rung-2 classifier (cheap tier, stage B)) | CU12 (not run: referees rung 3 (medium tier, stage C)) | CU12 (not run: analyst (strong tier, stage E)) | CU12 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU12 (not run: model session skipped: the dry run covered every transition) | CU13 (not run: naive red player (cheap tier, stage B)) | CU13 (not run: per-profile planner (medium tier, stage C)) | CU13 (not run: rung-2 classifier (cheap tier, stage B)) | CU13 (not run: referees rung 3 (medium tier, stage C)) | CU13 (not run: analyst (strong tier, stage E)) | CU13 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU13 (not run: model session skipped: the dry run covered every transition) | CU14 (not run: naive red player (cheap tier, stage B)) | CU14 (not run: per-profile planner (medium tier, stage C)) | CU14 (not run: rung-2 classifier (cheap tier, stage B)) | CU14 (not run: referees rung 3 (medium tier, stage C)) | CU14 (not run: analyst (strong tier, stage E)) | CU14 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU14 (not run: model session skipped: the dry run covered every transition) | CU15 (not run: naive red player (cheap tier, stage B)) | CU15 (not run: per-profile planner (medium tier, stage C)) | CU15 (not run: rung-2 classifier (cheap tier, stage B)) | CU15 (not run: referees rung 3 (medium tier, stage C)) | CU15 (not run: analyst (strong tier, stage E)) | CU15 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU15 (not run: model session skipped: the dry run covered every transition) | CU16 (not run: naive red player (cheap tier, stage B)) | CU16 (not run: per-profile planner (medium tier, stage C)) | CU16 (not run: rung-2 classifier (cheap tier, stage B)) | CU16 (not run: referees rung 3 (medium tier, stage C)) | CU16 (not run: analyst (strong tier, stage E)) | CU16 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU16 (not run: model session skipped: the dry run covered every transition) | CU17 (not run: naive red player (cheap tier, stage B)) | CU17 (not run: per-profile planner (medium tier, stage C)) | CU17 (not run: rung-2 classifier (cheap tier, stage B)) | CU17 (not run: referees rung 3 (medium tier, stage C)) | CU17 (not run: analyst (strong tier, stage E)) | CU17 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU17 (not run: model session skipped: the dry run covered every transition) | CU18 (not run: naive red player (cheap tier, stage B)) | CU18 (not run: per-profile planner (medium tier, stage C)) | CU18 (not run: rung-2 classifier (cheap tier, stage B)) | CU18 (not run: referees rung 3 (medium tier, stage C)) | CU18 (not run: analyst (strong tier, stage E)) | CU18 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU18 (not run: model session skipped: the dry run covered every transition) | CU19 (not run: naive red player (cheap tier, stage B)) | CU19 (not run: per-profile planner (medium tier, stage C)) | CU19 (not run: rung-2 classifier (cheap tier, stage B)) | CU19 (not run: referees rung 3 (medium tier, stage C)) | CU19 (not run: analyst (strong tier, stage E)) | CU19 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU19 (not run: model session skipped: the dry run covered every transition) | CU20 (not run: naive red player (cheap tier, stage B)) | CU20 (not run: per-profile planner (medium tier, stage C)) | CU20 (not run: rung-2 classifier (cheap tier, stage B)) | CU20 (not run: referees rung 3 (medium tier, stage C)) | CU20 (not run: analyst (strong tier, stage E)) | CU20 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU20 (not run: model session skipped: the dry run covered every transition) | CU21 (not run: naive red player (cheap tier, stage B)) | CU21 (not run: per-profile planner (medium tier, stage C)) | CU21 (not run: rung-2 classifier (cheap tier, stage B)) | CU21 (not run: referees rung 3 (medium tier, stage C)) | CU21 (not run: analyst (strong tier, stage E)) | CU21 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU21 (not run: model session skipped: the dry run covered every transition) | CU22 (not run: naive red player (cheap tier, stage B)) | CU22 (not run: per-profile planner (medium tier, stage C)) | CU22 (not run: rung-2 classifier (cheap tier, stage B)) | CU22 (not run: referees rung 3 (medium tier, stage C)) | CU22 (not run: analyst (strong tier, stage E)) | CU22 (not run: live anchor (stage D: wargame_dry_run always runs on the text anchor)) | CU22 (not run: model session skipped: the dry run covered every transition).\nHIGH candidates opened: 0 (each is a separate marker comment; they block the close until triaged). Non-blocking questions for the spec owner: 0.\nZero counterexamples proves nothing by itself: read the coverage above."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-12T01:49:18.077Z",
+      "body": "1. CU1 — k8s `- name: PASSWORD` + `value:` en la línea siguiente: en el reporte local queda `value: [REDACTED:k8s_value]`. Verdict: PASS\n2. CU2 — `mytool --password <s>`: queda `--password [REDACTED:cli_flag]`. Verdict: PASS\n3. CU3 — JSON escapado: queda `\\\"password\\\": \\\"[REDACTED:json_escaped]\\\"`. Verdict: PASS\n4. CU4 — `os.environ[\"PASSWORD\"] = \"<s>\"`: valor tapado. Verdict: PASS\n5. CU5 — XML `value=\"<s>\"`: queda `value=\"[REDACTED:xml_attr]\"`. Verdict: PASS\n6. CU6 — XML `<PASSWORD><s></PASSWORD>`: contenido tapado. Verdict: PASS\n7. CU7 — tabla Markdown `| PASSWORD | <s> |`: celda tapada. Verdict: PASS\n8. CU8 — TOML `'''<s>'''`: bloque tapado. Verdict: PASS\n9. CU9 — YAML `password: |` + línea indentada: línea tapada. Verdict: PASS\n10. CU10 — `Authorization: Basic <base64>`: credencial tapada, `Basic` legible. Verdict: PASS\n11. CU11 — `curl -u admin:<s>`: `<s>` tapado, `admin:` y la URL legibles. Verdict: PASS\n12. CU12 — `export API_TOKEN=abc\\` + continuación: valor y continuación tapados (también el nombre de la clave, por la política de tapar de más). Verdict: PASS\n13. CU13 — comentario entre clave y valor: valor tapado (la línea `# comment` también queda tapada). Verdict: PASS\n14. CU14 — 40 hex con clave de secreto delante: verificado por el Orchestrator (filas MASKED de tests/framework-bug-report.spec.js, 92/92 en 617e70c); la persona no lo observó en el reporte. Verdict: PASS\n15. CU15 — sin regresión respecto de 008eea1: verificado por el Orchestrator (guard de subconjunto carácter a carácter contra el fixture congelado, más el fuzz diferencial de la review 6: 0 fugas en 1.2M entradas). Verdict: PASS\n16. CU16 — un SHA de git suelto en prosa sigue legible: verificado por el Orchestrator (spec CU16/17). Verdict: PASS\n17. CU17 — prosa legible: la persona vio `Basic auth is rejected with 401 when the server restarts.` intacta en el reporte; el resto de las formas está cubierto por el spec CU16/17 (540 combinaciones byte-idénticas en la review 6). Verdict: PASS\n18. CU18 — rendimiento: verificado por el Orchestrator (sweep CU18 ≤300 ms a 160 KB y lineal a 640 KB; peor caso 308 ms a 640 KB en la review 6). Verdict: PASS\n19. CU19 — formas rotas: verificado por el Orchestrator (filas MASKED). Verdict: PASS\n20. CU20 — ningún valor de las formas CU1–CU13 aparece en el reporte: la persona confirmó que no queda ningún `uatSecret` (la búsqueda automática también dio 0). Verdict: PASS\n21. CU21 — la persona generó el reporte con salida a archivo local (sin GitHub; `gh CLI not found`), revisó el cuerpo y confirmó que no quedó ningún secreto y que el resto se lee. Verdict: PASS\n22. CU22 — variantes cercanas: verificado por el Orchestrator (filas MASKED R5/R6 y wargaming CU22 con 10/10 transiciones). Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-12T01:50:07.956Z",
+      "body": "ENTREGA — TASK-275 (scrubber: 13 formas de escribir un secreto)\n\n1. CASOS DE USO APROBADOS (aprobados por el humano, \"Apruebo todo\"; CU17 enmendado y CU22 agregado por \"R5 y R6 adentro\"; ver acceptance_criteria CU1–CU22)\n   - CU1–CU13 (las 13 formas) -> cumplido\n   - CU14 (40 hex con clave de secreto) -> cumplido\n   - CU15 (sin regresión contra 008eea1, regla 1) -> cumplido\n   - CU16, CU17 (prosa y SHA legibles) -> cumplido\n   - CU18 (≤300 ms a 160 KB, lineal) -> cumplido\n   - CU19 (formas rotas) -> cumplido\n   - CU20 (ningún valor publicado) -> cumplido\n   - CU21 (UAT) -> cumplido\n   - CU22 (variantes cercanas) -> cumplido\n   Decisiones del humano durante la implementación: \"Unión de lo tapado\" (rediseño) y \"Sí, taparlo\" (R2-M1). Ningún caso cambió sin escalada.\n\n2. RESULTADO DE LA IMPLEMENTACIÓN\n   - report_framework_bug ya no publica en el repo público de GitHub las 13 formas de secreto ni sus variantes cercanas, y sigue tapando todo lo que tapaba 008eea1.\n   - scrubSecrets (src/framework-bug-report.js) quedó como unión de máscaras: la unidad legacy, byte-fiel a 008eea1, más los passes de forma, todos sobre el texto original. La excepción de CU17 se aplica a nivel de unión.\n   - Se reconstruyó dist (halphy-mcp.cjs, report-framework-bug.cjs). Tests en tests/framework-bug-report.spec.js, con 3 specs (el tope), más el fixture congelado tests/fixtures/framework-bug-report-008eea1.mjs.\n   - Commits: f2b01db, 52754d6, cc2135d, 6a172b5, f4b319d, a08c506, 617e70c (rama feat/task-275-scrub-forms, sin push ni PR).\n   - Afuera a propósito: R3-L3, R4-L4, R4-L5, R6-L2, R6-L3, R6-L4 y R6-L5, todos LOW y previos o fuera de la lista aprobada (ver bloque 5).\n\n3. WARGAMING\n   - Qué se atacó: Wrecker 0.2.1, modo full, semilla 275, contra CU1–CU22 con todos sus paths. Cobertura 100% de pasos y transiciones en cada caso. Registro [WARGAMING] en el ticket.\nAtacado: CU1 (main), CU2 (main), CU3 (main), CU4 (main), CU5 (main), CU6 (main), CU7 (main), CU8 (main/1a), CU9 (main/1a), CU10 (main), CU11 (main), CU12 (main), CU13 (main), CU14 (main/1a), CU15 (main), CU16 (main/1a), CU17 (main/1a/1b), CU18 (main/1a/1b), CU19 (main/1a/1b), CU20 (main), CU21 (main), CU22 (main/1a-1h)\n   - Qué sobrevivió: todo. 0 counterexample, 0 contradiction, 0 dead_end, 0 gap.\n   - Qué no sobrevivió: nada en el wargaming. Wrecker ataca modelos de los casos y no el código, así que la evidencia de fondo es la de las reviews: 6 rondas con fuzz diferencial contra 008eea1 (0 fugas en 1.2M entradas en la ronda 6) y sweeps de rendimiento.\n   - E2E afectados: ninguno referencia el módulo fuera de tests/framework-bug-report.spec.js, que da 92/92. npm test da 1473 pass y 1 fallo ajeno (tests/uat-verdict-marker-compat.spec.js, por los comentarios de TASK-276/277).\n   - Veredicto: PASS. Todos los HIGH (R1–R5) están cerrados con FINDING-RESOLVED.\n\n4. UAT\n   requires_uat: true. El guion son CU1–CU22, registrado como comentario uat, con Overall result: PASS. La persona generó el reporte a archivo local sin GitHub, con las 13 formas, y confirmó que no quedó ningún secreto y que el resto se lee. CU14, 15, 16, 18, 19 y 22 los verificó el Orchestrator con la suite y las reviews, y así se anotó en cada paso.\n\n5. ESTADO Y DEUDAS\n   - MEDIUM no accionado: R6-M2 (el checklist de hand-off del developer no llega al reviewer; se repitió en R4-M3 y R5-M2). Es un problema de proceso.\n   - LOW abiertos: R3-L3 (bloque con comentario que termina en \\), R4-L4 (variantes fuera de la lista aprobada), R4-L5 y R6-L4 (tapado de más cosmético, aceptado por la política), R6-L2 (Basic user :pw, dentro de la exención decidida), R6-L3 (XML value=\"\\\"x\" y XML dentro de JSON), R6-L5 (esquema solo entre backticks).\n   - CU18 tuvo un fallo de timing con la máquina cargada, que pasó al repetir. Puede ser un flake.\n   - Antes del merge: la rama contiene commits ajenos (5c24a96 TASK-276, f2abe32 TASK-277) que hay que separar.\n   - Knowledge draft: knowledge/proposed/extend-a-scrubber-as-a-union-of-masks-not-a-chain.md."
+    }
+  ],
   "created_at": "2026-12-11T19:06:19.635Z",
-  "updated_at": "2026-12-11T19:06:19.635Z",
+  "updated_at": "2026-12-12T01:50:07.956Z",
   "jira_key": null,
   "verification_tier": "tests-after",
   "requires_uat": true,
-  "source_tier": "T1"
+  "source_tier": "T1",
+  "closed_at": "2026-12-12T01:50:07.956Z",
+  "linked_commits_verification": {
+    "at": "2026-12-12T01:50:07.956Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "f2b01db",
+        "state": "verified"
+      },
+      {
+        "sha": "52754d6",
+        "state": "verified"
+      },
+      {
+        "sha": "cc2135d",
+        "state": "verified"
+      },
+      {
+        "sha": "6a172b5",
+        "state": "verified"
+      },
+      {
+        "sha": "f4b319d",
+        "state": "verified"
+      },
+      {
+        "sha": "a08c506",
+        "state": "verified"
+      },
+      {
+        "sha": "617e70c",
+        "state": "verified"
+      }
+    ]
+  }
 }

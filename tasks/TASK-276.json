@@ -1,0 +1,87 @@
+{
+  "key": "TASK-276",
+  "title": "Web de Halphy: estilo más marcado en toda la home y flujo del ticket animado",
+  "description": "Pedido del humano (2026-12-11): la sección \"A ticket's flow\" debe ser muy animada y explicar todo el proceso visualmente, y el diseño debe subir de nivel y dejar de parecer genérico. Diseño de referencia aprobado en el canvas https://claude.ai/artifact/NsAibjXwMkmDHGjGuKihUU, artboards Home2 (toda la página) y Flow (flujo animado), hechos por Fable 5.2 sobre la Dirección C de TASK-266 (misma paleta, fuentes y cuervo). Actor: visitante de halphy.web.app. Casos aprobados por el humano el 2026-12-11 (\"Approve\"), CU1..CU8. Fuera de alcance: el resto del texto viejo (pop-up de v0.24.0, releases hasta v0.21.0). Publicar en Firebase solo tras UAT y con visto bueno del humano. Base: branch feat/task-266-halphy-web @ 0f20257.",
+  "acceptance_criteria": [
+    "CU1: https://halphy.web.app muestra el estilo más marcado en todas las secciones de la home (inicio, qué hace, tripulación, cómo se usa, comandos, pie), igual al diseño del canvas.",
+    "CU2: La sección del flujo del ticket se reproduce sola: el cuervo recorre las siete estaciones, el ticket de ejemplo se va llenando y recibe sus sellos, hacer clic en una estación salta a ese paso y Pausa/Play funciona; arranca en pausa para quien tiene movimiento reducido activado.",
+    "CU3: Al cambiar EN/ES todo el texto aparece en los dos idiomas, incluidas las siete descripciones nuevas de los pasos y el ticket de ejemplo.",
+    "CU4: Donar abre el diálogo de PayPal y el aviso de novedades aparece como antes, ambos con el estilo nuevo.",
+    "CU5: Los comandos de instalación y el bloque MCP quedan iguales a hoy.",
+    "CU6: En un teléfono de 390 px todo se apila sin scroll horizontal fuera de los bloques de código, y la sección del flujo sigue siendo legible y usable.",
+    "CU7: skills.html y releases.html llevan el mismo estilo más marcado y los links entre las tres páginas funcionan.",
+    "CU8: Los únicos cambios de texto son las dos líneas de 'tests-first' (Cola de tickets real y Developer), en inglés y español, más el texto nuevo del flujo; nada más se reescribe."
+  ],
+  "status": "done",
+  "priority": "medium",
+  "labels": [
+    "web",
+    "brand"
+  ],
+  "assignee": null,
+  "depends_on": [],
+  "linked_commits": [
+    "b7897c4",
+    "762a1f9",
+    "209105a"
+  ],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "reviewer",
+      "at": "2026-12-11T20:15:42.416Z",
+      "body": "REVIEW of b7897c4 (base 0f20257): verdict CHANGES REQUESTED, no HIGH. Held up: no timer leak (1 interval after 30 clicks + 30 setLang; 0 after Pause), state kept across render(), wrap 7->1, reduced-motion starts paused, all T strings escaped, T.en/T.es key sets equal, CU5 MCP JSON byte-identical and install text identical, donate validation and pop-up unchanged, all local src/href resolve, no horizontal scroll at 390/360/320 EN/ES, contrast ok. npm test 1449 passed, 1 failed (tests/live-state.spec.js, session bundle schema, unrelated to docs/).\nMEDIUM M-1 docs/index.html:449-451 stamps at fixed offsets cover ticket text on steps 6-7 (EN/ES, 1440/1024/390). M-2 skills.html:13 and releases.html:13 do not load Nunito 900 that the new CSS uses. M-3 index.html:455 aria-live polite on auto-advancing text reads continuously to screen readers. M-4 crew kickers (YOUR MAIN CHAT/BUILDS/JUDGES/LEARNS and ES) are new copy not named in CU8; from the approved canvas, needs the human's acknowledgement.\nLOW L-1 progress bar desync after language switch; L-2 Pause/Play replays text slide-in; L-3 hard-coded step count; L-4 hop/sway keep moving when paused; L-5 orphan crow-review.svg; L-6 unused CSS in skills/releases; L-7 .warn on yellow card 4.43:1; L-8 ES \"el investigador\" vs \"Researcher\"; L-9 station names hidden at <=760px; L-10 at 390 the ticket sits below the step text."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:20:32.850Z",
+      "body": "[WARGAMING] Wrecker 0.2.1, dry run sin modelos, seed 276, specs en design/wargame/TASK-276/CU1..CU8.md (lint 0 en las ocho).\nAtacado: CU1 (principal, saturación), CU2 (principal, alterna 1a movimiento reducido, saturación), CU3 (principal, saturación), CU4 (principal, saturación), CU5 (principal, saturación), CU6 (principal, saturación), CU7 (principal, saturación), CU8 (principal, saturación)\nResultado: 100% de pasos, estados y transiciones en las ocho; 0 contraejemplos, 0 contradicciones, 0 callejones. 22 huecos (preguntas, no bloquean), todos de acciones fuera de orden. Los de CU2 se contestaron leyendo el código en 209105a (docs/index.html:412-415): clic en una estación antes del primer avance salta y reinicia el reloj; clic en pausa salta y sigue en pausa; Pausa funciona en cualquier paso. Los demás (leer/abrir en otro orden, repetir cambio de idioma, cerrar el aviso dos veces) no cambian estado: la revisión midió 1 solo intervalo tras 30 clics + 30 cambios de idioma. Sesión con modelos omitida: el dry run cubrió todas las transiciones. Ancla viva no corrida (sin archivo de ancla).\nArreglos de revisión aplicados en 762a1f9 y 209105a (M-1, M-2, M-3, L-1..L-8); M-4, L-9 y L-10 quedan para decisión del humano en UAT."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-11T20:21:23.884Z",
+      "body": "1. CU1: scroll the whole home at http://127.0.0.1:8767 (branch feat/task-276-web-sharp @ 209105a); every section shows the sharper style of the canvas. Verdict: PASS\n2. CU2: the flow plays through the seven steps, a station click jumps to it, Pause/Play works; starts paused with reduced motion. Verdict: PASS\n3. CU3: switching to ES mid-animation shows step texts and example ticket in Spanish without resetting the step. Verdict: PASS\n4. CU4: release pop-up shows once and stays dismissed after reload; Donate opens the PayPal dialog; both restyled. Verdict: PASS\n5. CU5: install commands and MCP block read the same as the live site. Verdict: PASS\n6. CU6: at about 390 px there is no sideways scroll and the flow is usable. Verdict: PASS\n7. CU7: Skills & Packs and Release notes carry the same style and the links between pages work. Verdict: PASS\n8. CU8: only the Real ticket queue and Developer lines are reworded, plus the new flow text. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:21:23.884Z",
+      "body": "Human verdict 2026-12-11, verbatim: \"All PASS\". The three open points put to the human with the UAT (crew labels as new text, station names hidden on phones, ticket below the step text on phones) were accepted as they are by that answer."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:21:40.473Z",
+      "body": "1. CASOS DE USO APROBADOS\nAprobados por el humano el 2026-12-11 (\"Approve\"), sin cambios durante el trabajo:\nCU1: la home muestra el estilo más marcado en todas las secciones, igual al canvas.\nCU2: el flujo del ticket se reproduce solo, salta al hacer clic en una estación, Pausa/Play funciona y arranca en pausa con movimiento reducido.\nCU3: EN/ES muestra todo el texto en los dos idiomas, incluidos los siete pasos y el ticket de ejemplo.\nCU4: Donar abre el diálogo de PayPal y el aviso de novedades aparece como antes, con el estilo nuevo.\nCU5: comandos de instalación y bloque MCP iguales a hoy.\nCU6: a 390 px todo se apila sin scroll horizontal fuera de los bloques de código y el flujo sigue usable.\nCU7: skills.html y releases.html con el mismo estilo; links entre las tres páginas funcionan.\nCU8: solo cambian las dos líneas de tests-first (EN y ES) más el texto nuevo del flujo.\n\n2. RESULTADO DE LA IMPLEMENTACION\nBranch feat/task-276-web-sharp (worktree .claude/worktrees/task-276-web, base feat/task-266-halphy-web @ 0f20257), commits b7897c4, 762a1f9, 209105a. Archivos: docs/index.html, docs/skills.html, docs/releases.html, scripts/web-art/make-art.cjs; borrado docs/assets/halphy/crow-review.svg. Sin push, sin deploy.\nCU1 a CU8 cumplidos. Revisión independiente de b7897c4: sin HIGH, pidió cambios (M-1 sellos tapando texto, M-2 peso 900 sin cargar en skills/releases, M-3 aria-live continuo, L-1..L-8); todos arreglados en 762a1f9 y 209105a. Medido por el developer tras el arreglo: solapamiento de sellos 0 en los 7 pasos, EN y ES, a 1440/1024/390/360; scrollWidth igual al viewport a 390 en las tres páginas EN y ES; 1 solo intervalo tras cambios de idioma; movimiento reducido arranca en pausa.\nNo verificado: tras 209105a no se volvió a probar que la barra de progreso quede en fase después de cambiar de idioma (L-1) ni que Pausa detenga el salto del cuervo (L-2/L-4); el cambio está en el código. No se probó en teléfonos reales ni en Firefox/Safari, solo Chrome emulado. No hay specs automáticos sobre docs/ (tier uat-only). npm test en el worktree: 1449 pasan, 1 falla (tests/live-state.spec.js, esquema del bundle de sesión, ajeno a docs/).\nAceptado por el humano en UAT tal como está: etiquetas nuevas de la tripulación (YOUR MAIN CHAT/BUILDS/JUDGES/LEARNS y ES), nombres de estación ocultos en teléfono, ticket debajo del texto del paso en teléfono.\n\n3. WARGAMING\nWrecker 0.2.1, dry run sin modelos, seed 276, specs en design/wargame/TASK-276/CU1..CU8.md, lint 0.\nAtacado: CU1 (principal, saturación), CU2 (principal, alterna 1a movimiento reducido, saturación), CU3 (principal, saturación), CU4 (principal, saturación), CU5 (principal, saturación), CU6 (principal, saturación), CU7 (principal, saturación), CU8 (principal, saturación)\n100% de pasos, estados y transiciones; 0 contraejemplos, 0 contradicciones, 0 callejones; 22 huecos de acciones fuera de orden, contestados leyendo docs/index.html:412-415 (clic en pausa salta y sigue en pausa; clic antes del primer avance reinicia el reloj). Sesión con modelos omitida: el dry run cubrió todas las transiciones. Ancla viva no corrida.\n\n4. UAT\nHecho por el humano el 2026-12-11 sobre http://127.0.0.1:8767 (209105a), ocho pasos CU1..CU8. Veredicto textual: \"All PASS\". Publicación en Firebase pendiente del visto bueno del humano."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:22:27.969Z",
+      "body": "PUBLICADO 2026-12-11 con el visto bueno del humano (\"Yes, publish\"): firebase deploy --only hosting, proyecto hivemind-ef84a, sitio halphy, desde feat/task-276-web-sharp @ 209105a (17 archivos). Verificado en https://halphy.web.app: h1 \"Halphy.\", 7 estaciones en el flujo, imágenes cargadas, skills.html con peso 900. Branch sin push ni merge."
+    }
+  ],
+  "created_at": "2026-12-11T19:58:10.645Z",
+  "updated_at": "2026-12-11T20:22:27.969Z",
+  "jira_key": null,
+  "verification_tier": "uat-only",
+  "requires_uat": true,
+  "source_tier": "T1",
+  "closed_at": "2026-12-11T20:21:40.473Z",
+  "linked_commits_verification": {
+    "at": "2026-12-11T20:21:40.473Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "b7897c4",
+        "state": "verified"
+      },
+      {
+        "sha": "762a1f9",
+        "state": "verified"
+      },
+      {
+        "sha": "209105a",
+        "state": "verified"
+      }
+    ]
+  }
+}
