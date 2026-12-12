@@ -74,13 +74,15 @@ function tokensOfLine(line) {
 export function measureContext(data) {
   const ready = readUsagePercent(data);
   const size = data?.context_window?.context_window_size;
-  // Sanity bounds (L-e): an implausible window or a percentage outside 0..100 is "no data".
+  // Sanity bounds (L-e): an implausible window, or a READY percentage outside 0..100, is "no data". A COMPUTED
+  // percentage over 100 with a plausible window is real overflow past the threshold (the window was under-reported
+  // or usage outran it), so it is capped at 100 and still triggers the pause, never the "no data" notice.
   const windowSize = typeof size === 'number' && size >= 1000 && size <= 1e8 ? size : null;
   const tokens = readTranscriptTokens(data?.transcript_path);
   if (ready !== null && ready >= 0 && ready <= 100) return { percent: ready, tokens, windowSize };
   if (tokens === null || windowSize === null) return null;
   const percent = (tokens / windowSize) * 100;
-  return percent <= 100 ? { percent, tokens, windowSize } : null;
+  return { percent: Math.min(percent, 100), tokens, windowSize };
 }
 
 /**

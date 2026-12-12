@@ -184,7 +184,9 @@ statusline left no evidence, it says so ONCE (`.unmeasured-<id>`, CU12) instead 
 `pre-compact.mjs` (PreCompact) writes the same file before manual/auto compaction.
 
 **Component C — read-back.** `checkpoint-restore.mjs` (SessionStart `startup|resume|clear|compact`)
-injects the checkpoint as `additionalContext` when it is newer than the bundle's `updated_at`.
+injects the checkpoint as `additionalContext` only while the bundle's `handoff_summary` and `next_action` still equal
+the checkpoint's copies AND the bundle's `updated_at` is not newer than the checkpoint: rewriting either field counts
+as refreshed whether or not `updated_at` moves, so a stale copy is never proposed over a fresh handoff.
 
 **Component D — statusline (CLI only, optional fallback).** Keeps the bar and writes `.pct-<id>` and
 `.flush-<id>`; the Stop hook reads them only when its own input has no measurement.
@@ -275,7 +277,7 @@ SessionStart hook re-injects it.
 - Output (below threshold, already notified, or `stop_hook_active`): exit 0 silently.
 - Side-effects: `<root>/.claude/context-monitor/.instructed-<id>` / `.unmeasured-<id>` (exclusive-create) and
   `context-checkpoint.json` in the active bundle. Session ids are sanitized; `<root>` is CLAUDE_PROJECT_DIR
-  (when cwd is inside it), else the nearest ancestor holding `state/session.json`, else cwd.
+  (whenever it holds `state/session.json`, wherever cwd is), else the nearest ancestor holding `state/session.json`, else cwd.
 
 ### 5c. session-start.mjs
 
