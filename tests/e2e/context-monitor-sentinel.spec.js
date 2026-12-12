@@ -119,6 +119,11 @@ describe('AC2 — statusline: armed sentinel lands under cwd, not __dirname', ()
 // AC2 — stop-hook.mjs: reads armed flag from cwd-relative dir
 // ---------------------------------------------------------------------------
 
+// TASK-271 contract change (R-2): the Stop hook now measures context itself. An armed flag is
+// only FALLBACK evidence used when its own input has no measurement (these tests send none, so
+// the first test still holds); and "no flag, no data" is no longer silent: it is the CU12 notice
+// ("cannot measure", once per session). The two silent-exit tests therefore feed a MEASURED
+// below-threshold percentage, which is the case that stays silent.
 describe('AC2 — stop-hook: reads armed flag from cwd-relative dir', () => {
   it('emits block decision when armed flag exists under <cwd>/.claude/context-monitor/', () => {
     const cwd = makeTmpDir('cm-stophook-armed');
@@ -153,12 +158,13 @@ describe('AC2 — stop-hook: reads armed flag from cwd-relative dir', () => {
     ).toBe(false);
   });
 
-  it('exits silently (no stdout) when no armed flag exists under cwd', () => {
+  it('exits silently (no stdout) when measured usage is below threshold and no armed flag exists under cwd', () => {
     const cwd = makeTmpDir('cm-stophook-noflag');
 
     const result = runScript(STOP_HOOK_SCRIPT, {
       session_id: 'sess-noflag',
       cwd,
+      context_window: { used_percentage: 10 },
     });
 
     expect(result.status).toBe(0);
@@ -175,10 +181,13 @@ describe('AC2 — stop-hook: reads armed flag from cwd-relative dir', () => {
     const result = runScript(STOP_HOOK_SCRIPT, {
       session_id: 'sess-iso',
       cwd,
+      context_window: { used_percentage: 10 },
     });
 
     expect(result.status).toBe(0);
     expect(result.stdout.trim()).toBe('');
+
+    expect(existsSync(join(CONTEXT_MONITOR_DIR, '.unmeasured-sess-iso'))).toBe(false);
 
     // Clean up if it leaked (should not happen but be safe).
     try {

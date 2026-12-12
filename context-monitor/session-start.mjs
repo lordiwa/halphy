@@ -8,8 +8,10 @@
  * emits the correct SessionStart envelope so Claude can restore in-flight work.
  * Safe no-op if HANDOFF.md is absent.
  *
- * After restoring HANDOFF.md, deletes both the armed flag and the instructed
- * sentinel so that the next threshold crossing re-arms cleanly (AC2 idempotency).
+ * Always clears all context-monitor sentinels (armed, instructed, unmeasured, pct) first so the
+ * next crossing re-arms cleanly (AC2 idempotency). HANDOFF.md is a legacy store: since TASK-271
+ * nothing writes it (the session bundle is the store, see checkpoint-restore.mjs); it is still
+ * restored if a project has one.
  *
  * Sentinel directory (RELOCATION-SAFE):
  *   Sentinels are placed under <cwd>/.claude/context-monitor/ where cwd is
@@ -24,7 +26,7 @@
  *       "additionalContext": "<HANDOFF.md contents prefixed with restore notice>"
  *     }
  *   }
- * Hook output (no HANDOFF.md): exit 0 with no stdout.
+ * Hook output (no HANDOFF.md): exit 0 with no stdout (sentinels are still cleared).
  *
  * NOTE: The bare top-level { "additionalContext": "..." } shape is silently
  * ignored by Claude Code for SessionStart. The correct envelope is
@@ -35,7 +37,8 @@
 
 import { readFileSync, unlinkSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { armedFlagName, instructedFlagName } from './usage.mjs';
+import { armedFlagName, instructedFlagName, unmeasuredFlagName, pctFlagName } from './usage.mjs';
+import { resolveRoot, sentinelDirFor } from './measure.mjs';
 
 function readStdin() {
   try {
@@ -46,14 +49,20 @@ function readStdin() {
 }
 
 const data = readStdin();
-const sessionId = data?.session_id || 'default';
+const sessionId = data?.session_id;
 
 // Resolve project root: prefer cwd from hook input, fall back to process.cwd()
-const projectRoot = data?.cwd || process.cwd();
+const projectRoot = resolveRoot(data);
 const handoffPath = join(projectRoot, 'HANDOFF.md');
 
 // Sentinel directory: always cwd-relative, never next to the script.
-const sentinelDirectory = join(projectRoot, '.claude', 'context-monitor');
+const sentinelDirectory = sentinelDirFor(projectRoot);
+
+// Clear every context-monitor sentinel (armed, instructed, unmeasured, last pct) on /clear|/compact
+// so the next crossing / CU12 notice re-arms cleanly — with or without a HANDOFF.md (TASK-271).
+for (const name of [armedFlagName(sessionId), instructedFlagName(sessionId), unmeasuredFlagName(sessionId), pctFlagName(sessionId)]) {
+  try { unlinkSync(join(sentinelDirectory, name)); } catch { /* ignore */ }
+}
 
 if (existsSync(handoffPath)) {
   let contents;
@@ -63,10 +72,6 @@ if (existsSync(handoffPath)) {
     // Unreadable — silently exit
     process.exit(0);
   }
-
-  // After restoring, clear both sentinels so the next crossing re-arms cleanly.
-  try { unlinkSync(join(sentinelDirectory, armedFlagName(sessionId))); } catch { /* ignore */ }
-  try { unlinkSync(join(sentinelDirectory, instructedFlagName(sessionId))); } catch { /* ignore */ }
 
   // Emit the correct SessionStart envelope. A bare top-level additionalContext
   // is silently ignored by Claude Code; hookSpecificOutput is required.

@@ -162,41 +162,43 @@ ID to locate the file.
   responders; they cannot issue interactive commands or session lifecycle
   operations.
 - **No hook can call `/compact` on the model's behalf.** Same restriction.
-- **No hook receives token/usage data** to self-detect the 35% threshold.
+- **No hook receives a ready usage percentage** (TASK-271: the Stop hook input does carry
+  `transcript_path` and `context_window.context_window_size`, and the transcript's last
+  main-thread assistant line carries `message.usage`, so a hook CAN compute the percentage itself).
 
-### 2c. The shipped auto-flush design (three components)
+### 2c. The shipped auto-flush design (TASK-271 — supersedes the statusline-bridge design)
 
-Three components work together:
+The Claude desktop app NEVER runs the statusline, so the monitor no longer depends on it.
 
-**Component A — Statusline threshold indicator**
-A statusline script reads `context_window.used_percentage` and displays a
-color-coded bar. When usage crosses 35%, it changes color and prints a
-prominent warning. This is the reliable, always-accurate signal.
+**Component A — Stop hook measures context itself** (`context-monitor/stop-hook.mjs`, `measure.mjs`).
+Percent = tokens on the last non-sidechain assistant line of `transcript_path`
+(`input + cache_read + cache_creation`) / `context_window.context_window_size`; a ready
+`context_window.used_percentage` is preferred when present. At >= 35% it writes a checkpoint and
+blocks ONCE per crossing (`decision: "block"`, `reason`; sentinel `.instructed-<id>`, exclusive-create,
+`stop_hook_active` respected), re-arming when usage drops below 35%. When it cannot measure and the
+statusline left no evidence, it says so ONCE (`.unmeasured-<id>`, CU12) instead of going silent.
 
-**Component B — Statusline-driven side-effect file (bridge)**
-The statusline script writes a flag file (`<cwd>/.claude/context-monitor/.flush-<id>`)
-when `used_percentage >= 35`. This file acts as a shared signal between the
-display layer and the hook layer.
+**Component B — checkpoint in the session bundle.** `state/sessions/<id>/context-checkpoint.json`
+(separate file; hooks never write `session.json`): trigger, usage, `active_task`, `workflow_step`,
+`handoff_summary`/`next_action` as they were, the last assistant message, `transcript_path`.
+`pre-compact.mjs` (PreCompact) writes the same file before manual/auto compaction.
 
-**Component C — Stop hook polling the flag file**
-A `Stop` hook reads the flag file. If it exists, the hook responds with
-`decision: "block"` and `reason` instructing Claude to:
-1. Write HANDOFF.md (snapshot all in-flight work).
-2. Type `/clear`.
-The hook writes an instructed sentinel so the instruction fires only once.
+**Component C — read-back.** `checkpoint-restore.mjs` (SessionStart `startup|resume|clear|compact`)
+injects the checkpoint as `additionalContext` when it is newer than the bundle's `updated_at`.
 
-**Limitation:** The Stop hook fires after each assistant turn, not instantly
-when the threshold is crossed mid-turn. The actual flush happens at the next
-turn boundary after the threshold is reached, not at exactly 35%. At 35% this
-is acceptable — there is ample headroom before quality degrades.
+**Component D — statusline (CLI only, optional fallback).** Keeps the bar and writes `.pct-<id>` and
+`.flush-<id>`; the Stop hook reads them only when its own input has no measurement.
 
-**Component D — SessionStart(clear|compact) hook restoring HANDOFF.md**
-On `/clear` or `/compact`, `SessionStart` with matcher `"clear|compact"` fires.
-The hook reads HANDOFF.md and injects it via `hookSpecificOutput.additionalContext`.
+**Wiring:** the plugin's `hooks/hooks.json` wires Stop, PreCompact and the SessionStart restore.
+Consumer projects where `init` also wrote a Stop entry do not double-notify (atomic sentinel claim).
+The legacy `session-start.mjs` still clears sentinels and restores a `HANDOFF.md` if one exists;
+nothing writes HANDOFF.md any more.
 
 ---
 
 ## 3. Go/No-Go Verdict
+
+> **Historical (pre-TASK-271):** the verdict below assumed no hook can see usage; see §2c for the current design.
 
 **TRUE fully-automatic 35%-flush is NOT achievable today.**
 
@@ -260,18 +262,20 @@ SessionStart hook re-injects it.
 
 - Input: statusline JSON on stdin (includes `session_id`, `cwd`, `context_window`).
 - Output: one-line color-coded bar + percentage to stdout.
-- Side-effect: writes `<cwd>/.claude/context-monitor/.flush-<session_id>` when
-  `used_percentage >= THRESHOLD`; removes both sentinels when usage drops below.
+- Side-effect (fallback evidence for the Stop hook): writes `.pct-<session_id>` (last %) and
+  `.flush-<session_id>` when `used_percentage >= THRESHOLD`; removes `.flush` and `.instructed`
+  when usage drops below.
 
 ### 5b. stop-hook.mjs
 
-- Input: hook JSON on stdin (includes `session_id`, `cwd`).
-- Output (armed, not yet instructed):
-  `{ "decision": "block", "reason": "<instruction>" }`
+- Input: hook JSON on stdin (`session_id`, `cwd`, `transcript_path`, `context_window`, `stop_hook_active`).
+- Output (>= 35%, first time this crossing): `{ "decision": "block", "reason": "<notice>" }`;
   **`reason` is the correct field**; `additionalContext` is silently ignored by Stop.
-- Output (not armed OR already instructed): exit 0 silently (no stdout).
-- Side-effect: writes `<cwd>/.claude/context-monitor/.instructed-<session_id>`
-  on first block to prevent double-instruction.
+- Output (cannot measure, no statusline evidence, first time): the same shape, saying context is NOT being monitored (CU12).
+- Output (below threshold, already notified, or `stop_hook_active`): exit 0 silently.
+- Side-effects: `<root>/.claude/context-monitor/.instructed-<id>` / `.unmeasured-<id>` (exclusive-create) and
+  `context-checkpoint.json` in the active bundle. Session ids are sanitized; `<root>` is CLAUDE_PROJECT_DIR
+  (when cwd is inside it), else the nearest ancestor holding `state/session.json`, else cwd.
 
 ### 5c. session-start.mjs
 

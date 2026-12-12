@@ -18,6 +18,15 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/context-monitor/settings-migrate.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/context-monitor/checkpoint-restore.mjs\""
+          }
+        ]
       }
     ],
     "SubagentStop": [

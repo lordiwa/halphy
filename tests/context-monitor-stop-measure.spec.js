@@ -1,7 +1,7 @@
 // TASK-271. Harm lines are on each test.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -54,12 +54,45 @@ describe('context stop hook (TASK-271)', () => {
     expect(run('stop-hook.mjs', noData)).toBeNull();
   });
 
-  // Harm: an auto-compaction wipes context with no handoff state saved (hook not wired = never runs).
-  it('CU10: PreCompact checkpoints, and the plugin wires Stop + PreCompact', () => {
-    run('pre-compact.mjs', { ...input(500000), trigger: 'auto' });
-    expect(JSON.parse(readFileSync(cpPath(), 'utf8')).trigger).toBe('precompact-auto');
+  // Harm: an auto-compaction wipes context and the saved handoff is empty (nulls) or never read back.
+  it('CU10: PreCompact saves REAL state, SessionStart reads it back until the handoff is refreshed, hooks are wired', () => {
+    const sp = join(root, 'state', 'sessions', ID, 'session.json');
+    writeFileSync(sp, JSON.stringify({
+      active_task: 'TASK-9', workflow_step: 'impl', handoff_summary: 'HS', next_action: 'NA', updated_at: '2020-01-01T00:00:00.000Z',
+    }));
+    const before = readFileSync(sp, 'utf8');
+    // documented PreCompact input: no context_window, no last_assistant_message -> text comes from the transcript
+    const t = transcript(500000);
+    run('pre-compact.mjs', { session_id: 's1', cwd: root, transcript_path: t, trigger: 'auto' });
+    const cp = JSON.parse(readFileSync(cpPath(), 'utf8'));
+    expect(cp).toMatchObject({ trigger: 'precompact-auto', active_task: 'TASK-9', workflow_step: 'impl', handoff_summary: 'HS', next_action: 'NA', transcript_path: t });
+    expect(readFileSync(sp, 'utf8')).toBe(before); // hooks never write session.json
+    const out = run('checkpoint-restore.mjs', { cwd: root });
+    expect(out.hookSpecificOutput.hookEventName).toBe('SessionStart');
+    expect(out.hookSpecificOutput.additionalContext).toContain('"next_action": "NA"');
+    writeFileSync(sp, JSON.stringify({ ...JSON.parse(before), updated_at: new Date(Date.now() + 60000).toISOString() }));
+    expect(run('checkpoint-restore.mjs', { cwd: root })).toBeNull(); // handoff refreshed after the checkpoint
     const h = JSON.parse(readFileSync(resolve(__dirname, '..', 'hooks', 'hooks.json'), 'utf8')).hooks;
     expect(JSON.stringify(h.Stop)).toContain('context-monitor/stop-hook.mjs');
     expect(JSON.stringify(h.PreCompact)).toContain('context-monitor/pre-compact.mjs');
+    expect(JSON.stringify(h.SessionStart)).toContain('context-monitor/checkpoint-restore.mjs');
+  });
+
+  // 4th spec, over the min(criteria,3) cap, justified: dangerous surface (fs unlink/state mutation driven by
+  // untrusted hook input). Harm: a hostile/odd session_id deleted <cwd>/state/session.json (probe-confirmed) and
+  // a session in a subdir looked for the bundle under the wrong root (false "no active session", double notices).
+  it('session_id cannot escape the sentinel dir; a subdir cwd resolves the project root; statusline % is a fallback', () => {
+    const ptr = join(root, 'state', 'session.json');
+    run('stop-hook.mjs', input(100000, { session_id: '/../../../state/session.json' }));
+    expect(existsSync(ptr)).toBe(true);
+    const sub = join(root, 'a', 'b');
+    mkdirSync(sub, { recursive: true });
+    const viaSub = run('stop-hook.mjs', input(400000, { cwd: sub }));
+    expect(viaSub.reason).toContain('context-checkpoint.json'); // bundle found from the subdir
+    expect(existsSync(join(root, '.claude', 'context-monitor', '.instructed-s1'))).toBe(true);
+    // terminal: no measurement in the Stop input, statusline persisted 50%
+    mkdirSync(join(root, '.claude', 'context-monitor'), { recursive: true });
+    writeFileSync(join(root, '.claude', 'context-monitor', '.pct-s7'), '50');
+    expect(run('stop-hook.mjs', { session_id: 's7', cwd: root }).reason).toContain('50%');
   });
 });

@@ -2,24 +2,24 @@
 /**
  * pre-compact.mjs — PreCompact hook (TASK-271, CU10).
  *
- * Writes the same mechanical checkpoint as the Stop hook into the active bundle
- * before compaction (manual or auto), so state survives. It never blocks the
- * compaction and prints nothing. Input: { session_id, transcript_path, cwd, trigger }.
- * Never throws.
+ * Writes the same mechanical checkpoint (real bundle state + last assistant message) as the
+ * Stop hook into the active bundle before compaction (manual or auto); the SessionStart hook
+ * checkpoint-restore.mjs reads it back afterwards. It never blocks the compaction and prints
+ * nothing. Input: { session_id, transcript_path, cwd, trigger }. Never throws.
  */
 import { readFileSync } from 'node:fs';
-import { measureContext, writeCheckpoint } from './measure.mjs';
+import { measureContext, writeCheckpoint, resolveRoot } from './measure.mjs';
 
 try {
   let data = {};
   try { data = JSON.parse(readFileSync(0, 'utf8')) ?? {}; } catch { /* empty input */ }
   const m = measureContext(data);
-  writeCheckpoint(data.cwd || process.cwd(), {
+  writeCheckpoint(resolveRoot(data), data, {
     trigger: data.trigger === 'auto' ? 'precompact-auto' : 'precompact-manual',
     used_percent: m ? Math.round(m.percent * 10) / 10 : null,
     tokens: m ? m.tokens : null,
     context_window_size: m ? m.windowSize : null,
-    session_id: data.session_id || 'default',
+    session_id: typeof data.session_id === 'string' ? data.session_id : null,
   });
 } catch { /* never break compaction */ }
 process.exit(0);

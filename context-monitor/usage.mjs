@@ -12,15 +12,13 @@
  *   armedFlagName      {function} — Returns the armed flag filename for a session.
  *   instructedFlagName {function} — Returns the instructed sentinel filename for a session.
  *
- * State-machine overview ("exactly once per crossing"):
- *   armed flag       (.flush-<id>)      — set by statusline when usage first >= THRESHOLD
- *   instructed flag  (.instructed-<id>) — set by stop-hook after emitting the one-time block
- *   re-arm           — statusline removes BOTH when usage drops below THRESHOLD
- *   clear/compact    — session-start removes BOTH so the next crossing re-arms cleanly
- *
- * Deliberate trade-off: "exactly once per crossing" is favored over "nag every turn".
- * If the model ignores the single instruction, re-arm happens when % next drops below
- * THRESHOLD (e.g. after a /compact that reduces usage) or after a /clear.
+ * State machine (TASK-271): the STOP hook measures context itself (measure.mjs) and owns the
+ * once-per-crossing sentinel (.instructed-<id>, exclusive-create) and the CU12 sentinel
+ * (.unmeasured-<id>). The statusline (CLI only; the desktop app never runs it) is a FALLBACK
+ * evidence source: it writes .pct-<id> (last measured %) and .flush-<id> (armed = crossed), which
+ * the Stop hook reads only when its own input cannot be measured. Re-arm: the Stop hook (or the
+ * statusline) removes .instructed-<id> when usage drops below THRESHOLD; session-start removes
+ * every sentinel after /clear|/compact.
  */
 
 /**
@@ -42,7 +40,7 @@ export function readUsagePercent(statuslineInput) {
   const cw = statuslineInput.context_window;
   if (cw == null) return null;
   const pct = cw.used_percentage;
-  if (typeof pct !== 'number') return null;
+  if (typeof pct !== 'number' || !Number.isFinite(pct)) return null;
   return pct;
 }
 
@@ -65,25 +63,35 @@ export function shouldFlush(percent, alreadyFlagged) {
   return percent >= THRESHOLD;
 }
 
+/** Session id reduced to [A-Za-z0-9._-] (no path separators), max 100 chars; 'default' when empty. */
+export function safeSessionId(sessionId) {
+  const s = String(sessionId ?? '').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 100);
+  return s || 'default';
+}
+
 /**
- * Returns the filename (not full path) for the per-session armed flag.
- * The armed flag signals that usage has crossed the threshold for this session.
+ * Returns the filename (not full path) for the per-session armed flag (set by the statusline
+ * when it measures usage >= THRESHOLD; fallback evidence for the Stop hook). The session id is sanitized (M-2, TASK-271): an id like "/../../x" can never
+ * make a sentinel path leave the sentinel directory.
  *
  * @param {string|null|undefined} sessionId
  * @returns {string}
  */
 export function armedFlagName(sessionId) {
-  return `.flush-${sessionId || 'default'}`;
+  return `.flush-${safeSessionId(sessionId)}`;
 }
 
-/**
- * Returns the filename (not full path) for the per-session instructed sentinel.
- * The instructed sentinel signals that the stop-hook has already emitted its
- * one-time block instruction for the current crossing.
- *
- * @param {string|null|undefined} sessionId
- * @returns {string}
- */
+/** Filename of the per-session "one notice per crossing already given" sentinel. */
 export function instructedFlagName(sessionId) {
-  return `.instructed-${sessionId || 'default'}`;
+  return `.instructed-${safeSessionId(sessionId)}`;
+}
+
+/** Filename of the per-session "cannot measure, already said so" sentinel (CU12, TASK-271). */
+export function unmeasuredFlagName(sessionId) {
+  return `.unmeasured-${safeSessionId(sessionId)}`;
+}
+
+/** Filename of the last percentage the statusline measured (read by the Stop hook as fallback, TASK-271). */
+export function pctFlagName(sessionId) {
+  return `.pct-${safeSessionId(sessionId)}`;
 }
