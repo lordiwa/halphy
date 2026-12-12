@@ -40,7 +40,12 @@
     {
       "author": "uat",
       "at": "2026-12-11T20:21:23.884Z",
-      "body": "1. CU1: scroll the whole home at http://127.0.0.1:8767 (branch feat/task-276-web-sharp @ 209105a); every section shows the sharper style of the canvas. Verdict: PASS\n2. CU2: the flow plays through the seven steps, a station click jumps to it, Pause/Play works; starts paused with reduced motion. Verdict: PASS\n3. CU3: switching to ES mid-animation shows step texts and example ticket in Spanish without resetting the step. Verdict: PASS\n4. CU4: release pop-up shows once and stays dismissed after reload; Donate opens the PayPal dialog; both restyled. Verdict: PASS\n5. CU5: install commands and MCP block read the same as the live site. Verdict: PASS\n6. CU6: at about 390 px there is no sideways scroll and the flow is usable. Verdict: PASS\n7. CU7: Skills & Packs and Release notes carry the same style and the links between pages work. Verdict: PASS\n8. CU8: only the Real ticket queue and Developer lines are reworded, plus the new flow text. Verdict: PASS\nHuman verdict 2026-12-11, verbatim: \"All PASS\". The three open points put to the human with the UAT (crew labels as new text, station names hidden on phones, ticket below the step text on phones) were accepted as they are by that answer.\nOverall result: PASS"
+      "body": "1. CU1: scroll the whole home at http://127.0.0.1:8767 (branch feat/task-276-web-sharp @ 209105a); every section shows the sharper style of the canvas. Verdict: PASS\n2. CU2: the flow plays through the seven steps, a station click jumps to it, Pause/Play works; starts paused with reduced motion. Verdict: PASS\n3. CU3: switching to ES mid-animation shows step texts and example ticket in Spanish without resetting the step. Verdict: PASS\n4. CU4: release pop-up shows once and stays dismissed after reload; Donate opens the PayPal dialog; both restyled. Verdict: PASS\n5. CU5: install commands and MCP block read the same as the live site. Verdict: PASS\n6. CU6: at about 390 px there is no sideways scroll and the flow is usable. Verdict: PASS\n7. CU7: Skills & Packs and Release notes carry the same style and the links between pages work. Verdict: PASS\n8. CU8: only the Real ticket queue and Developer lines are reworded, plus the new flow text. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:21:23.884Z",
+      "body": "Human verdict 2026-12-11, verbatim: \"All PASS\". The three open points put to the human with the UAT (crew labels as new text, station names hidden on phones, ticket below the step text on phones) were accepted as they are by that answer."
     },
     {
       "author": "orchestrator",

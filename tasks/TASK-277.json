@@ -48,7 +48,12 @@
     {
       "author": "uat",
       "at": "2026-12-11T20:39:52.242Z",
-      "body": "1. CU1: home at http://127.0.0.1:8767 (branch feat/task-276-web-sharp @ 1cac60f) shows v0.25.0 and the pop-up \"What's new in v0.25.0\" lists the four 0.25.0 items, in English and Spanish. Verdict: PASS\n2. CU2: the pop-up is dismissed and does not come back on reload. Verdict: PASS\n3. CU3: release notes list v0.25.0, v0.24.0, v0.23.0 and v0.22.0 above v0.21.0; pressing ES turns every entry and the page headings Spanish. Verdict: PASS\n4. CU4: on the home in Spanish the /halphy:report-framework-bug description ends \"abre el issue en GitHub\". Verdict: PASS\n5. CU5: the rest of the three pages looks and behaves as before. Verdict: PASS\nHuman verdict 2026-12-11, verbatim: \"All PASS\". Put to the human with the UAT and accepted as they are by that answer: the home now remembers the chosen language; the release pop-up takes its language from the browser; skills.html stays English-only.\nOverall result: PASS"
+      "body": "1. CU1: home at http://127.0.0.1:8767 (branch feat/task-276-web-sharp @ 1cac60f) shows v0.25.0 and the pop-up \"What's new in v0.25.0\" lists the four 0.25.0 items, in English and Spanish. Verdict: PASS\n2. CU2: the pop-up is dismissed and does not come back on reload. Verdict: PASS\n3. CU3: release notes list v0.25.0, v0.24.0, v0.23.0 and v0.22.0 above v0.21.0; pressing ES turns every entry and the page headings Spanish. Verdict: PASS\n4. CU4: on the home in Spanish the /halphy:report-framework-bug description ends \"abre el issue en GitHub\". Verdict: PASS\n5. CU5: the rest of the three pages looks and behaves as before. Verdict: PASS\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-11T20:39:52.242Z",
+      "body": "Human verdict 2026-12-11, verbatim: \"All PASS\". Put to the human with the UAT and accepted as they are by that answer: the home now remembers the chosen language; the release pop-up takes its language from the browser; skills.html stays English-only."
     },
     {
       "author": "orchestrator",
