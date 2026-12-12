@@ -14,8 +14,8 @@
  * The once-per-crossing notice itself is owned by the Stop hook (.instructed-<id>).
  *
  * Flag file directory (RELOCATION-SAFE):
- *   Sentinels are placed under <cwd>/.claude/context-monitor/ where cwd is
- *   read from the stdin JSON (data.cwd), falling back to process.cwd().
+ *   Sentinels are placed under <project root>/.claude/context-monitor/ (root: measure.mjs#resolveRoot —
+ *   CLAUDE_PROJECT_DIR when it holds state/session.json, else the nearest ancestor of the stdin cwd that does, else cwd).
  *   This ensures sentinels are per-project (under the consuming project's
  *   tree), not next to this script (which would put them inside the plugin
  *   directory, shared across all projects and potentially read-only).

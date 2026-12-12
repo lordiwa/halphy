@@ -14,8 +14,8 @@
  * restored if a project has one.
  *
  * Sentinel directory (RELOCATION-SAFE):
- *   Sentinels are placed under <cwd>/.claude/context-monitor/ where cwd is
- *   read from the stdin JSON (data.cwd), falling back to process.cwd().
+ *   Sentinels are placed under <project root>/.claude/context-monitor/ (root: measure.mjs#resolveRoot —
+ *   CLAUDE_PROJECT_DIR when it holds state/session.json, else the nearest ancestor of the stdin cwd that does, else cwd).
  *   This ensures sentinels are per-project, not next to this script.
  *
  * Hook input: JSON on stdin with { session_id, cwd, hook_event_name, ... }
@@ -55,7 +55,7 @@ const sessionId = data?.session_id;
 const projectRoot = resolveRoot(data);
 const handoffPath = join(projectRoot, 'HANDOFF.md');
 
-// Sentinel directory: always cwd-relative, never next to the script.
+// Sentinel directory: always under the project root, never next to the script.
 const sentinelDirectory = sentinelDirFor(projectRoot);
 
 // Clear every context-monitor sentinel (armed, instructed, unmeasured, last pct) on /clear|/compact

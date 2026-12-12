@@ -37,7 +37,7 @@ function block(reason) {
 function readNumber(path) {
   try {
     const n = parseFloat(readFileSync(path, 'utf8'));
-    return Number.isFinite(n) ? n : null;
+    return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
   } catch {
     return null;
   }
@@ -55,12 +55,12 @@ try {
   let m = measureContext(data);
   if (m === null) {
     const pct = readNumber(join(dir, pctFlagName(sessionId)));
-    if (pct !== null) m = { percent: pct, tokens: null, windowSize: null, source: 'statusline' };
+    if (pct !== null) m = { percent: pct, tokens: null, windowSize: null };
     else {
       const armed = readNumber(join(dir, armedFlagName(sessionId)));
-      if (armed !== null) m = { percent: armed, tokens: null, windowSize: null, source: 'statusline-flag' };
+      if (armed !== null) m = { percent: armed, tokens: null, windowSize: null };
       else {
-        if (existsSync(join(dir, armedFlagName(sessionId)))) m = { percent: THRESHOLD, tokens: null, windowSize: null, source: 'statusline-flag' };
+        if (existsSync(join(dir, armedFlagName(sessionId)))) m = { percent: THRESHOLD, tokens: null, windowSize: null };
       }
     }
   }
@@ -90,7 +90,7 @@ try {
           ? 'El checkpoint mecánico NO se pudo escribir en el bundle.'
           : 'No hay sesión activa en state/ (sin bundle): el handoff NO se guardó mecánicamente.';
       const how = sessionFile
-        ? ` Refrescá handoff_summary y next_action (máx. 2000 caracteres cada uno) en ${sessionFile} con la receta de escritura atómica de state/README.md (tmp en el mismo directorio + rename), sin tocar los demás campos; hoy ninguna CLI ni herramienta MCP hace "pause" (solo la librería src/lifecycle.js#pauseSession).`
+        ? ` Refrescá handoff_summary y next_action (máx. 2000 caracteres cada uno) en ${sessionFile} con la receta de escritura atómica de state/README.md (tmp en el mismo directorio + rename), sin tocar los demás campos salvo updated_at, que debe quedar en la hora actual (ISO); hoy ninguna CLI ni herramienta MCP hace "pause" (solo la librería src/lifecycle.js#pauseSession).`
         : ' Resumí el estado en tu respuesta.';
       block(`El contexto llegó al ${pct}% (umbral ${THRESHOLD}%). ${where}${how} Luego decile al humano: "pausá con /clear, o compactá".`);
     }

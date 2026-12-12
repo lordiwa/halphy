@@ -11,6 +11,9 @@
  *   shouldFlush        {function} — Pure decision: should a flush be triggered?
  *   armedFlagName      {function} — Returns the armed flag filename for a session.
  *   instructedFlagName {function} — Returns the instructed sentinel filename for a session.
+ *   unmeasuredFlagName {function} — Returns the CU12 "cannot measure" sentinel filename.
+ *   pctFlagName        {function} — Returns the statusline's last-percentage filename.
+ *   safeSessionId      {function} — Session id reduced to a path-safe token.
  *
  * State machine (TASK-271): the STOP hook measures context itself (measure.mjs) and owns the
  * once-per-crossing sentinel (.instructed-<id>, exclusive-create) and the CU12 sentinel

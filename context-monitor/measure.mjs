@@ -11,20 +11,22 @@
 import {
   openSync, readSync, closeSync, fstatSync, writeFileSync, renameSync, unlinkSync, mkdirSync, readFileSync, existsSync,
 } from 'node:fs';
-import { join, dirname, resolve, relative, isAbsolute } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { readUsagePercent } from './usage.mjs';
 
 const CHUNK = 256 * 1024;
 const MAX_SCAN = 32 * 1024 * 1024;
 
-/** Tokens in context on the last non-sidechain assistant line of the transcript, or null. */
-export function readTranscriptTokens(transcriptPath) {
+/**
+ * Scan a transcript from the END (doubling the window until found): returns the first non-null
+ * result of lineFn(line) going backwards, or null. Never throws.
+ */
+function scanTail(transcriptPath, lineFn) {
   let fd;
   try {
     if (typeof transcriptPath !== 'string' || !transcriptPath) return null;
     fd = openSync(transcriptPath, 'r');
     const size = fstatSync(fd).size;
-    // Scan from the end, doubling the window until a usable line is found.
     for (let span = CHUNK; ; span *= 2) {
       const len = Math.min(span, size);
       const buf = Buffer.alloc(len);
@@ -32,8 +34,8 @@ export function readTranscriptTokens(transcriptPath) {
       const lines = buf.toString('utf8').split('\n');
       if (len < size) lines.shift(); // first line may be cut mid-way
       for (let i = lines.length - 1; i >= 0; i--) {
-        const t = tokensOfLine(lines[i]);
-        if (t !== null) return t;
+        const r = lineFn(lines[i]);
+        if (r !== null) return r;
       }
       if (len >= size || len >= MAX_SCAN) return null;
     }
@@ -42,6 +44,11 @@ export function readTranscriptTokens(transcriptPath) {
   } finally {
     if (fd !== undefined) try { closeSync(fd); } catch { /* ignore */ }
   }
+}
+
+/** Tokens in context on the last non-sidechain assistant line of the transcript, or null. */
+export function readTranscriptTokens(transcriptPath) {
+  return scanTail(transcriptPath, tokensOfLine);
 }
 
 function tokensOfLine(line) {
@@ -67,27 +74,27 @@ function tokensOfLine(line) {
 export function measureContext(data) {
   const ready = readUsagePercent(data);
   const size = data?.context_window?.context_window_size;
-  const windowSize = typeof size === 'number' && size > 0 ? size : null;
+  // Sanity bounds (L-e): an implausible window or a percentage outside 0..100 is "no data".
+  const windowSize = typeof size === 'number' && size >= 1000 && size <= 1e8 ? size : null;
   const tokens = readTranscriptTokens(data?.transcript_path);
-  if (ready !== null) {
-    return { percent: ready, tokens, windowSize };
-  }
+  if (ready !== null && ready >= 0 && ready <= 100) return { percent: ready, tokens, windowSize };
   if (tokens === null || windowSize === null) return null;
-  return { percent: (tokens / windowSize) * 100, tokens, windowSize };
+  const percent = (tokens / windowSize) * 100;
+  return percent <= 100 ? { percent, tokens, windowSize } : null;
 }
 
 /**
- * Project root (M-3, TASK-271): CLAUDE_PROJECT_DIR when the hook's cwd is inside it; otherwise
- * walk up from cwd to the nearest dir holding state/session.json; otherwise cwd. So a session
- * that cd'd into a subdir still finds the bundle and shares one sentinel dir.
+ * Project root (M-3/R2-4/L-i, TASK-271): (1) CLAUDE_PROJECT_DIR when it holds state/session.json,
+ * even if cwd is elsewhere (a cd into a sibling checkout); (2) walk up from the hook's cwd to the
+ * nearest dir holding state/session.json (a subdir session); (3) cwd. When the input carries NO
+ * cwd, only (1) applies, else process.cwd() with no walk-up, so a bare invocation never adopts
+ * whatever live bundle happens to sit above the process cwd.
  */
 export function resolveRoot(data) {
-  const cwd = typeof data?.cwd === 'string' && data.cwd ? resolve(data.cwd) : process.cwd();
   const env = process.env.CLAUDE_PROJECT_DIR;
-  if (typeof env === 'string' && env) {
-    const rel = relative(resolve(env), cwd);
-    if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) return resolve(env);
-  }
+  if (typeof env === 'string' && env && existsSync(join(env, 'state', 'session.json'))) return resolve(env);
+  if (typeof data?.cwd !== 'string' || !data.cwd) return process.cwd();
+  const cwd = resolve(data.cwd);
   for (let d = cwd; ; d = dirname(d)) {
     if (existsSync(join(d, 'state', 'session.json'))) return d;
     if (dirname(d) === d) break;
@@ -113,43 +120,21 @@ export function activeBundle(root) {
   }
 }
 
-export function activeBundleDir(root) {
-  return activeBundle(root)?.dir ?? null;
-}
-
 const MAX_MSG = 3000;
 
 /** Text of the last non-sidechain assistant message in the transcript, or null. */
 export function readLastAssistantText(transcriptPath) {
-  let fd;
-  try {
-    if (typeof transcriptPath !== 'string' || !transcriptPath) return null;
-    fd = openSync(transcriptPath, 'r');
-    const size = fstatSync(fd).size;
-    for (let span = CHUNK; ; span *= 2) {
-      const len = Math.min(span, size);
-      const buf = Buffer.alloc(len);
-      readSync(fd, buf, 0, len, size - len);
-      const lines = buf.toString('utf8').split('\n');
-      if (len < size) lines.shift();
-      for (let i = lines.length - 1; i >= 0; i--) {
-        if (!lines[i] || lines[i].indexOf('"assistant"') === -1) continue;
-        try {
-          const o = JSON.parse(lines[i]);
-          if (o?.type !== 'assistant' || o.isSidechain === true) continue;
-          const c = o.message?.content;
-          const text = typeof c === 'string' ? c
-            : Array.isArray(c) ? c.filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : '';
-          if (text.trim()) return text.slice(0, MAX_MSG);
-        } catch { /* skip */ }
-      }
-      if (len >= size || len >= MAX_SCAN) return null;
-    }
-  } catch {
-    return null;
-  } finally {
-    if (fd !== undefined) try { closeSync(fd); } catch { /* ignore */ }
-  }
+  return scanTail(transcriptPath, (line) => {
+    if (!line || line.indexOf('"assistant"') === -1) return null;
+    try {
+      const o = JSON.parse(line);
+      if (o?.type !== 'assistant' || o.isSidechain === true) return null;
+      const c = o.message?.content;
+      const text = typeof c === 'string' ? c
+        : Array.isArray(c) ? c.filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : '';
+      return text.trim() ? text.slice(0, MAX_MSG) : null;
+    } catch { return null; }
+  });
 }
 
 /**

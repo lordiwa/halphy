@@ -35,7 +35,7 @@ function runScript(scriptPath, inputJson, options = {}) {
     input: JSON.stringify(inputJson),
     encoding: 'utf8',
     timeout: 10_000,
-    env: { ...process.env, ...options.env },
+    env: { ...process.env, CLAUDE_PROJECT_DIR: '', ...options.env },
   });
 }
 

@@ -10,7 +10,7 @@ const ID = '20260101T000000Z-aaaaaaaa';
 let root;
 
 function run(script, input) {
-  const r = spawnSync(process.execPath, [join(CM, script)], { input: JSON.stringify(input), encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [join(CM, script)], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
   return r.stdout ? JSON.parse(r.stdout) : null;
 }
 function transcript(tokens) {
@@ -70,8 +70,12 @@ describe('context stop hook (TASK-271)', () => {
     const out = run('checkpoint-restore.mjs', { cwd: root });
     expect(out.hookSpecificOutput.hookEventName).toBe('SessionStart');
     expect(out.hookSpecificOutput.additionalContext).toContain('"next_action": "NA"');
+    // R2-1: a refresh that rewrites the handoff but leaves updated_at alone must NOT re-inject the stale copy
+    writeFileSync(sp, JSON.stringify({ ...JSON.parse(before), handoff_summary: 'FRESH-HS', next_action: 'FRESH-NA' }));
+    expect(run('checkpoint-restore.mjs', { cwd: root })).toBeNull();
+    // and a bumped updated_at alone also counts as refreshed
     writeFileSync(sp, JSON.stringify({ ...JSON.parse(before), updated_at: new Date(Date.now() + 60000).toISOString() }));
-    expect(run('checkpoint-restore.mjs', { cwd: root })).toBeNull(); // handoff refreshed after the checkpoint
+    expect(run('checkpoint-restore.mjs', { cwd: root })).toBeNull();
     const h = JSON.parse(readFileSync(resolve(__dirname, '..', 'hooks', 'hooks.json'), 'utf8')).hooks;
     expect(JSON.stringify(h.Stop)).toContain('context-monitor/stop-hook.mjs');
     expect(JSON.stringify(h.PreCompact)).toContain('context-monitor/pre-compact.mjs');
@@ -94,5 +98,21 @@ describe('context stop hook (TASK-271)', () => {
     mkdirSync(join(root, '.claude', 'context-monitor'), { recursive: true });
     writeFileSync(join(root, '.claude', 'context-monitor', '.pct-s7'), '50');
     expect(run('stop-hook.mjs', { session_id: 's7', cwd: root }).reason).toContain('50%');
+    // R2-4: CLAUDE_PROJECT_DIR holding state/session.json wins even when cwd is a sibling checkout
+    const sibling = mkdtempSync(join(tmpdir(), 'cm271-sib-'));
+    const viaEnv = spawnSync(process.execPath, [join(CM, 'stop-hook.mjs')], {
+      input: JSON.stringify(input(400000, { session_id: 's8', cwd: sibling })), encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: root },
+    });
+    rmSync(sibling, { recursive: true, force: true });
+    expect(JSON.parse(viaEnv.stdout).reason).toContain('context-checkpoint.json');
+    // L-e: an implausible window size is no data (CU12), never "50000000%"
+    expect(run('stop-hook.mjs', input(400000, { session_id: 's9', context_window: { context_window_size: 1 } })).reason).toContain('NO está vigilando');
+    // R2-3: an unsafe bundle id in the pointer writes nothing outside state/sessions/
+    mkdirSync(join(root, 'evil'), { recursive: true });
+    writeFileSync(join(root, 'evil', 'session.json'), '{}');
+    writeFileSync(ptr, JSON.stringify({ active_session_id: '../../evil' }));
+    run('stop-hook.mjs', input(400000, { session_id: 's10' }));
+    expect(existsSync(join(root, 'evil', 'context-checkpoint.json'))).toBe(false);
   });
 });
