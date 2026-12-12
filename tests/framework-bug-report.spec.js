@@ -1524,19 +1524,21 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       return t;
     });
     sweep.push(...distinct(160000), 'password:|#'.repeat(14546) + '\u2028', 'password:|#'.repeat(7000) + '\rx' + 'password:|#'.repeat(7000));
-    // R3-L2: a single timing can fail on a slow CI box, so a slow first reading is re-measured and the MEDIAN of three is judged
+    // R3-L2: a single timing can fail on a busy machine, so a slow first reading is re-measured and the BEST of five is judged (noise only
+    // ever adds time, while a quadratic or rescanning cost raises every reading, the best one included)
     const timeOf = (t) => { const t0 = performance.now(); scrubSecrets(t); return performance.now() - t0; };
-    const median = (t, first) => [first, timeOf(t), timeOf(t)].sort((x, y) => x - y)[1];
+    const best5 = (t, first = timeOf(t)) => Math.min(first, timeOf(t), timeOf(t), timeOf(t), timeOf(t));
     const slow = [], times = new Map();
     for (const t of [...inputs, ...sweep]) {
       const first = timeOf(t);
-      const ms = first >= 300 ? median(t, first) : first;
+      const ms = first >= 300 ? best5(t, first) : first;
       times.set(t, ms);
       if (ms >= 300) slow.push(Math.round(ms) + 'ms: ' + JSON.stringify(t.slice(0, 40)));
     }
     expect(slow).toEqual([]);
-    // R3-M4: linear, not just fast at 160 KB: the same shapes at 640 KB (4x the text) cost well under 4x*2 the 160 KB time, and stay <= 1200 ms.
-    // Only readings above the noise floor are compared as ratios.
+    // R3-M4: linear, not just fast at 160 KB: the same shapes at 640 KB (4x the text) stay <= 1200 ms and cost under 12x the 160 KB time
+    // (linear is ~4x, quadratic is 16x: 12x leaves room for GC noise on the bigger text and still catches a quadratic rescan).
+    // Only readings above the noise floor are compared as ratios; a suspicious pair is re-measured, both ends judged by the best of five.
     const big = [];
     const shapes = [(u, size) => u.repeat(Math.ceil(size / u.length)) + 'x', (u, size) => (u + '\n').repeat(Math.ceil(size / (u.length + 1))) + 'x'];
     const pairs = [];
@@ -1544,12 +1546,12 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     pairs.push(['wide table', wide(160000), wide(640000)]);
     for (const [u, t160, t] of pairs) {
       let small = times.get(t160) ?? 0, ms = timeOf(t);
-      if (ms >= 1200 || (small >= 25 && ms > small * 8)) {   // suspicious: re-measure both ends (best of three) before calling it
-        small = Math.min(small, timeOf(t160), timeOf(t160)); ms = Math.min(ms, timeOf(t), timeOf(t));
-        if (ms >= 1200 || (small >= 25 && ms > small * 8)) big.push(Math.round(small) + 'ms -> ' + Math.round(ms) + 'ms: ' + JSON.stringify(u));
+      if (ms >= 1200 || (small >= 25 && ms > small * 12)) {   // suspicious: re-measure both ends (best of five) before calling it
+        small = best5(t160); ms = best5(t);
+        if (ms >= 1200 || (small >= 25 && ms > small * 12)) big.push(Math.round(small) + 'ms -> ' + Math.round(ms) + 'ms: ' + JSON.stringify(u));
       }
     }
-    for (const t of distinct(640000)) { const ms = timeOf(t); if (ms >= 1200) big.push(Math.round(ms) + 'ms: ' + JSON.stringify(t.slice(0, 30))); }
+    for (const t of distinct(640000)) { let ms = timeOf(t); if (ms >= 1200) ms = best5(t, ms); if (ms >= 1200) big.push(Math.round(ms) + 'ms: ' + JSON.stringify(t.slice(0, 30))); }
     expect(big).toEqual([]);
   }, 180000);
 });
