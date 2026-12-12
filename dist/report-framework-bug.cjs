@@ -716,25 +716,19 @@ function flagRanges(text) {
   return flags.concat(curl);
 }
 var AUTH_SCHEME_RE = /Authorization["']?[^\S\r\n]*[:=][^\S\r\n]*(["']?)(Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)[^\S\r\n]+(?=\S)/gi;
-var B64_TOKEN_RE = /[A-Za-z0-9+/_.~-]+=*/y;
 function authRanges(text) {
   if (!/authorization/i.test(text)) return [];
   return spans(text, AUTH_SCHEME_RE, (m) => {
     const s = m.index + m[0].length;
     const le = lineEnd(text, s);
     if (m[2].toLowerCase() === "basic") {
-      B64_TOKEN_RE.lastIndex = s;
-      const t = B64_TOKEN_RE.exec(text);
-      if (!t) return null;
-      const e = s + t[0].length, nx = text[e];
-      if (t[0].length < 8) {
-        const atEnd = e >= le || nx === '"' || nx === "'" || nx === "," || nx === "}" || nx === "\r";
-        if (!atEnd && /^[a-z]+\.?$/.test(t[0]) && /\s/.test(nx)) return null;
-      }
-      let end = e;
-      if (nx === ":") {
-        while (end < le && !/\s/.test(text[end])) end++;
-      }
+      const keyQuoted = /^Authorization["']/i.test(m[0]);
+      const partner = m[1] || (!keyQuoted && /["'`]/.test(text[m.index - 1] || "") ? text[m.index - 1] : "");
+      let end = s;
+      while (end < le && !/\s/.test(text[end]) && text[end] !== partner) end++;
+      if (end === s) return null;
+      const nx = text[end], word = text.slice(s, end);
+      if (word.length < 8 && /^[a-z]+\.?$/.test(word) && end < le && nx !== "\r" && /\s/.test(nx)) return null;
       return [s, end, "bearer_token"];
     }
     if (m[1]) {
@@ -810,9 +804,9 @@ var LEGACY_PASSES = [
     const re = /(\w{1,64}:\/\/)[^/\s:@]*:[^/\s@]+@/gi;
     for (let m = re.exec(w); m; m = re.exec(w)) edits.push([m.index + m[1].length, m.index + m[0].length - 1, "uri_userinfo"]);
   },
-  // Bearer / Authorization header values — redact the token value that follows. A named scheme ("Authorization: Basic ...") keeps its
-  // scheme word legible (CU17); the credential after it is the forms' business (authRanges).
-  reEdits(/(?:Authorization:[^\S\r\n]*(?!(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)(?:\s|$))(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, "bearer_token"),
+  // Bearer / Authorization header values — redact the token value that follows. Byte-faithful to 008eea1 (R5-H1): the CU17 exception for a
+  // bare scheme word is taken at union level (legacyRanges), never inside the working text the later legacy passes read.
+  reEdits(/(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, "bearer_token"),
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
   (w, edits) => assignEdits(w, ENV_HEAD_RE, "env_secret", false, edits),
   // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked.
@@ -820,6 +814,7 @@ var LEGACY_PASSES = [
   (w, edits) => assignEdits(w, KV_HEAD_RE, "kv_secret", true, edits),
   entropyEdits
 ];
+var BARE_SCHEME_RE = /^Authorization:[^\S\r\n]*(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)$/i;
 function legacyRanges(text) {
   const ranges = [];
   let w = text, lo = null, hi = null;
@@ -860,7 +855,7 @@ function legacyRanges(text) {
     lo = nlo;
     hi = nhi;
   }
-  return ranges;
+  return ranges.filter(([a, b, l]) => l !== "bearer_token" || !BARE_SCHEME_RE.test(text.slice(a, b)) || !(b >= text.length || /\s/.test(text[b])));
 }
 function scrubSecrets(text) {
   try {

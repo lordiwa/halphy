@@ -672,17 +672,16 @@ function authRanges(text) {
     const s = m.index + m[0].length;
     const le = lineEnd(text, s);
     if (m[2].toLowerCase() === 'basic') {
-      B64_TOKEN_RE.lastIndex = s;
-      const t = B64_TOKEN_RE.exec(text);
-      if (!t) return null;
-      const e = s + t[0].length, nx = text[e];
-      if (t[0].length < 8) {
-        const atEnd = e >= le || nx === '"' || nx === "'" || nx === ',' || nx === '}' || nx === '\r';
-        // "Basic auth is rejected": prose, not a credential; only when the word is followed by whitespace (R4-L3: "Basic abc:hunter2" is a credential)
-        if (!atEnd && /^[a-z]+\.?$/.test(t[0]) && /\s/.test(nx)) return null;
-      }
-      let end = e;
-      if (nx === ':') { while (end < le && !/\s/.test(text[end])) end++; }   // "user:password" in clear: the whole run is the credential
+      // R5-L1/L2: err toward masking: the whole non-space run is the credential ("user@host:pw", "DOM\user:pw", "admin;pw", a quoted pair),
+      // stopping only at the partner of the quote the value sits in (JSON value quote, or the quote around the whole header: curl -H '...').
+      const keyQuoted = /^Authorization["']/i.test(m[0]);
+      const partner = m[1] || (!keyQuoted && /["'`]/.test(text[m.index - 1] || '') ? text[m.index - 1] : '');
+      let end = s;
+      while (end < le && !/\s/.test(text[end]) && text[end] !== partner) end++;
+      if (end === s) return null;
+      const nx = text[end], word = text.slice(s, end);
+      // "Basic auth is rejected": a short lowercase word followed by whitespace is prose, not a credential (R2-M1 / R4-L3)
+      if (word.length < 8 && /^[a-z]+\.?$/.test(word) && end < le && nx !== '\r' && /\s/.test(nx)) return null;
       return [s, end, 'bearer_token'];
     }
     if (m[1]) {
@@ -749,9 +748,9 @@ const LEGACY_PASSES = [
     const re = /(\w{1,64}:\/\/)[^/\s:@]*:[^/\s@]+@/gi;
     for (let m = re.exec(w); m; m = re.exec(w)) edits.push([m.index + m[1].length, m.index + m[0].length - 1, 'uri_userinfo']);
   },
-  // Bearer / Authorization header values — redact the token value that follows. A named scheme ("Authorization: Basic ...") keeps its
-  // scheme word legible (CU17); the credential after it is the forms' business (authRanges).
-  reEdits(/(?:Authorization:[^\S\r\n]*(?!(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)(?:\s|$))(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, 'bearer_token'),
+  // Bearer / Authorization header values — redact the token value that follows. Byte-faithful to 008eea1 (R5-H1): the CU17 exception for a
+  // bare scheme word is taken at union level (legacyRanges), never inside the working text the later legacy passes read.
+  reEdits(/(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, 'bearer_token'),
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
   (w, edits) => assignEdits(w, ENV_HEAD_RE, 'env_secret', false, edits),
   // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked.
@@ -760,6 +759,7 @@ const LEGACY_PASSES = [
   entropyEdits,
 ];
 
+const BARE_SCHEME_RE = /^Authorization:[^\S\r\n]*(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)$/i;
 function legacyRanges(text) {
   const ranges = [];
   let w = text, lo = null, hi = null;   // lo/hi: the original span each char of w stands for (null = w still is the original)
@@ -790,7 +790,9 @@ function legacyRanges(text) {
     w = parts.join('');
     lo = nlo; hi = nhi;
   }
-  return ranges;
+  // CU17: "Authorization: <scheme>" with no credential in the match keeps its scheme word legible; only this one range is dropped, every
+  // other legacy range (including one that overlaps it) stays in the union.
+  return ranges.filter(([a, b, l]) => l !== 'bearer_token' || !BARE_SCHEME_RE.test(text.slice(a, b)) || !(b >= text.length || /\s/.test(text[b])));
 }
 
 /**

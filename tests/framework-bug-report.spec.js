@@ -1375,6 +1375,13 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     ['R4-H1 env continuation + empty key', 'A_KEY=x\\\nMY_TOKEN=\n{S}', ''], ['R4-H2 lone CR line', 'A_KEY=\n\rabc\n{S}\nnext', ''],
     ['R4-H2 # branch + CR', 'pwd:#\ntoken=\r2\n{S}', ''], ['R4-H2 comment skip + CR', '_KEY=\n#\nPASSWORD=\r2\n{S}', ''],
     ['R4-L3 Basic user:pass', 'Authorization: Basic user:{S}', ''], ['R4-L3 Basic abc:pass', 'Authorization: Basic abc:{S}', ''],
+    // round-5: the legacy bearer regex runs as in 008eea1 (the bare scheme word is exempted at union level), and Basic masks the whole run
+    ['R5-H1 Token : key', 'Authorization: Token : password:\rx\n{S}', ''], ['R5-H1 Token = key', 'Authorization: Token = token:\r1\n{S}', ''],
+    ['R5-H1 Api-Key = key', 'Authorization: Api-Key = pwd:\r1\n{S}', ''], ['R5-H1 glued scheme', 'Authorization:Token =token:\r1\n{S}', ''],
+    ['R5-L1 Basic email user', 'Authorization: Basic user@example.com:{S}', ''], ['R5-L1 Basic DOMAIN\\user', 'Authorization: Basic DOMAIN\\user:{S}', ''],
+    ['R5-L1 Basic semicolon', 'Authorization: Basic admin;{S}', ''], ['R5-L1 Basic quoted pair', 'Authorization: Basic "user:{S}"', ''],
+    ['R5-L2 Basic in JSON keeps the rest', '{"Authorization":"Basic user:{S}","keep":"visible"}', ',"keep":"visible"}'],
+    ['R5-L2 Basic in curl -H keeps the rest', "curl -H 'Authorization: Basic user:{S}' https://x", "' https://x"],
     // round-2 partial leaks
     ['R2-H8 escaped quote in scheme', '{"Authorization": "Digest username=\\"bob\\", response=\\"{S}\\""}', ''],
     ['R2-H8 escaped single quote', "'Authorization': 'Token abc\\'{S}'", ''],
@@ -1458,10 +1465,12 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       corpus.push(text);
     }
     // R4-M2: the shapes of R4-H1/H2 (a "\\"-newline head, a key line, a lone CR / comment between, then the value line) as a full cross product
-    const XH = ['export API_KEY=abc123 \\\n', 'token: abcd1234\\\n', 'A_KEY=x\\\n', 'A_KEY=\n\r', 'pwd:#\n', '_KEY=\n#\n', 'password:\r\n', ''];
+    const XH = ['export API_KEY=abc123 \\\n', 'token: abcd1234\\\n', 'A_KEY=x\\\n', 'A_KEY=\n\r', 'pwd:#\n', '_KEY=\n#\n', 'password:\r\n', '',
+      // R5-M1: a scheme word followed by a separator, then a key whose value hides behind a CR
+      'Authorization: Token : ', 'Authorization: Token = ', 'Authorization: Api-Key: ', 'Authorization: ApiKey = '];
     const XK = ['password:', 'MY_TOKEN=', 'token=\r', 'PASSWORD=\r', 'password:\r', 'A_KEY=', 'abc'];
     const XM = ['\n', '\n\r', '\r', '\n#\n', '\n\r\n', '\n \r'];
-    for (const h of XH) for (const k of XK) for (const m of XM) corpus.push(h + k + m + 'Zq7x1000\nnext', h + k + m + '\rZq7x1000\nnext');
+    for (const h of XH) for (const k of XK) for (const m of XM) corpus.push(h + k + m + 'Zq7x1000\nnext', h + k + m + '\rZq7x1000\nnext', h + k + '1' + m + 'Zq7x1000\nnext');
     const regress = [];
     for (const text of corpus) {
       const at = leakAt(text, oldMod.scrubSecrets(text), scrubSecrets(text));
