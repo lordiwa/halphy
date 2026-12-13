@@ -1940,6 +1940,12 @@
       "label": "Reglas en núcleo + referencias: skill orchestrator-routing (137 KB) en núcleo <= 6k tokens reales + references/"
     },
     {
+      "id": "task-271",
+      "type": "task",
+      "ref": "tasks/TASK-271.json",
+      "label": "Pausa automática por contexto como parte de halphy (umbral 35%), también en la app de escritorio"
+    },
+    {
       "id": "task-272",
       "type": "task",
       "ref": "tasks/TASK-272.json",
