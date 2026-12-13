@@ -152,7 +152,6 @@ var clearLineEnd = () => {
   nvText = null;
   nvFrom = 0;
   bcText = null;
-  wcText = null;
   nnText = null;
   nnFrom = 0;
   lnText = null;
@@ -909,16 +908,12 @@ function nextCloser(w, c, from) {
 }
 var isWs = (ch) => /\s/.test(ch);
 var ENTROPY_CHAR = /[A-Za-z0-9+/_=-]/;
-var wcText = null;
-var wcFrom = 0;
-var wcTo = 0;
 function wordEnd(w, from) {
-  if (w === wcText && from >= wcFrom && from <= wcTo) return wcTo;
+  const h = bcCache.get(from);
+  if (h !== void 0) return h;
   let e = from;
   while (e < w.length && !isWs(w[e])) e++;
-  wcText = w;
-  wcFrom = from;
-  wcTo = e;
+  bcCache.set(from, e);
   return e;
 }
 function bearerValueSpan(w, vs) {

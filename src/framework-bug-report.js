@@ -151,7 +151,7 @@ function nextValueLine(text, p) {
 // End of the line holding index i (index of its "\n", or text.length). The last answer is cached while i stays at or below it,
 // so many values on one long line cost one scan instead of one scan per head (R11-M1).
 let leText = null, leFrom = 0, leEnd = 0;   // cleared by clearLineEnd() when scrubSecrets returns (R12-L4)
-const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; bcText = null; wcText = null; nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
+const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; bcText = null; nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
 function lineEnd(text, i) {
   if (text === leText && i >= leFrom && i <= leEnd) { leFrom = i; return leEnd; }
   let le = text.indexOf('\n', i);
@@ -848,7 +848,7 @@ function pushEdit(edits, st, en) {
 // a quote may hold spaces), then on to the next whitespace; otherwise the value is the whitespace-delimited word minus one trailing . , ; :
 const WRAPPERS = [['**', '**', 1], ['\\"', '\\"'], ['`', '`'], ['"', '"'], ["'", "'"], ['\u201c', '\u201d'], ['\u2018', '\u2019'], ['(', ')', 1], ['<', '>'], ['[', ']'], ['*', '*', 1]];
 const credLike = (text, len) => len >= 10 && /\p{L}/u.test(text) && /[^\p{L}\s]/u.test(text);
-let bcText = null; const bcCache = new Map();   // closer -> {from, idx}: the first occurrence at/after `from` (monotone scans keep this linear)
+let bcText = null; const bcCache = new Map();   // closer -> {from, idx} (first occurrence at/after from; monotone scans keep this linear) and position -> end of the non-blank run (wordEnd)
 function nextCloser(w, c, from) {
   if (bcText !== w) { bcText = w; bcCache.clear(); }
   const h = bcCache.get(c);
@@ -859,11 +859,12 @@ function nextCloser(w, c, from) {
 }
 const isWs = (ch) => /\s/.test(ch);
 const ENTROPY_CHAR = /[A-Za-z0-9+/_=-]/;
-let wcText = null, wcFrom = 0, wcTo = 0;   // end of the non-blank run holding `from`; the answer is reused for every opener that resolves to the same closer (linear)
+// End of the non-blank run holding `from`, memoised by position in the closer cache (a position-keyed answer cannot be evicted by another closer kind): linear for any mix of closers.
 function wordEnd(w, from) {
-  if (w === wcText && from >= wcFrom && from <= wcTo) return wcTo;
+  const h = bcCache.get(from);
+  if (h !== undefined) return h;
   let e = from; while (e < w.length && !isWs(w[e])) e++;
-  wcText = w; wcFrom = from; wcTo = e;
+  bcCache.set(from, e);
   return e;
 }
 function bearerValueSpan(w, vs) {
