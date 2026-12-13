@@ -266,24 +266,25 @@ function legacyValueSpan0(text, i, minLen, kv) {
 }
 
 // TASK-265: a value that merely looks like a secret keeps its text. Closed, exact lists; anything else after the key stays masked.
-const EMPTY_VALUES = new Set(['undefined', 'null', 'expired', 'none', 'empty']);
+const EMPTY_VALUES = new Set(['undefined', 'null', 'expired', 'none']);
 const NON_CREDENTIAL_KEYS = new Set(['sort_key', 'primary_key', 'foreign_key', 'partition_key', 'cache_key']);
 // Returns the end of the exempted part of the value (the heads after it are still scanned), or -1 when the value is masked as before.
 function exemptEnd(text, head, offset, span, kv) {
   const name = head.replace(/["'”’]?[^\S\r\n]*[=:]$|\s*=$/, '').toLowerCase();
   const raw = text.slice(span[0], span[1]), val = raw.trim();
   if (EMPTY_VALUES.has(val.replace(/[,;]$/, '').toLowerCase())) return span[1];                       // CU2: token: undefined
-  if (kv && name === 'token' && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {  // CU1: parser error "Unexpected token: export"
+  if (kv && name === 'token' && head.endsWith(':') && !/[\r\n]/.test(text.slice(offset + head.length, span[0])) && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {  // CU1: parser error "Unexpected token: export"
     const w = /^[A-Za-z_$]{1,30}(?![\w$])/.exec(raw);
     if (w) return span[0] + w[0].length;
   }
-  if (kv && name === 'pwd' && /^(?:\/|[A-Za-z]:[\\/])[^\s"'`]*$/.test(val)) return span[1];            // CU3: pwd: /home/me/project (a path, not password)
+  if (kv && name === 'pwd' && !/[\w&?;-]/.test(text[offset - 1] ?? '') && /^(?:\/|[A-Za-z]:[\\/])[\w.\-/\\~]*$/.test(val)) return span[1];            // CU3: pwd: /home/me/project (a path, not password)
   if (!kv && NON_CREDENTIAL_KEYS.has(name)) {                                                         // CU4: sort_key=name (short identifier only)
     const w = /^[A-Za-z_][\w.-]{0,15}(?![\w.-])/.exec(raw);
-    if (w && !(w[0].length > 8 && /\d/.test(w[0]) && /[A-Za-z]/.test(w[0]))) return span[0] + w[0].length;
+    if (w && !(/\d/.test(w[0]) && /[A-Za-z]/.test(w[0])) && !/[a-z][A-Z]/.test(w[0])) return span[0] + w[0].length;
   }
-  const call = /^[a-z_$][\w$.]{2,}\([^()\r\n]{0,60}\)(?=$|[\s;,).])/.exec(raw);                          // CU5: const token = getToken(req);
-  if (call) return span[0] + call[0].length;
+  // CU5: code, not a secret: "const token = getToken(req);" (a declaration or a trailing ";", identifier-only arguments, the call is the whole value)
+  if (/^[a-z_$][\w$.]{2,}\(\s*[A-Za-z_$.]+(?:\s*,\s*[A-Za-z_$.]+)*\s*\);?$/.test(val) && !/\d/.test(val)
+      && (val.endsWith(';') || /\b(?:const|let|var)\s+[\w$]*$/.test(text.slice(Math.max(0, offset - 40), offset)))) return span[1];
   return -1;
 }
 

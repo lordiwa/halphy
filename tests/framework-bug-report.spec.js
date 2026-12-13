@@ -1569,6 +1569,7 @@ describe('TASK-265 — scrubSecrets does not over-mask diagnostic text', () => {
     'token: ghp_abcdefghijklmnopqrstuvwxyz0123', 'password: hunter2', 'API_KEY=abc123def', 'Authorization: Bearer abc.def.ghi',
     'token: nullXyz123', 'pwd: s3cret', 'sort_key=aB3xK9qLm2Pz7Rt4WvQ8LmNp5Zx1Yc2Vb3Nm4', 'Bearer abc123', 'Unexpected token: hunter2',
     'MY_KEY=id', 'token: undefined and more',
+    "password: p4ss(w0rd)", "password = hunter(2)", "DB_PASSWORD=abc(123)", "password = encrypt(\"hunter2sup3r\")", "token = login(\"admin\", \"hunter2\")", "AUTH_TOKEN=login(admin,hunter2)", "password: md5(hunter2)", "API_KEY=getenv(\"K\") or \"abcd1234secret\"", "const password = prompt(\"x\") || \"Hunter2Fallback\"", "token = get(x).S3cretValue99", "const token = getToken(req); // old was abc123XYZsecret", "db_pwd: /Xy7kqPass", "ADMIN_PWD=/Passw0rd123", "smtp_pwd=/abc", "mypwd: C:/s3cret", "https://h/login?user=a&pwd=/p4ssw0rd", "Server=x;Uid=u;Pwd=/abc123;", "Pwd=/S3cret;Database=x", "pwd: /p@ss!w0rd#1", "PRIMARY_KEY=hunter2", "cache_key=Passw0rd", "sort_key=abc123de", "export CACHE_KEY=a1b2c3d4", "Unexpected token = swordfish", "Unexpected token:\n  swordfishpassword", "password: empty",
   ])('still masks %j', (t) => { expect(scrubSecrets(t)).toContain('[REDACTED:'); });
 
   // harm: the exemption skipping the rest of the value would unmask a secret that follows an exempt word

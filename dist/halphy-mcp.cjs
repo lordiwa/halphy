@@ -36131,23 +36131,22 @@ function legacyValueSpan0(text2, i, minLen, kv) {
   while (e > i && /\s/.test(text2[e - 1])) e--;
   return e - i >= minLen ? [i, e] : null;
 }
-var EMPTY_VALUES = /* @__PURE__ */ new Set(["undefined", "null", "expired", "none", "empty"]);
+var EMPTY_VALUES = /* @__PURE__ */ new Set(["undefined", "null", "expired", "none"]);
 var NON_CREDENTIAL_KEYS = /* @__PURE__ */ new Set(["sort_key", "primary_key", "foreign_key", "partition_key", "cache_key"]);
 function exemptEnd(text2, head, offset, span, kv) {
   const name = head.replace(/["'”’]?[^\S\r\n]*[=:]$|\s*=$/, "").toLowerCase();
   const raw = text2.slice(span[0], span[1]), val = raw.trim();
   if (EMPTY_VALUES.has(val.replace(/[,;]$/, "").toLowerCase())) return span[1];
-  if (kv && name === "token" && /Unexpected\s$/i.test(text2.slice(Math.max(0, offset - 11), offset))) {
+  if (kv && name === "token" && head.endsWith(":") && !/[\r\n]/.test(text2.slice(offset + head.length, span[0])) && /Unexpected\s$/i.test(text2.slice(Math.max(0, offset - 11), offset))) {
     const w = /^[A-Za-z_$]{1,30}(?![\w$])/.exec(raw);
     if (w) return span[0] + w[0].length;
   }
-  if (kv && name === "pwd" && /^(?:\/|[A-Za-z]:[\\/])[^\s"'`]*$/.test(val)) return span[1];
+  if (kv && name === "pwd" && !/[\w&?;-]/.test(text2[offset - 1] ?? "") && /^(?:\/|[A-Za-z]:[\\/])[\w.\-/\\~]*$/.test(val)) return span[1];
   if (!kv && NON_CREDENTIAL_KEYS.has(name)) {
     const w = /^[A-Za-z_][\w.-]{0,15}(?![\w.-])/.exec(raw);
-    if (w && !(w[0].length > 8 && /\d/.test(w[0]) && /[A-Za-z]/.test(w[0]))) return span[0] + w[0].length;
+    if (w && !(/\d/.test(w[0]) && /[A-Za-z]/.test(w[0])) && !/[a-z][A-Z]/.test(w[0])) return span[0] + w[0].length;
   }
-  const call = /^[a-z_$][\w$.]{2,}\([^()\r\n]{0,60}\)(?=$|[\s;,).])/.exec(raw);
-  if (call) return span[0] + call[0].length;
+  if (/^[a-z_$][\w$.]{2,}\(\s*[A-Za-z_$.]+(?:\s*,\s*[A-Za-z_$.]+)*\s*\);?$/.test(val) && !/\d/.test(val) && (val.endsWith(";") || /\b(?:const|let|var)\s+[\w$]*$/.test(text2.slice(Math.max(0, offset - 40), offset)))) return span[1];
   return -1;
 }
 function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan) {
