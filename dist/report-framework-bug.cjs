@@ -302,21 +302,33 @@ function legacyValueSpan0(text, i, minLen, kv) {
   return e - i >= minLen ? [i, e] : null;
 }
 var EMPTY_VALUES = /* @__PURE__ */ new Set(["undefined", "null", "expired", "none"]);
-var NON_CREDENTIAL_KEYS = /* @__PURE__ */ new Set(["sort_key", "primary_key", "foreign_key", "partition_key", "cache_key"]);
+var NON_CREDENTIAL_HEAD_RE = /^(?:sort|primary|foreign|partition|cache)_key\s*=$/i;
 function exemptEnd(text, head, offset, span, kv) {
-  if (span[1] - span[0] > 160) return -1;
-  const raw = text.slice(span[0], span[1]), val = raw.trim();
-  if (val.length < 10 && EMPTY_VALUES.has(val.replace(/[,;]$/, "").toLowerCase())) return span[1];
-  const name = head.replace(/["'”’]?[^\S\r\n]*[=:]$|\s*=$/, "").toLowerCase();
-  if (kv && name === "token" && head.endsWith(":") && !/[\r\n]/.test(text.slice(offset + head.length, span[0])) && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {
-    if (/^[a-z_$]{1,30}[.,;:!?)]?\s*$/.test(text.slice(span[0], lineEnd(text, span[0])))) return span[1];
+  const n = span[1] - span[0], c = text.charCodeAt(span[0]) | 32, c0 = text.charCodeAt(span[0]);
+  if (n > 160 || c0 < 33) return -1;
+  for (let k = offset + head.length; k < span[0]; k++) if (text.charCodeAt(k) === 10 || text.charCodeAt(k) === 13) return -1;
+  const h0 = head.charCodeAt(0) | 32;
+  if (n < 12 && (c === 117 || c === 110 || c === 101)) {
+    const val = text.slice(span[0], span[1]).trim();
+    if (EMPTY_VALUES.has(val.replace(/[,;]$/, "").toLowerCase())) return span[1];
   }
-  if (kv && /^(?:pwd|PWD)$/.test(head.slice(0, 3)) && name === "pwd" && /^[^\S\r\n]*(?:export[^\S\r\n]+)?$/.test(text.slice(text.lastIndexOf("\n", offset - 1) + 1, offset)) && /^(?:\/|[A-Za-z]:[\\/])[\w.\-/\\~]*$/.test(val) && !val.split(/[\\/]/).some((seg) => /\d/.test(seg) && /[A-Za-z]/.test(seg))) return span[1];
-  if (!kv && NON_CREDENTIAL_KEYS.has(name)) {
-    const w = /^[A-Za-z_][\w.-]{0,15}(?![\w.-])/.exec(raw);
-    if (w && !(/\d/.test(w[0]) && /[A-Za-z]/.test(w[0])) && !/[a-z][A-Z]/.test(w[0]) && /^(?:\s*$|&[\w.-]+=)/.test(raw.slice(w[0].length))) return span[0] + w[0].length;
+  if (kv && h0 === 116 && head.charCodeAt(head.length - 1) === 58 && c >= 97 && c <= 122 && /^token:$/i.test(head) && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {
+    const w = /^[a-z_$]{1,30}(?![\w$])[.,;!?)]?/.exec(text.slice(span[0], span[0] + 33));
+    if (w) return span[0] + w[0].length;
   }
-  if (/^[a-z_$][\w$.]{2,}\(\s*[A-Za-z_$.]+(?:\s*,\s*[A-Za-z_$.]+)*\s*\);?$/.test(val) && !/\d/.test(val) && (val.endsWith(";") || /\b(?:const|let|var)\s+[\w$]*$/.test(text.slice(Math.max(0, offset - 40), offset)))) return span[1];
+  if (kv && h0 === 112 && (c0 === 47 || c0 === 92 || text.charCodeAt(span[0] + 1) === 58) && /^(?:pwd|PWD)[^\S\r\n]*[=:]$/.test(head) && /^[^\S\r\n]*(?:export[^\S\r\n]+)?$/.test(text.slice(text.lastIndexOf("\n", offset - 1) + 1, offset))) {
+    const val = text.slice(span[0], span[1]).trim();
+    if (/^(?:\/|[A-Za-z]:[\\/])[\w.\-/\\~]*$/.test(val) && !val.split(/[\\/]/).some((seg) => /\d/.test(seg) && /[A-Za-z]/.test(seg))) return span[1];
+  }
+  if (!kv && (c >= 97 && c <= 122 || c === 95) && NON_CREDENTIAL_HEAD_RE.test(head)) {
+    const raw = text.slice(span[0], span[1]);
+    const w = /^[a-z_][a-z_.-]{0,15}(?![\w.-])(?:&[a-z_]{1,16}=[a-z_]{1,16}(?![\w.-]))*/i.exec(raw);
+    if (w && !/[a-z][A-Z]/.test(w[0]) && !/\d/.test(w[0])) return span[0] + w[0].length;
+  }
+  if (c >= 97 && c <= 122 || c === 95 || c === 36) {
+    const val = text.slice(span[0], span[1]).trim();
+    if (/^[a-z_$][\w$.]{2,}\(\s*[A-Za-z_$.]+(?:\s*,\s*[A-Za-z_$.]+)*\s*\);?$/.test(val) && !/\d/.test(val) && (val.endsWith(";") || /\b(?:const|let|var)\s+[\w$]*$/.test(text.slice(Math.max(0, offset - 40), offset)))) return span[1];
+  }
   return -1;
 }
 function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
@@ -334,7 +346,10 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
     }
     const ex = exemptEnd(text, h[0], offset, span, kv);
     if (ex > 0) {
-      headRe.lastIndex = Math.max(ex, offset + 1);
+      let r = Math.min(ex, span[1]);
+      while (r < span[1] && /\s/.test(text[r])) r++;
+      if (r < span[1]) edits.push([r, span[1], label]);
+      headRe.lastIndex = Math.max(span[1], offset + 1);
       continue;
     }
     edits.push([kv || text.slice(offset, span[0]).includes("\n") ? span[0] : offset, span[1], label]);
@@ -837,14 +852,18 @@ var LEGACY_PASSES = [
   (w, edits) => {
     const re = /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi;
     for (let m = re.exec(w); m; m = re.exec(w)) {
-      const word = /[A-Za-z0-9\-._~+/]+=*$/.exec(m[0])[0].toLowerCase();
-      const bearer = /Bearer/i.test(m[0].slice(0, m[0].length - word.length));
-      if ((bearer ? BEARER_PROSE : AUTH_PROSE).has(word)) {
-        NEXT_WORD_RE.lastIndex = re.lastIndex;
-        const nx = NEXT_WORD_RE.exec(w);
-        if (!(nx && /[\d.+/=_-]/.test(nx[1]))) continue;
+      const e = m.index + m[0].length;
+      let k = e;
+      while (k > m.index && e - k <= 14 && BEARER_CHAR[w.charCodeAt(k - 1)] === 1) k--;
+      if (e - k <= 14 && k > m.index && PROSE_WORDS.has(w.slice(k, e).toLowerCase())) {
+        const word = w.slice(k, e).toLowerCase();
+        if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
+          NEXT_WORD_RE.lastIndex = e;
+          const nx = NEXT_WORD_RE.exec(w);
+          if (!(nx && /[\d.+/=_-]/.test(nx[1]))) continue;
+        }
       }
-      edits.push([m.index, m.index + m[0].length, "bearer_token"]);
+      edits.push([m.index, e, "bearer_token"]);
     }
   },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
@@ -857,6 +876,9 @@ var LEGACY_PASSES = [
 var NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 var BEARER_PROSE = /* @__PURE__ */ new Set(["token", "auth", "header", "authentication", "authorization", "scheme"]);
 var AUTH_PROSE = /* @__PURE__ */ new Set(["required", "missing", "denied", "failed", "invalid", "rejected", "header", "expired", "none", "null", "undefined", "error", "optional", "needed"]);
+var BEARER_CHAR = new Uint8Array(128);
+for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~+/=") BEARER_CHAR[ch.charCodeAt(0)] = 1;
+var PROSE_WORDS = /* @__PURE__ */ new Set([...BEARER_PROSE, ...AUTH_PROSE]);
 var BARE_SCHEME_RE = /^Authorization:[^\S\r\n]*(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)$/i;
 function legacyRanges(text) {
   const ranges = [];

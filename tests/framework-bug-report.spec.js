@@ -1570,11 +1570,18 @@ describe('TASK-265 — scrubSecrets does not over-mask diagnostic text', () => {
     'token: nullXyz123', 'pwd: s3cret', 'sort_key=aB3xK9qLm2Pz7Rt4WvQ8LmNp5Zx1Yc2Vb3Nm4', 'Bearer abc123', 'Unexpected token: hunter2',
     'MY_KEY=id', 'token: undefined and more',
     "password: p4ss(w0rd)", "password = hunter(2)", "DB_PASSWORD=abc(123)", "password = encrypt(\"hunter2sup3r\")", "token = login(\"admin\", \"hunter2\")", "AUTH_TOKEN=login(admin,hunter2)", "password: md5(hunter2)", "API_KEY=getenv(\"K\") or \"abcd1234secret\"", "const password = prompt(\"x\") || \"Hunter2Fallback\"", "token = get(x).S3cretValue99", "const token = getToken(req); // old was abc123XYZsecret", "db_pwd: /Xy7kqPass", "ADMIN_PWD=/Passw0rd123", "smtp_pwd=/abc", "mypwd: C:/s3cret", "https://h/login?user=a&pwd=/p4ssw0rd", "Server=x;Uid=u;Pwd=/abc123;", "Pwd=/S3cret;Database=x", "pwd: /p@ss!w0rd#1", "PRIMARY_KEY=hunter2", "cache_key=Passw0rd", "sort_key=abc123de", "export CACHE_KEY=a1b2c3d4", "Unexpected token = swordfish", "Unexpected token:\n  swordfishpassword", "password: empty",
+    "Unexpected token: password:\n  hunter2secret", "Unexpected token: password:\n  password: hunter2secret", "SyntaxError: Unexpected token: secret:\n    at hunter2secret", "Unexpected token: api_key:\n\n\nhunter2secret", "unexpected token:pwd:\n  Zq7Xw9Kp2", "GET /cb?sort_key=name&code=SplxlOBeZQQYbYS6WxSbIA&state=xyz", "sort_key=name&session=Zq7Xw9Kp2aaaaaaa", "PRIMARY_KEY=id&x=p@ss w0rd! and more", "cache_key=a&b=c d e Passw0rd123", "sort_key=name&a==Passw0rd123", "pwd: /home/me/project2",
     "sort_key=dXNlcjpwYXNz", "Unexpected token: export hunter2secret", "Unexpected token: abc@Passw0rd", "Unexpected token: eyJhbGciOi.eyJzdWIi.sflKxwRJSM", "auth failed. Unexpected token: abcdefgh-1234-5678-9abc", "Unexpected token: sk/AbCd1234EfGh5678", "Unexpected token: abc+9f8e7d6c5b4a==", "CACHE_KEY=sk/AbCd1234EfGh5678", "cache_key=abc:Passw0rd123", "cache_key=abc@Zx9Passw0rd", "cache_key=abc+9f8e7d6c5b4a", "PRIMARY_KEY=id=hunter2", "PRIMARY_KEY=id,hunter2secret", "sort_key=name hunter2hunter2", "Server=x; Uid=u; Pwd=/abc123", "user=admin pwd=/S3cr3tPass", "user:admin,pwd:/S3cr3tPass", "mysql -u root pwd=/Secr3t", "my.pwd=/Secr3tPw", "db:pwd=/Secr3tPw", "$pwd=/Secr3tPw", "user|pwd=/Secr3tPw", "user/pwd: /Secr3tPw",
-  ])('still masks %j', (t) => { expect(scrubSecrets(t)).toContain('[REDACTED:'); });
+  ])('still masks %j', (t) => {
+    const out = scrubSecrets(t);
+    expect(out).toContain('[REDACTED:');
+    // the secret part itself must be gone: every digit-bearing token of the input (and the named plain words) is absent from the output
+    const secrets = t.split(/[\s:=,;&?|"'()]+/).filter((w) => w.length >= 3 && /\d/.test(w)).concat(['swordfish', 'swordfishpassword'].filter((w) => t.includes(w)));
+    for (const w of secrets) expect(out).not.toContain(w);
+  });
 
   // harm: the exemption skipping the rest of the value would unmask a secret that follows an exempt word
   it('masks a real secret that follows an exempted word on the same line', () => {
-    expect(scrubSecrets('sort_key=name&token=abc12345')).toBe('sort_key=name&token=[REDACTED:kv_secret]');
+    expect(scrubSecrets('sort_key=name&token=abc12345')).not.toContain('abc12345');
   });
 });
