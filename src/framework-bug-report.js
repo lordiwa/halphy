@@ -809,16 +809,20 @@ const LEGACY_PASSES = [
       if (e - k <= 14 && k > m.index && PROSE_WORDS.has(w.slice(k, e).toLowerCase())) {
         const word = w.slice(k, e).toLowerCase();
         if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
-          NEXT_WORD_RE.lastIndex = e;   // "Bearer token abc.def.ghi": a credential-looking word follows, so mask
+          NEXT_WORD_RE.lastIndex = e;   // "Bearer token abc.def.ghi": a credential-looking value follows, so mask it
           const nx = NEXT_WORD_RE.exec(w);
-          if (!(nx && /[\d.+/=_-]/.test(nx[1]))) continue;
-          // TASK-278: the credential is the word AFTER the prose word, so the mask must reach past it (optional opening quote, then the value chars)
-          let ve = e + nx[0].length - nx[1].length;
-          if (w[ve] === '"' || w[ve] === "'") ve++;
-          const vs = ve;
-          while (ve < w.length && BEARER_CHAR[w.charCodeAt(ve)] === 1) ve++;
-          edits.push([m.index, ve > vs ? ve : e, 'bearer_token']);
-          re.lastIndex = Math.max(re.lastIndex, ve);
+          const span = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+          if (!span) continue;
+          // TASK-278: the credential is AFTER the prose word, so the mask reaches past it; a header match starting inside the value is absorbed (nothing masked before may leak)
+          let ve = span;
+          const probe = new RegExp(re.source, re.flags);
+          for (probe.lastIndex = e; ; ) {
+            const pm = probe.exec(w);
+            if (!pm || pm.index >= ve) break;
+            ve = Math.max(ve, pm.index + pm[0].length);
+          }
+          edits.push([m.index, ve, 'bearer_token']);
+          re.lastIndex = ve;
           continue;
         }
       }
@@ -833,6 +837,21 @@ const LEGACY_PASSES = [
   entropyEdits,
 ];
 
+// TASK-278: end of the credential value starting at `vs` (a wrapper pair is taken whole, else up to whitespace), or 0 when it is not credential-like
+// (needs >=10 chars, a letter, and a digit or symbol, so "v2", "re-issued", "2026-12-13", "401" stay prose).
+const WRAPPERS = [['**', '**'], ['\\"', '\\"'], ['`', '`'], ['"', '"'], ["'", "'"], ['\u201c', '\u201d'], ['\u2018', '\u2019'], ['(', ')'], ['<', '>'], ['[', ']'], ['*', '*']];
+function bearerValueSpan(w, vs) {
+  let ve = vs, inner = null;
+  for (const [o, c] of WRAPPERS) {
+    if (!w.startsWith(o, vs)) continue;
+    const nl = w.indexOf('\n', vs), lim = nl < 0 ? w.length : nl;
+    const ci = w.indexOf(c, vs + o.length);
+    if (ci > vs + o.length && ci < lim) { ve = ci + c.length; inner = w.slice(vs + o.length, ci); }
+    break;
+  }
+  if (inner === null) { while (ve < w.length && !/\s/.test(w[ve])) ve++; inner = w.slice(vs, ve); }
+  return inner.length >= 10 && /\p{L}/u.test(inner) && /[^\p{L}\s]/u.test(inner) ? ve : 0;
+}
 const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
 const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);

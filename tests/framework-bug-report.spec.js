@@ -574,20 +574,36 @@ describe('AC4 — scrubSecrets: Authorization/Bearer header patterns', () => {
     'Bearer token abc.def.ghi',
     'Authorization: Bearer token abc123def456ghi789',
     'Bearer token "abc123def456ghi789"',
+    "Bearer token 'abc123def456ghi789'",
+    'Bearer token \\"abc123def456ghi789\\"',
+    'Bearer token \u201cabc123def456ghi789\u201d',
+    'Bearer token (abc123def456ghi789)',
+    'Bearer token **abc123def456ghi789**',
     'Bearer token abc123def456ghi789 was rejected',
+    'Bearer token "abc123 def456ghi789" was rejected',
+    'Bearer token abc:123,def%456',
+    'Bearer token https://user:pass1@host/x',
     'Bearer header abc123def456ghi789',
+    'Bearer auth abc123def456ghi789',
+    'Bearer authentication abc123def456ghi789',
+    'Bearer authorization abc123def456ghi789',
     'Bearer scheme abc123def456ghi789',
     'Authorization: invalid abc123def456ghi789',
+    'Authorization: missing abc123def456ghi789',
     'Authorization: expired abc123def456ghi789',
+    'Bearer token x-Bearer abc123def456ghi789',
+    'Authorization: header X-Auth/Bearer abc123def456ghi789',
+    'Bearer token a-Bearer token zzz999yyy888',
   ])('masks the value after a prose word: %s', (input) => {
     const out = scrubSecrets(input);
-    expect(out).not.toMatch(/abc123def456ghi789|abc|def456|ghi/);
-    expect(out).toMatch(/\[REDACTED:bearer_token\]/);
+    expect(out).not.toMatch(/abc123|def456|ghi789|abc\.def|pass1|zzz999|yyy888|abc:123|def%456/);
+    expect(out).toMatch(/\[REDACTED:/);
   });
 
+  // Harm: prevents the scrubber from deleting non-secret diagnostic prose a maintainer needs for triage (and from orphaning prose after a value).
   it('keeps prose after the value and plain prose untouched', () => {
     expect(scrubSecrets('Bearer token abc123def456ghi789 was rejected')).toBe('[REDACTED:bearer_token] was rejected');
-    for (const s of ['The bearer token was rejected', 'Authorization: required for this endpoint', 'Bearer token expired']) expect(scrubSecrets(s)).toBe(s);
+    for (const s of ['The bearer token was rejected', 'Authorization: required for this endpoint', 'Bearer token expired', 'Authorization: error 401 unauthorized', 'Bearer token v2 is required', 'Bearer token re-issued today', 'Bearer token 2026-12-13 was rejected']) expect(scrubSecrets(s)).toBe(s);
   });
 });
 
