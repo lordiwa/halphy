@@ -281,7 +281,7 @@ function exemptEnd(text, head, offset, span, kv) {
     if (EMPTY_VALUES.has(val.replace(/[,;]$/, '').toLowerCase())) return span[1];
   }
   if (kv && h0 === 116 && head.charCodeAt(head.length - 1) === 58 && c >= 97 && c <= 122 && /^token:$/i.test(head)
-      && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {     // CU1: parser error "Unexpected token: export" (same line, lowercase word)
+      && /Unexpected $/i.test(text.slice(Math.max(0, offset - 11), offset))) {     // CU1: parser error "Unexpected token: export" (same line, lowercase word)
     const w = /^[a-z_$]{1,30}(?![\w$])[.,;!?)]?/.exec(text.slice(span[0], span[0] + 33));
     if (w) return span[0] + w[0].length;
   }
