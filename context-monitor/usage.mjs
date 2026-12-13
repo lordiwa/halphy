@@ -22,7 +22,7 @@
  * hook uses the HIGHER of its own measurement and a fresh .pct-<id> (the Stop input's window size can
  * exceed the real one); .flush-<id> only when neither gives a number. Re-arm: the Stop hook (or the
  * statusline) removes .instructed-<id> when usage drops below THRESHOLD; pre-compact.mjs removes
- * .pct/.flush/.instructed before a compaction (session-start.mjs does so after /clear|/compact but is
+ * .pct/.flush (not .instructed) before a compaction (session-start.mjs does so after /clear|/compact but is
  * not wired under the plugin).
  */
 

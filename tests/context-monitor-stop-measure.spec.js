@@ -110,7 +110,7 @@ describe('context stop hook (TASK-271)', () => {
     // PreCompact clears the pre-compaction evidence (session-start.mjs is not wired under the plugin)
     run('pre-compact.mjs', { session_id: 's3', cwd: root, transcript_path: transcript(1000), trigger: 'manual' });
     expect(existsSync(join(d, '.pct-s3'))).toBe(false);
-    expect(existsSync(join(d, '.instructed-s3'))).toBe(false);
+    expect(existsSync(join(d, '.instructed-s3'))).toBe(true); // kept: only a later reading below 35% re-arms
   });
 
   // 4th spec, over the min(criteria,3) cap, justified: dangerous surface (fs unlink/state mutation driven by

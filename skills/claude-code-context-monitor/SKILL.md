@@ -194,7 +194,7 @@ as refreshed whether or not `updated_at` moves, so a stale copy is never propose
 pause also fires in the terminal; with only one available it uses that one, with neither it says CU12. A `.pct-<id>`
 older than the transcript's last write by more than 2 minutes is stale: never used to pause, and (when it is >= 35%
 and the own reading is below) the hook does nothing, neither notifying nor re-arming; with no own measurement it counts
-as absent (CU12). `pre-compact.mjs` deletes `.pct`/`.flush`/`.instructed` (`session-start.mjs` is not wired under the plugin).
+as absent (the `.flush` armed value if present, else CU12). `pre-compact.mjs` deletes `.pct`/`.flush` (`.instructed` stays; the Stop hook releases it at the next reading below 35%) (`session-start.mjs` is not wired under the plugin).
 The checkpoint's `source` records which reading decided (`own` or `statusline`; `context_window_size` is null for the latter).
 
 **Wiring:** the plugin's `hooks/hooks.json` wires Stop, PreCompact and the SessionStart restore.

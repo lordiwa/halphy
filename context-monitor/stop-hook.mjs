@@ -6,9 +6,9 @@
  * used_percentage), so it works in the desktop app where the statusline never runs. When the
  * statusline (CLI) also left a fresh reading (.pct-<id>) the HIGHER of the two decides; one alone
  * decides when the other is missing; then .flush-<id> (crossed), before declaring CU12. A .pct more than
- * 2 min older than the transcript is stale: with no own measurement it counts as absent (-> CU12); with an
+ * 2 min older than the transcript is stale: with no own measurement it counts as absent (the .flush armed value if present, else CU12); with an
  * own reading below THRESHOLD and a stale .pct >= THRESHOLD the hook does nothing (no notice, no re-arm).
- * PreCompact deletes .pct/.flush/.instructed (the context was emptied).
+ * PreCompact deletes .pct/.flush (the context was emptied); .instructed stays and is released here once a later reading is below THRESHOLD.
  *   CU9  usage >= THRESHOLD: write a checkpoint with real state into the active bundle and block
  *        ONCE per crossing, telling the model to refresh the handoff and tell the human
  *        "pausá con /clear, o compactá". Re-arms when usage drops below THRESHOLD.
@@ -48,11 +48,12 @@ function readNumber(path) {
 
 // A .pct-<id> older than the transcript's last write by more than PCT_MAX_LAG_MS predates it (a leftover from
 // before a /compact or /clear whose SessionStart cleanup did not run): ignored. The statusline rewrites it on
-// every assistant message, so a live reading is never that far behind the transcript. No transcript: no check.
+// every assistant message, so it normally trails the transcript by seconds; a longer lag (e.g. a >2 min tool call
+// before the turn ends) can also hit a live reading, which is why a stale one only HOLDS (see readPct). No transcript: no check.
 const PCT_MAX_LAG_MS = 120000;
 // Returns { n, stale } or null. A stale reading is never used to pause; but it is not proof of "below threshold"
 // either (a live .pct can lag after a >2 min tool call), so a stale >= THRESHOLD reading with own < THRESHOLD makes
-// the hook neither notify nor re-arm. A stale .pct with NO own measurement (no window) falls to CU12, as if absent.
+// the hook neither notify nor re-arm. A stale .pct with NO own measurement (no window) falls to the .flush armed value if present, else CU12, as if absent.
 function readPct(path, transcriptPath) {
   const n = readNumber(path);
   if (n === null) return null;
