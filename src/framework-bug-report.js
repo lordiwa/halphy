@@ -270,17 +270,19 @@ const EMPTY_VALUES = new Set(['undefined', 'null', 'expired', 'none']);
 const NON_CREDENTIAL_KEYS = new Set(['sort_key', 'primary_key', 'foreign_key', 'partition_key', 'cache_key']);
 // Returns the end of the exempted part of the value (the heads after it are still scanned), or -1 when the value is masked as before.
 function exemptEnd(text, head, offset, span, kv) {
-  const name = head.replace(/["'”’]?[^\S\r\n]*[=:]$|\s*=$/, '').toLowerCase();
+  if (span[1] - span[0] > 160) return -1;   // every exempt shape is a short value; also keeps the per-head cost flat
   const raw = text.slice(span[0], span[1]), val = raw.trim();
-  if (EMPTY_VALUES.has(val.replace(/[,;]$/, '').toLowerCase())) return span[1];                       // CU2: token: undefined
+  if (val.length < 10 && EMPTY_VALUES.has(val.replace(/[,;]$/, '').toLowerCase())) return span[1];     // CU2: token: undefined
+  const name = head.replace(/["'”’]?[^\S\r\n]*[=:]$|\s*=$/, '').toLowerCase();
   if (kv && name === 'token' && head.endsWith(':') && !/[\r\n]/.test(text.slice(offset + head.length, span[0])) && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {  // CU1: parser error "Unexpected token: export"
-    const w = /^[A-Za-z_$]{1,30}(?![\w$])/.exec(raw);
-    if (w) return span[0] + w[0].length;
+    // the word must be the WHOLE value: nothing but one closing punctuation mark before the end of the line
+    if (/^[a-z_$]{1,30}[.,;:!?)]?\s*$/.test(text.slice(span[0], lineEnd(text, span[0])))) return span[1];
   }
-  if (kv && name === 'pwd' && !/[\w&?;-]/.test(text[offset - 1] ?? '') && /^(?:\/|[A-Za-z]:[\\/])[\w.\-/\\~]*$/.test(val)) return span[1];            // CU3: pwd: /home/me/project (a path, not password)
+  if (kv && /^(?:pwd|PWD)$/.test(head.slice(0, 3)) && name === 'pwd' && /^[^\S\r\n]*(?:export[^\S\r\n]+)?$/.test(text.slice(text.lastIndexOf('\n', offset - 1) + 1, offset)) && /^(?:\/|[A-Za-z]:[\\/])[\w.\-/\\~]*$/.test(val)
+      && !val.split(/[\\/]/).some((seg) => /\d/.test(seg) && /[A-Za-z]/.test(seg))) return span[1];   // a segment mixing letters and digits looks like a password: masked            // CU3: pwd: /home/me/project (a path, not password)
   if (!kv && NON_CREDENTIAL_KEYS.has(name)) {                                                         // CU4: sort_key=name (short identifier only)
     const w = /^[A-Za-z_][\w.-]{0,15}(?![\w.-])/.exec(raw);
-    if (w && !(/\d/.test(w[0]) && /[A-Za-z]/.test(w[0])) && !/[a-z][A-Z]/.test(w[0])) return span[0] + w[0].length;
+    if (w && !(/\d/.test(w[0]) && /[A-Za-z]/.test(w[0])) && !/[a-z][A-Z]/.test(w[0]) && /^(?:\s*$|&[\w.-]+=)/.test(raw.slice(w[0].length))) return span[0] + w[0].length;
   }
   // CU5: code, not a secret: "const token = getToken(req);" (a declaration or a trailing ";", identifier-only arguments, the call is the whole value)
   if (/^[a-z_$][\w$.]{2,}\(\s*[A-Za-z_$.]+(?:\s*,\s*[A-Za-z_$.]+)*\s*\);?$/.test(val) && !/\d/.test(val)
@@ -784,7 +786,11 @@ const LEGACY_PASSES = [
       const word = /[A-Za-z0-9\-._~+/]+=*$/.exec(m[0])[0].toLowerCase();
       const bearer = /Bearer/i.test(m[0].slice(0, m[0].length - word.length));
       // TASK-265 CU6: prose after "Authorization:" / "bearer" ("Authorization: required ...", "The bearer token was rejected") is not a credential
-      if ((bearer ? BEARER_PROSE : AUTH_PROSE).has(word)) continue;
+      if ((bearer ? BEARER_PROSE : AUTH_PROSE).has(word)) {
+        NEXT_WORD_RE.lastIndex = re.lastIndex;   // "Bearer token abc.def.ghi": a credential-looking word follows, so mask
+        const nx = NEXT_WORD_RE.exec(w);
+        if (!(nx && /[\d.+/=_-]/.test(nx[1]))) continue;
+      }
       edits.push([m.index, m.index + m[0].length, 'bearer_token']);
     }
   },
@@ -796,6 +802,7 @@ const LEGACY_PASSES = [
   entropyEdits,
 ];
 
+const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
 const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);
 const BARE_SCHEME_RE = /^Authorization:[^\S\r\n]*(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)$/i;
