@@ -35981,6 +35981,7 @@ var clearLineEnd = () => {
   leEnd = 0;
   nvText = null;
   nvFrom = 0;
+  bcText = null;
   nnText = null;
   nnFrom = 0;
   lnText = null;
@@ -36690,21 +36691,15 @@ var LEGACY_PASSES = [
         if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
           NEXT_WORD_RE.lastIndex = e;
           const nx = NEXT_WORD_RE.exec(w);
-          const span = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
-          if (!span) continue;
-          let ve = span;
-          const probe = new RegExp(re.source, re.flags);
-          for (probe.lastIndex = e; ; ) {
-            const pm = probe.exec(w);
-            if (!pm || pm.index >= ve) break;
-            ve = Math.max(ve, pm.index + pm[0].length);
-          }
-          edits.push([m.index, ve, "bearer_token"]);
-          re.lastIndex = ve;
+          const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+          if (!ve) continue;
+          let st = m.index;
+          while (st > 0 && (!edits.length || st > edits[edits.length - 1][1]) && /[\w.~+/=-]/.test(w[st - 1])) st--;
+          pushEdit(edits, st, ve);
           continue;
         }
       }
-      edits.push([m.index, e, "bearer_token"]);
+      pushEdit(edits, m.index, e);
     }
   },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
@@ -36714,24 +36709,44 @@ var LEGACY_PASSES = [
   (w, edits) => assignEdits(w, KV_HEAD_RE, "kv_secret", true, edits),
   entropyEdits
 ];
-var WRAPPERS = [["**", "**"], ['\\"', '\\"'], ["`", "`"], ['"', '"'], ["'", "'"], ["\u201C", "\u201D"], ["\u2018", "\u2019"], ["(", ")"], ["<", ">"], ["[", "]"], ["*", "*"]];
+function pushEdit(edits, st, en) {
+  const last = edits[edits.length - 1];
+  if (last && st <= last[1]) {
+    if (en > last[1]) last[1] = en;
+  } else edits.push([st, en, "bearer_token"]);
+}
+var WRAPPERS = [["**", "**", 1], ['\\"', '\\"'], ["`", "`"], ['"', '"'], ["'", "'"], ["\u201C", "\u201D"], ["\u2018", "\u2019"], ["(", ")", 1], ["<", ">"], ["[", "]"], ["*", "*", 1]];
+var credLike = (text2, len) => len >= 10 && new RegExp("\\p{L}", "u").test(text2) && /[^\p{L}\s]/u.test(text2);
+var bcText = null;
+var bcCache = /* @__PURE__ */ new Map();
+function nextCloser(w, c, from) {
+  if (bcText !== w) {
+    bcText = w;
+    bcCache.clear();
+  }
+  const h = bcCache.get(c);
+  if (h && from >= h.from && (h.idx < 0 || h.idx >= from)) return h.idx;
+  const idx = w.indexOf(c, from);
+  bcCache.set(c, { from, idx });
+  return idx;
+}
+var isWs = (ch) => /\s/.test(ch);
 function bearerValueSpan(w, vs) {
-  let ve = vs, inner = null;
-  for (const [o, c] of WRAPPERS) {
+  let we = vs;
+  while (we < w.length && !isWs(w[we])) we++;
+  for (const [o, c, tight] of WRAPPERS) {
     if (!w.startsWith(o, vs)) continue;
-    const nl = w.indexOf("\n", vs), lim = nl < 0 ? w.length : nl;
-    const ci = w.indexOf(c, vs + o.length);
-    if (ci > vs + o.length && ci < lim) {
-      ve = ci + c.length;
-      inner = w.slice(vs + o.length, ci);
+    const ci = nextCloser(w, c, vs + o.length);
+    if (ci > vs + o.length && ci < lineEnd(w, vs) && !(tight && we < ci)) {
+      let ve = ci + c.length;
+      while (ve < w.length && !isWs(w[ve])) ve++;
+      if (ve > ci + c.length && ",.;:".includes(w[ve - 1])) ve--;
+      if (credLike(w.slice(vs + o.length, Math.min(ci, vs + o.length + 256)), ci - vs - o.length)) return ve;
     }
     break;
   }
-  if (inner === null) {
-    while (ve < w.length && !/\s/.test(w[ve])) ve++;
-    inner = w.slice(vs, ve);
-  }
-  return inner.length >= 10 && new RegExp("\\p{L}", "u").test(inner) && /[^\p{L}\s]/u.test(inner) ? ve : 0;
+  if (we > vs && ",.;:".includes(w[we - 1])) we--;
+  return credLike(w.slice(vs, Math.min(we, vs + 256)), we - vs) ? we : 0;
 }
 var NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 var BEARER_PROSE = /* @__PURE__ */ new Set(["token", "auth", "header", "authentication", "authorization", "scheme"]);
