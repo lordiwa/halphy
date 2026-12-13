@@ -36691,6 +36691,13 @@ var LEGACY_PASSES = [
           NEXT_WORD_RE.lastIndex = e;
           const nx = NEXT_WORD_RE.exec(w);
           if (!(nx && /[\d.+/=_-]/.test(nx[1]))) continue;
+          let ve = e + nx[0].length - nx[1].length;
+          if (w[ve] === '"' || w[ve] === "'") ve++;
+          const vs = ve;
+          while (ve < w.length && BEARER_CHAR[w.charCodeAt(ve)] === 1) ve++;
+          edits.push([m.index, ve > vs ? ve : e, "bearer_token"]);
+          re.lastIndex = Math.max(re.lastIndex, ve);
+          continue;
         }
       }
       edits.push([m.index, e, "bearer_token"]);

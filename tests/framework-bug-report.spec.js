@@ -567,6 +567,28 @@ describe('AC4 — scrubSecrets: Authorization/Bearer header patterns', () => {
     expect(out).not.toMatch(/mySecretToken123456/);
     expect(out).toMatch(/\[REDACTED/);
   });
+
+  // TASK-278 — prevents a credential after a prose word ("Bearer token <value>") from being left readable in a filed report.
+  it.each([
+    'Bearer token abc123def456ghi789',
+    'Bearer token abc.def.ghi',
+    'Authorization: Bearer token abc123def456ghi789',
+    'Bearer token "abc123def456ghi789"',
+    'Bearer token abc123def456ghi789 was rejected',
+    'Bearer header abc123def456ghi789',
+    'Bearer scheme abc123def456ghi789',
+    'Authorization: invalid abc123def456ghi789',
+    'Authorization: expired abc123def456ghi789',
+  ])('masks the value after a prose word: %s', (input) => {
+    const out = scrubSecrets(input);
+    expect(out).not.toMatch(/abc123def456ghi789|abc|def456|ghi/);
+    expect(out).toMatch(/\[REDACTED:bearer_token\]/);
+  });
+
+  it('keeps prose after the value and plain prose untouched', () => {
+    expect(scrubSecrets('Bearer token abc123def456ghi789 was rejected')).toBe('[REDACTED:bearer_token] was rejected');
+    for (const s of ['The bearer token was rejected', 'Authorization: required for this endpoint', 'Bearer token expired']) expect(scrubSecrets(s)).toBe(s);
+  });
 });
 
 describe('AC4 — scrubSecrets: env-var assignment patterns', () => {
