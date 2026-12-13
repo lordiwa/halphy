@@ -151,7 +151,7 @@ function nextValueLine(text, p) {
 // End of the line holding index i (index of its "\n", or text.length). The last answer is cached while i stays at or below it,
 // so many values on one long line cost one scan instead of one scan per head (R11-M1).
 let leText = null, leFrom = 0, leEnd = 0;   // cleared by clearLineEnd() when scrubSecrets returns (R12-L4)
-const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; bcText = null; nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
+const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; bcText = null; wcText = null; nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
 function lineEnd(text, i) {
   if (text === leText && i >= leFrom && i <= leEnd) { leFrom = i; return leEnd; }
   let le = text.indexOf('\n', i);
@@ -814,9 +814,15 @@ const LEGACY_PASSES = [
           const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
           if (!ve) continue;
           // TASK-278: the credential is AFTER the prose word, so the mask reaches past it. A header glued to a preceding run ("secret123-Authorization: x")
-          // takes the run with it (the entropy pass used to mask it). A later match inside the value goes through this loop and merges (pushEdit).
-          let st = m.index;
-          while (st > 0 && (!edits.length || st > edits[edits.length - 1][1]) && /[\w.~+/=-]/.test(w[st - 1])) st--;
+          // takes the run with it only when that whole run was an entropy hit on main (the entropy pass used to mask it); otherwise the mask starts at the header.
+          // A later match inside the value goes through this loop and merges (pushEdit).
+          let st = m.index, rs = st;
+          const floor = edits.length ? edits[edits.length - 1][1] : 0;
+          while (rs > floor && ENTROPY_CHAR.test(w[rs - 1])) rs--;
+          if (rs < st) {
+            let re2 = st; while (re2 < w.length && ENTROPY_CHAR.test(w[re2])) re2++;
+            if (re2 - rs >= 32 && entropyVerdict(w.slice(rs, re2))) st = rs;
+          }
           pushEdit(edits, st, ve);
           continue;
         }
@@ -852,20 +858,32 @@ function nextCloser(w, c, from) {
   return idx;
 }
 const isWs = (ch) => /\s/.test(ch);
+const ENTROPY_CHAR = /[A-Za-z0-9+/_=-]/;
+let wcText = null, wcFrom = 0, wcTo = 0;   // end of the non-blank run holding `from`; the answer is reused for every opener that resolves to the same closer (linear)
+function wordEnd(w, from) {
+  if (w === wcText && from >= wcFrom && from <= wcTo) return wcTo;
+  let e = from; while (e < w.length && !isWs(w[e])) e++;
+  wcText = w; wcFrom = from; wcTo = e;
+  return e;
+}
 function bearerValueSpan(w, vs) {
   let we = vs; while (we < w.length && !isWs(w[we])) we++;
   for (const [o, c, tight] of WRAPPERS) {
     if (!w.startsWith(o, vs)) continue;
     const ci = nextCloser(w, c, vs + o.length);
-    if (ci > vs + o.length && ci < lineEnd(w, vs) && !(tight && we < ci)) {
-      let ve = ci + c.length; while (ve < w.length && !isWs(w[ve])) ve++;
-      if (ve > ci + c.length && ',.;:'.includes(w[ve - 1])) ve--;
+    // an apostrophe closes only before a blank / punctuation / the end ("'cause ... don't" is prose, not a quoted value)
+    if (ci > vs + o.length && ci < lineEnd(w, vs) && !(tight && we < ci) && !(o === "'" && /\w/.test(w[ci + 1] ?? ''))) {
+      const after = ci + c.length;
+      let ve = wordEnd(w, after);
+      if (ve > after && ',.;:'.includes(w[ve - 1])) ve--;
       if (credLike(w.slice(vs + o.length, Math.min(ci, vs + o.length + 256)), ci - vs - o.length)) return ve;
+      if (ve === after) return 0;   // a wrapped plain word ("(optional)", "\"required\"") is prose; glued text after the closer is judged with the word below
     }
     break;
   }
   if (we > vs && ',.;:'.includes(w[we - 1])) we--;
-  return credLike(w.slice(vs, Math.min(we, vs + 256)), we - vs) ? we : 0;
+  let ts = vs; for (const [o] of WRAPPERS) if (w.startsWith(o, vs) && o.length < we - vs) { ts = vs + o.length; break; }   // an opener alone is not a symbol
+  return credLike(w.slice(ts, Math.min(we, ts + 256)), we - ts) ? we : 0;
 }
 const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);

@@ -612,7 +612,10 @@ describe('AC4 — scrubSecrets: Authorization/Bearer header patterns', () => {
   // Harm: prevents the scrubber from deleting non-secret diagnostic prose a maintainer needs for triage (and from orphaning prose after a value).
   it('keeps prose after the value and plain prose untouched', () => {
     expect(scrubSecrets('Bearer token abc123def456ghi789 was rejected')).toBe('[REDACTED:bearer_token] was rejected');
-    for (const s of ['The bearer token was rejected', 'Authorization: required for this endpoint', 'Bearer token expired', 'Authorization: error 401 unauthorized', 'Bearer token v2 is required', 'Bearer token re-issued today', 'Bearer token 2026-12-13 was rejected', 'Bearer token authentication, then retry', 'Bearer token expiration: 3600', 'Bearer token (see the docs) ok']) expect(scrubSecrets(s)).toBe(s);
+    for (const s of ['The bearer token was rejected', 'Authorization: required for this endpoint', 'Bearer token expired', 'Authorization: error 401 unauthorized', 'Bearer token v2 is required', 'Bearer token re-issued today', 'Bearer token 2026-12-13 was rejected', 'Bearer token authentication, then retry', 'Bearer token expiration: 3600', 'Bearer token (see the docs) ok',
+      'Bearer token (optional)', 'Bearer token "required"', 'Bearer token (mandatory) must be sent', 'Bearer token **optional**', 'Authorization: header "Authorization"',
+      "Authorization: failed 'cause the server returned 500, don't retry"]) expect(scrubSecrets(s)).toBe(s);
+    expect(scrubSecrets('curl -H Proxy-Authorization: invalid abc123def456ghi789')).toBe('curl -H Proxy-[REDACTED:bearer_token]');   // the text before the header survives
   });
 });
 
@@ -1552,6 +1555,7 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       // R1-H2 / R1-H3 shapes and the CU22 column table
       'password:\n#'.repeat(20000), 'A_KEY=\n#'.repeat(20000), '<password>\n#'.repeat(20000), '["password"]=\n#'.repeat(20000),
       '--user='.repeat(20000), '=-u'.repeat(20000), '(-u'.repeat(20000), '--user=x,'.repeat(20000), '| Name | Password |\n|---|---|\n' + '| bob | s |\n'.repeat(20000),
+      'Bearer token \u201cx1 '.repeat(4000) + '\u201d' + 'a'.repeat(64000), 'Bearer token <x '.repeat(4000) + '>' + 'a'.repeat(64000),   // TASK-278: many openers, one far closer
       wide(160000), 'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
     // CLASS GUARD, rule 2: every delimiter / space / short key-separator pattern, as ~160 KB runs on one line and across many lines, alone and

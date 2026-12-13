@@ -152,6 +152,7 @@ var clearLineEnd = () => {
   nvText = null;
   nvFrom = 0;
   bcText = null;
+  wcText = null;
   nnText = null;
   nnFrom = 0;
   lnText = null;
@@ -863,8 +864,14 @@ var LEGACY_PASSES = [
           const nx = NEXT_WORD_RE.exec(w);
           const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
           if (!ve) continue;
-          let st = m.index;
-          while (st > 0 && (!edits.length || st > edits[edits.length - 1][1]) && /[\w.~+/=-]/.test(w[st - 1])) st--;
+          let st = m.index, rs = st;
+          const floor = edits.length ? edits[edits.length - 1][1] : 0;
+          while (rs > floor && ENTROPY_CHAR.test(w[rs - 1])) rs--;
+          if (rs < st) {
+            let re2 = st;
+            while (re2 < w.length && ENTROPY_CHAR.test(w[re2])) re2++;
+            if (re2 - rs >= 32 && entropyVerdict(w.slice(rs, re2))) st = rs;
+          }
           pushEdit(edits, st, ve);
           continue;
         }
@@ -901,22 +908,41 @@ function nextCloser(w, c, from) {
   return idx;
 }
 var isWs = (ch) => /\s/.test(ch);
+var ENTROPY_CHAR = /[A-Za-z0-9+/_=-]/;
+var wcText = null;
+var wcFrom = 0;
+var wcTo = 0;
+function wordEnd(w, from) {
+  if (w === wcText && from >= wcFrom && from <= wcTo) return wcTo;
+  let e = from;
+  while (e < w.length && !isWs(w[e])) e++;
+  wcText = w;
+  wcFrom = from;
+  wcTo = e;
+  return e;
+}
 function bearerValueSpan(w, vs) {
   let we = vs;
   while (we < w.length && !isWs(w[we])) we++;
   for (const [o, c, tight] of WRAPPERS) {
     if (!w.startsWith(o, vs)) continue;
     const ci = nextCloser(w, c, vs + o.length);
-    if (ci > vs + o.length && ci < lineEnd(w, vs) && !(tight && we < ci)) {
-      let ve = ci + c.length;
-      while (ve < w.length && !isWs(w[ve])) ve++;
-      if (ve > ci + c.length && ",.;:".includes(w[ve - 1])) ve--;
+    if (ci > vs + o.length && ci < lineEnd(w, vs) && !(tight && we < ci) && !(o === "'" && /\w/.test(w[ci + 1] ?? ""))) {
+      const after = ci + c.length;
+      let ve = wordEnd(w, after);
+      if (ve > after && ",.;:".includes(w[ve - 1])) ve--;
       if (credLike(w.slice(vs + o.length, Math.min(ci, vs + o.length + 256)), ci - vs - o.length)) return ve;
+      if (ve === after) return 0;
     }
     break;
   }
   if (we > vs && ",.;:".includes(w[we - 1])) we--;
-  return credLike(w.slice(vs, Math.min(we, vs + 256)), we - vs) ? we : 0;
+  let ts = vs;
+  for (const [o] of WRAPPERS) if (w.startsWith(o, vs) && o.length < we - vs) {
+    ts = vs + o.length;
+    break;
+  }
+  return credLike(w.slice(ts, Math.min(we, ts + 256)), we - ts) ? we : 0;
 }
 var NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 var BEARER_PROSE = /* @__PURE__ */ new Set(["token", "auth", "header", "authentication", "authorization", "scheme"]);
