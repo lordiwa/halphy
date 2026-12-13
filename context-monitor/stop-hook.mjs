@@ -3,9 +3,9 @@
  * stop-hook.mjs — Stop hook (TASK-271 rewrite of the TASK-008 hook).
  *
  * It MEASURES context itself (measure.mjs: transcript tokens / window size, or a ready
- * used_percentage), so it works in the desktop app where the statusline never runs. When its
- * own input cannot be measured it falls back to the statusline's evidence (.pct-<id> = last
- * measured %, .flush-<id> = crossed) before declaring CU12.
+ * used_percentage), so it works in the desktop app where the statusline never runs. When the
+ * statusline (CLI) also left a fresh reading (.pct-<id>) the HIGHER of the two decides; one alone
+ * decides when the other is missing; then .flush-<id> (crossed), before declaring CU12.
  *   CU9  usage >= THRESHOLD: write a checkpoint with real state into the active bundle and block
  *        ONCE per crossing, telling the model to refresh the handoff and tell the human
  *        "pausá con /clear, o compactá". Re-arms when usage drops below THRESHOLD.
@@ -21,7 +21,7 @@
  * session id is sanitized (usage.mjs#safeSessionId). Never throws.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { THRESHOLD, armedFlagName, instructedFlagName, unmeasuredFlagName, pctFlagName } from './usage.mjs';
 import { measureContext, writeCheckpoint, activeBundle, claim, release, resolveRoot, sentinelDirFor } from './measure.mjs';
@@ -43,6 +43,19 @@ function readNumber(path) {
   }
 }
 
+// A .pct-<id> older than the transcript's last write by more than PCT_MAX_LAG_MS predates it (a leftover from
+// before a /compact or /clear whose SessionStart cleanup did not run): ignored. The statusline rewrites it on
+// every assistant message, so a live reading is never that far behind the transcript. No transcript: no check.
+const PCT_MAX_LAG_MS = 120000;
+function freshPct(path, transcriptPath) {
+  const n = readNumber(path);
+  if (n === null) return null;
+  try {
+    if (typeof transcriptPath === 'string' && transcriptPath && statSync(transcriptPath).mtimeMs - statSync(path).mtimeMs > PCT_MAX_LAG_MS) return null;
+  } catch { /* transcript unreadable: keep the reading */ }
+  return n;
+}
+
 try {
   const data = readStdin();
   const sessionId = data?.session_id;
@@ -51,18 +64,18 @@ try {
   const instructed = instructedFlagName(sessionId);
   const unmeasured = unmeasuredFlagName(sessionId);
 
-  // 1) own measurement; 2) statusline evidence; 3) nothing -> CU12.
+  // 1) own measurement and the statusline's .pct-<id>: the HIGHER wins (the statusline reads Claude Code's own
+  // used_percentage, while the Stop input's context_window_size can exceed the real window: measured 19% vs the
+  // statusline's 47%); one alone decides; 2) statusline arm flag; 3) nothing -> CU12.
   let m = measureContext(data);
+  const pct = freshPct(join(dir, pctFlagName(sessionId)), data?.transcript_path);
+  if (pct !== null && (m === null || pct > m.percent)) {
+    m = { percent: pct, tokens: m?.tokens ?? null, windowSize: m?.windowSize ?? null, source: 'statusline' };
+  }
   if (m === null) {
-    const pct = readNumber(join(dir, pctFlagName(sessionId)));
-    if (pct !== null) m = { percent: pct, tokens: null, windowSize: null };
-    else {
-      const armed = readNumber(join(dir, armedFlagName(sessionId)));
-      if (armed !== null) m = { percent: armed, tokens: null, windowSize: null };
-      else {
-        if (existsSync(join(dir, armedFlagName(sessionId)))) m = { percent: THRESHOLD, tokens: null, windowSize: null };
-      }
-    }
+    const armed = readNumber(join(dir, armedFlagName(sessionId)));
+    if (armed !== null) m = { percent: armed, tokens: null, windowSize: null, source: 'statusline' };
+    else if (existsSync(join(dir, armedFlagName(sessionId)))) m = { percent: THRESHOLD, tokens: null, windowSize: null, source: 'statusline' };
   }
 
   if (m === null) {
@@ -79,7 +92,7 @@ try {
     } else if (data?.stop_hook_active !== true && claim(dir, instructed) !== 'exists') {
       const pct = Math.round(m.percent * 10) / 10;
       const saved = writeCheckpoint(root, data, {
-        trigger: 'threshold', used_percent: pct, tokens: m.tokens, context_window_size: m.windowSize,
+        trigger: 'threshold', used_percent: pct, tokens: m.tokens, context_window_size: m.windowSize, source: m.source ?? 'own',
         session_id: typeof sessionId === 'string' ? sessionId : null, threshold: THRESHOLD,
       });
       const bundle = activeBundle(root);

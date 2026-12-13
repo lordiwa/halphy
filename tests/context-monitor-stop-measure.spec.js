@@ -1,7 +1,7 @@
 // TASK-271. Harm lines are on each test.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -80,6 +80,24 @@ describe('context stop hook (TASK-271)', () => {
     expect(JSON.stringify(h.Stop)).toContain('context-monitor/stop-hook.mjs');
     expect(JSON.stringify(h.PreCompact)).toContain('context-monitor/pre-compact.mjs');
     expect(JSON.stringify(h.SessionStart)).toContain('context-monitor/checkpoint-restore.mjs');
+  });
+
+  // Harm: UAT-measured miss: the Stop input claimed a 1M window (own 19%) while the statusline read 47% of the real
+  // ~400K, so the 35% pause never fired in the terminal; and a .pct left from before a /compact must not pause a fresh session.
+  it('CU9: the higher of own measurement and the statusline .pct decides; a stale .pct is ignored', () => {
+    const dir = join(root, '.claude', 'context-monitor');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, '.pct-s1'), '47');
+    const hit = run('stop-hook.mjs', input(189778));
+    expect(hit.reason).toContain('pausá con /clear, o compactá');
+    expect(JSON.parse(readFileSync(cpPath(), 'utf8'))).toMatchObject({ used_percent: 47, source: 'statusline' });
+    expect(run('stop-hook.mjs', input(189778))).toBeNull(); // once per crossing, on the combined reading
+    // stale: .pct is 10 minutes older than the transcript, own reading is 19%
+    const t = transcript(189778);
+    const old = new Date(Date.now() - 600000);
+    writeFileSync(join(dir, '.pct-s3'), '47');
+    utimesSync(join(dir, '.pct-s3'), old, old);
+    expect(run('stop-hook.mjs', { session_id: 's3', cwd: root, transcript_path: t, context_window: { context_window_size: 1000000 } })).toBeNull();
   });
 
   // 4th spec, over the min(criteria,3) cap, justified: dangerous surface (fs unlink/state mutation driven by

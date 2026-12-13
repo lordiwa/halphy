@@ -175,7 +175,7 @@ Percent = tokens on the last non-sidechain assistant line of `transcript_path`
 (`input + cache_read + cache_creation`) / `context_window.context_window_size`; a ready
 `context_window.used_percentage` is preferred when present. At >= 35% it writes a checkpoint and
 blocks ONCE per crossing (`decision: "block"`, `reason`; sentinel `.instructed-<id>`, exclusive-create,
-`stop_hook_active` respected), re-arming when usage drops below 35%. When it cannot measure and the
+`stop_hook_active` respected), re-arming when the combined reading drops below 35%. When it cannot measure and the
 statusline left no evidence, it says so ONCE (`.unmeasured-<id>`, CU12) instead of going silent.
 
 **Component B — checkpoint in the session bundle.** `state/sessions/<id>/context-checkpoint.json`
@@ -189,7 +189,11 @@ the checkpoint's copies AND the bundle's `updated_at` is not newer than the chec
 as refreshed whether or not `updated_at` moves, so a stale copy is never proposed over a fresh handoff.
 
 **Component D — statusline (CLI only, optional fallback).** Keeps the bar and writes `.pct-<id>` and
-`.flush-<id>`; the Stop hook reads them only when its own input has no measurement.
+`.flush-<id>`. The Stop hook takes the HIGHER of its own measurement and `.pct-<id>` (the Stop input's
+`context_window_size` can exceed the real window, e.g. 1,000,000 vs ~400K: own 19% vs statusline 47%), so the
+pause also fires in the terminal; with only one available it uses that one, with neither it says CU12. A `.pct-<id>`
+older than the transcript's last write by more than 2 minutes is a leftover from before a compaction and is ignored.
+The checkpoint's `source` records which reading decided (`own` or `statusline`).
 
 **Wiring:** the plugin's `hooks/hooks.json` wires Stop, PreCompact and the SessionStart restore.
 Consumer projects where `init` also wrote a Stop entry do not double-notify (atomic sentinel claim).

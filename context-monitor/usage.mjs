@@ -18,8 +18,9 @@
  * State machine (TASK-271): the STOP hook measures context itself (measure.mjs) and owns the
  * once-per-crossing sentinel (.instructed-<id>, exclusive-create) and the CU12 sentinel
  * (.unmeasured-<id>). The statusline (CLI only; the desktop app never runs it) is a FALLBACK
- * evidence source: it writes .pct-<id> (last measured %) and .flush-<id> (armed = crossed), which
- * the Stop hook reads only when its own input cannot be measured. Re-arm: the Stop hook (or the
+ * evidence source: it writes .pct-<id> (last measured %) and .flush-<id> (armed = crossed). The Stop
+ * hook uses the HIGHER of its own measurement and a fresh .pct-<id> (the Stop input's window size can
+ * exceed the real one); .flush-<id> only when neither gives a number. Re-arm: the Stop hook (or the
  * statusline) removes .instructed-<id> when usage drops below THRESHOLD; session-start removes
  * every sentinel after /clear|/compact.
  */
