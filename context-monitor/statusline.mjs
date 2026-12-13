@@ -5,22 +5,23 @@
  * Reads the statusline JSON from stdin, computes used_percentage via
  * readUsagePercent, prints a one-line status.
  *
- * State-machine (see usage.mjs for the full design comment):
- *   - When usage >= THRESHOLD and the armed flag does NOT exist: write the
- *     armed flag (signals the stop-hook that a crossing just happened).
- *   - When usage < THRESHOLD and the armed flag exists: remove BOTH the armed
- *     flag and the instructed sentinel. This is the legitimate re-arm — the
- *     next crossing above the threshold will fire a fresh instruction.
+ * Role (TASK-271): CLI-only measurement source. The Claude desktop app NEVER runs the
+ * statusline, so the Stop hook measures context itself (stop-hook.mjs / measure.mjs). This script
+ * keeps the status bar and persists evidence the Stop hook weighs against its own measurement (the
+ * higher wins; the Stop input's window size can exceed the real one):
+ *   - .pct-<id>   — the last measured percentage (written on every run)
+ *   - .flush-<id> — armed: usage >= THRESHOLD (removed with .instructed-<id> when it drops below)
+ * The once-per-crossing notice itself is owned by the Stop hook (.instructed-<id>).
  *
  * Flag file directory (RELOCATION-SAFE):
- *   Sentinels are placed under <cwd>/.claude/context-monitor/ where cwd is
- *   read from the stdin JSON (data.cwd), falling back to process.cwd().
+ *   Sentinels are placed under <project root>/.claude/context-monitor/ (root: measure.mjs#resolveRoot —
+ *   CLAUDE_PROJECT_DIR when it holds state/session.json, else the nearest ancestor of the stdin cwd that does, else cwd).
  *   This ensures sentinels are per-project (under the consuming project's
  *   tree), not next to this script (which would put them inside the plugin
  *   directory, shared across all projects and potentially read-only).
  *
- *   armed      — .flush-<session_id>       (written here, read by stop-hook)
- *   instructed — .instructed-<session_id>  (written by stop-hook, cleared here)
+ *   armed / pct — written here, read by the stop-hook fallback
+ *   instructed  — written by the stop-hook, cleared here on re-arm
  *
  * Falls back to session id "default" when session_id is absent.
  * Never throws on bad stdin or file I/O.
@@ -32,7 +33,8 @@
 
 import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
-import { THRESHOLD, readUsagePercent, shouldFlush, armedFlagName, instructedFlagName } from './usage.mjs';
+import { THRESHOLD, readUsagePercent, shouldFlush, armedFlagName, instructedFlagName, pctFlagName } from './usage.mjs';
+import { resolveRoot, sentinelDirFor } from './measure.mjs';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -55,8 +57,7 @@ function readStdin() {
  * @returns {string} absolute path to the sentinel directory
  */
 function sentinelDir(data) {
-  const cwd = (data && data.cwd) ? data.cwd : process.cwd();
-  return join(cwd, '.claude', 'context-monitor');
+  return sentinelDirFor(resolveRoot(data));
 }
 
 function flagPath(dir, filename) {
@@ -98,7 +99,12 @@ const armedPath = flagPath(dir, armedFlagName(sessionId));
 const instructedPath = flagPath(dir, instructedFlagName(sessionId));
 const alreadyArmed = existsSync(armedPath);
 
-// Side-effect: manage the state-machine flag files
+// Side-effect: manage the state-machine flag files. The last measured percentage is also
+// persisted (.pct-<id>) so the Stop hook can take the higher of it and its own
+// measurement (TASK-271: terminal sessions).
+if (percent !== null) {
+  try { mkdirSync(dir, { recursive: true }); atomicWrite(flagPath(dir, pctFlagName(sessionId)), String(percent)); } catch { /* ignore */ }
+}
 if (shouldFlush(percent, alreadyArmed)) {
   // Usage crossed threshold and not yet armed — write the armed flag.
   // The stop-hook will detect this and emit the one-time block instruction.

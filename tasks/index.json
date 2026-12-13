@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T01:50:07.956Z",
+  "generated_at": "2026-12-13T04:24:42.621Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1594,7 +1594,7 @@
     {
       "key": "TASK-271",
       "title": "Pausa automática por contexto como parte de halphy (umbral 35%), también en la app de escritorio",
-      "status": "todo",
+      "status": "done",
       "priority": "high"
     },
     {

@@ -39,9 +39,12 @@ describe('hooks/hooks.json SubagentStop entry (TASK-219 AC4)', () => {
     expect(entry.hooks[0].command).toContain('${CLAUDE_PLUGIN_ROOT}/hooks/persist-subagent.mjs');
   });
 
+  // TASK-271: a third SessionStart entry (checkpoint-restore.mjs) was added on purpose; the two
+  // TASK-219-era entries must still be present and unchanged.
   it('leaves the two pre-existing SessionStart entries intact', () => {
     expect(Array.isArray(doc.hooks.SessionStart)).toBe(true);
-    expect(doc.hooks.SessionStart).toHaveLength(2);
+    expect(doc.hooks.SessionStart).toHaveLength(3);
+    expect(doc.hooks.SessionStart.map((e) => e.hooks[0].command).some((c) => c.includes('context-monitor/checkpoint-restore.mjs'))).toBe(true);
     const commands = doc.hooks.SessionStart.map((e) => e.hooks[0].command);
     expect(commands.some((c) => c.includes('context-monitor/repin.mjs'))).toBe(true);
     expect(commands.some((c) => c.includes('context-monitor/settings-migrate.mjs'))).toBe(true);
