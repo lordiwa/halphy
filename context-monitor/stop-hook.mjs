@@ -5,7 +5,10 @@
  * It MEASURES context itself (measure.mjs: transcript tokens / window size, or a ready
  * used_percentage), so it works in the desktop app where the statusline never runs. When the
  * statusline (CLI) also left a fresh reading (.pct-<id>) the HIGHER of the two decides; one alone
- * decides when the other is missing; then .flush-<id> (crossed), before declaring CU12.
+ * decides when the other is missing; then .flush-<id> (crossed), before declaring CU12. A .pct more than
+ * 2 min older than the transcript is stale: with no own measurement it counts as absent (-> CU12); with an
+ * own reading below THRESHOLD and a stale .pct >= THRESHOLD the hook does nothing (no notice, no re-arm).
+ * PreCompact deletes .pct/.flush/.instructed (the context was emptied).
  *   CU9  usage >= THRESHOLD: write a checkpoint with real state into the active bundle and block
  *        ONCE per crossing, telling the model to refresh the handoff and tell the human
  *        "pausá con /clear, o compactá". Re-arms when usage drops below THRESHOLD.
@@ -47,13 +50,16 @@ function readNumber(path) {
 // before a /compact or /clear whose SessionStart cleanup did not run): ignored. The statusline rewrites it on
 // every assistant message, so a live reading is never that far behind the transcript. No transcript: no check.
 const PCT_MAX_LAG_MS = 120000;
-function freshPct(path, transcriptPath) {
+// Returns { n, stale } or null. A stale reading is never used to pause; but it is not proof of "below threshold"
+// either (a live .pct can lag after a >2 min tool call), so a stale >= THRESHOLD reading with own < THRESHOLD makes
+// the hook neither notify nor re-arm. A stale .pct with NO own measurement (no window) falls to CU12, as if absent.
+function readPct(path, transcriptPath) {
   const n = readNumber(path);
   if (n === null) return null;
   try {
-    if (typeof transcriptPath === 'string' && transcriptPath && statSync(transcriptPath).mtimeMs - statSync(path).mtimeMs > PCT_MAX_LAG_MS) return null;
+    if (typeof transcriptPath === 'string' && transcriptPath && statSync(transcriptPath).mtimeMs - statSync(path).mtimeMs > PCT_MAX_LAG_MS) return { n, stale: true };
   } catch { /* transcript unreadable: keep the reading */ }
-  return n;
+  return { n, stale: false };
 }
 
 try {
@@ -68,9 +74,13 @@ try {
   // used_percentage, while the Stop input's context_window_size can exceed the real window: measured 19% vs the
   // statusline's 47%); one alone decides; 2) statusline arm flag; 3) nothing -> CU12.
   let m = measureContext(data);
-  const pct = freshPct(join(dir, pctFlagName(sessionId)), data?.transcript_path);
-  if (pct !== null && (m === null || pct > m.percent)) {
-    m = { percent: pct, tokens: m?.tokens ?? null, windowSize: m?.windowSize ?? null, source: 'statusline' };
+  const pct = readPct(join(dir, pctFlagName(sessionId)), data?.transcript_path);
+  let hold = false; // stale high .pct vs low own reading: undecidable -> neither notify nor re-arm
+  if (pct !== null && !pct.stale && (m === null || pct.n > m.percent)) {
+    // context_window_size null: the input's window is the one known to be wrong when the statusline outranks it
+    m = { percent: pct.n, tokens: m?.tokens ?? null, windowSize: null, source: 'statusline' };
+  } else if (pct !== null && pct.stale && pct.n >= THRESHOLD && m !== null && m.percent < THRESHOLD) {
+    hold = true;
   }
   if (m === null) {
     const armed = readNumber(join(dir, armedFlagName(sessionId)));
@@ -85,7 +95,7 @@ try {
         'así que NO está vigilando el umbral de ' + THRESHOLD + '%. Avisale al humano una sola vez, y que vigile el contexto por su cuenta.',
       );
     }
-  } else {
+  } else if (!hold) {
     release(dir, unmeasured); // measurable again: a later outage may be reported once more
     if (m.percent < THRESHOLD) {
       release(dir, instructed); // re-arm for the next crossing

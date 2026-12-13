@@ -8,13 +8,19 @@
  * nothing. Input: { session_id, transcript_path, cwd, trigger }. Never throws.
  */
 import { readFileSync } from 'node:fs';
-import { measureContext, writeCheckpoint, resolveRoot } from './measure.mjs';
+import { measureContext, writeCheckpoint, resolveRoot, release, sentinelDirFor } from './measure.mjs';
+import { pctFlagName, armedFlagName, instructedFlagName } from './usage.mjs';
 
 try {
   let data = {};
   try { data = JSON.parse(readFileSync(0, 'utf8')) ?? {}; } catch { /* empty input */ }
   const m = measureContext(data);
-  writeCheckpoint(resolveRoot(data), data, {
+  const root = resolveRoot(data);
+  // Compaction empties the context: the statusline's last % (.pct), the armed flag and the once-per-crossing
+  // sentinel all describe the PRE-compaction window. Clearing them (session-start.mjs is not wired under the
+  // plugin) stops a stale high .pct from pausing a fresh context and re-arms the next crossing.
+  for (const n of [pctFlagName(data.session_id), armedFlagName(data.session_id), instructedFlagName(data.session_id)]) release(sentinelDirFor(root), n);
+  writeCheckpoint(root, data, {
     trigger: data.trigger === 'auto' ? 'precompact-auto' : 'precompact-manual',
     used_percent: m ? Math.round(m.percent * 10) / 10 : null,
     tokens: m ? m.tokens : null,

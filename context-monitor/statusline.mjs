@@ -7,8 +7,8 @@
  *
  * Role (TASK-271): CLI-only measurement source. The Claude desktop app NEVER runs the
  * statusline, so the Stop hook measures context itself (stop-hook.mjs / measure.mjs). This script
- * keeps the status bar and persists evidence the Stop hook uses ONLY as a fallback when its own
- * input cannot be measured (terminal sessions whose Stop input lacks context_window):
+ * keeps the status bar and persists evidence the Stop hook weighs against its own measurement (the
+ * higher wins; the Stop input's window size can exceed the real one):
  *   - .pct-<id>   — the last measured percentage (written on every run)
  *   - .flush-<id> — armed: usage >= THRESHOLD (removed with .instructed-<id> when it drops below)
  * The once-per-crossing notice itself is owned by the Stop hook (.instructed-<id>).
@@ -100,8 +100,8 @@ const instructedPath = flagPath(dir, instructedFlagName(sessionId));
 const alreadyArmed = existsSync(armedPath);
 
 // Side-effect: manage the state-machine flag files. The last measured percentage is also
-// persisted (.pct-<id>) so the Stop hook can fall back to it when its own input has no
-// measurement (TASK-271 R-3: terminal sessions).
+// persisted (.pct-<id>) so the Stop hook can take the higher of it and its own
+// measurement (TASK-271: terminal sessions).
 if (percent !== null) {
   try { mkdirSync(dir, { recursive: true }); atomicWrite(flagPath(dir, pctFlagName(sessionId)), String(percent)); } catch { /* ignore */ }
 }

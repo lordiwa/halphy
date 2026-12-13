@@ -17,12 +17,13 @@
  *
  * State machine (TASK-271): the STOP hook measures context itself (measure.mjs) and owns the
  * once-per-crossing sentinel (.instructed-<id>, exclusive-create) and the CU12 sentinel
- * (.unmeasured-<id>). The statusline (CLI only; the desktop app never runs it) is a FALLBACK
+ * (.unmeasured-<id>). The statusline (CLI only; the desktop app never runs it) is a second
  * evidence source: it writes .pct-<id> (last measured %) and .flush-<id> (armed = crossed). The Stop
  * hook uses the HIGHER of its own measurement and a fresh .pct-<id> (the Stop input's window size can
  * exceed the real one); .flush-<id> only when neither gives a number. Re-arm: the Stop hook (or the
- * statusline) removes .instructed-<id> when usage drops below THRESHOLD; session-start removes
- * every sentinel after /clear|/compact.
+ * statusline) removes .instructed-<id> when usage drops below THRESHOLD; pre-compact.mjs removes
+ * .pct/.flush/.instructed before a compaction (session-start.mjs does so after /clear|/compact but is
+ * not wired under the plugin).
  */
 
 /**
@@ -95,7 +96,7 @@ export function unmeasuredFlagName(sessionId) {
   return `.unmeasured-${safeSessionId(sessionId)}`;
 }
 
-/** Filename of the last percentage the statusline measured (read by the Stop hook as fallback, TASK-271). */
+/** Filename of the last percentage the statusline measured (the Stop hook takes the higher of it and its own reading, TASK-271). */
 export function pctFlagName(sessionId) {
   return `.pct-${safeSessionId(sessionId)}`;
 }

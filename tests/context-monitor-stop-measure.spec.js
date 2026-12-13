@@ -82,28 +82,41 @@ describe('context stop hook (TASK-271)', () => {
     expect(JSON.stringify(h.SessionStart)).toContain('context-monitor/checkpoint-restore.mjs');
   });
 
+  const sdir = () => { const d = join(root, '.claude', 'context-monitor'); mkdirSync(d, { recursive: true }); return d; };
+
   // Harm: UAT-measured miss: the Stop input claimed a 1M window (own 19%) while the statusline read 47% of the real
-  // ~400K, so the 35% pause never fired in the terminal; and a .pct left from before a /compact must not pause a fresh session.
-  it('CU9: the higher of own measurement and the statusline .pct decides; a stale .pct is ignored', () => {
-    const dir = join(root, '.claude', 'context-monitor');
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, '.pct-s1'), '47');
-    const hit = run('stop-hook.mjs', input(189778));
-    expect(hit.reason).toContain('pausá con /clear, o compactá');
-    expect(JSON.parse(readFileSync(cpPath(), 'utf8'))).toMatchObject({ used_percent: 47, source: 'statusline' });
+  // ~400K, so the 35% pause never fired in the terminal.
+  it('CU9: the higher of own measurement and the statusline .pct decides', () => {
+    writeFileSync(join(sdir(), '.pct-s1'), '47');
+    expect(run('stop-hook.mjs', input(189778)).reason).toContain('pausá con /clear, o compactá');
+    expect(JSON.parse(readFileSync(cpPath(), 'utf8'))).toMatchObject({ used_percent: 47, source: 'statusline', context_window_size: null });
     expect(run('stop-hook.mjs', input(189778))).toBeNull(); // once per crossing, on the combined reading
-    // stale: .pct is 10 minutes older than the transcript, own reading is 19%
-    const t = transcript(189778);
-    const old = new Date(Date.now() - 600000);
-    writeFileSync(join(dir, '.pct-s3'), '47');
-    utimesSync(join(dir, '.pct-s3'), old, old);
-    expect(run('stop-hook.mjs', { session_id: 's3', cwd: root, transcript_path: t, context_window: { context_window_size: 1000000 } })).toBeNull();
+  });
+
+  // Harm: a .pct left from before a /compact pauses a fresh context; or a live-but-lagging .pct (turn ending after a
+  // >2 min tool call) is discarded, re-arms, and the next fresh .pct fires the notice twice for one crossing.
+  it('CU9: a stale .pct neither pauses nor re-arms', () => {
+    const d = sdir();
+    const aged = (v) => { writeFileSync(join(d, '.pct-s3'), v); const o = new Date(Date.now() - 600000); utimesSync(join(d, '.pct-s3'), o, o); };
+    const at = (tok) => run('stop-hook.mjs', input(tok, { session_id: 's3' }));
+    aged('47');
+    expect(at(189778)).toBeNull(); // stale, own 19%: no pause
+    writeFileSync(join(d, '.pct-s3'), '48');
+    expect(at(189778).decision).toBe('block'); // fresh: notice
+    aged('48');
+    expect(at(189778)).toBeNull(); // stale + own below: must not re-arm...
+    writeFileSync(join(d, '.pct-s3'), '48');
+    expect(at(189778)).toBeNull(); // ...so a fresh .pct does not notify a second time
+    // PreCompact clears the pre-compaction evidence (session-start.mjs is not wired under the plugin)
+    run('pre-compact.mjs', { session_id: 's3', cwd: root, transcript_path: transcript(1000), trigger: 'manual' });
+    expect(existsSync(join(d, '.pct-s3'))).toBe(false);
+    expect(existsSync(join(d, '.instructed-s3'))).toBe(false);
   });
 
   // 4th spec, over the min(criteria,3) cap, justified: dangerous surface (fs unlink/state mutation driven by
   // untrusted hook input). Harm: a hostile/odd session_id deleted <cwd>/state/session.json (probe-confirmed) and
   // a session in a subdir looked for the bundle under the wrong root (false "no active session", double notices).
-  it('session_id cannot escape the sentinel dir; a subdir cwd resolves the project root; statusline % is a fallback', () => {
+  it('session_id cannot escape the sentinel dir; a subdir cwd resolves the project root; statusline % alone decides when there is no own measurement', () => {
     const ptr = join(root, 'state', 'session.json');
     run('stop-hook.mjs', input(100000, { session_id: '/../../../state/session.json' }));
     expect(existsSync(ptr)).toBe(true);
