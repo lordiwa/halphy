@@ -301,6 +301,25 @@ function legacyValueSpan0(text, i, minLen, kv) {
   while (e > i && /\s/.test(text[e - 1])) e--;
   return e - i >= minLen ? [i, e] : null;
 }
+var EMPTY_VALUES = /* @__PURE__ */ new Set(["undefined", "null", "expired", "none", "empty"]);
+var NON_CREDENTIAL_KEYS = /* @__PURE__ */ new Set(["sort_key", "primary_key", "foreign_key", "partition_key", "cache_key"]);
+function exemptEnd(text, head, offset, span, kv) {
+  const name = head.replace(/["'”’]?[^\S\r\n]*[=:]$|\s*=$/, "").toLowerCase();
+  const raw = text.slice(span[0], span[1]), val = raw.trim();
+  if (EMPTY_VALUES.has(val.replace(/[,;]$/, "").toLowerCase())) return span[1];
+  if (kv && name === "token" && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {
+    const w = /^[A-Za-z_$]{1,30}(?![\w$])/.exec(raw);
+    if (w) return span[0] + w[0].length;
+  }
+  if (kv && name === "pwd" && /^(?:\/|[A-Za-z]:[\\/])[^\s"'`]*$/.test(val)) return span[1];
+  if (!kv && NON_CREDENTIAL_KEYS.has(name)) {
+    const w = /^[A-Za-z_][\w.-]{0,15}(?![\w.-])/.exec(raw);
+    if (w && !(w[0].length > 8 && /\d/.test(w[0]) && /[A-Za-z]/.test(w[0]))) return span[0] + w[0].length;
+  }
+  const call = /^[a-z_$][\w$.]{2,}\([^()\r\n]{0,60}\)(?=$|[\s;,).])/.exec(raw);
+  if (call) return span[0] + call[0].length;
+  return -1;
+}
 function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
   headRe.lastIndex = 0;
   for (let h = headRe.exec(text); h; h = headRe.exec(text)) {
@@ -312,6 +331,11 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
     const span = spanOf(text, offset + h[0].length, kv ? 4 : 1, kv);
     if (!span) {
       headRe.lastIndex = offset + 1;
+      continue;
+    }
+    const ex = exemptEnd(text, h[0], offset, span, kv);
+    if (ex > 0) {
+      headRe.lastIndex = Math.max(ex, offset + 1);
       continue;
     }
     edits.push([kv || text.slice(offset, span[0]).includes("\n") ? span[0] : offset, span[1], label]);
@@ -811,7 +835,15 @@ var LEGACY_PASSES = [
   },
   // Bearer / Authorization header values — redact the token value that follows. Byte-faithful to 008eea1 (R5-H1): the CU17 exception for a
   // bare scheme word is taken at union level (legacyRanges), never inside the working text the later legacy passes read.
-  reEdits(/(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, "bearer_token"),
+  (w, edits) => {
+    const re = /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi;
+    for (let m = re.exec(w); m; m = re.exec(w)) {
+      const word = /[A-Za-z0-9\-._~+/]+=*$/.exec(m[0])[0].toLowerCase();
+      const bearer = /Bearer/i.test(m[0].slice(0, m[0].length - word.length));
+      if ((bearer ? BEARER_PROSE : AUTH_PROSE).has(word)) continue;
+      edits.push([m.index, m.index + m[0].length, "bearer_token"]);
+    }
+  },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
   (w, edits) => assignEdits(w, ENV_HEAD_RE, "env_secret", false, edits),
   // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked.
@@ -819,6 +851,8 @@ var LEGACY_PASSES = [
   (w, edits) => assignEdits(w, KV_HEAD_RE, "kv_secret", true, edits),
   entropyEdits
 ];
+var BEARER_PROSE = /* @__PURE__ */ new Set(["token", "auth", "header", "authentication", "authorization", "scheme"]);
+var AUTH_PROSE = /* @__PURE__ */ new Set(["required", "missing", "denied", "failed", "invalid", "rejected", "header", "expired", "none", "null", "undefined", "error", "optional", "needed"]);
 var BARE_SCHEME_RE = /^Authorization:[^\S\r\n]*(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)$/i;
 function legacyRanges(text) {
   const ranges = [];

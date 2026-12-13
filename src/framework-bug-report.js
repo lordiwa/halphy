@@ -265,6 +265,28 @@ function legacyValueSpan0(text, i, minLen, kv) {
   return e - i >= minLen ? [i, e] : null;
 }
 
+// TASK-265: a value that merely looks like a secret keeps its text. Closed, exact lists; anything else after the key stays masked.
+const EMPTY_VALUES = new Set(['undefined', 'null', 'expired', 'none', 'empty']);
+const NON_CREDENTIAL_KEYS = new Set(['sort_key', 'primary_key', 'foreign_key', 'partition_key', 'cache_key']);
+// Returns the end of the exempted part of the value (the heads after it are still scanned), or -1 when the value is masked as before.
+function exemptEnd(text, head, offset, span, kv) {
+  const name = head.replace(/["'”’]?[^\S\r\n]*[=:]$|\s*=$/, '').toLowerCase();
+  const raw = text.slice(span[0], span[1]), val = raw.trim();
+  if (EMPTY_VALUES.has(val.replace(/[,;]$/, '').toLowerCase())) return span[1];                       // CU2: token: undefined
+  if (kv && name === 'token' && /Unexpected\s$/i.test(text.slice(Math.max(0, offset - 11), offset))) {  // CU1: parser error "Unexpected token: export"
+    const w = /^[A-Za-z_$]{1,30}(?![\w$])/.exec(raw);
+    if (w) return span[0] + w[0].length;
+  }
+  if (kv && name === 'pwd' && /^(?:\/|[A-Za-z]:[\\/])[^\s"'`]*$/.test(val)) return span[1];            // CU3: pwd: /home/me/project (a path, not password)
+  if (!kv && NON_CREDENTIAL_KEYS.has(name)) {                                                         // CU4: sort_key=name (short identifier only)
+    const w = /^[A-Za-z_][\w.-]{0,15}(?![\w.-])/.exec(raw);
+    if (w && !(w[0].length > 8 && /\d/.test(w[0]) && /[A-Za-z]/.test(w[0]))) return span[0] + w[0].length;
+  }
+  const call = /^[a-z_$][\w$.]{2,}\([^()\r\n]{0,60}\)(?=$|[\s;,).])/.exec(raw);                          // CU5: const token = getToken(req);
+  if (call) return span[0] + call[0].length;
+  return -1;
+}
+
 // kv keeps the key and separator legible, env_secret replaces the whole assignment.
 function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
   headRe.lastIndex = 0;
@@ -273,6 +295,8 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
     if (kv && h[0].startsWith('PWD') && text.slice(Math.max(0, offset - 3), offset) === 'OLD' && !/[A-Za-z0-9_]/.test(text[offset - 4] ?? '')) { headRe.lastIndex = offset + 1; continue; }
     const span = spanOf(text, offset + h[0].length, kv ? 4 : 1, kv);
     if (!span) { headRe.lastIndex = offset + 1; continue; }
+    const ex = exemptEnd(text, h[0], offset, span, kv);   // TASK-265: shapes that merely look like a secret (see exemptEnd)
+    if (ex > 0) { headRe.lastIndex = Math.max(ex, offset + 1); continue; }
     edits.push([kv || text.slice(offset, span[0]).includes('\n') ? span[0] : offset, span[1], label]);
     headRe.lastIndex = span[1];
   }
@@ -753,7 +777,16 @@ const LEGACY_PASSES = [
   },
   // Bearer / Authorization header values — redact the token value that follows. Byte-faithful to 008eea1 (R5-H1): the CU17 exception for a
   // bare scheme word is taken at union level (legacyRanges), never inside the working text the later legacy passes read.
-  reEdits(/(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, 'bearer_token'),
+  (w, edits) => {
+    const re = /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi;
+    for (let m = re.exec(w); m; m = re.exec(w)) {
+      const word = /[A-Za-z0-9\-._~+/]+=*$/.exec(m[0])[0].toLowerCase();
+      const bearer = /Bearer/i.test(m[0].slice(0, m[0].length - word.length));
+      // TASK-265 CU6: prose after "Authorization:" / "bearer" ("Authorization: required ...", "The bearer token was rejected") is not a credential
+      if ((bearer ? BEARER_PROSE : AUTH_PROSE).has(word)) continue;
+      edits.push([m.index, m.index + m[0].length, 'bearer_token']);
+    }
+  },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
   (w, edits) => assignEdits(w, ENV_HEAD_RE, 'env_secret', false, edits),
   // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked.
@@ -762,6 +795,8 @@ const LEGACY_PASSES = [
   entropyEdits,
 ];
 
+const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
+const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);
 const BARE_SCHEME_RE = /^Authorization:[^\S\r\n]*(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)$/i;
 function legacyRanges(text) {
   const ranges = [];

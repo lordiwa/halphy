@@ -1555,3 +1555,24 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     expect(big).toEqual([]);
   }, 180000);
 });
+
+describe('TASK-265 — scrubSecrets does not over-mask diagnostic text', () => {
+  // harm: bug reports lose the very words (parser token, cwd, sort_key, code, prose) a maintainer needs to triage
+  it.each([
+    'SyntaxError: Unexpected token: export', 'token: undefined', 'password: null', 'token: expired', 'token: none',
+    'pwd: /home/me/project', 'pwd: C:\\Users\\me\\proj', 'GET /api?sort_key=name&order=asc', 'PRIMARY_KEY=id',
+    'const token = getToken(req);', 'Authorization: required for this endpoint', 'The bearer token was rejected',
+  ])('keeps %j as written', (t) => { expect(scrubSecrets(t)).toBe(t); });
+
+  // harm: an exemption that is too loose would leak a real credential (CU7 / CU8)
+  it.each([
+    'token: ghp_abcdefghijklmnopqrstuvwxyz0123', 'password: hunter2', 'API_KEY=abc123def', 'Authorization: Bearer abc.def.ghi',
+    'token: nullXyz123', 'pwd: s3cret', 'sort_key=aB3xK9qLm2Pz7Rt4WvQ8LmNp5Zx1Yc2Vb3Nm4', 'Bearer abc123', 'Unexpected token: hunter2',
+    'MY_KEY=id', 'token: undefined and more',
+  ])('still masks %j', (t) => { expect(scrubSecrets(t)).toContain('[REDACTED:'); });
+
+  // harm: the exemption skipping the rest of the value would unmask a secret that follows an exempt word
+  it('masks a real secret that follows an exempted word on the same line', () => {
+    expect(scrubSecrets('sort_key=name&token=abc12345')).toBe('sort_key=name&token=[REDACTED:kv_secret]');
+  });
+});
