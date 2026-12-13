@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T04:24:42.621Z",
+  "generated_at": "2026-12-13T19:25:10.474Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1558,7 +1558,7 @@
     {
       "key": "TASK-265",
       "title": "Limpiador de secretos: reducir el sobre-enmascarado de diagnósticos en los reportes de bugs",
-      "status": "todo",
+      "status": "done",
       "priority": "low"
     },
     {

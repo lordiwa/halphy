@@ -1910,6 +1910,12 @@
       "label": "MCP portable: pack de diseño y reporte de bugs como tools de halphy-mcp, más limpieza de la distribución"
     },
     {
+      "id": "task-265",
+      "type": "task",
+      "ref": "tasks/TASK-265.json",
+      "label": "Limpiador de secretos: reducir el sobre-enmascarado de diagnósticos en los reportes de bugs"
+    },
+    {
       "id": "task-266",
       "type": "task",
       "ref": "tasks/TASK-266.json",

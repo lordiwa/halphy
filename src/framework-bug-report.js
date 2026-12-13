@@ -265,6 +265,44 @@ function legacyValueSpan0(text, i, minLen, kv) {
   return e - i >= minLen ? [i, e] : null;
 }
 
+// TASK-265: a value that merely looks like a secret keeps its text. Closed, exact lists; anything else after the key stays masked.
+const EMPTY_VALUES = new Set(['undefined', 'null', 'expired', 'none']);
+const NON_CREDENTIAL_KEYS = new Set(['sort_key', 'primary_key', 'foreign_key', 'partition_key', 'cache_key']);
+// Returns the end of the exempted token (only that token stays visible: assignEdits masks whatever the span holds after it), or -1
+// when nothing is exempt. Cheap first-character tests bail out before any slicing or regex: this runs for every secret-named head.
+const NON_CREDENTIAL_HEAD_RE = /^(?:sort|primary|foreign|partition|cache)_key\s*=$/i;
+function exemptEnd(text, head, offset, span, kv) {
+  const n = span[1] - span[0], c = text.charCodeAt(span[0]) | 32, c0 = text.charCodeAt(span[0]);
+  if (n > 160 || c0 < 33) return -1;                         // every exempt shape is a short value
+  for (let k = offset + head.length; k < span[0]; k++) if (text.charCodeAt(k) === 10 || text.charCodeAt(k) === 13) return -1;   // the value is on the key's line
+  const h0 = head.charCodeAt(0) | 32;
+  if (n < 12 && (c === 117 || c === 110 || c === 101)) {      // CU2: "token: undefined" (u / n / e: undefined, null/none, expired)
+    const val = text.slice(span[0], span[1]).trim();
+    if (EMPTY_VALUES.has(val.replace(/[,;]$/, '').toLowerCase())) return span[1];
+  }
+  if (kv && h0 === 116 && head.charCodeAt(head.length - 1) === 58 && c >= 97 && c <= 122 && /^token:$/i.test(head)
+      && /Unexpected $/i.test(text.slice(Math.max(0, offset - 11), offset))) {     // CU1: parser error "Unexpected token: export" (same line, lowercase word)
+    const w = /^[a-z_$]{1,30}(?![\w$])[.,;!?)]?/.exec(text.slice(span[0], span[0] + 33));
+    if (w) return span[0] + w[0].length;
+  }
+  if (kv && h0 === 112 && (c0 === 47 || c0 === 92 || text.charCodeAt(span[0] + 1) === 58) && /^(?:pwd|PWD)[^\S\r\n]*[=:]$/.test(head)
+      && /^[^\S\r\n]*(?:export[^\S\r\n]+)?$/.test(text.slice(text.lastIndexOf('\n', offset - 1) + 1, offset))) {   // CU3: pwd: /home/me/project (a path, not a password)
+    const val = text.slice(span[0], span[1]).trim();
+    if (/^(?:\/|[A-Za-z]:[\\/])[\w.\-/\\~]*$/.test(val) && !val.split(/[\\/]/).some((seg) => /\d/.test(seg) && /[A-Za-z]/.test(seg))) return span[1];   // a segment mixing letters and digits looks like a password: masked
+  }
+  if (!kv && (c >= 97 && c <= 122 || c === 95) && NON_CREDENTIAL_HEAD_RE.test(head)) {   // CU4: sort_key=name, then only a chain of &ident=ident with plain lowercase values
+    const raw = text.slice(span[0], span[1]);
+    const w = /^[a-z_][a-z_.-]{0,15}(?![\w.-])(?:&[a-z_]{1,16}=[a-z_]{1,16}(?![\w.-]))*/i.exec(raw);
+    if (w && !/[a-z][A-Z]/.test(w[0]) && !/\d/.test(w[0])) return span[0] + w[0].length;
+  }
+  if (c >= 97 && c <= 122 || c === 95 || c === 36) {           // CU5: code, not a secret: "const token = getToken(req);" (whole value, identifier-only args)
+    const val = text.slice(span[0], span[1]).trim();
+    if (/^[a-z_$][\w$.]{2,}\(\s*[A-Za-z_$.]+(?:\s*,\s*[A-Za-z_$.]+)*\s*\);?$/.test(val) && !/\d/.test(val)
+        && (val.endsWith(';') || /\b(?:const|let|var)\s+[\w$]*$/.test(text.slice(Math.max(0, offset - 40), offset)))) return span[1];
+  }
+  return -1;
+}
+
 // kv keeps the key and separator legible, env_secret replaces the whole assignment.
 function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
   headRe.lastIndex = 0;
@@ -273,6 +311,14 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
     if (kv && h[0].startsWith('PWD') && text.slice(Math.max(0, offset - 3), offset) === 'OLD' && !/[A-Za-z0-9_]/.test(text[offset - 4] ?? '')) { headRe.lastIndex = offset + 1; continue; }
     const span = spanOf(text, offset + h[0].length, kv ? 4 : 1, kv);
     if (!span) { headRe.lastIndex = offset + 1; continue; }
+    const ex = exemptEnd(text, h[0], offset, span, kv);   // TASK-265: shapes that merely look like a secret (see exemptEnd)
+    if (ex > 0) {
+      let r = Math.min(ex, span[1]);                          // only the exempt token stays visible; the rest of the span is masked as before
+      while (r < span[1] && /\s/.test(text[r])) r++;
+      if (r < span[1]) edits.push([r, span[1], label]);
+      headRe.lastIndex = Math.max(span[1], offset + 1);
+      continue;
+    }
     edits.push([kv || text.slice(offset, span[0]).includes('\n') ? span[0] : offset, span[1], label]);
     headRe.lastIndex = span[1];
   }
@@ -753,7 +799,24 @@ const LEGACY_PASSES = [
   },
   // Bearer / Authorization header values — redact the token value that follows. Byte-faithful to 008eea1 (R5-H1): the CU17 exception for a
   // bare scheme word is taken at union level (legacyRanges), never inside the working text the later legacy passes read.
-  reEdits(/(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi, 'bearer_token'),
+  (w, edits) => {
+    const re = /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi;
+    for (let m = re.exec(w); m; m = re.exec(w)) {
+      const e = m.index + m[0].length;
+      let k = e;
+      while (k > m.index && e - k <= 14 && BEARER_CHAR[w.charCodeAt(k - 1)] === 1) k--;
+      // TASK-265 CU6: prose after "Authorization:" / "bearer" ("Authorization: required ...", "The bearer token was rejected") is not a credential
+      if (e - k <= 14 && k > m.index && PROSE_WORDS.has(w.slice(k, e).toLowerCase())) {
+        const word = w.slice(k, e).toLowerCase();
+        if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
+          NEXT_WORD_RE.lastIndex = e;   // "Bearer token abc.def.ghi": a credential-looking word follows, so mask
+          const nx = NEXT_WORD_RE.exec(w);
+          if (!(nx && /[\d.+/=_-]/.test(nx[1]))) continue;
+        }
+      }
+      edits.push([m.index, e, 'bearer_token']);
+    }
+  },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
   (w, edits) => assignEdits(w, ENV_HEAD_RE, 'env_secret', false, edits),
   // TASK-264: "password: hunter2", JSON, AWS-style pairs; key and separator stay legible, the value is masked.
@@ -762,6 +825,12 @@ const LEGACY_PASSES = [
   entropyEdits,
 ];
 
+const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
+const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
+const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);
+const BEARER_CHAR = new Uint8Array(128);
+for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~+/=') BEARER_CHAR[ch.charCodeAt(0)] = 1;
+const PROSE_WORDS = new Set([...BEARER_PROSE, ...AUTH_PROSE]);
 const BARE_SCHEME_RE = /^Authorization:[^\S\r\n]*(?:Basic|Token|ApiKey|Api-Key|Digest|Negotiate|NTLM)$/i;
 function legacyRanges(text) {
   const ranges = [];
