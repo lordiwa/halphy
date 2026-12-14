@@ -35982,6 +35982,7 @@ var clearLineEnd = () => {
   nvText = null;
   nvFrom = 0;
   bcText = null;
+  bcCache.clear();
   nnText = null;
   nnFrom = 0;
   lnText = null;
@@ -36162,7 +36163,7 @@ function exemptEnd(text2, head, offset, span, kv) {
   }
   return -1;
 }
-function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan) {
+function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan, rescan = false) {
   headRe.lastIndex = 0;
   for (let h = headRe.exec(text2); h; h = headRe.exec(text2)) {
     const offset = h.index;
@@ -36184,7 +36185,7 @@ function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan) 
       continue;
     }
     edits.push([kv || text2.slice(offset, span[0]).includes("\n") ? span[0] : offset, span[1], label]);
-    headRe.lastIndex = span[1];
+    headRe.lastIndex = rescan && QUOTE_CLOSE[text2[span[0]]] ? offset + h[0].length : span[1];
   }
 }
 var KV_HEAD_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?[^\S\r\n]*[=:]/gi;
@@ -36619,9 +36620,9 @@ function authRanges(text2) {
 }
 function extendedAssignRanges(text2) {
   const out = [];
-  assignEdits(text2, ENV_HEAD_RE, "env_secret", false, out, valueSpan);
+  assignEdits(text2, ENV_HEAD_RE, "env_secret", false, out, valueSpan, true);
   clearLineEnd();
-  assignEdits(text2, KV_HEAD_RE, "kv_secret", true, out, valueSpan);
+  assignEdits(text2, KV_HEAD_RE, "kv_secret", true, out, valueSpan, true);
   return out;
 }
 var FORM_PASSES = [
@@ -36691,7 +36692,19 @@ var LEGACY_PASSES = [
         if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
           NEXT_WORD_RE.lastIndex = e;
           const nx = NEXT_WORD_RE.exec(w);
-          const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+          let ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+          if (!ve && nx && /^(?:is|was)$/i.test(nx[1])) {
+            const p = e + nx[0].length;
+            NEXT_WORD_RE.lastIndex = p;
+            const n2 = NEXT_WORD_RE.exec(w), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(w, vs2);
+            if (v2 && randomLike(w.slice(vs2, v2))) ve = v2;
+          }
+          if (!ve && !nx && /Bearer/i.test(m[0].slice(0, m[0].length - word.length))) {
+            NEXT_LINE_RE.lastIndex = e;
+            const n3 = NEXT_LINE_RE.exec(w), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(w, vs3);
+            if (v3 && randomLike(w.slice(vs3, v3))) pushEdit(edits, vs3, v3);
+            continue;
+          }
           if (!ve) continue;
           let st = m.index, rs = st;
           const floor = edits.length ? edits[edits.length - 1][1] : 0;
@@ -36705,7 +36718,13 @@ var LEGACY_PASSES = [
           continue;
         }
       }
-      pushEdit(edits, m.index, e);
+      let me = e;
+      if (/Bearer/i.test(m[0])) {
+        NEXT_WORD_RE.lastIndex = e;
+        const nx = NEXT_WORD_RE.exec(w), ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+        if (ve) me = ve;
+      }
+      pushEdit(edits, m.index, me);
     }
   },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
@@ -36770,6 +36789,8 @@ function bearerValueSpan(w, vs) {
   return credLike(w.slice(ts, Math.min(we, ts + 256)), we - ts) ? we : 0;
 }
 var NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
+var NEXT_LINE_RE = /[^\S\r\n]*\r?\n[^\S\r\n]*(\S{1,64})/y;
+var randomLike = (v) => !/^\d{4}-\d{2}-\d{2}/.test(v) && /[A-Za-z]/.test(v) && /\d/.test(v) && (v.match(/[-_/]/g) ?? []).length * 8 <= v.length;
 var BEARER_PROSE = /* @__PURE__ */ new Set(["token", "auth", "header", "authentication", "authorization", "scheme"]);
 var AUTH_PROSE = /* @__PURE__ */ new Set(["required", "missing", "denied", "failed", "invalid", "rejected", "header", "expired", "none", "null", "undefined", "error", "optional", "needed"]);
 var BEARER_CHAR = new Uint8Array(128);

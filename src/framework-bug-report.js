@@ -151,7 +151,7 @@ function nextValueLine(text, p) {
 // End of the line holding index i (index of its "\n", or text.length). The last answer is cached while i stays at or below it,
 // so many values on one long line cost one scan instead of one scan per head (R11-M1).
 let leText = null, leFrom = 0, leEnd = 0;   // cleared by clearLineEnd() when scrubSecrets returns (R12-L4)
-const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; bcText = null; nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
+const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; bcText = null; bcCache.clear(); nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
 function lineEnd(text, i) {
   if (text === leText && i >= leFrom && i <= leEnd) { leFrom = i; return leEnd; }
   let le = text.indexOf('\n', i);
@@ -304,7 +304,7 @@ function exemptEnd(text, head, offset, span, kv) {
 }
 
 // kv keeps the key and separator legible, env_secret replaces the whole assignment.
-function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
+function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, rescan = false) {
   headRe.lastIndex = 0;
   for (let h = headRe.exec(text); h; h = headRe.exec(text)) {
     const offset = h.index;
@@ -320,7 +320,8 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan) {
       continue;
     }
     edits.push([kv || text.slice(offset, span[0]).includes('\n') ? span[0] : offset, span[1], label]);
-    headRe.lastIndex = span[1];
+    // TASK-279 CU4: a head inside a quoted value (an earlier unclosed quote swallowed it) is still a head: the union pass scans on from the head end
+    headRe.lastIndex = rescan && QUOTE_CLOSE[text[span[0]]] ? offset + h[0].length : span[1];
   }
 }
 
@@ -746,9 +747,9 @@ function authRanges(text) {
 // after the separator). They are NOT part of the legacy unit: that one stays byte-faithful to 008eea1 (R4-H1/H2) and this pass only ADDS ranges.
 function extendedAssignRanges(text) {
   const out = [];
-  assignEdits(text, ENV_HEAD_RE, 'env_secret', false, out, valueSpan);
+  assignEdits(text, ENV_HEAD_RE, 'env_secret', false, out, valueSpan, true);
   clearLineEnd();
-  assignEdits(text, KV_HEAD_RE, 'kv_secret', true, out, valueSpan);
+  assignEdits(text, KV_HEAD_RE, 'kv_secret', true, out, valueSpan, true);
   return out;
 }
 const FORM_PASSES = [extendedAssignRanges, authRanges, (t) => yamlRanges(t, 'block'), (t) => yamlRanges(t, 'k8s'), k8sInlineRanges, tripleRanges, escapedJsonRanges,
@@ -811,7 +812,20 @@ const LEGACY_PASSES = [
         if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
           NEXT_WORD_RE.lastIndex = e;   // "Bearer token abc.def.ghi": a credential-looking value follows, so mask it
           const nx = NEXT_WORD_RE.exec(w);
-          const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+          let ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+          // TASK-279 CU2: "Bearer token is <credential>" / "was": the verb is skipped, and only a credential-looking value (letters and digits, not dash-heavy) after it is masked
+          if (!ve && nx && /^(?:is|was)$/i.test(nx[1])) {
+            const p = e + nx[0].length; NEXT_WORD_RE.lastIndex = p;
+            const n2 = NEXT_WORD_RE.exec(w), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(w, vs2);
+            if (v2 && randomLike(w.slice(vs2, v2))) ve = v2;
+          }
+          // TASK-279 CU3: "Bearer token" ending its line: a credential-looking next line is the value (only that value is masked, like "Bearer token:" + value)
+          if (!ve && !nx && /Bearer/i.test(m[0].slice(0, m[0].length - word.length))) {
+            NEXT_LINE_RE.lastIndex = e;
+            const n3 = NEXT_LINE_RE.exec(w), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(w, vs3);
+            if (v3 && randomLike(w.slice(vs3, v3))) pushEdit(edits, vs3, v3);
+            continue;
+          }
           if (!ve) continue;
           // TASK-278: the credential is AFTER the prose word, so the mask reaches past it. A header glued to a preceding run ("secret123-Authorization: x")
           // takes the run with it only when that whole run was an entropy hit on main (the entropy pass used to mask it); otherwise the mask starts at the header.
@@ -827,7 +841,15 @@ const LEGACY_PASSES = [
           continue;
         }
       }
-      pushEdit(edits, m.index, e);
+      // TASK-279 CU1: "Bearer mytoken <credential>" / "Authorization: Bearer invalid <credential>": a credential-looking word right after a masked
+      // scheme token is the real value, so the mask reaches it (prose after the token, "Bearer abc123 is rejected", does not qualify).
+      let me = e;
+      if (/Bearer/i.test(m[0])) {
+        NEXT_WORD_RE.lastIndex = e;
+        const nx = NEXT_WORD_RE.exec(w), ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+        if (ve) me = ve;
+      }
+      pushEdit(edits, m.index, me);
     }
   },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
@@ -887,6 +909,8 @@ function bearerValueSpan(w, vs) {
   return credLike(w.slice(ts, Math.min(we, ts + 256)), we - ts) ? we : 0;
 }
 const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
+const NEXT_LINE_RE = /[^\S\r\n]*\r?\n[^\S\r\n]*(\S{1,64})/y;
+const randomLike = (v) => !/^\d{4}-\d{2}-\d{2}/.test(v) && /[A-Za-z]/.test(v) && /\d/.test(v) && (v.match(/[-_/]/g) ?? []).length * 8 <= v.length;
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
 const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);
 const BEARER_CHAR = new Uint8Array(128);

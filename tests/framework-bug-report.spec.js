@@ -1579,7 +1579,10 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     sweep.push(...distinct(160000), 'password:|#'.repeat(14546) + '\u2028', 'password:|#'.repeat(7000) + '\rx' + 'password:|#'.repeat(7000));
     // R3-L2: a single timing can fail on a busy machine, so a slow first reading is re-measured and the BEST of five is judged (noise only
     // ever adds time, while a quadratic or rescanning cost raises every reading, the best one included)
-    const timeOf = (t) => { const t0 = performance.now(); scrubSecrets(t); return performance.now() - t0; };
+    // TASK-279 CU8: CPU time of this process, not wall time: a loaded machine delays the wall clock (the scheduler hands the core away) but not the
+    // CPU the scrub itself burns, so the 300 ms budget stops flaking; a quadratic rescan burns CPU and still fails every reading.
+    const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+    const timeOf = (t) => { const t0 = cpuMs(); scrubSecrets(t); return cpuMs() - t0; };
     const best5 = (t, first = timeOf(t)) => Math.min(first, timeOf(t), timeOf(t), timeOf(t), timeOf(t));
     const slow = [], times = new Map();
     for (const t of [...inputs, ...sweep]) {
@@ -1637,5 +1640,36 @@ describe('TASK-265 — scrubSecrets does not over-mask diagnostic text', () => {
   // harm: the exemption skipping the rest of the value would unmask a secret that follows an exempt word
   it('masks a real secret that follows an exempted word on the same line', () => {
     expect(scrubSecrets('sort_key=name&token=abc12345')).not.toContain('abc12345');
+  });
+});
+
+describe('TASK-279 — scrubSecrets Bearer follow-ups', () => {
+  const V = 'abc123def456ghi789';
+  // harm: a credential after a scheme token / verb / line break, or behind an earlier unclosed quote, is published in a public issue (CU1-CU5)
+  it('CU1-CU5: masks the leftover Bearer/Authorization credentials and the nested-quote kv, leaves prose as written', () => {
+    for (const t of [`Authorization: Bearer invalid ${V}`, `Bearer mytoken ${V}`, `Bearer token is ${V}`, `Bearer token was ${V}`, `Bearer token\n${V}`,
+      'Bearer secret:"Bearer token client_secret: "hunter2hunter2"']) {
+      const out = scrubSecrets(t);
+      expect(out, t).toContain('[REDACTED');
+      expect(out, t).not.toMatch(/abc123def456ghi789|hunter2hunter2/);
+    }
+    for (const t of ['Bearer token is required', 'Bearer token is invalid', 'Bearer token\nThe server returned an error.', 'Bearer token is 401 again', 'Bearer token\n2026-12-13T10:00:00Z']) {
+      expect(scrubSecrets(t), t).toBe(t);
+    }
+  });
+
+  // harm: the module-level closer cache pins the last report text (a whole issue body) in memory after the scrub returned (CU7)
+  it('CU7: no scrub leaves its closer / word-end cache entries behind', async () => {
+    const { setFlagsFromString } = await import('node:v8');
+    const { runInNewContext } = await import('node:vm');
+    setFlagsFromString('--expose-gc');
+    const gc = runInNewContext('gc');
+    const heap = () => { gc(); gc(); return process.memoryUsage().heapUsed; };
+    scrubSecrets('Bearer token (x y) Bearer token "q r"');   // warm-up
+    const before = heap();
+    scrubSecrets('Bearer token "abc123def456" '.repeat(100000));   // one closer / word-end cache entry per value
+    /x/.exec('x');   // flush the engine's own last-match reference to the subject text
+    const after = heap();
+    expect(after - before).toBeLessThan(1024 * 1024);
   });
 });
