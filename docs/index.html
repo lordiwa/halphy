@@ -6,15 +6,16 @@
 <title>Halphy — Agentic Plugin</title>
 <meta name="description" content="Halphy: a multi-agent development crew that lives inside your repository. Install, init, and put it on autopilot with Claude Code.">
 <meta name="theme-color" content="#FBF8F3">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="assets/brand/svg/favicon.svg">
+<link rel="icon" type="image/png" href="assets/brand/png/halphy-mark-32.png">
+<link rel="apple-touch-icon" href="assets/brand/png/halphy-mark-180.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Halphy — Agentic Plugin">
 <meta property="og:description" content="A multi-agent development crew that lives inside your repository.">
-<meta property="og:image" content="https://halphy.web.app/assets/halphy/og.png">
+<meta property="og:image" content="https://halphy.web.app/assets/brand/png/halphy-og-1200x630.png">
 <meta property="og:url" content="https://halphy.web.app/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://halphy.web.app/assets/halphy/og.png">
+<meta name="twitter:image" content="https://halphy.web.app/assets/brand/png/halphy-og-1200x630.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -537,7 +538,7 @@ function render() {
   document.getElementById("app").innerHTML = `
 <div id="top" style="overflow:hidden;">
   <nav aria-label="${esc(t.navAria)}" class="wrap" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; padding-top:18px; padding-bottom:18px;">
-    <a class="brand" href="#top"><img src="assets/halphy/head.svg" alt="" width="40" height="40" style="display:block;"><span>Halphy</span></a>
+    <a class="brand" href="#top"><img src="assets/brand/svg/halphy-mark.svg" alt="" width="40" height="40" style="display:block;"><span>Halphy</span></a>
     ${navLinks}
     <div class="lang" role="group" aria-label="${esc(t.langAria)}">
       <button type="button" aria-pressed="${lang === "en"}" onclick="setLang('en')">EN</button>

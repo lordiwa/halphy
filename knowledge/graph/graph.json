@@ -254,6 +254,18 @@
       "label": "Format sensors must check the authoritative schema, not the artifact"
     },
     {
+      "id": "ke-blanking-must-only-decide-liveness-never-the-shape",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/blanking-must-only-decide-liveness-never-the-shape.md",
+      "label": "A fixed-form line check (the wargaming Atacado line, TASK-242) blanked quoted/backticked/fenced spans first, so menti..."
+    },
+    {
+      "id": "ke-blocklist-content-gates-lose-to-relocation",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/blocklist-content-gates-lose-to-relocation.md",
+      "label": "A content gate that decides acceptance by REJECTING known-bad regions of an input can be defeated indefinitely by mov..."
+    },
+    {
       "id": "ke-claude-headless-bridge",
       "type": "knowledge_entry",
       "ref": "knowledge/entries/claude-headless-stream-json-bridge.md",
@@ -266,10 +278,34 @@
       "label": "Cross-reference validators must exclude self + enforce id uniqueness"
     },
     {
+      "id": "ke-derive-enums-from-code-not-from-the-corpus",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/derive-enums-from-code-not-from-the-corpus.md",
+      "label": "When you tighten a free-text field into a fixed enum, the obvious way to find the permitted values is to read what is..."
+    },
+    {
       "id": "ke-dogfood-skill-parity-byte-identity-sensor",
       "type": "knowledge_entry",
       "ref": "knowledge/entries/dogfood-skill-parity-needs-byte-identity-sensor-not-listing.md",
       "label": "Dogfood skill parity needs a byte-identity sensor, not a listing entry"
+    },
+    {
+      "id": "ke-extend-a-scrubber-as-a-union-of-masks-not-a-chain",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/extend-a-scrubber-as-a-union-of-masks-not-a-chain.md",
+      "label": "Adding new secret forms to a sequential regex scrubber (each pass rewrites the text the next pass reads) kept leaking..."
+    },
+    {
+      "id": "ke-filter-the-candidate-set-before-picking-the-latest",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/filter-the-candidate-set-before-picking-the-latest.md",
+      "label": "Un chequeo de plausibilidad temporal colocado DESPUES de elegir el registro mas reciente no restringe la eleccion: la..."
+    },
+    {
+      "id": "ke-generated-artifacts-merge-textually-and-silently",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/generated-artifacts-merge-textually-and-silently.md",
+      "label": "Git merges generated build artifacts (bundles, lockfiles, codegen output) textually and reports success with no confl..."
     },
     {
       "id": "ke-license-not-safety-gate",
@@ -278,16 +314,76 @@
       "label": "License is a legal signal, not a safety gate for third-party adoption"
     },
     {
+      "id": "ke-live-probe-counts-age-while-you-document-them",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/live-probe-counts-age-while-you-document-them.md",
+      "label": "Una sonda instrumentada que sigue corriendo mientras se documentan sus resultados convierte cualquier conteo crudo en..."
+    },
+    {
+      "id": "ke-loop-state-current-ticket-is-stale-outside-loop-mode",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/loop-state-current-ticket-is-stale-outside-loop-mode.md",
+      "label": "Leer loop_state.current_ticket del bundle de sesion para saber que ticket esta en curso devuelve un valor CONFIADAMEN..."
+    },
+    {
       "id": "ke-markdown-escape-setext-headings",
       "type": "knowledge_entry",
       "ref": "knowledge/entries/markdown-escape-must-cover-setext-headings.md",
       "label": "Markdown structure escaping must cover setext headings, not just ATX/fences"
     },
     {
+      "id": "ke-never-read-a-process-failure-as-a-state-answer",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/never-read-a-process-failure-as-a-state-answer.md",
+      "label": "A guard that shells out to another program (git, a linter, a package manager) to decide whether an operation is safe..."
+    },
+    {
+      "id": "ke-new-schema-cap-must-not-break-writes-of-existing-state",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/new-schema-cap-must-not-break-writes-of-existing-state.md",
+      "label": "TASK-268 added maxLength 2000 to handoff_summary/next_action in the bundle schema."
+    },
+    {
+      "id": "ke-parallel-spawns-share-one-git-index",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/parallel-spawns-share-one-git-index.md",
+      "label": "Two developer subagents spawned concurrently against deliberately disjoint file surfaces can still corrupt each other..."
+    },
+    {
+      "id": "ke-pin-docs-by-executing-their-own-example",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/pin-docs-by-executing-their-own-example.md",
+      "label": "Documentation that describes how to operate a guarded system drifts silently the moment the guards change."
+    },
+    {
       "id": "ke-reconcile-removal-needs-desired",
       "type": "knowledge_entry",
       "ref": "knowledge/entries/reconcile-removal-needs-desired-not-just-ownership.md",
       "label": "Reconciler removal needs not-desired AND unowned AND safe (conjunction)"
+    },
+    {
+      "id": "ke-scrubber-exemption-must-cover-only-the-token",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/scrubber-exemption-must-cover-only-the-token.md",
+      "label": "Adding exemptions to a secret scrubber (TASK-265) leaked secrets that main masked in four review rounds: each exempti..."
+    },
+    {
+      "id": "ke-scrubber-span-widening-needs-linear-memo-and-differential-fuzz",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/scrubber-span-widening-needs-linear-memo-and-differential-fuzz.md",
+      "label": "Widening a secret-scrubber mask from a fixed header to a value span (TASK-278: mask the credential after \"Bearer toke..."
+    },
+    {
+      "id": "ke-second-parser-of-a-guarded-format-diverges-from-the-guard",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/second-parser-of-a-guarded-format-diverges-from-the-guard.md",
+      "label": "A helper that reads the same marker format the close guard reads (to decide something before the guard runs) was writ..."
+    },
+    {
+      "id": "ke-secret-scrubber-err-toward-masking-not-find-the-end",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/secret-scrubber-err-toward-masking-not-find-the-end.md",
+      "label": "A secret scrubber must err toward masking, not try to find where the secret ends"
     },
     {
       "id": "ke-self-referential-hash-excludes-wellformed-value",
@@ -308,10 +404,28 @@
       "label": "Set source_tier at task creation, not at review"
     },
     {
+      "id": "ke-stop-hook-context-window-size-unreliable",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/stop-hook-context-window-size-unreliable.md",
+      "label": "A Stop hook that computes context use as transcript tokens / context_window.context_window_size from its own input ju..."
+    },
+    {
+      "id": "ke-storage-schema-vs-write-policy-enum-conflation",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/storage-schema-vs-write-policy-enum-conflation.md",
+      "label": "Retirar un valor de un enum que sirve a DOS proposas a la vez — describir los datos que ya existen en disco y hacer c..."
+    },
+    {
       "id": "ke-teammate-envelope-misattribution",
       "type": "knowledge_entry",
       "ref": "knowledge/entries/teammate-envelope-misattribution-verify-against-git.md",
       "label": "Teammate envelope misattribution: verify identity against git, self-authenticating hand-offs"
+    },
+    {
+      "id": "ke-uat-obligatoria-antes-del-review-no-despues",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/uat-obligatoria-antes-del-review-no-despues.md",
+      "label": "Un ticket con requires_uat true llego al review sin comentario uat y el reviewer lo bloqueo con un hallazgo HIGH pura..."
     },
     {
       "id": "ke-unicode-cf-assigned-codepoints",
@@ -336,6 +450,12 @@
       "type": "knowledge_entry",
       "ref": "knowledge/entries/windows-atomic-rename-not-truly-atomic.md",
       "label": "Windows atomic rename is not truly atomic"
+    },
+    {
+      "id": "ke-worktree-junction-destroys-primary-node-modules",
+      "type": "knowledge_entry",
+      "ref": "knowledge/entries/worktree-junction-destroys-primary-node-modules.md",
+      "label": "On Windows, disposing a git worktree whose node_modules is a junction to the primary checkout silently destroys the p..."
     },
     {
       "id": "skill-graphify",
@@ -1956,6 +2076,12 @@
       "type": "task",
       "ref": "tasks/TASK-272.json",
       "label": "Partir CLAUDE.md en núcleo + docs/rules/ cargados a demanda (≤6k tokens al arrancar)"
+    },
+    {
+      "id": "task-273",
+      "type": "task",
+      "ref": "tasks/TASK-273.json",
+      "label": "Índice de reglas en grafo generado desde docs/rules/ (consulta por situación + sensores regla→guard/spec)"
     },
     {
       "id": "task-274",

@@ -38,6 +38,7 @@ tags:
   - performance
 projects:
   - halphy
+source_tier: T2
 created_at: '2026-12-14T00:42:32.916Z'
 last_seen_at: '2026-12-14T00:42:32.916Z'
 ---

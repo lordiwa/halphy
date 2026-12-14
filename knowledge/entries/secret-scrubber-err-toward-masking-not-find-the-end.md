@@ -1,7 +1,35 @@
 ---
-status: proposed
-source: TASK-264 (13 review rounds, R3..R12 HIGH findings)
-date: 2026-12-11
+id: secret-scrubber-err-toward-masking-not-find-the-end
+problem: >-
+  A secret scrubber whose output leaves the machine tried to compute exactly
+  where each secret value ends; every narrow stop rule opened a new leak
+  elsewhere, and each review round's fix produced the next round's HIGH.
+symptoms:
+  - Each review round finds a new secret shape leaking past the previous fix
+  - >-
+    Stop rules at characters like & / , quote or newline leak base64 tails,
+    &key= tails, next-line values or orphan PEM blocks
+  - A readability exemption inside the masker lets glued secrets through
+solution: >-
+  Invert the rule: after a secret keyword and separator, mask to end of line (or
+  the closing quote when the value opens with one); an empty value masks the
+  next non-blank line, chained through dangling keys; an orphan PEM BEGIN masks
+  to end of text; a final keyword-independent entropy pass masks long random
+  runs. Accept over-masking on the same line. Drop exemptions unless a
+  differential fuzz against every earlier version proves them, and keep the
+  preview byte-identical to what is published.
+tags:
+  - secret-scrubber
+  - redaction
+  - security
+  - regex
+  - differential-fuzz
+  - over-masking
+projects:
+  - halphy
+source_tier: T2
+created_at: '2026-12-11T00:00:00.000Z'
+last_seen_at: '2026-12-11T00:00:00.000Z'
 ---
 
 # A secret scrubber must err toward masking, not try to find where the secret ends

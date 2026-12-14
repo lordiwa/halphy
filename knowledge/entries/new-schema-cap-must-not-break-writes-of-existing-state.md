@@ -32,6 +32,7 @@ tags:
   - review
 projects:
   - halphy
+source_tier: T2
 created_at: '2026-12-11T03:29:49.513Z'
 last_seen_at: '2026-12-11T03:29:49.513Z'
 ---
