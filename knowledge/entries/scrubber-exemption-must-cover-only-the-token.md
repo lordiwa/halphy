@@ -33,6 +33,7 @@ tags:
   - fuzz
 projects:
   - halphy
+source_tier: T2
 created_at: '2026-12-13T19:24:21.843Z'
 last_seen_at: '2026-12-13T19:24:21.843Z'
 ---

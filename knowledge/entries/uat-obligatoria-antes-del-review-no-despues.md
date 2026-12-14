@@ -24,6 +24,7 @@ tags:
   - requires-uat
 projects:
   - halphy
+source_tier: T2
 created_at: '2026-09-10T19:06:24.125Z'
 last_seen_at: '2026-09-10T19:06:24.125Z'
 ---
