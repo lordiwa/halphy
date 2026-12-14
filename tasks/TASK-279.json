@@ -1,0 +1,45 @@
+{
+  "key": "TASK-279",
+  "title": "Scrubber follow-ups from TASK-278: leftover Bearer/Authorization leaks, nested-quote kv blind spot, bcCache retention, CU18 timing flake",
+  "description": "Follow-up to TASK-278 (scrubSecrets in src/framework-bug-report.js, which publishes framework bug reports to a public GitHub repo). Items left open at TASK-278's close, each reproduced on the TASK-278 code (ab74955) on 2026-12-13 with the value abc123def456ghi789:\n\n1. R5-R-1 (FINDING-DEGRADED by the human in TASK-278): `Bearer secret:\"Bearer token client_secret: \"hunter2hunter2\"` -> `[REDACTED:bearer_token]:[REDACTED:kv_secret]hunter2hunter2\"`. An earlier unclosed quote on the line blinds the kv pass, so the value shows.\n2. Leaks that predate TASK-278 (reviewer L-4):\n   - `Authorization: Bearer invalid <v>` -> `[REDACTED:bearer_token] <v>`\n   - `Bearer mytoken <v>` -> `[REDACTED:bearer_token] <v>`\n   - `Bearer token is <v>` -> unchanged\n   - `Bearer token\\n<v>` -> unchanged (whereas `Bearer token:\\n<v>` is masked)\n3. bcCache (module-level closer/word-end memo) is reset only when the next call passes a different text, never in clearLineEnd, so it keeps the last scrubbed text and its entries alive after the call.\n4. CU18 timing test (300 ms bound) is flaky under machine load.\n\nControls that already mask and must keep masking: `Authorization: Bearer <v>`, `Bearer token <v>`, `Bearer token:\\n<v>`. verification_tier tests-after: security-sensitive parsing, provable by running the scrubber. requires_uat true: a person scrubs text and sees whether the credential shows. Use cases pending: the request must be completed and the human must approve the cases.",
+  "acceptance_criteria": [
+    "CU1: A report contains `Authorization: Bearer invalid abc123def456ghi789` or `Bearer mytoken abc123def456ghi789` -> no part of the credential appears in the scrubbed text.",
+    "CU2: A report contains `Bearer token is abc123def456ghi789` or `Bearer token was abc123def456ghi789` -> the credential is masked; only a credential-looking value (letters and digits mixed, high randomness) after is/was is masked.",
+    "CU3: A report contains `Bearer token` with `abc123def456ghi789` alone on the next line -> the credential is masked, as `Bearer token:` with the value on the next line already is; a next line that does not look like a credential stays as written.",
+    "CU4: A report line has an earlier unclosed quote: `Bearer secret:\"Bearer token client_secret: \"hunter2hunter2\"` -> `hunter2hunter2` does not appear in the scrubbed text (R5-R-1).",
+    "CU5: Prose stays exactly as written: `Bearer token is required`, `Bearer token is invalid`, `Authorization: Bearer invalid token`, and `Bearer token` followed by an ordinary sentence on the next line.",
+    "CU6: Nothing masked by the TASK-278 scrubber becomes readable: the TASK-265 CU7 corpus, the existing scrubber tests, and a differential fuzz against TASK-278 (ab74955) show no newly readable secret.",
+    "CU7: After a scrub call returns, the scrubber keeps no reference to that call text or its closer/word-end cache entries (bcCache).",
+    "CU8: The CU18 timing test passes reliably on a loaded machine and still fails when a quadratic slowdown is reintroduced."
+  ],
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [
+    "scrubber",
+    "security"
+  ],
+  "assignee": null,
+  "depends_on": [
+    "TASK-278"
+  ],
+  "linked_commits": [],
+  "linked_prs": [],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T02:53:44.503Z",
+      "body": "PEDIDO (completed against docs/PLANTILLA-PEDIDO.md; confirmed by the human 2026-12-13, \"Yes go on\").\n1. Objetivo: a framework bug report never shows a credential that follows a Bearer/Authorization phrase, however the sentence around it is worded.\n2. Actor: the person filing a framework bug report (published to a public GitHub repo).\n3. Problema: reproduced on ab74955 with v=abc123def456ghi789: `Authorization: Bearer invalid <v>` and `Bearer mytoken <v>` -> `[REDACTED:bearer_token] <v>`; `Bearer token is <v>` and `Bearer token\\n<v>` unchanged; `Bearer secret:\"Bearer token client_secret: \"hunter2hunter2\"` -> `...[REDACTED:kv_secret]hunter2hunter2\"` (R5-R-1). Also bcCache retention and the CU18 timing flake.\n4. Caminos: see the use-case list (CU1-CU8).\n5. Hecho: no character of the credential appears in the scrubbed text; ordinary prose reads exactly as written.\n6. Restricciones (SUPUESTO, confirmed): everything masked today stays masked; mask labels unchanged; scrubbing stays linear.\n7. Fuera de alcance (SUPUESTO, confirmed): new kinds of secret; readability changes to existing masks.\nDecisions (human, 2026-12-13, accepted the recommendations): (a) after is/was only a credential-looking value is masked, ordinary words stay prose; (b) a next-line value is masked only when it looks like a credential."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T02:53:44.618Z",
+      "body": "USE CASES APPROVED by the human 2026-12-13 (\"Yes go on\"), recorded as acceptance_criteria CU1-CU8:\nCU1 (principal): `Authorization: Bearer invalid <v>`, `Bearer mytoken <v>` -> no part of <v> appears.\nCU2 (alternativo): `Bearer token is|was <v>` -> <v> masked (credential-looking values only).\nCU3 (alternativo): `Bearer token` + <v> alone on the next line -> masked; a non-credential next line stays.\nCU4 (fallo, R5-R-1): earlier unclosed quote on the line -> `hunter2hunter2` does not appear.\nCU5 (prosa): `Bearer token is required`, `Bearer token is invalid`, `Authorization: Bearer invalid token`, `Bearer token` + ordinary next-line sentence stay as written.\nCU6 (no debe pasar): nothing masked on ab74955 becomes readable (TASK-265 CU7 corpus, existing tests, differential fuzz).\nCU7: after a scrub returns, no reference to its text or bcCache entries is kept.\nCU8: CU18 timing test reliable under load and still catches a quadratic regression."
+    }
+  ],
+  "created_at": "2026-12-14T02:48:03.301Z",
+  "updated_at": "2026-12-14T02:53:52.237Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "source_tier": "T1"
+}

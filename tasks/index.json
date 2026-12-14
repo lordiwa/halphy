@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T00:55:09.698Z",
+  "generated_at": "2026-12-14T02:53:52.237Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1638,6 +1638,12 @@
       "title": "Scrubber: \"Bearer token <value>\" masks the word \"token\" and leaks the real credential",
       "status": "done",
       "priority": "medium"
+    },
+    {
+      "key": "TASK-279",
+      "title": "Scrubber follow-ups from TASK-278: leftover Bearer/Authorization leaks, nested-quote kv blind spot, bcCache retention, CU18 timing flake",
+      "status": "in_progress",
+      "priority": "high"
     }
   ]
 }
