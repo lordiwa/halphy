@@ -1986,6 +1986,12 @@
       "type": "task",
       "ref": "tasks/TASK-278.json",
       "label": "Scrubber: \"Bearer token <value>\" masks the word \"token\" and leaks the real credential"
+    },
+    {
+      "id": "task-279",
+      "type": "task",
+      "ref": "tasks/TASK-279.json",
+      "label": "Scrubber follow-ups from TASK-278: leftover Bearer/Authorization leaks, nested-quote kv blind spot, bcCache retention, CU18 timing flake"
     }
   ],
   "edges": [
