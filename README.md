@@ -1,4 +1,4 @@
-# Halphy
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/svg/halphy-lockup-dark.svg"><img src="docs/assets/brand/svg/halphy-lockup.svg" alt="Halphy" width="280"></picture></h1>
 
 **🐝 Live showcase — <https://halphy-ef84a.web.app>**
 
