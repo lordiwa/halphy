@@ -59,10 +59,35 @@
       "author": "orchestrator",
       "at": "2026-12-14T15:31:05.094Z",
       "body": "[FINDING-HIGH: R-3] Quadratic scrub time in the is/was lookahead: `Bearer token was “x1 ` repeated 4000 times, then a closing curly quote and a long tail, takes 4x the time for 2x the text (360 ms at 160 KB, 1360 ms at 320 KB; ab74955 46 and 78 ms)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-14T16:09:38.676Z",
+      "body": "Review R2 (range ab74955..c2bba60) — verdict: BLOCK on R2-1 only. Tests green (spec 214; npm test 1602; test:since 222); dist byte-identical to a fresh build. R1 status: R-1 resolved (spec inputs red on 982338a, green on HEAD; 13 probe variants match or exceed ab74955); R-2 reported shape resolved (17 s -> 16 ms at 150K) but the class survives as R2-1; R-3 resolved (linear 80K-320K). Differential fuzz vs ab74955 on fresh seeds: 2.0M general + 1.5M targeted + 600k strict, 0 newly readable. HIGH: R2-1 quadratic in the assignEdits tail check when the second value ends in a backslash or dangling key (`A_KEY=\"B_KEY=\"\\` + newline repeated: 3.1 s CPU at 160K, ~12 s at 320K; ab74955 126 ms). MEDIUM: M2-1 randomLike leaves some real 10-31 char tokens visible on the CU1-CU3 paths (hex 16: 4.1%, base32 16: 29%; e.g. `Bearer token is deadbeefcafe0000`, `Bearer mytoken hunter2hunter2`); not a regression, a human call on the threshold; M2-2 the CU18 lock for R-3 is thin (344 ms vs 300 ms budget on 982338a); M2-3 CU18 inputs lack the R2-1 shapes. LOW: L2-1 some diagnostic words over-masked vs ab74955 (`request_id=8f3a2b1c9d` on the next line, `req-8f3a2b1c9d`, `iPhone14Pro`); L2-2 tail check over-masks a following key; L2-3 64-char window edge (60+ blanks) shows the value, same as ab74955; L2-4 `rescan` parameter name is stale."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T16:09:38.804Z",
+      "body": "[FINDING-RESOLVED: R-1] Fixed in c2bba60 (rescan removed); confirmed by review R2 and by the orchestrator's spot-check."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T16:09:38.932Z",
+      "body": "[FINDING-RESOLVED: R-2] The reported shape is fixed in c2bba60 (640 KB in 31 ms); confirmed by review R2. The surviving quadratic route is tracked separately as R2-1."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T16:09:39.068Z",
+      "body": "[FINDING-RESOLVED: R-3] Fixed in c2bba60 (randomLike slice capped at 257 chars); review R2 measured linear scaling from 80K to 320K."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T16:09:39.196Z",
+      "body": "[FINDING-HIGH: R2-1] Quadratic scrub time in the assignEdits tail check: `A_KEY=\"B_KEY=\"\\` + newline repeated takes 3.1 s CPU at 160K and about 12 s at 320K (ab74955: 126 ms). The orchestrator reproduced 687 ms at 80K."
     }
   ],
   "created_at": "2026-12-14T02:48:03.301Z",
-  "updated_at": "2026-12-14T15:31:05.094Z",
+  "updated_at": "2026-12-14T16:09:39.196Z",
   "jira_key": null,
   "verification_tier": "tests-after",
   "requires_uat": true,
