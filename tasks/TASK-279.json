@@ -89,10 +89,25 @@
       "author": "orchestrator",
       "at": "2026-12-14T16:12:15.965Z",
       "body": "Human decision 2026-12-14 on review R2's M2-1 vs L2-1 (\"Yes, mask more\"): the credential-looking rule on the CU1-CU3 paths errs toward masking. Short real tokens with letters and digits mixed (e.g. `Bearer token is deadbeefcafe0000`, `Bearer mytoken hunter2hunter2`) must be masked; masking harmless diagnostic words such as `request_id=8f3a2b1c9d` or `iPhone14Pro` is the accepted cost. CU5 and CU2's \"letters and digits mixed\" wording are unchanged; letters-only values stay out of scope."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-14T16:35:21.550Z",
+      "body": "Review R3 (range ab74955..7f95ac5) — verdict: BLOCK on R3-1 only. Tests green (spec 214; npm test 1602; test:since 222); dist byte-identical. R2-1 resolved (R2 units linear and at ab74955 level, 25 more variants and a 16,000-unit timing fuzz clean). Differential fuzz vs ab74955 on fresh seeds: 5.1M cases 0 newly readable; a directed 1.6M run found 805, all one mechanism. HIGH: R3-1 CU6 regression, in the range since 982338a: a key head glued to a position-only Bearer value is swallowed by the wider Bearer mask, so the legacy env/kv pass loses it; with a lone CR on the next line the extended pass masks a different line and the secret shows (`Bearer mytoken a1b2c3d4e5_API_KEY=` + LF CR `foo` LF `hunter2hunter2` shows hunter2hunter2; same via `Bearer token is`, next-line, and the kv form `...password:`). MEDIUM: M3-1 residue of letter+digit tokens still visible on the CU1-CU3 paths (base64url up to 3.4% at 10 chars from the separator rule; standard base64 ~1.5% from the leading-slash carve-out; lowercase-word rule keeps e.g. `my-secret-token-a1b2`); M3-2 CU6 corpus/fuzz lack a glued key head and a lone CR. LOW: L3-1 `=` carve-out unchanged from ab74955 and consistent with the RFC 6750 token grammar; L3-2 a tail value continued on the next line shows the continuation (ab74955 shows both parts); L3-3 five CU18 inputs lock nothing; L3-4 UUIDs and commit SHAs on the three paths are now masked (accepted cost); L3-5 values with characters outside the token class stay visible as on ab74955. Keep-readable list all as written; CU18 locks R2-1, R-2 and R-3 with margin."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T16:35:21.707Z",
+      "body": "[FINDING-RESOLVED: R2-1] Fixed in 1037492 (tail value bounded to its own line); review R3 measured 31-63 ms on the five units and the orchestrator measured 94 ms at 160K."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T16:35:21.847Z",
+      "body": "[FINDING-HIGH: R3-1] CU6 regression: `Bearer mytoken a1b2c3d4e5_API_KEY=` followed by LF, CR, `foo`, LF, `hunter2hunter2` shows hunter2hunter2 (ab74955 masks it). The wider Bearer mask swallows the glued key head, so the legacy env/kv pass loses its value. Reproduced by the orchestrator."
     }
   ],
   "created_at": "2026-12-14T02:48:03.301Z",
-  "updated_at": "2026-12-14T16:12:15.965Z",
+  "updated_at": "2026-12-14T16:35:21.847Z",
   "jira_key": null,
   "verification_tier": "tests-after",
   "requires_uat": true,
