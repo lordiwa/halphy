@@ -1958,6 +1958,12 @@
       "label": "Partir CLAUDE.md en núcleo + docs/rules/ cargados a demanda (≤6k tokens al arrancar)"
     },
     {
+      "id": "task-273",
+      "type": "task",
+      "ref": "tasks/TASK-273.json",
+      "label": "Índice de reglas en grafo generado desde docs/rules/ (consulta por situación + sensores regla→guard/spec)"
+    },
+    {
       "id": "task-274",
       "type": "task",
       "ref": "tasks/TASK-274.json",
