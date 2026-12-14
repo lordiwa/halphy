@@ -7,7 +7,7 @@
     "CU2: A report contains `Bearer token is abc123def456ghi789` or `Bearer token was abc123def456ghi789` -> the credential is masked; only a credential-looking value (letters and digits mixed, high randomness) after is/was is masked.",
     "CU3: A report contains `Bearer token` with `abc123def456ghi789` alone on the next line -> the credential is masked, as `Bearer token:` with the value on the next line already is; a next line that does not look like a credential stays as written.",
     "CU4: A report line has an earlier unclosed quote: `Bearer secret:\"Bearer token client_secret: \"hunter2hunter2\"` -> `hunter2hunter2` does not appear in the scrubbed text (R5-R-1).",
-    "CU5: Prose stays exactly as written: `Bearer token is required`, `Bearer token is invalid`, `Authorization: Bearer invalid token`, and `Bearer token` followed by an ordinary sentence on the next line.",
+    "CU5: Prose stays exactly as written: `Bearer token is required`, `Bearer token is invalid`, and `Bearer token` followed by an ordinary sentence on the next line.",
     "CU6: Nothing masked by the TASK-278 scrubber becomes readable: the TASK-265 CU7 corpus, the existing scrubber tests, and a differential fuzz against TASK-278 (ab74955) show no newly readable secret.",
     "CU7: After a scrub call returns, the scrubber keeps no reference to that call text or its closer/word-end cache entries (bcCache).",
     "CU8: The CU18 timing test passes reliably on a loaded machine and still fails when a quadratic slowdown is reintroduced."
@@ -34,10 +34,15 @@
       "author": "orchestrator",
       "at": "2026-12-14T02:53:44.618Z",
       "body": "USE CASES APPROVED by the human 2026-12-13 (\"Yes go on\"), recorded as acceptance_criteria CU1-CU8:\nCU1 (principal): `Authorization: Bearer invalid <v>`, `Bearer mytoken <v>` -> no part of <v> appears.\nCU2 (alternativo): `Bearer token is|was <v>` -> <v> masked (credential-looking values only).\nCU3 (alternativo): `Bearer token` + <v> alone on the next line -> masked; a non-credential next line stays.\nCU4 (fallo, R5-R-1): earlier unclosed quote on the line -> `hunter2hunter2` does not appear.\nCU5 (prosa): `Bearer token is required`, `Bearer token is invalid`, `Authorization: Bearer invalid token`, `Bearer token` + ordinary next-line sentence stay as written.\nCU6 (no debe pasar): nothing masked on ab74955 becomes readable (TASK-265 CU7 corpus, existing tests, differential fuzz).\nCU7: after a scrub returns, no reference to its text or bcCache entries is kept.\nCU8: CU18 timing test reliable under load and still catches a quadratic regression."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T15:17:15.271Z",
+      "body": "CU5 AMENDED by the human 2026-12-14 (\"Yes, drop it\"): the example `Authorization: Bearer invalid token` is removed from CU5. Reason: it contradicted CU6. On ab74955 it already scrubs to `[REDACTED:bearer_token] token`, so leaving it readable would make a masked word readable again. The orchestrator wrote the example by mistake; the developer escalated the conflict instead of changing the case. The current behaviour (masked) is kept. CU5 now reads: `Bearer token is required`, `Bearer token is invalid`, and `Bearer token` followed by an ordinary sentence on the next line stay exactly as written. Implementation commit: 982338a."
     }
   ],
   "created_at": "2026-12-14T02:48:03.301Z",
-  "updated_at": "2026-12-14T02:53:52.237Z",
+  "updated_at": "2026-12-14T15:17:15.271Z",
   "jira_key": null,
   "verification_tier": "tests-after",
   "requires_uat": true,
