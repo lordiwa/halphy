@@ -836,9 +836,68 @@ function bearerExtRanges(text) {
   }
   return out;
 }
+var BEARER_HEAD_RE = /Bearer/gi;
+var TAIL_NL_RE = /[^\S\r\n]*(?:(?:\r\n|[\r\n]|\\r\\n|\\[rn])[^\S\r\n]*){1,2}/y;
+var TAIL_HS_RE = /[^\S\r\n]+/y;
+var TAIL_WORD_RE = /[A-Za-z0-9\-._~+/]{1,65}/y;
+var TAIL_ISWAS_RE = /(?:is|was)(?![A-Za-z0-9+/_.~=-])/iy;
+var TAIL_VALUE_RE = /[\\"'`(\[<*“‘]{0,2}([A-Za-z0-9+/_.~-]+=*)/y;
+function tailGap(text, p) {
+  TAIL_NL_RE.lastIndex = p;
+  let m = TAIL_NL_RE.exec(text);
+  if (m) return [p + m[0].length, true];
+  TAIL_HS_RE.lastIndex = p;
+  m = TAIL_HS_RE.exec(text);
+  return m ? [p + m[0].length, false] : null;
+}
+function bearerTailRanges(text) {
+  const out = [];
+  if (!/bearer/i.test(text)) return out;
+  BEARER_HEAD_RE.lastIndex = 0;
+  for (let h = BEARER_HEAD_RE.exec(text); h; h = BEARER_HEAD_RE.exec(text)) {
+    const he = h.index + 6;
+    let p, nl = false;
+    const g0 = tailGap(text, he);
+    if (!g0) continue;
+    if (g0[1]) {
+      p = g0[0];
+      nl = true;
+    } else {
+      TAIL_WORD_RE.lastIndex = g0[0];
+      const w = TAIL_WORD_RE.exec(text);
+      if (!w || w[0].length > 64) continue;
+      p = g0[0] + w[0].length;
+      if (text[p] === ":") p++;
+      const g1 = tailGap(text, p);
+      if (!g1) continue;
+      p = g1[0];
+      nl = g1[1];
+      TAIL_ISWAS_RE.lastIndex = p;
+      const iw = TAIL_ISWAS_RE.exec(text);
+      if (iw) {
+        p += iw[0].length;
+        if (text[p] === ":") p++;
+        const g2 = tailGap(text, p);
+        if (!g2) continue;
+        p = g2[0];
+        nl = nl || g2[1];
+      }
+    }
+    TAIL_VALUE_RE.lastIndex = p;
+    const v = TAIL_VALUE_RE.exec(text);
+    if (!v) continue;
+    const vs = p + v[0].length - v[1].length;
+    let ve = p + v[0].length;
+    if (!randomLike(text, vs, ve)) continue;
+    while (ve > vs && text[ve - 1] === ".") ve--;
+    out.push([nl ? vs : h.index, ve, "bearer_token"]);
+  }
+  return out;
+}
 var FORM_PASSES = [
   extendedAssignRanges,
   bearerExtRanges,
+  bearerTailRanges,
   authRanges,
   (t) => yamlRanges(t, "block"),
   (t) => yamlRanges(t, "k8s"),
