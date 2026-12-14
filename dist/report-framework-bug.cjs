@@ -333,7 +333,7 @@ function exemptEnd(text, head, offset, span, kv) {
   }
   return -1;
 }
-function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, rescan = false) {
+function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, tailLook = false) {
   headRe.lastIndex = 0;
   let tailHead = null;
   for (let h = headRe.exec(text); h; h = headRe.exec(text)) {
@@ -357,10 +357,10 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, r
     }
     edits.push([kv || text.slice(offset, span[0]).includes("\n") ? span[0] : offset, span[1], label]);
     const q = span[1] - 1;
-    if (rescan && span[1] - span[0] > 2 && (text[q] === '"' || text[q] === "'") && text[q] === text[span[0]]) {
+    if (tailLook && span[1] - span[0] > 2 && (text[q] === '"' || text[q] === "'") && text[q] === text[span[0]]) {
       tailHead ??= new RegExp("(?:" + headRe.source + ")[^\\S\\r\\n]*$", "i");
       if (tailHead.test(text.slice(Math.max(span[0] + 1, q - 64), q))) {
-        const x = spanOf(text, q, kv ? 4 : 1, kv);
+        const x = (spanOf === valueSpan ? valueSpan0 : spanOf)(text, q, kv ? 4 : 1, kv);
         if (x) edits.push([x[0], x[1], label]);
       }
     }

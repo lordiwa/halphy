@@ -1560,7 +1560,9 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       'Bearer token <x Bearer token [x Bearer token \u201cx Bearer token \u2018x '.repeat(1200) + '>' + 'a'.repeat(20000) + ' ]' + 'a'.repeat(20000) + ' \u201d' + 'a'.repeat(20000) + ' \u2019' + 'a'.repeat(20000),   // TASK-278: many openers, one far closer
       // TASK-279: the quoted-kv tail look, the is/was and next-line lookaheads, and the scheme-token extension
       'password=\u201cabcd '.repeat(10000), 'A_KEY=\u201cabcd '.repeat(10000), 'password="' + 'token: \u201cabcd '.repeat(10000) + '"', 'password="token: '.repeat(10000) + '"', 'secret:"client_secret: "'.repeat(7000),
-      'Bearer token was \u201cx1 '.repeat(4000) + '\u201d' + 'a'.repeat(80000), 'Bearer token is '.repeat(10000), 'Bearer token\n'.repeat(12000), 'Bearer mytoken a1b2c3d4e5f6g7 '.repeat(5000),
+      'Bearer token was \u201cx1 '.repeat(8000) + '\u201d' + 'a'.repeat(160000),
+      // review R2: a closed quoted value ending in a key head, whose tail value ends in a backslash / dangling key (continuation walked per line)
+      'A_KEY="B_KEY="\\\n'.repeat(10000), 'A_KEY="B_KEY="x password:\n'.repeat(6000), 'password="token: "abcd\\\n'.repeat(7000), '{"password":"token: "abcd\\\n'.repeat(6000), 'export A_KEY="B_KEY="\\\n'.repeat(8000), 'Bearer token is '.repeat(10000), 'Bearer token\n'.repeat(12000), 'Bearer mytoken a1b2c3d4e5f6g7 '.repeat(5000),
       wide(160000), 'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
     // CLASS GUARD, rule 2: every delimiter / space / short key-separator pattern, as ~160 KB runs on one line and across many lines, alone and

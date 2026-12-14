@@ -304,7 +304,7 @@ function exemptEnd(text, head, offset, span, kv) {
 }
 
 // kv keeps the key and separator legible, env_secret replaces the whole assignment.
-function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, rescan = false) {
+function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, tailLook = false) {
   headRe.lastIndex = 0;
   let tailHead = null;
   for (let h = headRe.exec(text); h; h = headRe.exec(text)) {
@@ -325,9 +325,10 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, r
     // ('secret:"x client_secret: "hunter2"'): the union pass also masks the value that starts at the closing quote. Only that head is looked at
     // (the last 64 chars of the content), so pseudo-heads inside an ordinary quoted value are never rescanned.
     const q = span[1] - 1;
-    if (rescan && span[1] - span[0] > 2 && (text[q] === '"' || text[q] === "'") && text[q] === text[span[0]]) {
+    if (tailLook && span[1] - span[0] > 2 && (text[q] === '"' || text[q] === "'") && text[q] === text[span[0]]) {
       tailHead ??= new RegExp('(?:' + headRe.source + ')[^\\S\\r\\n]*$', 'i');
-      if (tailHead.test(text.slice(Math.max(span[0] + 1, q - 64), q))) { const x = spanOf(text, q, kv ? 4 : 1, kv); if (x) edits.push([x[0], x[1], label]); }
+      // the tail value is bounded to its own line (valueSpan0): no continuation / dangling-key chain, which was walked again for every following line
+      if (tailHead.test(text.slice(Math.max(span[0] + 1, q - 64), q))) { const x = (spanOf === valueSpan ? valueSpan0 : spanOf)(text, q, kv ? 4 : 1, kv); if (x) edits.push([x[0], x[1], label]); }
     }
     headRe.lastIndex = span[1];
   }

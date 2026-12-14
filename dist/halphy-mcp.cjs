@@ -36163,7 +36163,7 @@ function exemptEnd(text2, head, offset, span, kv) {
   }
   return -1;
 }
-function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan, rescan = false) {
+function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan, tailLook = false) {
   headRe.lastIndex = 0;
   let tailHead = null;
   for (let h = headRe.exec(text2); h; h = headRe.exec(text2)) {
@@ -36187,10 +36187,10 @@ function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan, 
     }
     edits.push([kv || text2.slice(offset, span[0]).includes("\n") ? span[0] : offset, span[1], label]);
     const q = span[1] - 1;
-    if (rescan && span[1] - span[0] > 2 && (text2[q] === '"' || text2[q] === "'") && text2[q] === text2[span[0]]) {
+    if (tailLook && span[1] - span[0] > 2 && (text2[q] === '"' || text2[q] === "'") && text2[q] === text2[span[0]]) {
       tailHead ??= new RegExp("(?:" + headRe.source + ")[^\\S\\r\\n]*$", "i");
       if (tailHead.test(text2.slice(Math.max(span[0] + 1, q - 64), q))) {
-        const x = spanOf(text2, q, kv ? 4 : 1, kv);
+        const x = (spanOf === valueSpan ? valueSpan0 : spanOf)(text2, q, kv ? 4 : 1, kv);
         if (x) edits.push([x[0], x[1], label]);
       }
     }
