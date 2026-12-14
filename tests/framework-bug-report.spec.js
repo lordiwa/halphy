@@ -1653,6 +1653,7 @@ describe('TASK-279 — scrubSecrets Bearer follow-ups', () => {
   // harm: a credential after a scheme token / verb / line break, or behind an earlier unclosed quote, is published in a public issue (CU1-CU5)
   it('CU1-CU5: masks the leftover Bearer/Authorization credentials and the nested-quote kv, leaves prose as written', () => {
     for (const t of [`Authorization: Bearer invalid ${V}`, `Bearer mytoken ${V}`, `Bearer token is ${V}`, `Bearer token was ${V}`, `Bearer token\n${V}`,
+      'Bearer token is deadbeefcafe0000', 'Bearer mytoken hunter2hunter2', 'Bearer mytoken abcd1234efgh5678ijkl',   // human decision: err toward masking a 10+ char token with a letter and a digit
       'Bearer secret:"Bearer token client_secret: "hunter2hunter2"']) {
       const out = scrubSecrets(t);
       expect(out, t).toContain('[REDACTED');

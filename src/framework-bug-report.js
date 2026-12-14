@@ -919,21 +919,17 @@ function bearerValueSpan(w, vs) {
 }
 const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 const NEXT_LINE_RE = /[^\S\r\n]*\r?\n[^\S\r\n]*(\S{1,64})/y;
-// TASK-279: "high randomness" for a value taken only because of its position (after is/was, on the next line, after a masked scheme token): the core
-// (wrapper and trailing punctuation stripped, first 256 chars) is one run of base64/hex-ish characters, 10+ long, with a letter and a digit, not
-// separator-heavy, and with at least one class change (lower / upper / digit) per 4 chars. URLs, paths, versions and kebab words ("base64url-encoded") fail.
-const RANDOM_CORE = /^[A-Za-z0-9+/_=.~-]{10,}$/;
+// TASK-279: "token-like" for a value taken only because of its position (after is/was, on the next line, after a masked scheme token). Human decision: err
+// toward masking. The core (wrapper and trailing punctuation stripped, first 256 chars) is one run of base64/hex-ish characters, 10+ long (a "=" only as padding at
+// the end, so "status=401" is a pair, not a token), with a letter and a digit, not an ISO date, not path-led ("/v1/users/12345678"), not separator-heavy
+// (versions, "req-id-1"), and with no all-lowercase word of 6+ letters between separators ("base64url-encoded"). URLs and "file.js:12" fail on ":".
+const RANDOM_CORE = /^[A-Za-z0-9+/_.~-]{10,}=*$/;
 function randomLike(w, vs, ve) {
   const core = w.slice(vs, Math.min(ve, vs + 257)).replace(/^[\\"'`(\[<*\u201c\u2018]+/, '').replace(/[\\"'`)\]>*\u201d\u2019.,;:]+$/, '');
-  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
-  if ((core.match(/[-_/.]/g) ?? []).length * 6 > core.length) return false;
-  let ch = 0, prev = 0;
-  for (let k = 0; k < core.length; k++) {
-    const c = core.charCodeAt(k), cls = c >= 97 && c <= 122 ? 1 : c >= 65 && c <= 90 ? 2 : c >= 48 && c <= 57 ? 3 : 0;
-    if (cls && prev && cls !== prev) ch++;
-    if (cls) prev = cls;
-  }
-  return ch * 4 >= core.length;
+  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || core[0] === '/' || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
+  const seps = core.match(/[-_/.]/g);
+  if (seps && (seps.length * 6 > core.length || /(?:^|[-_/.])[a-z]{6,}(?:[-_/.]|$)/.test(core))) return false;
+  return true;
 }
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
 const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);
