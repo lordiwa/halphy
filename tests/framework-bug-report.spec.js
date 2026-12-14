@@ -1550,6 +1550,7 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
   it('CU18: adversarial input scrubs in <= 300 ms', () => {
     // R4-H3: a header with thousands of secret-named columns followed by thousands of short rows (cost was columns x rows)
     const wide = (size) => '| password '.repeat(Math.floor(size / 20)) + '|\n|-|\n' + '|\n'.repeat(Math.floor(size / 4));
+    const t280Units = ['{"msg":"Bearer token is abc123def456ghi789"}', 'Bearer token\\nabc123def456ghi789\\', 'Bearer token is: abc123def456ghi789</b>', 'Bearer mytoken was abc123def456ghi789!', 'Authorization: Bearer\r\nabc123def456ghi789#', 'Bearer token\rabc123def456ghi789}', 'Bearer token\n\nabc123def456ghi789|', 'Bearer\nBearer\n\n', 'Bearer a Bearer is Bearer was: ', 'BearerBearerBearer'];
     const inputs = [
       'password:'.repeat(20000), 'password: |\n' + '  block line\n'.repeat(20000), 'export API_TOKEN=a\\\n' + '  more\\\n'.repeat(20000),
       '\\'.repeat(200000), 'password:\n' + '# c\n'.repeat(20000), '<a key="PASSWORD" '.repeat(10000), '| PASSWORD | x |\n'.repeat(10000),
@@ -1566,8 +1567,7 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       // review R2: a closed quoted value ending in a key head, whose tail value ends in a backslash / dangling key (continuation walked per line)
       'A_KEY="B_KEY="\\\n'.repeat(10000), 'A_KEY="B_KEY="x password:\n'.repeat(6000), 'password="token: "abcd\\\n'.repeat(7000), '{"password":"token: "abcd\\\n'.repeat(6000), 'export A_KEY="B_KEY="\\\n'.repeat(8000), 'Bearer token is '.repeat(10000), 'Bearer token\n'.repeat(12000), 'Bearer mytoken a1b2c3d4e5f6g7 '.repeat(5000),
       // TASK-280 CU11: the shapes of cases 1 to 8 as repeated units (JSON tail, escaped / CR / blank-line breaks, is:, a word before is, a bare head), plus heads sharing one long value run
-      ...['{"msg":"Bearer token is abc123def456ghi789"}', 'Bearer token\\nabc123def456ghi789\\', 'Bearer token is: abc123def456ghi789</b>', 'Bearer mytoken was abc123def456ghi789!', 'Authorization: Bearer\r\nabc123def456ghi789#',
-        'Bearer token\rabc123def456ghi789}', 'Bearer token\n\nabc123def456ghi789|', 'Bearer\nBearer\n\n', 'Bearer a Bearer is Bearer was: ', 'BearerBearerBearer'].map((u) => u.repeat(Math.ceil(160000 / u.length))),
+      ...t280Units.map((u) => u.repeat(Math.ceil(160000 / u.length))),
       'Bearer token is ' + 'a1'.repeat(80000), 'Bearer\n' + 'a1'.repeat(80000) + '}', 'Bearer ' + 'a'.repeat(80000) + ' is a1' + 'b'.repeat(80000),
       wide(160000), 'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
@@ -1611,6 +1611,8 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     const pairs = [];
     for (const u of units) for (const shape of shapes) pairs.push([u, shape(u, 160000), shape(u, 640000)]);
     pairs.push(['wide table', wide(160000), wide(640000)]);
+    // TASK-280 CU11: the new-pass shapes in the same 160 KB -> 640 KB ratio check (a small-constant quadratic passes the 300 ms bar alone)
+    for (const u of t280Units) pairs.push([u, u.repeat(Math.ceil(160000 / u.length)), u.repeat(Math.ceil(640000 / u.length))]);
     for (const [u, t160, t] of pairs) {
       let small = times.get(t160) ?? 0, ms = timeOf(t);
       if (ms >= 1200 || (small >= 25 && ms > small * 12)) {   // suspicious: re-measure both ends (best of five) before calling it
@@ -1702,7 +1704,7 @@ describe('TASK-280 — scrubSecrets Bearer credentials followed by a non-token c
   it('CU1-CU8: masks the credential in every shape and tail character', () => {
     const tails = ['', '"}', '</b>', '!', '?', '}', '|', '&', '#', '(', '\u2026', '\x1b[0m', '\\', '<', '@', '%', '$', '^', '[', '{', '\u00bb'];
     const heads = ['Bearer token is ', 'Bearer token was ', 'Bearer mytoken ', 'Authorization: Bearer invalid ', 'Bearer token is: ', 'Bearer token was: ', 'Bearer mytoken is ', 'Bearer mytoken was ',
-      'Bearer token\n', 'Bearer token\r\n', 'Bearer token\r', 'Bearer token:\r', 'Bearer token\n\n', 'Bearer token\r\n\r\n', 'Authorization: Bearer\n', 'Authorization: Bearer\r\n', 'Bearer\n', 'Authorization: Bearer\n\n', 'Bearer token\\n', 'Bearer token\\r\\n'];
+      'Bearer token\n', 'Bearer token\r\n', 'Bearer token\r', 'Bearer token:\r', 'Bearer token\n\n', 'Bearer token\r\n\r\n', 'Authorization: Bearer\n', 'Authorization: Bearer\r\n', 'Bearer\n', 'Bearer\r\n', 'Authorization: Bearer\n\n', 'Bearer token\\n', 'Bearer token\\r\\n'];
     for (const h of heads) for (const t of tails) {
       const text = h + V + t;
       expect(scrubSecrets(text), JSON.stringify(text)).not.toMatch(/abc123|def456|ghi789/);
@@ -1719,5 +1721,9 @@ describe('TASK-280 — scrubSecrets Bearer credentials followed by a non-token c
       expect(scrubSecrets(t), t).toBe(t);
     }
     expect(scrubSecrets('Authorization: Bearer\nThe header was empty.')).toBe('[REDACTED:bearer_token]\nThe header was empty.');
+    // non-credential line after the blank line, CRLF and Authorization forms: byte-identical to f69b4a3
+    expect(scrubSecrets('Bearer token\r\n\r\nThe header was empty.')).toBe('Bearer token\r\n\r\nThe header was empty.');
+    expect(scrubSecrets('Authorization: Bearer\n\nThe header was empty.')).toBe('[REDACTED:bearer_token]\n\nThe header was empty.');
+    expect(scrubSecrets('Authorization: Bearer\r\n\r\nThe header was empty.')).toBe('[REDACTED:bearer_token]\r\n\r\nThe header was empty.');
   });
 });
