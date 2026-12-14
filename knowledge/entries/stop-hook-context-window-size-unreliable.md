@@ -30,6 +30,7 @@ tags:
   - uat
 projects:
   - halphy
+source_tier: T2
 created_at: '2026-12-13T04:20:47.397Z'
 last_seen_at: '2026-12-13T04:20:47.397Z'
 ---
