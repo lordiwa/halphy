@@ -12,7 +12,7 @@
     "CU7: After a scrub call returns, the scrubber keeps no reference to that call text or its closer/word-end cache entries (bcCache).",
     "CU8: The CU18 timing test passes reliably on a loaded machine and still fails when a quadratic slowdown is reintroduced."
   ],
-  "status": "in_progress",
+  "status": "in_review",
   "priority": "high",
   "labels": [
     "scrubber",
@@ -39,10 +39,30 @@
       "author": "orchestrator",
       "at": "2026-12-14T15:17:15.271Z",
       "body": "CU5 AMENDED by the human 2026-12-14 (\"Yes, drop it\"): the example `Authorization: Bearer invalid token` is removed from CU5. Reason: it contradicted CU6. On ab74955 it already scrubs to `[REDACTED:bearer_token] token`, so leaving it readable would make a masked word readable again. The orchestrator wrote the example by mistake; the developer escalated the conflict instead of changing the case. The current behaviour (masked) is kept. CU5 now reads: `Bearer token is required`, `Bearer token is invalid`, and `Bearer token` followed by an ordinary sentence on the next line stay exactly as written. Implementation commit: 982338a."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-14T15:31:04.690Z",
+      "body": "Review R1 (range ab74955..5ce3d3e, impl 982338a) — verdict: BLOCK. Tests green (spec 214; npm test 1602; test:since 222; dist parity green). HIGH: R-1 CU6 regression via the new rescan flag in assignEdits (`pwd=\"password\": password: #\\nhunter2hunter2` shows hunter2hunter2; masked on ab74955; 1 hit in 1.5M differential fuzz, seed 23); R-2 quadratic in the rescan path (`password=“abcd ` repeated: 40 KB 1375 ms, 640 KB 187 s; ab74955 31 ms); R-3 quadratic in the is/was lookahead (`Bearer token was “x1 ` repeated + long tail: 4x time for 2x text). MEDIUM: M-1 randomLike has no randomness measure, masks prose (`Bearer token is base64url-encoded`, next-line URLs and file paths), contradicting CU2/CU3 wording; M-2 the CU1 extension eats diagnostic words after an already-masked token (URLs, `status=401`, file paths, `the bearer must re-authenticate immediately`); M-3 rescan over-masks the rest of a line after a quoted value; M-4 CU18 inputs and the CU6 corpus do not cover the new paths. LOW: L-1 adjacent leaks unchanged from ab74955 and outside the approved cases (e.g. `Bearer token is: <v>`, `Bearer token is now <v>`, `Bearer mytoken is <v>`, `Authorization: Bearer\\n<v>`, letters-only values); L-2 CU7 heap-delta spec is noise-sensitive. Holds: every literal CU1-CU5 example, CU7 on every return path, CU8 clock is sound."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T15:31:04.850Z",
+      "body": "[FINDING-HIGH: R-1] CU6 regression: `pwd=\"password\": password: #` followed by `hunter2hunter2` on the next line shows hunter2hunter2 (masked on ab74955). The rescan flag in assignEdits finds a pseudo-head inside the quoted value and swallows the real head. Reproduced by the orchestrator."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T15:31:04.973Z",
+      "body": "[FINDING-HIGH: R-2] Quadratic scrub time in the rescan path: `password=“abcd ` repeated on one line (unclosed curly quote) takes about 1 s CPU at 40 KB and 187 s at 640 KB; ab74955 takes 31 ms. Reproduced by the orchestrator at 40 KB."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T15:31:05.094Z",
+      "body": "[FINDING-HIGH: R-3] Quadratic scrub time in the is/was lookahead: `Bearer token was “x1 ` repeated 4000 times, then a closing curly quote and a long tail, takes 4x the time for 2x the text (360 ms at 160 KB, 1360 ms at 320 KB; ab74955 46 and 78 ms)."
     }
   ],
   "created_at": "2026-12-14T02:48:03.301Z",
-  "updated_at": "2026-12-14T15:17:15.271Z",
+  "updated_at": "2026-12-14T15:31:05.094Z",
   "jira_key": null,
   "verification_tier": "tests-after",
   "requires_uat": true,
