@@ -761,7 +761,38 @@ function extendedAssignRanges(text) {
   assignEdits(text, KV_HEAD_RE, 'kv_secret', true, out, valueSpan, true);
   return out;
 }
-const FORM_PASSES = [extendedAssignRanges, authRanges, (t) => yamlRanges(t, 'block'), (t) => yamlRanges(t, 'k8s'), k8sInlineRanges, tripleRanges, escapedJsonRanges,
+// TASK-279 CU1-CU3: Bearer values the legacy pass leaves readable, taken as their own union pass over the ORIGINAL text so the legacy passes (which run on
+// the text the Bearer pass rewrote) read exactly what they read on ab74955. Same match loop as the legacy Bearer pass; only ranges the legacy pass does not take.
+function bearerExtRanges(text) {
+  const out = [];
+  if (!/bearer/i.test(text)) return out;
+  const re = /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const e = m.index + m[0].length;
+    let k = e;
+    while (k > m.index && e - k <= 14 && BEARER_CHAR[text.charCodeAt(k - 1)] === 1) k--;
+    const word = text.slice(k, e).toLowerCase(), isBearer = /Bearer/i.test(m[0].slice(0, m[0].length - word.length));
+    NEXT_WORD_RE.lastIndex = e;
+    const nx = NEXT_WORD_RE.exec(text), vs = nx && e + nx[0].length - nx[1].length;
+    if (e - k <= 14 && k > m.index && PROSE_WORDS.has(word) && (isBearer ? BEARER_PROSE : AUTH_PROSE).has(word)) {
+      if (nx && bearerValueSpan(text, vs)) continue;   // the legacy pass masks this one
+      if (nx && /^(?:is|was)$/i.test(nx[1])) {         // CU2: "Bearer token is <credential>" / "was"
+        const p = e + nx[0].length; NEXT_WORD_RE.lastIndex = p;
+        const n2 = NEXT_WORD_RE.exec(text), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(text, vs2);
+        if (v2 && randomLike(text, vs2, v2)) out.push([m.index, v2, 'bearer_token']);
+      } else if (!nx && isBearer) {                    // CU3: "Bearer token" ending its line: a token-like next line is the value
+        NEXT_LINE_RE.lastIndex = e;
+        const n3 = NEXT_LINE_RE.exec(text), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(text, vs3);
+        if (v3 && randomLike(text, vs3, v3)) out.push([vs3, v3, 'bearer_token']);
+      }
+      continue;
+    }
+    // CU1: "Bearer mytoken <credential>" / "Authorization: Bearer invalid <credential>": a token-like word right after a masked scheme token
+    if (nx && /Bearer/i.test(m[0])) { const ve = bearerValueSpan(text, vs); if (ve && randomLike(text, vs, ve)) out.push([m.index, ve, 'bearer_token']); }
+  }
+  return out;
+}
+const FORM_PASSES = [extendedAssignRanges, bearerExtRanges, authRanges, (t) => yamlRanges(t, 'block'), (t) => yamlRanges(t, 'k8s'), k8sInlineRanges, tripleRanges, escapedJsonRanges,
   bracketKeyRanges, xmlRanges, tableRanges, flagRanges];
 
 // ---------------------------------------------------------------------------
@@ -821,20 +852,7 @@ const LEGACY_PASSES = [
         if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
           NEXT_WORD_RE.lastIndex = e;   // "Bearer token abc.def.ghi": a credential-looking value follows, so mask it
           const nx = NEXT_WORD_RE.exec(w);
-          let ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
-          // TASK-279 CU2: "Bearer token is <credential>" / "was": the verb is skipped, and only a credential-looking value (letters and digits, not dash-heavy) after it is masked
-          if (!ve && nx && /^(?:is|was)$/i.test(nx[1])) {
-            const p = e + nx[0].length; NEXT_WORD_RE.lastIndex = p;
-            const n2 = NEXT_WORD_RE.exec(w), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(w, vs2);
-            if (v2 && randomLike(w, vs2, v2)) ve = v2;
-          }
-          // TASK-279 CU3: "Bearer token" ending its line: a credential-looking next line is the value (only that value is masked, like "Bearer token:" + value)
-          if (!ve && !nx && /Bearer/i.test(m[0].slice(0, m[0].length - word.length))) {
-            NEXT_LINE_RE.lastIndex = e;
-            const n3 = NEXT_LINE_RE.exec(w), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(w, vs3);
-            if (v3 && randomLike(w, vs3, v3)) pushEdit(edits, vs3, v3);
-            continue;
-          }
+          const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
           if (!ve) continue;
           // TASK-278: the credential is AFTER the prose word, so the mask reaches past it. A header glued to a preceding run ("secret123-Authorization: x")
           // takes the run with it only when that whole run was an entropy hit on main (the entropy pass used to mask it); otherwise the mask starts at the header.
@@ -850,15 +868,7 @@ const LEGACY_PASSES = [
           continue;
         }
       }
-      // TASK-279 CU1: "Bearer mytoken <credential>" / "Authorization: Bearer invalid <credential>": a credential-looking word right after a masked
-      // scheme token is the real value, so the mask reaches it (prose after the token, "Bearer abc123 is rejected", does not qualify).
-      let me = e;
-      if (/Bearer/i.test(m[0])) {
-        NEXT_WORD_RE.lastIndex = e;
-        const nx = NEXT_WORD_RE.exec(w), ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
-        if (ve && randomLike(w, e + nx[0].length - nx[1].length, ve)) me = ve;
-      }
-      pushEdit(edits, m.index, me);
+      pushEdit(edits, m.index, e);
     }
   },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
@@ -921,14 +931,14 @@ const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 const NEXT_LINE_RE = /[^\S\r\n]*\r?\n[^\S\r\n]*(\S{1,64})/y;
 // TASK-279: "token-like" for a value taken only because of its position (after is/was, on the next line, after a masked scheme token). Human decision: err
 // toward masking. The core (wrapper and trailing punctuation stripped, first 256 chars) is one run of base64/hex-ish characters, 10+ long (a "=" only as padding at
-// the end, so "status=401" is a pair, not a token), with a letter and a digit, not an ISO date, not path-led ("/v1/users/12345678"), not separator-heavy
+// the end, so "status=401" is a pair, not a token), with a letter and a digit, not an ISO date, not a path ("/v1/users/12345678"; a lone leading "/" is base64), not separator-heavy (over 1 in 4)
 // (versions, "req-id-1"), and with no all-lowercase word of 6+ letters between separators ("base64url-encoded"). URLs and "file.js:12" fail on ":".
 const RANDOM_CORE = /^[A-Za-z0-9+/_.~-]{10,}=*$/;
 function randomLike(w, vs, ve) {
   const core = w.slice(vs, Math.min(ve, vs + 257)).replace(/^[\\"'`(\[<*\u201c\u2018]+/, '').replace(/[\\"'`)\]>*\u201d\u2019.,;:]+$/, '');
-  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || core[0] === '/' || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
+  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || (core[0] === '/' && core.indexOf('/', 1) > 0) || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
   const seps = core.match(/[-_/.]/g);
-  if (seps && (seps.length * 6 > core.length || /(?:^|[-_/.])[a-z]{6,}(?:[-_/.]|$)/.test(core))) return false;
+  if (seps && (seps.length * 4 >= core.length || /^v?\d+\.\d+\./.test(core) || /(?:^|[-_/.])[a-z]{6,}(?:[-_/.]|$)/.test(core))) return false;
   return true;
 }
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);

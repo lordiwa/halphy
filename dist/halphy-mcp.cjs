@@ -36634,8 +36634,41 @@ function extendedAssignRanges(text2) {
   assignEdits(text2, KV_HEAD_RE, "kv_secret", true, out, valueSpan, true);
   return out;
 }
+function bearerExtRanges(text2) {
+  const out = [];
+  if (!/bearer/i.test(text2)) return out;
+  const re = /(?:Authorization:[^\S\r\n]*(?:Bearer[^\S\r\n]*)?|Bearer[^\S\r\n]+)[A-Za-z0-9\-._~+/]+=*/gi;
+  for (let m = re.exec(text2); m; m = re.exec(text2)) {
+    const e = m.index + m[0].length;
+    let k = e;
+    while (k > m.index && e - k <= 14 && BEARER_CHAR[text2.charCodeAt(k - 1)] === 1) k--;
+    const word = text2.slice(k, e).toLowerCase(), isBearer = /Bearer/i.test(m[0].slice(0, m[0].length - word.length));
+    NEXT_WORD_RE.lastIndex = e;
+    const nx = NEXT_WORD_RE.exec(text2), vs = nx && e + nx[0].length - nx[1].length;
+    if (e - k <= 14 && k > m.index && PROSE_WORDS.has(word) && (isBearer ? BEARER_PROSE : AUTH_PROSE).has(word)) {
+      if (nx && bearerValueSpan(text2, vs)) continue;
+      if (nx && /^(?:is|was)$/i.test(nx[1])) {
+        const p = e + nx[0].length;
+        NEXT_WORD_RE.lastIndex = p;
+        const n2 = NEXT_WORD_RE.exec(text2), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(text2, vs2);
+        if (v2 && randomLike(text2, vs2, v2)) out.push([m.index, v2, "bearer_token"]);
+      } else if (!nx && isBearer) {
+        NEXT_LINE_RE.lastIndex = e;
+        const n3 = NEXT_LINE_RE.exec(text2), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(text2, vs3);
+        if (v3 && randomLike(text2, vs3, v3)) out.push([vs3, v3, "bearer_token"]);
+      }
+      continue;
+    }
+    if (nx && /Bearer/i.test(m[0])) {
+      const ve = bearerValueSpan(text2, vs);
+      if (ve && randomLike(text2, vs, ve)) out.push([m.index, ve, "bearer_token"]);
+    }
+  }
+  return out;
+}
 var FORM_PASSES = [
   extendedAssignRanges,
+  bearerExtRanges,
   authRanges,
   (t) => yamlRanges(t, "block"),
   (t) => yamlRanges(t, "k8s"),
@@ -36701,19 +36734,7 @@ var LEGACY_PASSES = [
         if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
           NEXT_WORD_RE.lastIndex = e;
           const nx = NEXT_WORD_RE.exec(w);
-          let ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
-          if (!ve && nx && /^(?:is|was)$/i.test(nx[1])) {
-            const p = e + nx[0].length;
-            NEXT_WORD_RE.lastIndex = p;
-            const n2 = NEXT_WORD_RE.exec(w), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(w, vs2);
-            if (v2 && randomLike(w, vs2, v2)) ve = v2;
-          }
-          if (!ve && !nx && /Bearer/i.test(m[0].slice(0, m[0].length - word.length))) {
-            NEXT_LINE_RE.lastIndex = e;
-            const n3 = NEXT_LINE_RE.exec(w), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(w, vs3);
-            if (v3 && randomLike(w, vs3, v3)) pushEdit(edits, vs3, v3);
-            continue;
-          }
+          const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
           if (!ve) continue;
           let st = m.index, rs = st;
           const floor = edits.length ? edits[edits.length - 1][1] : 0;
@@ -36727,13 +36748,7 @@ var LEGACY_PASSES = [
           continue;
         }
       }
-      let me = e;
-      if (/Bearer/i.test(m[0])) {
-        NEXT_WORD_RE.lastIndex = e;
-        const nx = NEXT_WORD_RE.exec(w), ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
-        if (ve && randomLike(w, e + nx[0].length - nx[1].length, ve)) me = ve;
-      }
-      pushEdit(edits, m.index, me);
+      pushEdit(edits, m.index, e);
     }
   },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
@@ -36802,9 +36817,9 @@ var NEXT_LINE_RE = /[^\S\r\n]*\r?\n[^\S\r\n]*(\S{1,64})/y;
 var RANDOM_CORE = /^[A-Za-z0-9+/_.~-]{10,}=*$/;
 function randomLike(w, vs, ve) {
   const core = w.slice(vs, Math.min(ve, vs + 257)).replace(/^[\\"'`(\[<*\u201c\u2018]+/, "").replace(/[\\"'`)\]>*\u201d\u2019.,;:]+$/, "");
-  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || core[0] === "/" || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
+  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || core[0] === "/" && core.indexOf("/", 1) > 0 || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
   const seps = core.match(/[-_/.]/g);
-  if (seps && (seps.length * 6 > core.length || /(?:^|[-_/.])[a-z]{6,}(?:[-_/.]|$)/.test(core))) return false;
+  if (seps && (seps.length * 4 >= core.length || /^v?\d+\.\d+\./.test(core) || /(?:^|[-_/.])[a-z]{6,}(?:[-_/.]|$)/.test(core))) return false;
   return true;
 }
 var BEARER_PROSE = /* @__PURE__ */ new Set(["token", "auth", "header", "authentication", "authorization", "scheme"]);

@@ -1507,6 +1507,8 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     const SD = ['', '\n', '"', ' next', '</password>', '|', '\n  more', '=', '\u2028', '\r'];
     const oldMod = await import(pathToFileURL(join(REPO_ROOT, 'tests', 'fixtures', 'framework-bug-report-008eea1.mjs')).href);
     const corpus = MASKED.map(([, tpl]) => tpl.replaceAll('{SHA}', SHA).replaceAll('{S}', 'Zq7x1000'));
+    // TASK-279 R3-1: a Bearer extension must not hide a glued key head from the later legacy passes (lone CR before the value line)
+    corpus.push('Bearer mytoken a1b2c3d4e5_API_KEY=\n\rfoo\nhunter2hunter2', 'Bearer token is a1b2c3d4e5_API_KEY=\n\rfoo\nhunter2hunter2', 'Bearer mytoken a1b2c3d4e5password:\n\rfoo\nhunter2hunter2');
     for (let it = 0; it < 40000; it++) {
       let text = '';
       if (it % 4 === 3) {
@@ -1653,16 +1655,16 @@ describe('TASK-279 — scrubSecrets Bearer follow-ups', () => {
   // harm: a credential after a scheme token / verb / line break, or behind an earlier unclosed quote, is published in a public issue (CU1-CU5)
   it('CU1-CU5: masks the leftover Bearer/Authorization credentials and the nested-quote kv, leaves prose as written', () => {
     for (const t of [`Authorization: Bearer invalid ${V}`, `Bearer mytoken ${V}`, `Bearer token is ${V}`, `Bearer token was ${V}`, `Bearer token\n${V}`,
-      'Bearer token is deadbeefcafe0000', 'Bearer mytoken hunter2hunter2', 'Bearer mytoken abcd1234efgh5678ijkl',   // human decision: err toward masking a 10+ char token with a letter and a digit
+      'Bearer token is deadbeefcafe0000', 'Bearer token\na1b2c3d4e5_API_KEY=\n\rfoo\nhunter2hunter2', 'Bearer token is /Onlfy3dcP13', 'Bearer mytoken wpOw_sw_5YTnUp_R', 'Bearer mytoken hunter2hunter2', 'Bearer mytoken abcd1234efgh5678ijkl',   // human decision: err toward masking a 10+ char token with a letter and a digit
       'Bearer secret:"Bearer token client_secret: "hunter2hunter2"']) {
       const out = scrubSecrets(t);
       expect(out, t).toContain('[REDACTED');
-      expect(out, t).not.toMatch(/abc123def456ghi789|hunter2hunter2/);
+      expect(out, t).not.toMatch(/abc123def456ghi789|hunter2hunter2|Onlfy3dcP13|wpOw_sw_5YTnUp_R/);
     }
     // review R1: a position-only value must look random (not a kebab word, version, URL, path); a second word after a masked token must too;
     // a quoted kv value does not mask the rest of its line; a pseudo-head inside a quoted value does not hide the real head behind it
     for (const t of ['Bearer token is required', 'Bearer token is invalid', 'Bearer token\nThe server returned an error.', 'Bearer token is 401 again', 'Bearer token\n2026-12-13T10:00:00Z',
-      'Bearer token is base64url-encoded', 'Bearer token was v1.2.3-beta1 then', 'Bearer token\nhttps://api.example.com/v1/users', 'Bearer token\nsrc/task-store.js:123']) {
+      'Bearer token is /v1/users/12345678', 'Bearer token is base64url-encoded', 'Bearer token was v1.2.3-beta1 then', 'Bearer token\nhttps://api.example.com/v1/users', 'Bearer token\nsrc/task-store.js:123']) {
       expect(scrubSecrets(t), t).toBe(t);
     }
     for (const [t, kept] of [['Authorization: Bearer abc123 https://api.example.com/v1/users returned 401', 'https://api.example.com/v1/users returned 401'],
