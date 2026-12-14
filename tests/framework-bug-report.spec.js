@@ -1507,6 +1507,8 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     const SD = ['', '\n', '"', ' next', '</password>', '|', '\n  more', '=', '\u2028', '\r'];
     const oldMod = await import(pathToFileURL(join(REPO_ROOT, 'tests', 'fixtures', 'framework-bug-report-008eea1.mjs')).href);
     const corpus = MASKED.map(([, tpl]) => tpl.replaceAll('{SHA}', SHA).replaceAll('{S}', 'Zq7x1000'));
+    // TASK-279 R3-1: a Bearer extension must not hide a glued key head from the later legacy passes (lone CR before the value line)
+    corpus.push('Bearer mytoken a1b2c3d4e5_API_KEY=\n\rfoo\nhunter2hunter2', 'Bearer token is a1b2c3d4e5_API_KEY=\n\rfoo\nhunter2hunter2', 'Bearer mytoken a1b2c3d4e5password:\n\rfoo\nhunter2hunter2');
     for (let it = 0; it < 40000; it++) {
       let text = '';
       if (it % 4 === 3) {
@@ -1558,6 +1560,11 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       'Bearer token \u201cx1 '.repeat(4000) + '\u201d' + 'a'.repeat(64000), 'Bearer token <x '.repeat(4000) + '>' + 'a'.repeat(64000),
       'Bearer token <x Bearer token [x '.repeat(2500) + '>' + 'a'.repeat(40000) + ' ]' + 'a'.repeat(40000),   // two closer kinds, each followed by a long word
       'Bearer token <x Bearer token [x Bearer token \u201cx Bearer token \u2018x '.repeat(1200) + '>' + 'a'.repeat(20000) + ' ]' + 'a'.repeat(20000) + ' \u201d' + 'a'.repeat(20000) + ' \u2019' + 'a'.repeat(20000),   // TASK-278: many openers, one far closer
+      // TASK-279: the quoted-kv tail look, the is/was and next-line lookaheads, and the scheme-token extension
+      'password=\u201cabcd '.repeat(10000), 'A_KEY=\u201cabcd '.repeat(10000), 'password="' + 'token: \u201cabcd '.repeat(10000) + '"', 'password="token: '.repeat(10000) + '"', 'secret:"client_secret: "'.repeat(7000),
+      'Bearer token was \u201cx1 '.repeat(8000) + '\u201d' + 'a'.repeat(160000),
+      // review R2: a closed quoted value ending in a key head, whose tail value ends in a backslash / dangling key (continuation walked per line)
+      'A_KEY="B_KEY="\\\n'.repeat(10000), 'A_KEY="B_KEY="x password:\n'.repeat(6000), 'password="token: "abcd\\\n'.repeat(7000), '{"password":"token: "abcd\\\n'.repeat(6000), 'export A_KEY="B_KEY="\\\n'.repeat(8000), 'Bearer token is '.repeat(10000), 'Bearer token\n'.repeat(12000), 'Bearer mytoken a1b2c3d4e5f6g7 '.repeat(5000),
       wide(160000), 'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
     // CLASS GUARD, rule 2: every delimiter / space / short key-separator pattern, as ~160 KB runs on one line and across many lines, alone and
@@ -1579,7 +1586,10 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
     sweep.push(...distinct(160000), 'password:|#'.repeat(14546) + '\u2028', 'password:|#'.repeat(7000) + '\rx' + 'password:|#'.repeat(7000));
     // R3-L2: a single timing can fail on a busy machine, so a slow first reading is re-measured and the BEST of five is judged (noise only
     // ever adds time, while a quadratic or rescanning cost raises every reading, the best one included)
-    const timeOf = (t) => { const t0 = performance.now(); scrubSecrets(t); return performance.now() - t0; };
+    // TASK-279 CU8: CPU time of this process, not wall time: a loaded machine delays the wall clock (the scheduler hands the core away) but not the
+    // CPU the scrub itself burns, so the 300 ms budget stops flaking; a quadratic rescan burns CPU and still fails every reading.
+    const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+    const timeOf = (t) => { const t0 = cpuMs(); scrubSecrets(t); return cpuMs() - t0; };
     const best5 = (t, first = timeOf(t)) => Math.min(first, timeOf(t), timeOf(t), timeOf(t), timeOf(t));
     const slow = [], times = new Map();
     for (const t of [...inputs, ...sweep]) {
@@ -1637,5 +1647,47 @@ describe('TASK-265 — scrubSecrets does not over-mask diagnostic text', () => {
   // harm: the exemption skipping the rest of the value would unmask a secret that follows an exempt word
   it('masks a real secret that follows an exempted word on the same line', () => {
     expect(scrubSecrets('sort_key=name&token=abc12345')).not.toContain('abc12345');
+  });
+});
+
+describe('TASK-279 — scrubSecrets Bearer follow-ups', () => {
+  const V = 'abc123def456ghi789';
+  // harm: a credential after a scheme token / verb / line break, or behind an earlier unclosed quote, is published in a public issue (CU1-CU5)
+  it('CU1-CU5: masks the leftover Bearer/Authorization credentials and the nested-quote kv, leaves prose as written', () => {
+    for (const t of [`Authorization: Bearer invalid ${V}`, `Bearer mytoken ${V}`, `Bearer token is ${V}`, `Bearer token was ${V}`, `Bearer token\n${V}`,
+      'Bearer token is deadbeefcafe0000', 'Bearer token\na1b2c3d4e5_API_KEY=\n\rfoo\nhunter2hunter2', 'Bearer token is /Onlfy3dcP13', 'Bearer mytoken wpOw_sw_5YTnUp_R', 'Bearer mytoken hunter2hunter2', 'Bearer mytoken abcd1234efgh5678ijkl',   // human decision: err toward masking a 10+ char token with a letter and a digit
+      'Bearer secret:"Bearer token client_secret: "hunter2hunter2"']) {
+      const out = scrubSecrets(t);
+      expect(out, t).toContain('[REDACTED');
+      expect(out, t).not.toMatch(/abc123def456ghi789|hunter2hunter2|Onlfy3dcP13|wpOw_sw_5YTnUp_R/);
+    }
+    // review R1: a position-only value must look random (not a kebab word, version, URL, path); a second word after a masked token must too;
+    // a quoted kv value does not mask the rest of its line; a pseudo-head inside a quoted value does not hide the real head behind it
+    for (const t of ['Bearer token is required', 'Bearer token is invalid', 'Bearer token\nThe server returned an error.', 'Bearer token is 401 again', 'Bearer token\n2026-12-13T10:00:00Z',
+      'Bearer token is /v1/users/12345678', 'Bearer token is base64url-encoded', 'Bearer token was v1.2.3-beta1 then', 'Bearer token\nhttps://api.example.com/v1/users', 'Bearer token\nsrc/task-store.js:123']) {
+      expect(scrubSecrets(t), t).toBe(t);
+    }
+    for (const [t, kept] of [['Authorization: Bearer abc123 https://api.example.com/v1/users returned 401', 'https://api.example.com/v1/users returned 401'],
+      ['Authorization: Bearer abc123 status=401 path=/v1/users', 'status=401 path=/v1/users'], ['Bearer xyz src/framework-bug-report.js:812 threw', 'src/framework-bug-report.js:812 threw'],
+      ['Bearer abc123 x-request-id: 77', 'x-request-id: 77']]) expect(scrubSecrets(t), t).toContain(kept);
+    expect(scrubSecrets('password="my token: abc" and the rest of the line is ordinary prose')).toContain('and the rest of the line is ordinary prose');
+    for (const t of ['pwd="password": password: #\nhunter2hunter2', 'PASSWORD="token": token: #\nhunter2hunter2', '{"secret":"password": password: #\nhunter2hunter2', "token='password': password: # the pw\nhunter2hunter2"]) {
+      expect(scrubSecrets(t), t).not.toContain('hunter2hunter2');
+    }
+  });
+
+  // harm: the module-level closer cache pins the last report text (a whole issue body) in memory after the scrub returned (CU7)
+  it('CU7: no scrub leaves its closer / word-end cache entries behind', async () => {
+    const { setFlagsFromString } = await import('node:v8');
+    const { runInNewContext } = await import('node:vm');
+    setFlagsFromString('--expose-gc');
+    const gc = runInNewContext('gc');
+    const heap = () => { gc(); gc(); return process.memoryUsage().heapUsed; };
+    scrubSecrets('Bearer token (x y) Bearer token "q r"');   // warm-up
+    const before = heap();
+    scrubSecrets('Bearer token "abc123def456" '.repeat(100000));   // one closer / word-end cache entry per value
+    /x/.exec('x');   // flush the engine's own last-match reference to the subject text
+    const after = heap();
+    expect(after - before).toBeLessThan(1024 * 1024);
   });
 });
