@@ -104,10 +104,20 @@
       "author": "orchestrator",
       "at": "2026-12-14T16:35:21.847Z",
       "body": "[FINDING-HIGH: R3-1] CU6 regression: `Bearer mytoken a1b2c3d4e5_API_KEY=` followed by LF, CR, `foo`, LF, `hunter2hunter2` shows hunter2hunter2 (ab74955 masks it). The wider Bearer mask swallows the glued key head, so the legacy env/kv pass loses its value. Reproduced by the orchestrator."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-14T16:59:22.283Z",
+      "body": "Review R4 (range ab74955..714249b) — verdict: APPROVE (PASS). No HIGH. R3-1 resolved: the legacy Bearer pass has no hunk against ab74955; the CU1-CU3 extensions run as their own pass (bearerExtRanges) on the original text, so HEAD's masked set is a superset of ab74955's by construction; the R3-1 inputs are masked. Tests green (spec 214; test:since 222; npm test 1602 on a quiet machine; one CU11 timeout in an unrelated task-store spec under fuzz load, 15/15 alone); dist byte-identical for all 9 bundles; calibration clean. Differential fuzz vs ab74955 on fresh seeds: 5.62M cases (general 1.2M, directed lone-CR/glued-head 1.3M, randomLike 1.0M, new pass-boundary grammar 2.12M), 0 newly readable; the boundary grammar flags c2bba60, so it is sensitive. Linear: 38 adversarial shapes 15-156 ms at 320K; 10,000-unit timing fuzz clean. CU1-CU4 literals masked, CU5 and the keep-readable list as written, CU7 retention ~16 bytes and the lock is red without bcCache.clear(). New CU6 corpus inputs and spec assertions are red on 7f95ac5. MEDIUM (non-blocking, not regressions): M4-1 a credential on the CU1-CU3 paths directly followed by a character outside the token class stays visible, same as ab74955 (e.g. inside JSON: `{\"msg\":\"Bearer token is abc123def456ghi789\"}`), follow-up candidate; M4-2 token residue at most 0.56% (separator-heavy base64url, second-slash base64, lowercase-word rule). LOW: L4-1 adjacent shapes unchanged from ab74955 (lone CR or blank line before the value, quoted value with spaces, third word, `is:`); L4-2 comment says \"over 1 in 4\" but code is >=; L4-3 bearerExtRanges duplicates the legacy regex prelude; L4-4 r3c.mjs cause columns approximate."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T16:59:22.416Z",
+      "body": "[FINDING-RESOLVED: R3-1] Fixed in 714249b (Bearer extensions moved to their own pass on the original text); confirmed by review R4 (5.62M fuzz cases, 0 newly readable) and by the orchestrator's spot-check."
     }
   ],
   "created_at": "2026-12-14T02:48:03.301Z",
-  "updated_at": "2026-12-14T16:35:21.847Z",
+  "updated_at": "2026-12-14T16:59:22.416Z",
   "jira_key": null,
   "verification_tier": "tests-after",
   "requires_uat": true,
