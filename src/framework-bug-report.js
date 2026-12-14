@@ -306,6 +306,7 @@ function exemptEnd(text, head, offset, span, kv) {
 // kv keeps the key and separator legible, env_secret replaces the whole assignment.
 function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, rescan = false) {
   headRe.lastIndex = 0;
+  let tailHead = null;
   for (let h = headRe.exec(text); h; h = headRe.exec(text)) {
     const offset = h.index;
     if (kv && h[0].startsWith('PWD') && text.slice(Math.max(0, offset - 3), offset) === 'OLD' && !/[A-Za-z0-9_]/.test(text[offset - 4] ?? '')) { headRe.lastIndex = offset + 1; continue; }
@@ -320,8 +321,15 @@ function assignEdits(text, headRe, label, kv, edits, spanOf = legacyValueSpan, r
       continue;
     }
     edits.push([kv || text.slice(offset, span[0]).includes('\n') ? span[0] : offset, span[1], label]);
-    // TASK-279 CU4: a head inside a quoted value (an earlier unclosed quote swallowed it) is still a head: the union pass scans on from the head end
-    headRe.lastIndex = rescan && QUOTE_CLOSE[text[span[0]]] ? offset + h[0].length : span[1];
+    // TASK-279 CU4: an earlier unclosed quote made this value swallow a head whose own value starts at this value's closing quote
+    // ('secret:"x client_secret: "hunter2"'): the union pass also masks the value that starts at the closing quote. Only that head is looked at
+    // (the last 64 chars of the content), so pseudo-heads inside an ordinary quoted value are never rescanned.
+    const q = span[1] - 1;
+    if (rescan && span[1] - span[0] > 2 && (text[q] === '"' || text[q] === "'") && text[q] === text[span[0]]) {
+      tailHead ??= new RegExp('(?:' + headRe.source + ')[^\\S\\r\\n]*$', 'i');
+      if (tailHead.test(text.slice(Math.max(span[0] + 1, q - 64), q))) { const x = spanOf(text, q, kv ? 4 : 1, kv); if (x) edits.push([x[0], x[1], label]); }
+    }
+    headRe.lastIndex = span[1];
   }
 }
 
@@ -817,13 +825,13 @@ const LEGACY_PASSES = [
           if (!ve && nx && /^(?:is|was)$/i.test(nx[1])) {
             const p = e + nx[0].length; NEXT_WORD_RE.lastIndex = p;
             const n2 = NEXT_WORD_RE.exec(w), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(w, vs2);
-            if (v2 && randomLike(w.slice(vs2, v2))) ve = v2;
+            if (v2 && randomLike(w, vs2, v2)) ve = v2;
           }
           // TASK-279 CU3: "Bearer token" ending its line: a credential-looking next line is the value (only that value is masked, like "Bearer token:" + value)
           if (!ve && !nx && /Bearer/i.test(m[0].slice(0, m[0].length - word.length))) {
             NEXT_LINE_RE.lastIndex = e;
             const n3 = NEXT_LINE_RE.exec(w), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(w, vs3);
-            if (v3 && randomLike(w.slice(vs3, v3))) pushEdit(edits, vs3, v3);
+            if (v3 && randomLike(w, vs3, v3)) pushEdit(edits, vs3, v3);
             continue;
           }
           if (!ve) continue;
@@ -847,7 +855,7 @@ const LEGACY_PASSES = [
       if (/Bearer/i.test(m[0])) {
         NEXT_WORD_RE.lastIndex = e;
         const nx = NEXT_WORD_RE.exec(w), ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
-        if (ve) me = ve;
+        if (ve && randomLike(w, e + nx[0].length - nx[1].length, ve)) me = ve;
       }
       pushEdit(edits, m.index, me);
     }
@@ -910,7 +918,22 @@ function bearerValueSpan(w, vs) {
 }
 const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 const NEXT_LINE_RE = /[^\S\r\n]*\r?\n[^\S\r\n]*(\S{1,64})/y;
-const randomLike = (v) => !/^\d{4}-\d{2}-\d{2}/.test(v) && /[A-Za-z]/.test(v) && /\d/.test(v) && (v.match(/[-_/]/g) ?? []).length * 8 <= v.length;
+// TASK-279: "high randomness" for a value taken only because of its position (after is/was, on the next line, after a masked scheme token): the core
+// (wrapper and trailing punctuation stripped, first 256 chars) is one run of base64/hex-ish characters, 10+ long, with a letter and a digit, not
+// separator-heavy, and with at least one class change (lower / upper / digit) per 4 chars. URLs, paths, versions and kebab words ("base64url-encoded") fail.
+const RANDOM_CORE = /^[A-Za-z0-9+/_=.~-]{10,}$/;
+function randomLike(w, vs, ve) {
+  const core = w.slice(vs, Math.min(ve, vs + 257)).replace(/^[\\"'`(\[<*\u201c\u2018]+/, '').replace(/[\\"'`)\]>*\u201d\u2019.,;:]+$/, '');
+  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
+  if ((core.match(/[-_/.]/g) ?? []).length * 6 > core.length) return false;
+  let ch = 0, prev = 0;
+  for (let k = 0; k < core.length; k++) {
+    const c = core.charCodeAt(k), cls = c >= 97 && c <= 122 ? 1 : c >= 65 && c <= 90 ? 2 : c >= 48 && c <= 57 ? 3 : 0;
+    if (cls && prev && cls !== prev) ch++;
+    if (cls) prev = cls;
+  }
+  return ch * 4 >= core.length;
+}
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
 const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);
 const BEARER_CHAR = new Uint8Array(128);

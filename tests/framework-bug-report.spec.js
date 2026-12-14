@@ -1558,6 +1558,9 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       'Bearer token \u201cx1 '.repeat(4000) + '\u201d' + 'a'.repeat(64000), 'Bearer token <x '.repeat(4000) + '>' + 'a'.repeat(64000),
       'Bearer token <x Bearer token [x '.repeat(2500) + '>' + 'a'.repeat(40000) + ' ]' + 'a'.repeat(40000),   // two closer kinds, each followed by a long word
       'Bearer token <x Bearer token [x Bearer token \u201cx Bearer token \u2018x '.repeat(1200) + '>' + 'a'.repeat(20000) + ' ]' + 'a'.repeat(20000) + ' \u201d' + 'a'.repeat(20000) + ' \u2019' + 'a'.repeat(20000),   // TASK-278: many openers, one far closer
+      // TASK-279: the quoted-kv tail look, the is/was and next-line lookaheads, and the scheme-token extension
+      'password=\u201cabcd '.repeat(10000), 'A_KEY=\u201cabcd '.repeat(10000), 'password="' + 'token: \u201cabcd '.repeat(10000) + '"', 'password="token: '.repeat(10000) + '"', 'secret:"client_secret: "'.repeat(7000),
+      'Bearer token was \u201cx1 '.repeat(4000) + '\u201d' + 'a'.repeat(80000), 'Bearer token is '.repeat(10000), 'Bearer token\n'.repeat(12000), 'Bearer mytoken a1b2c3d4e5f6g7 '.repeat(5000),
       wide(160000), 'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
     // CLASS GUARD, rule 2: every delimiter / space / short key-separator pattern, as ~160 KB runs on one line and across many lines, alone and
@@ -1653,8 +1656,18 @@ describe('TASK-279 — scrubSecrets Bearer follow-ups', () => {
       expect(out, t).toContain('[REDACTED');
       expect(out, t).not.toMatch(/abc123def456ghi789|hunter2hunter2/);
     }
-    for (const t of ['Bearer token is required', 'Bearer token is invalid', 'Bearer token\nThe server returned an error.', 'Bearer token is 401 again', 'Bearer token\n2026-12-13T10:00:00Z']) {
+    // review R1: a position-only value must look random (not a kebab word, version, URL, path); a second word after a masked token must too;
+    // a quoted kv value does not mask the rest of its line; a pseudo-head inside a quoted value does not hide the real head behind it
+    for (const t of ['Bearer token is required', 'Bearer token is invalid', 'Bearer token\nThe server returned an error.', 'Bearer token is 401 again', 'Bearer token\n2026-12-13T10:00:00Z',
+      'Bearer token is base64url-encoded', 'Bearer token was v1.2.3-beta1 then', 'Bearer token\nhttps://api.example.com/v1/users', 'Bearer token\nsrc/task-store.js:123']) {
       expect(scrubSecrets(t), t).toBe(t);
+    }
+    for (const [t, kept] of [['Authorization: Bearer abc123 https://api.example.com/v1/users returned 401', 'https://api.example.com/v1/users returned 401'],
+      ['Authorization: Bearer abc123 status=401 path=/v1/users', 'status=401 path=/v1/users'], ['Bearer xyz src/framework-bug-report.js:812 threw', 'src/framework-bug-report.js:812 threw'],
+      ['Bearer abc123 x-request-id: 77', 'x-request-id: 77']]) expect(scrubSecrets(t), t).toContain(kept);
+    expect(scrubSecrets('password="my token: abc" and the rest of the line is ordinary prose')).toContain('and the rest of the line is ordinary prose');
+    for (const t of ['pwd="password": password: #\nhunter2hunter2', 'PASSWORD="token": token: #\nhunter2hunter2', '{"secret":"password": password: #\nhunter2hunter2', "token='password': password: # the pw\nhunter2hunter2"]) {
+      expect(scrubSecrets(t), t).not.toContain('hunter2hunter2');
     }
   });
 

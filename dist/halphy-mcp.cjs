@@ -36165,6 +36165,7 @@ function exemptEnd(text2, head, offset, span, kv) {
 }
 function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan, rescan = false) {
   headRe.lastIndex = 0;
+  let tailHead = null;
   for (let h = headRe.exec(text2); h; h = headRe.exec(text2)) {
     const offset = h.index;
     if (kv && h[0].startsWith("PWD") && text2.slice(Math.max(0, offset - 3), offset) === "OLD" && !/[A-Za-z0-9_]/.test(text2[offset - 4] ?? "")) {
@@ -36185,7 +36186,15 @@ function assignEdits(text2, headRe, label, kv, edits, spanOf = legacyValueSpan, 
       continue;
     }
     edits.push([kv || text2.slice(offset, span[0]).includes("\n") ? span[0] : offset, span[1], label]);
-    headRe.lastIndex = rescan && QUOTE_CLOSE[text2[span[0]]] ? offset + h[0].length : span[1];
+    const q = span[1] - 1;
+    if (rescan && span[1] - span[0] > 2 && (text2[q] === '"' || text2[q] === "'") && text2[q] === text2[span[0]]) {
+      tailHead ??= new RegExp("(?:" + headRe.source + ")[^\\S\\r\\n]*$", "i");
+      if (tailHead.test(text2.slice(Math.max(span[0] + 1, q - 64), q))) {
+        const x = spanOf(text2, q, kv ? 4 : 1, kv);
+        if (x) edits.push([x[0], x[1], label]);
+      }
+    }
+    headRe.lastIndex = span[1];
   }
 }
 var KV_HEAD_RE = /(?:pwd|password|passwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?access[_-]?key|secret[_-]?key|client[_-]?secret|private[_-]?key)["'”’]?[^\S\r\n]*[=:]/gi;
@@ -36697,12 +36706,12 @@ var LEGACY_PASSES = [
             const p = e + nx[0].length;
             NEXT_WORD_RE.lastIndex = p;
             const n2 = NEXT_WORD_RE.exec(w), vs2 = n2 && p + n2[0].length - n2[1].length, v2 = n2 && bearerValueSpan(w, vs2);
-            if (v2 && randomLike(w.slice(vs2, v2))) ve = v2;
+            if (v2 && randomLike(w, vs2, v2)) ve = v2;
           }
           if (!ve && !nx && /Bearer/i.test(m[0].slice(0, m[0].length - word.length))) {
             NEXT_LINE_RE.lastIndex = e;
             const n3 = NEXT_LINE_RE.exec(w), vs3 = n3 && e + n3[0].length - n3[1].length, v3 = n3 && bearerValueSpan(w, vs3);
-            if (v3 && randomLike(w.slice(vs3, v3))) pushEdit(edits, vs3, v3);
+            if (v3 && randomLike(w, vs3, v3)) pushEdit(edits, vs3, v3);
             continue;
           }
           if (!ve) continue;
@@ -36722,7 +36731,7 @@ var LEGACY_PASSES = [
       if (/Bearer/i.test(m[0])) {
         NEXT_WORD_RE.lastIndex = e;
         const nx = NEXT_WORD_RE.exec(w), ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
-        if (ve) me = ve;
+        if (ve && randomLike(w, e + nx[0].length - nx[1].length, ve)) me = ve;
       }
       pushEdit(edits, m.index, me);
     }
@@ -36790,7 +36799,19 @@ function bearerValueSpan(w, vs) {
 }
 var NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 var NEXT_LINE_RE = /[^\S\r\n]*\r?\n[^\S\r\n]*(\S{1,64})/y;
-var randomLike = (v) => !/^\d{4}-\d{2}-\d{2}/.test(v) && /[A-Za-z]/.test(v) && /\d/.test(v) && (v.match(/[-_/]/g) ?? []).length * 8 <= v.length;
+var RANDOM_CORE = /^[A-Za-z0-9+/_=.~-]{10,}$/;
+function randomLike(w, vs, ve) {
+  const core = w.slice(vs, Math.min(ve, vs + 257)).replace(/^[\\"'`(\[<*\u201c\u2018]+/, "").replace(/[\\"'`)\]>*\u201d\u2019.,;:]+$/, "");
+  if (!RANDOM_CORE.test(core) || !/[A-Za-z]/.test(core) || !/\d/.test(core) || /^\d{4}-\d{2}-\d{2}/.test(core)) return false;
+  if ((core.match(/[-_/.]/g) ?? []).length * 6 > core.length) return false;
+  let ch = 0, prev = 0;
+  for (let k = 0; k < core.length; k++) {
+    const c = core.charCodeAt(k), cls = c >= 97 && c <= 122 ? 1 : c >= 65 && c <= 90 ? 2 : c >= 48 && c <= 57 ? 3 : 0;
+    if (cls && prev && cls !== prev) ch++;
+    if (cls) prev = cls;
+  }
+  return ch * 4 >= core.length;
+}
 var BEARER_PROSE = /* @__PURE__ */ new Set(["token", "auth", "header", "authentication", "authorization", "scheme"]);
 var AUTH_PROSE = /* @__PURE__ */ new Set(["required", "missing", "denied", "failed", "invalid", "rejected", "header", "expired", "none", "null", "undefined", "error", "optional", "needed"]);
 var BEARER_CHAR = new Uint8Array(128);
