@@ -1,6 +1,6 @@
 # Halphy brand assets
 
-The Halphy logo is a robot crow in a yellow hard hat. Two teal eyes look out through a dark visor, and the beak sits inside the face just below it. The full usage guide (clear space, minimum sizes, colour versions, do and don't, where each file goes) is [`guide.html`](guide.html). Open it in a browser.
+The Halphy logo is a robot crow in a yellow hard hat. Two teal eyes look out through a dark visor, and a dark crow bill runs from between the eyes down to the chin, inside the face. The full usage guide (clear space, minimum sizes, colour versions, do and don't, where each file goes) is [`guide.html`](guide.html). Open it in a browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="svg/halphy-lockup-dark.svg">
@@ -22,7 +22,7 @@ The Halphy logo is a robot crow in a yellow hard hat. Two teal eyes look out thr
 | Crow indigo (head) | `#3B3FB8` |
 | Indigo on dark (head on night) | `#5B60E0` |
 | Hard-hat yellow (hat) | `#FFC93C` |
-| Ink (visor, upper beak, wordmark) / beak underside | `#1E1B2E` / `#3A3650` |
+| Ink (visor, bill shadow, wordmark) / bill slate (lit side) | `#1E1B2E` / `#4A4666` |
 | Visor teal (eyes) | `#7BD3C4` |
 | Mist / Night grounds | `#F4F3FA` / `#15131F` |
 
