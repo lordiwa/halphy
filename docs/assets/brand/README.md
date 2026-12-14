@@ -1,6 +1,6 @@
 # Halphy brand assets
 
-The Halphy logo is a robot crow in a yellow hard hat. Its dark visor runs into its beak, with two teal eyes inside. The full usage guide (clear space, minimum sizes, colour versions, do and don't, where each file goes) is [`guide.html`](guide.html). Open it in a browser.
+The Halphy logo is a robot crow in a yellow hard hat. Two teal eyes look out through a dark visor, and the beak sits inside the face just below it. The full usage guide (clear space, minimum sizes, colour versions, do and don't, where each file goes) is [`guide.html`](guide.html). Open it in a browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="svg/halphy-lockup-dark.svg">
@@ -11,7 +11,7 @@ The Halphy logo is a robot crow in a yellow hard hat. Its dark visor runs into i
 
 - **Lockup** where there is room for the name. **Mark** alone for square or tiny spaces. **Wordmark** alone only when the crow is already on screen.
 - Full colour on mist `#F4F3FA` or white. On night `#15131F` use the `-dark` files. One-colour versions are `-mono` and `-mono-white`.
-- Clear space is **x** on every side, where x is the visor height (28% of the mark's height).
+- Clear space is **x** on every side, where x is the visor height (33% of the mark’s height).
 - Minimum size: lockup 96 px wide (25 mm in print), mark 24 px. At 16 px use only `svg/favicon.svg` or `favicon.ico`.
 - Never stretch, rotate, recolour, add effects, or retype the wordmark (Nunito ExtraBold, outlined).
 
@@ -21,8 +21,8 @@ The Halphy logo is a robot crow in a yellow hard hat. Its dark visor runs into i
 |---|---|
 | Crow indigo (head) | `#3B3FB8` |
 | Indigo on dark (head on night) | `#5B60E0` |
-| Hard-hat yellow / ridge | `#FFC93C` / `#E8A90C` |
-| Ink (visor, beak, wordmark) | `#1E1B2E` |
+| Hard-hat yellow (hat) | `#FFC93C` |
+| Ink (visor, upper beak, wordmark) / beak underside | `#1E1B2E` / `#3A3650` |
 | Visor teal (eyes) | `#7BD3C4` |
 | Mist / Night grounds | `#F4F3FA` / `#15131F` |
 
