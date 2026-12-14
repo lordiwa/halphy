@@ -567,6 +567,56 @@ describe('AC4 — scrubSecrets: Authorization/Bearer header patterns', () => {
     expect(out).not.toMatch(/mySecretToken123456/);
     expect(out).toMatch(/\[REDACTED/);
   });
+
+  // TASK-278 — prevents a credential after a prose word ("Bearer token <value>") from being left readable in a filed report.
+  it.each([
+    'Bearer token abc123def456ghi789',
+    'Bearer token abc.def.ghi',
+    'Authorization: Bearer token abc123def456ghi789',
+    'Bearer token "abc123def456ghi789"',
+    "Bearer token 'abc123def456ghi789'",
+    'Bearer token \\"abc123def456ghi789\\"',
+    'Bearer token \u201cabc123def456ghi789\u201d',
+    'Bearer token (abc123def456ghi789)',
+    'Bearer token `abc123def456ghi789`',
+    'Bearer token <abc123def456ghi789>',
+    'Bearer token [abc123def456ghi789]',
+    'Bearer token *abc123def456ghi789*',
+    'Bearer token \u2018abc123def456ghi789\u2019',
+    'Bearer token abc123d\u00e9f456ghi789',
+    'Bearer token (abc123def456)ghi789xyz000',
+    'abc123def456ghi789Proxy-Authorization: invalid "hunter:two,three"',
+    'Authorization: missing Authorization: Bearer token abc123def456ghi789',
+    'Bearer token **abc123def456ghi789**',
+    'Bearer token abc123def456ghi789 was rejected',
+    'Bearer token "abc123 def456ghi789" was rejected',
+    'Bearer token abc:123,def%456',
+    'Bearer token https://user:pass1@host/x',
+    'Bearer header abc123def456ghi789',
+    'Bearer auth abc123def456ghi789',
+    'Bearer authentication abc123def456ghi789',
+    'Bearer authorization abc123def456ghi789',
+    'Bearer scheme abc123def456ghi789',
+    'Authorization: invalid abc123def456ghi789',
+    'Authorization: missing abc123def456ghi789',
+    'Authorization: expired abc123def456ghi789',
+    'Bearer token x-Bearer abc123def456ghi789',
+    'Authorization: header X-Auth/Bearer abc123def456ghi789',
+    'Bearer token a-Bearer token zzz999yyy888',
+  ])('masks the value after a prose word: %s', (input) => {
+    const out = scrubSecrets(input);
+    expect(out).not.toMatch(/abc123|def456|ghi789|xyz000|hunter|abc\.def|pass1|zzz999|yyy888|abc:123|def%456/);
+    expect(out).toMatch(/\[REDACTED:/);
+  });
+
+  // Harm: prevents the scrubber from deleting non-secret diagnostic prose a maintainer needs for triage (and from orphaning prose after a value).
+  it('keeps prose after the value and plain prose untouched', () => {
+    expect(scrubSecrets('Bearer token abc123def456ghi789 was rejected')).toBe('[REDACTED:bearer_token] was rejected');
+    for (const s of ['The bearer token was rejected', 'Authorization: required for this endpoint', 'Bearer token expired', 'Authorization: error 401 unauthorized', 'Bearer token v2 is required', 'Bearer token re-issued today', 'Bearer token 2026-12-13 was rejected', 'Bearer token authentication, then retry', 'Bearer token expiration: 3600', 'Bearer token (see the docs) ok',
+      'Bearer token (optional)', 'Bearer token "required"', 'Bearer token (mandatory) must be sent', 'Bearer token **optional**', 'Authorization: header "Authorization"',
+      "Authorization: failed 'cause the server returned 500, don't retry"]) expect(scrubSecrets(s)).toBe(s);
+    expect(scrubSecrets('curl -H Proxy-Authorization: invalid abc123def456ghi789')).toBe('curl -H Proxy-[REDACTED:bearer_token]');   // the text before the header survives
+  });
 });
 
 describe('AC4 — scrubSecrets: env-var assignment patterns', () => {
@@ -1505,12 +1555,15 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
       // R1-H2 / R1-H3 shapes and the CU22 column table
       'password:\n#'.repeat(20000), 'A_KEY=\n#'.repeat(20000), '<password>\n#'.repeat(20000), '["password"]=\n#'.repeat(20000),
       '--user='.repeat(20000), '=-u'.repeat(20000), '(-u'.repeat(20000), '--user=x,'.repeat(20000), '| Name | Password |\n|---|---|\n' + '| bob | s |\n'.repeat(20000),
+      'Bearer token \u201cx1 '.repeat(4000) + '\u201d' + 'a'.repeat(64000), 'Bearer token <x '.repeat(4000) + '>' + 'a'.repeat(64000),
+      'Bearer token <x Bearer token [x '.repeat(2500) + '>' + 'a'.repeat(40000) + ' ]' + 'a'.repeat(40000),   // two closer kinds, each followed by a long word
+      'Bearer token <x Bearer token [x Bearer token \u201cx Bearer token \u2018x '.repeat(1200) + '>' + 'a'.repeat(20000) + ' ]' + 'a'.repeat(20000) + ' \u201d' + 'a'.repeat(20000) + ' \u2019' + 'a'.repeat(20000),   // TASK-278: many openers, one far closer
       wide(160000), 'Authorization: Basic abcdefgh\n'.repeat(20000), '- name: PASSWORD # c\n  value:\n'.repeat(20000), 'my password: !!binary |\n'.repeat(20000),
     ];
     // CLASS GUARD, rule 2: every delimiter / space / short key-separator pattern, as ~160 KB runs on one line and across many lines, alone and
     // behind each key-like prefix, with a tail that cannot match (the shape that exposes a backtracking or rescanning regex).
     const units = [' ', '\t', '|', '-', ':', '=', '\\', '"', "'", '<', '>', '!', '#', '[', ']', ',', '/', '.', '_', '*', '(', '\n', '\r', '\u2028',
-      'password:', 'password:\r', 'A_KEY=\r', '["password"]=\r', 'name: PASSWORD, value:\r', 'password:!', 'password:|#', 'password=', 'name: a', '- name: PASSWORD\n', '<a key="x" ', '<pwd0>\n', 'Authorization: Basic ', 'Authorization: "Token ', '--password ', '-u a:', '| a ', '| - ', '\\"password\\": \\"', '<key>password</key><string>', '<add key="PASSWORD" value="a\n'];
+      'password:', 'password:\r', 'A_KEY=\r', '["password"]=\r', 'name: PASSWORD, value:\r', 'password:!', 'password:|#', 'password=', 'name: a', '- name: PASSWORD\n', '<a key="x" ', '<pwd0>\n', 'Authorization: Basic ', 'Authorization: "Token ', 'Bearer token (x ', 'Bearer token "x ', '--password ', '-u a:', '| a ', '| - ', '\\"password\\": \\"', '<key>password</key><string>', '<add key="PASSWORD" value="a\n'];
     const prefixes = ['', 'password: ', 'name: ', 'name: a', '\\"password\\": \\"', '| ', '<password>', 'Authorization: Basic ', '"password": "', 'password: | #', 'password:|#'];
     const sweep = [];
     for (const u of units) {

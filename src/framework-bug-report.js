@@ -151,7 +151,7 @@ function nextValueLine(text, p) {
 // End of the line holding index i (index of its "\n", or text.length). The last answer is cached while i stays at or below it,
 // so many values on one long line cost one scan instead of one scan per head (R11-M1).
 let leText = null, leFrom = 0, leEnd = 0;   // cleared by clearLineEnd() when scrubSecrets returns (R12-L4)
-const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
+const clearLineEnd = () => { leText = null; leFrom = 0; leEnd = 0; nvText = null; nvFrom = 0; bcText = null; nnText = null; nnFrom = 0; lnText = null; lnFrom = 0; lwText = null; lwFrom = 0; };
 function lineEnd(text, i) {
   if (text === leText && i >= leFrom && i <= leEnd) { leFrom = i; return leEnd; }
   let le = text.indexOf('\n', i);
@@ -809,12 +809,25 @@ const LEGACY_PASSES = [
       if (e - k <= 14 && k > m.index && PROSE_WORDS.has(w.slice(k, e).toLowerCase())) {
         const word = w.slice(k, e).toLowerCase();
         if ((/Bearer/i.test(m[0].slice(0, m[0].length - word.length)) ? BEARER_PROSE : AUTH_PROSE).has(word)) {
-          NEXT_WORD_RE.lastIndex = e;   // "Bearer token abc.def.ghi": a credential-looking word follows, so mask
+          NEXT_WORD_RE.lastIndex = e;   // "Bearer token abc.def.ghi": a credential-looking value follows, so mask it
           const nx = NEXT_WORD_RE.exec(w);
-          if (!(nx && /[\d.+/=_-]/.test(nx[1]))) continue;
+          const ve = nx && bearerValueSpan(w, e + nx[0].length - nx[1].length);
+          if (!ve) continue;
+          // TASK-278: the credential is AFTER the prose word, so the mask reaches past it. A header glued to a preceding run ("secret123-Authorization: x")
+          // takes the run with it only when that whole run was an entropy hit on main (the entropy pass used to mask it); otherwise the mask starts at the header.
+          // A later match inside the value goes through this loop and merges (pushEdit).
+          let st = m.index, rs = st;
+          const floor = edits.length ? edits[edits.length - 1][1] : 0;
+          while (rs > floor && ENTROPY_CHAR.test(w[rs - 1])) rs--;
+          if (rs < st) {
+            let re2 = st; while (re2 < w.length && ENTROPY_CHAR.test(w[re2])) re2++;
+            if (re2 - rs >= 32 && entropyVerdict(w.slice(rs, re2))) st = rs;
+          }
+          pushEdit(edits, st, ve);
+          continue;
         }
       }
-      edits.push([m.index, e, 'bearer_token']);
+      pushEdit(edits, m.index, e);
     }
   },
   // TASK-264: env-style names (FOO_TOKEN=, PGPASSWORD=): value masked to end of line / closing quote, see assignEdits / valueSpan.
@@ -825,6 +838,54 @@ const LEGACY_PASSES = [
   entropyEdits,
 ];
 
+// TASK-278: bearer edits stay ordered and non-overlapping: a match starting inside the previous edit extends it instead of adding a second one.
+function pushEdit(edits, st, en) {
+  const last = edits[edits.length - 1];
+  if (last && st <= last[1]) { if (en > last[1]) last[1] = en; } else edits.push([st, en, 'bearer_token']);
+}
+// TASK-278: end of the credential value starting at `vs`, or 0 when it is not credential-like: >=10 chars, a letter, and a digit or symbol (so "v2",
+// "re-issued", "2026-12-13", "401", "authentication," stay prose). A wrapper pair is taken whole (( ) and * * only when nothing inside is whitespace;
+// a quote may hold spaces), then on to the next whitespace; otherwise the value is the whitespace-delimited word minus one trailing . , ; :
+const WRAPPERS = [['**', '**', 1], ['\\"', '\\"'], ['`', '`'], ['"', '"'], ["'", "'"], ['\u201c', '\u201d'], ['\u2018', '\u2019'], ['(', ')', 1], ['<', '>'], ['[', ']'], ['*', '*', 1]];
+const credLike = (text, len) => len >= 10 && /\p{L}/u.test(text) && /[^\p{L}\s]/u.test(text);
+let bcText = null; const bcCache = new Map();   // closer -> {from, idx} (first occurrence at/after from; monotone scans keep this linear) and position -> end of the non-blank run (wordEnd)
+function nextCloser(w, c, from) {
+  if (bcText !== w) { bcText = w; bcCache.clear(); }
+  const h = bcCache.get(c);
+  if (h && from >= h.from && (h.idx < 0 || h.idx >= from)) return h.idx;
+  const idx = w.indexOf(c, from);
+  bcCache.set(c, { from, idx });
+  return idx;
+}
+const isWs = (ch) => /\s/.test(ch);
+const ENTROPY_CHAR = /[A-Za-z0-9+/_=-]/;
+// End of the non-blank run holding `from`, memoised by position in the closer cache (a position-keyed answer cannot be evicted by another closer kind): linear for any mix of closers.
+function wordEnd(w, from) {
+  const h = bcCache.get(from);
+  if (h !== undefined) return h;
+  let e = from; while (e < w.length && !isWs(w[e])) e++;
+  bcCache.set(from, e);
+  return e;
+}
+function bearerValueSpan(w, vs) {
+  let we = vs; while (we < w.length && !isWs(w[we])) we++;
+  for (const [o, c, tight] of WRAPPERS) {
+    if (!w.startsWith(o, vs)) continue;
+    const ci = nextCloser(w, c, vs + o.length);
+    // an apostrophe closes only before a blank / punctuation / the end ("'cause ... don't" is prose, not a quoted value)
+    if (ci > vs + o.length && ci < lineEnd(w, vs) && !(tight && we < ci) && !(o === "'" && /\w/.test(w[ci + 1] ?? ''))) {
+      const after = ci + c.length;
+      let ve = wordEnd(w, after);
+      if (ve > after && ',.;:'.includes(w[ve - 1])) ve--;
+      if (credLike(w.slice(vs + o.length, Math.min(ci, vs + o.length + 256)), ci - vs - o.length)) return ve;
+      if (ve === after) return 0;   // a wrapped plain word ("(optional)", "\"required\"") is prose; glued text after the closer is judged with the word below
+    }
+    break;
+  }
+  if (we > vs && ',.;:'.includes(w[we - 1])) we--;
+  let ts = vs; for (const [o] of WRAPPERS) if (w.startsWith(o, vs) && o.length < we - vs) { ts = vs + o.length; break; }   // an opener alone is not a symbol
+  return credLike(w.slice(ts, Math.min(we, ts + 256)), we - ts) ? we : 0;
+}
 const NEXT_WORD_RE = /[^\S\r\n]+(\S{1,64})/y;
 const BEARER_PROSE = new Set(['token', 'auth', 'header', 'authentication', 'authorization', 'scheme']);
 const AUTH_PROSE = new Set(['required', 'missing', 'denied', 'failed', 'invalid', 'rejected', 'header', 'expired', 'none', 'null', 'undefined', 'error', 'optional', 'needed']);

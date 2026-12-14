@@ -1,0 +1,210 @@
+{
+  "key": "TASK-278",
+  "title": "Scrubber: \"Bearer token <value>\" masks the word \"token\" and leaks the real credential",
+  "description": "scrubSecrets (src/framework-bug-report.js, bearer pass ~line 800) treats the word after \"Bearer\" as the credential. When the text is \"Bearer token <value>\", it masks the word \"token\" and leaves the real value in the bug-report body, which can go to a public GitHub issue.\n\nReproduced on main (2026-12-13):\n- `Bearer token abc123def456ghi789jkl012` -> `[REDACTED:bearer_token] abc123def456ghi789jkl012` (leak)\n- `Authorization: Bearer token abc123def456ghi789jkl012` -> `[REDACTED:bearer_token] abc123def456ghi789jkl012` (leak)\n- `Bearer token abc.def.ghi` -> `abc.def.ghi` stays visible (noted as pre-existing in TASK-265 reviews R4 and delivery)\n- Not affected: values that look like a real JWT (eyJ...) are caught by the separate jwt pass, so `Bearer token <real jwt>` comes out as `Bearer token [REDACTED:jwt]`. Plain `Bearer <value>` and `Authorization: Bearer <value>` are masked correctly.\n\nFollow-up from TASK-265 (CU6 kept prose such as \"The bearer token was rejected\" unchanged; that must keep holding).\n\nWidened at planning (2026-12-13): the same leak follows every prose word of the bearer pass (BEARER_PROSE and AUTH_PROSE, e.g. `Authorization: invalid abc123def456ghi789`) and a quoted value. A letters-only value after `Bearer token` is out of scope (human decision).",
+  "acceptance_criteria": [
+    "`Bearer token <value>` and `Authorization: Bearer token <value>` mask the credential value; no part of the value appears in the output (non-JWT values such as `abc123def456ghi789jkl012` and `abc.def.ghi`).",
+    "Prose stays as written, as TASK-265 CU6 approved: `The bearer token was rejected`, `Authorization: required for this endpoint`.",
+    "Every secret masked today is still masked (TASK-265 CU7 corpus and the existing scrubber test suite stay green), including `Bearer <value>`, `Authorization: Bearer abc.def.ghi` and `Bearer token <real jwt>`.",
+    "CU1: A report contains `Bearer token <value>` (or another prose word per CU2) where the value is at least 10 characters, has a letter, and has a digit or symbol (`abc123def456ghi789`, `abc.def.ghi`), also as `Authorization: Bearer token <value>`, wrapped in backticks, plain/JSON-escaped/smart quotes, ( ), < >, [ ] or * *, containing : , % or non-ASCII characters, or followed by prose -> the value is masked up to the next whitespace or its matching closing wrapper; no part of it appears; the prose after it stays. (Amended 2026-12-13 after review R1, human decision.)",
+    "CU2: The same holds after the other prose words: `Bearer header|auth|authentication|authorization|scheme <value>` and `Authorization: invalid|missing|expired|... <value>` -> the value is masked; no part of it appears.",
+    "CU3: `The bearer token was rejected`, `Authorization: required for this endpoint`, `Bearer token expired`, `Authorization: error 401 unauthorized`, `Bearer token v2 is required`, `Bearer token re-issued today`, `Bearer token 2026-12-13 was rejected`, `Bearer token authentication, then retry` and `Bearer token expiration: 3600` stay exactly as written. One trailing . , ; : is ignored when judging whether a word is a credential, and ( ) / * * count as wrappers only when nothing inside is whitespace. (Amended 2026-12-13 after reviews R1 and R2, human decisions.)",
+    "CU4: Every secret masked today stays masked: the TASK-265 CU7 corpus and the existing scrubber tests, `Bearer <value>`, `Authorization: Bearer abc.def.ghi`, `Bearer token <real JWT>`."
+  ],
+  "status": "done",
+  "priority": "medium",
+  "labels": [
+    "scrubber",
+    "bug-report",
+    "follow-up"
+  ],
+  "assignee": null,
+  "depends_on": [],
+  "linked_commits": [
+    "f24c55739c7cfa558fd679f79370ca391f4c887c",
+    "5b1dfd4d763518fa39b5a51e899bbc84cde83360",
+    "5407ec829846ef6df843bd2aa5fe551d8a951369",
+    "b5a69af9b3e2227ebbeb78fbdf82ab921b6476d5",
+    "ad1da9e5179a2f40e3df70233c298734b84395b9"
+  ],
+  "linked_prs": [
+    "https://github.com/lordiwa/halphy/pull/7"
+  ],
+  "comments": [
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T21:38:19.294Z",
+      "body": "PEDIDO (completed against docs/PLANTILLA-PEDIDO.md; confirmed by the human 2026-12-13)\n\n1. Objetivo: a bug report never shows a credential that follows \"Bearer <word>\" or \"Authorization: <word>\".\n2. Actor: a person or agent filing a halphy framework bug report, which can end up as a public GitHub issue.\n3. Problema: the bearer pass in scrubSecrets (src/framework-bug-report.js ~802) detects that a credential follows a prose word (TASK-265 CU6 lookahead) but its masked range stops at the prose word, so `[REDACTED:bearer_token]` covers \"Bearer token\" and the real value stays in clear text — worse than no mask because it looks redacted. Probed on main: same leak after every BEARER_PROSE word (token, header, auth, ...), after AUTH_PROSE words (`Authorization: invalid abc123def456ghi789`), and for a quoted value.\n4. Caminos: see the use-case list (CU1-CU4).\n5. Hecho: no character of the credential appears in the scrubbed text; the prose cases read exactly as written.\n6. Restricciones (SUPUESTO, confirmed): every secret masked today stays masked; TASK-265 CU6 prose stays as written; mask labels and the other scrubber passes do not change.\n7. Fuera de alcance (SUPUESTO, confirmed): new kinds of secret; `Bearer token <real JWT>` (already masked by the jwt pass); a letters-only value after \"Bearer token\" (proposed CU5, dropped by the human: `Authorization: Bearer token abcdefghijklmnopqrstuv` stays as it is today)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T21:38:19.421Z",
+      "body": "USE CASES — approved by the human 2026-12-13 (\"Approve, drop CU5\"). Derived from the pedido above, not from the code.\n\nCU1 (principal): A report contains `Bearer token <value>` where the value has a digit or symbol (`abc123def456ghi789`, `abc.def.ghi`) -> the value is masked; no part of it appears in the output.\n  1a: `Authorization: Bearer token <value>` -> same.\n  1b: quoted value, `Bearer token \"abc123def456ghi789\"` -> same.\n  1c: prose after the value, `Bearer token abc123def456ghi789 was rejected` -> the value is masked and \"was rejected\" stays.\nCU2 (alternativo): The same holds after the other prose words: `Bearer header|auth|authentication|authorization|scheme <value>` and `Authorization: invalid|missing|expired|... <value>` -> the value is masked; no part of it appears.\nCU3 (prosa): `The bearer token was rejected`, `Authorization: required for this endpoint` and `Bearer token expired` stay exactly as written.\nCU4 (no debe pasar): Every secret masked today stays masked: the TASK-265 CU7 corpus and the existing scrubber tests, `Bearer <value>`, `Authorization: Bearer abc.def.ghi`, `Bearer token <real JWT>`.\n\nDropped: CU5 (letters-only value after `Authorization: Bearer token`) — out of scope by human decision."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-13T21:47:36.512Z",
+      "body": "Review R1 (range ec6f18e..f24c557) — verdict: BLOCK.\nTests green (npm test 1576 passed; spec 188 passed); red-green confirmed by reviewer against ec6f18e; dist bundles match src. CU1-CU3 examples pass; CU3 byte-identical.\nHIGH R-1: CU4 regression — the value walk advances lastIndex past a following header, so `Bearer token x-Bearer abc123def456ghi789` (masked on main) now leaks `abc123def456ghi789` (src/framework-bug-report.js:821).\nHIGH R-2: a value wrapped in anything but \" or ' still leaks whole: backticks, JSON-escaped quotes (\\\"...\\\"), (), <>, [], *...*, smart quotes. Scope question for the human.\nHIGH R-3: the second new spec (tests/framework-bug-report.spec.js:588) has no harm statement on dangerous surface.\nMEDIUM M-1: partial leak when the value contains a char outside the bearer charset (`abc123:def456ghi789` -> `[REDACTED:bearer_token]:def456ghi789`; also , % é and a space inside quotes). Same limit as plain `Bearer <value>` on main.\nMEDIUM M-2: non-secret diagnostic words are now deleted: `Authorization: error 401 unauthorized` -> `[REDACTED:bearer_token] unauthorized`; `Bearer token v2 is required`, `2026-12-13`, `re-issued`, `-`. Changing it touches CU1 semantics: human decision.\nMEDIUM M-3: CU2 prose words auth/authentication/authorization/missing and the single-quote branch untested (they work when probed).\nLOW L-1 orphaned closing quote; L-2 URL scheme eaten (no leak); L-3 adjacent labels merge (still fully masked)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T21:47:36.642Z",
+      "body": "[FINDING-HIGH: R1-R-1] CU4 regression: `Bearer token x-Bearer abc123def456ghi789` was masked on main and now leaks the value (value walk skips the following header match)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T21:47:36.769Z",
+      "body": "[FINDING-HIGH: R1-R-2] Value wrapped in backticks, JSON-escaped quotes, brackets, asterisks or smart quotes still leaks whole after a prose word. Awaiting human scope decision."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T21:47:36.895Z",
+      "body": "[FINDING-HIGH: R1-R-3] Second new spec (tests/framework-bug-report.spec.js:588) lacks a harm statement on dangerous surface."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T21:48:09.292Z",
+      "body": "HUMAN DECISIONS on review R1 (2026-12-13), amending the approved use cases:\n1. R-2 + M-1 -> \"Mask to next space\": after the prose word, skip any opening wrapper (backtick, plain/JSON-escaped/smart quotes, ( < [ *), then mask up to the next whitespace or the matching closing wrapper. CU1 amended accordingly.\n2. M-2 -> \"Mask 10+ chars only\": the word after the prose word counts as a credential only if it is at least 10 characters and contains a letter (plus the existing digit-or-symbol test). So `401`, `v2`, `re-issued`, `2026-12-13` stay as written; `abc.def.ghi` (11) and real tokens are masked. CU1 and CU3 amended accordingly.\n\nAmended CU1: A report contains `Bearer token <value>` (or another prose word per CU2) where the value is at least 10 characters, has a letter, and has a digit or symbol -> the value is masked up to the next whitespace or its matching closing wrapper; no part of it appears; prose after it stays. Also when the value is wrapped in backticks, plain/JSON-escaped/smart quotes, ( ), < >, [ ], * *, or contains : , % or non-ASCII characters.\nAmended CU3: in addition to the three sentences, `Authorization: error 401 unauthorized`, `Bearer token v2 is required`, `Bearer token re-issued today` and `Bearer token 2026-12-13 was rejected` stay exactly as written."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-13T22:08:58.422Z",
+      "body": "Review R2 (range ec6f18e..5b1dfd4) — verdict: BLOCK.\nTests green (npm test 1591 passed; spec 203 passed); dist byte-identical to a rebuild; red-green confirmed against ec6f18e. Round-1 findings verified fixed: R1-R-1, R1-R-2, R1-R-3, M-1, M-2 (all seven CU3 sentences byte-identical).\nHIGH R2-R-1 (CU4 regression): a secret glued in front of a header was masked on main by the entropy pass and now shows: `abc123def456ghi789-Authorization: invalid (see ticket #4521)` -> `abc123def456ghi789-[REDACTED:bearer_token]` (main: `[REDACTED:high_entropy]: invalid (see ticket #4521)`). src/framework-bug-report.js:812-826.\nHIGH R2-R-2 (CU1/CU2 leak): a header absorbed by the nested-header probe that ends in a prose word does not get the value rule: `Authorization: missing Authorization: Bearer token abc123def456ghi789` -> `[REDACTED:bearer_token] abc123def456ghi789`. src/framework-bug-report.js:817-823.\nMEDIUM M-1: quadratic time in bearerValueSpan (raw indexOf to end of text, bypassing lineEnd()): `Bearer token (x ` x40k (640 KB) 2.9 s vs 0.13 s on main; breaks the CU18 linearity bound, which stays green only because its units lack this shape.\nMEDIUM M-2: ordinary prose ending in punctuation or inside a wrapper is now deleted under the amended rule: `Bearer token authentication, then retry` -> `[REDACTED:bearer_token] then retry`; `Bearer token expiration: 3600`; `Authorization: failed (status=401, reason=expired)` -> `[REDACTED:bearer_token]`. Consequence of the approved rule: human decision.\nMEDIUM M-3: a wrapper that closes early disables the mask: `Bearer token (abc)123def456ghi789` unchanged (not CU4).\nLOW L-1 untested wrappers (backtick, <>, [], * *, smart single, non-ASCII); L-2 kind labels after a prose word merged into bearer_token (still masked); L-3 RegExp compiled per match; L-4 pre-existing leaks outside the cases (`Authorization: Bearer invalid <v>`, `Bearer mytoken <v>`, `Bearer token is <v>`, `Bearer token\\n<v>`) — follow-up candidates."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:08:58.682Z",
+      "body": "[FINDING-RESOLVED: R1-R-1] Fixed in 5b1dfd4; verified by review R2."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:08:58.922Z",
+      "body": "[FINDING-RESOLVED: R1-R-2] Fixed in 5b1dfd4 per the human's \"mask to next space\" decision; all 11 wrapper forms verified by review R2."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:08:59.160Z",
+      "body": "[FINDING-RESOLVED: R1-R-3] Harm line added in 5b1dfd4; verified by review R2."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:08:59.416Z",
+      "body": "[FINDING-HIGH: R2-R-1] CU4 regression: `abc123def456ghi789-Authorization: invalid (see ticket #4521)` was masked on main (entropy pass) and now shows `abc123def456ghi789`."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:08:59.656Z",
+      "body": "[FINDING-HIGH: R2-R-2] CU1/CU2 leak: `Authorization: missing Authorization: Bearer token abc123def456ghi789` leaves the value visible (absorbed nested header skips the value rule)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:11:15.571Z",
+      "body": "HUMAN DECISION on review R2 M-2 (2026-12-13): \"Narrow it\". When deciding whether the word after a prose word is a credential, ignore one trailing `. , ; :`; and treat ( ) and * * as wrappers only when nothing inside them is whitespace (otherwise the whitespace rule applies). CU3 amended: `Bearer token authentication, then retry` and `Bearer token expiration: 3600` also stay exactly as written. A real token followed by a comma is still masked."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-13T22:43:13.591Z",
+      "body": "Review R3 (range ec6f18e..5407ec8) — verdict: BLOCK. No credential leak and no CU4 regression found (CU1/CU2 sweep, CU3 byte-identity, 3 differential fuzz seeds / 160k inputs, 123k glued-prefix sweep). R2-R-1 and R2-R-2 verified fixed. Tests green (npm test 1600 passed; spec 212 passed); all 9 dist bundles byte-identical to a rebuild; red-green confirmed.\nHIGH R3-R-1: quadratic time when many openers share one far closer followed by a long word: `'Bearer token “x1 '.repeat(n) + '”' + 'a'.repeat(16*n)` — 132 KB 17 s vs 0.1 s on main; same with < >. The post-closer whitespace scan in bearerValueSpan (src/framework-bug-report.js:861) repeats per opener. CU18 guard misses the shape.\nMEDIUM M-1: a wrapped plain word after a prose word is deleted (main kept it): `Bearer token (optional)` -> `[REDACTED:bearer_token]`; `Bearer token (mandatory) must be sent`; `Bearer token \"required\"`; backtick `undefined`; `**optional**`. Wrapper chars counted toward length/symbol. Contradicts the approved rule (inner text letters-only is not a credential).\nMEDIUM M-2: the backward start extension swallows non-secret text glued before a header: `curl -H Proxy-Authorization: invalid abc123def456ghi789` -> `curl -H [REDACTED:bearer_token]`; `see docs/api.md-Authorization: invalid <v>` -> `see [REDACTED:bearer_token]`; `version=1.2.3-Bearer token <v>`. No leak; triage text lost.\nLOW L-1: 256-char cap: a bare value whose first 256 chars are letters and whose digit/symbol is later is not masked (main neither). L-2: consequences of the approved rule (`Authorization: error invalid_token` masked; `src/auth/middleware.js:42` masked; an apostrophe pair `'cause ... don't` taken as quotes). L-3: pre-existing out-of-scope leaks unchanged."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:43:13.925Z",
+      "body": "[FINDING-RESOLVED: R2-R-1] Fixed in 5407ec8; verified by review R3 (glued-prefix sweep, 123k cases, no regression)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:43:14.229Z",
+      "body": "[FINDING-RESOLVED: R2-R-2] Fixed in 5407ec8 (nested matches through the main loop with merging edits); verified by review R3."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T22:43:14.498Z",
+      "body": "[FINDING-HIGH: R3-R-1] Quadratic time in bearerValueSpan: many openers sharing one far closer followed by a long word (132 KB: 17 s vs 0.1 s on main)."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-13T23:32:11.842Z",
+      "body": "Review R4 (range ec6f18e..b5a69af) — verdict: BLOCK on R4-R-1 only. No credential leak, no CU4 regression: CU1/CU2 sweep of 1,271,808 combinations; CU3 nine sentences byte-identical; fuzz.mjs (2 seeds x 60k), fuzz2.mjs (400k), new glued-prefix fuzzer g1.mjs (2 x 120k); 41 key-shaped value cases. Tests green (npm test 1600; spec 212; test:since 220). All 9 dist bundles byte-identical to a rebuild. Red-green confirmed against 5407ec8. R3 M-1 (wrapped plain words), M-2 (backward extension) and L-2 (apostrophe) fixed.\nHIGH R4-R-1: quadratic time still reachable — the wordEnd memo has one slot, so two closer kinds on one line, each followed by a long word, evict each other: `'Bearer token <x Bearer token [x '.repeat(2500) + '>' + 'a'.repeat(40000) + ' ]' + 'a'.repeat(40000)` (160 KB) 9.2 s vs 60 ms on main (src/framework-bug-report.js:862-868).\nMEDIUM M-1: `Bearer token 'abc123 def456ghi789'x` (closing ' followed by a word char) stays unmasked (main too; not CU4). MEDIUM M-2: Developer pre-hand-off checklist not in the briefing.\nLOW L-1: backward extension judges prefix plus header word, so 19-31 char entropy-looking prefixes main kept are now masked (no leak). L-2: punctuation counts as a symbol (`Bearer token \"must be sent, always\" ok` masked) — approved rule. L-3/L-4: cache housekeeping; fold the word-end memo into the per-closer cache."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-13T23:32:12.163Z",
+      "body": "[FINDING-HIGH: R4-R-1] Quadratic time remains: two closer kinds on one line evict the single-slot wordEnd memo (160 KB: 9.2 s vs 60 ms on main). R3-R-1 stays open until this is fixed."
+    },
+    {
+      "author": "reviewer",
+      "at": "2026-12-14T00:04:20.116Z",
+      "body": "Review R5 (range ec6f18e..ad1da9e) — verdict: BLOCK on R5-R-1 only. Quadratic findings fixed: 29 shapes x 4 sizes up to 2.8 MB linear (<= ~1.25x main), random scaling fuzz clean, 12.8 MB in 2.9 s. Cache correctness: 600k fuzz inputs identical with and without memos; deterministic across interleaved calls. Earlier fuzzers (fuzz2 400k, fuzz 60k, g1 150k) 0 regressions. Tests green (npm test 1600; spec 212; test:since 220); dist byte-identical; red-green on the new CU18 inputs (4.6 s / 2.4 s on b5a69af, 57 / 46 ms on ad1da9e).\nHIGH R5-R-1 (CU4 regression, present since f24c557): the word after the prose word can be a key name (`client_secret:`); with its trailing `:` ignored it passes the credential test, so the Bearer mask swallows the key, and when the kv pass is blinded by an earlier unclosed quote the value leaks: `Bearer secret:\"Bearer token client_secret: \"hunter2hunter2\"` -> main `[REDACTED:bearer_token]:[REDACTED:kv_secret]`, branch `[REDACTED:bearer_token]:[REDACTED:kv_secret]hunter2hunter2\"`. Targeted fuzz: 4,178 / 400k, all in this nested-unbalanced-quote prefix class; general fuzz 1 / 600k. Suggested fix: when the judged word is a key head (ignored trailing `:` and a value follows on the line), mask only the header as main did.\nLOW L-1: bcCache not cleared in clearLineEnd (heap held after a huge input until the next scrub). L-2: 256-char cap (same as R3 L-1). L-3: `Bearer token 'abc123 def456ghi789'x` unchanged as stated."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T00:04:20.243Z",
+      "body": "[FINDING-RESOLVED: R3-R-1] Linear in ad1da9e; verified by review R5 (29 shapes up to 2.8 MB, random scaling fuzz)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T00:04:20.363Z",
+      "body": "[FINDING-RESOLVED: R4-R-1] Position-keyed word-end memo in ad1da9e; verified by review R5 (two, four and eleven closer kinds linear)."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T00:04:20.485Z",
+      "body": "[FINDING-HIGH: R5-R-1] CU4 regression: `Bearer secret:\"Bearer token client_secret: \"hunter2hunter2\"` leaves hunter2hunter2 readable (main masks it); the Bearer mask swallows a key name after the prose word. Present since f24c557."
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T00:37:10.952Z",
+      "body": "[FINDING-DEGRADED: R5-R-1 — Human decision 2026-12-13 (\"Accept, degrade it\"): leaks only when an earlier unclosed quote on the line blinds the kv pass (nested unbalanced quotes; 1 in 600k general fuzz inputs), and the plain key-name form is still fully masked. Recorded for the follow-up scrubber ticket.]"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T00:39:18.342Z",
+      "body": "[WARGAMING] engine: wrecker (mode full, seed 278, version 0.2.1).\nAttacked (case + path): CU1 path main/1a/1b/1c/1d: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU1-v1, sha256 d92131a2fcad9ca243c8452238372b7bc1369a4a2c9239ebc42e0c936d70227c); coverage 7/7 steps (100%); no session cut shown in not_running; 3 gap; spec design/wargame/TASK-278/CU1.md; session S-CU1-278-r1 | CU2 path main/1a: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU2-v1, sha256 eeef123aaa572c3e4494638872df5845b09661b2a9cac5eb3b68a76e07334a50); coverage 4/4 steps (100%); no session cut shown in not_running; 3 gap; spec design/wargame/TASK-278/CU2.md; session S-CU2-278-r1 | CU3 path main/1a/1b/1c: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU3-v1, sha256 f3f2378dab8a579e2c782aa97d24ab7f7c4b58dd5d752e01c8d97e1a5004a086); coverage 6/6 steps (100%); no session cut shown in not_running; 3 gap; spec design/wargame/TASK-278/CU3.md; session S-CU3-278-r1 | CU4 path main/1a/1b/1c: lint clean (guaranteed: the spec passed /wrecker:wargame's lint, spec_version CU4-v1, sha256 e7ae2dbae3b23ca1eba14b677f87b613fbd69dab54650f2366fde6ac221af1ec); coverage 6/6 steps (100%); no session cut shown in not_running; 3 gap; spec design/wargame/TASK-278/CU4.md; session S-CU4-278-r1.\nAtacado: CU1 (main/1a/1b/1c/1d), CU2 (main/1a), CU3 (main/1a/1b/1c), CU4 (main/1a/1b/1c)\nNot attacked: for every case CU1-CU4, the model-tier roles did not run (naive red player, per-profile planner, rung-2 classifier, referee rung 3, analyst), no live anchor (wargame_dry_run runs on the text anchor), and the model session was skipped because the dry run covered every transition.\nHIGH candidates opened: 0 (each is a separate marker comment; they block the close until triaged). Non-blocking questions for the spec owner: 12.\nQuestion for the spec owner (does not block): CU1 gap at step 2 (folded 1: W-CU1-c8295aca4dd7): At step 2 (scrub_report) the spec does not say what happens to 2 actions done out of order: read_report, file_report_bearer_token_value.\nQuestion for the spec owner (does not block): CU1 gap at step 3 (folded 1: W-CU1-6d4e425a1d74): At step 3 (read_report) the spec does not say what happens to 1 action done out of order: scrub_report.\nQuestion for the spec owner (does not block): CU1 gap at step 1 (folded 1: W-CU1-07ec03d24cb6): At step 1 (file_report_bearer_token_value) the spec does not say what happens to 1 action done out of order: scrub_report.\nQuestion for the spec owner (does not block): CU2 gap at step 2 (folded 1: W-CU2-11056ad9a606): At step 2 (scrub_report) the spec does not say what happens to 2 actions done out of order: read_report, file_report_bearer_prose_word_value.\nQuestion for the spec owner (does not block): CU2 gap at step 3 (folded 1: W-CU2-45432950938b): At step 3 (read_report) the spec does not say what happens to 1 action done out of order: scrub_report.\nQuestion for the spec owner (does not block): CU2 gap at step 1 (folded 1: W-CU2-8a4a7e76314f): At step 1 (file_report_bearer_prose_word_value) the spec does not say what happens to 1 action done out of order: scrub_report.\nQuestion for the spec owner (does not block): CU3 gap at step 2 (folded 1: W-CU3-114095d391d3): At step 2 (scrub_report) the spec does not say what happens to 2 actions done out of order: read_report, file_report_bearer_prose.\nQuestion for the spec owner (does not block): CU3 gap at step 3 (folded 1: W-CU3-8a3c2d6e84fd): At step 3 (read_report) the spec does not say what happens to 1 action done out of order: scrub_report.\nQuestion for the spec owner (does not block): CU3 gap at step 1 (folded 1: W-CU3-ec2ad89f7b1c): At step 1 (file_report_bearer_prose) the spec does not say what happens to 1 action done out of order: scrub_report.\nQuestion for the spec owner (does not block): CU4 gap at step 2 (folded 1: W-CU4-a4f3a1450546): At step 2 (scrub_report) the spec does not say what happens to 2 actions done out of order: read_report, file_report_with_existing_corpus_secret.\nQuestion for the spec owner (does not block): CU4 gap at step 3 (folded 1: W-CU4-3ccb3cbd1477): At step 3 (read_report) the spec does not say what happens to 1 action done out of order: scrub_report.\nQuestion for the spec owner (does not block): CU4 gap at step 1 (folded 1: W-CU4-371b45f0ec3c): At step 1 (file_report_with_existing_corpus_secret) the spec does not say what happens to 1 action done out of order: scrub_report.\nZero counterexamples proves nothing by itself: read the coverage above.\nCode-level attack (alongside Wrecker, which attacks the spec): five review rounds of differential fuzzing against ec6f18e (fuzz2 400k, fuzz 60k, g1 150k, 600k general CU4 fuzz, 1.27M-combination CU1/CU2 sweep) and 29 timing shapes up to 2.8 MB; only open item R5-R-1, degraded by the human. Affected e2e: tests/e2e/mcp-portable-init.spec.js passed in npm run test:all."
+    },
+    {
+      "author": "uat",
+      "at": "2026-12-14T00:42:04.485Z",
+      "body": "1. CU1 plain value: scrub `Bearer token abc123def456ghi789` and `Authorization: Bearer token abc.def.ghi`, expect the value fully masked. Observed: `[REDACTED:bearer_token]` for both. Verdict: PASS\n2. CU1 wrapped or unusual characters: scrub `` Bearer token `abc123def456ghi789` ``, `Bearer token \"abc123 def456ghi789\" end` and `Bearer token abc123:def456,ghi%789`, expect no part of the value. Observed: `[REDACTED:bearer_token]`, `[REDACTED:bearer_token] end`, `[REDACTED:bearer_token]`. Verdict: PASS\n3. CU1 prose after the value: scrub `Bearer token abc123def456ghi789 was rejected`, expect the value masked and the prose kept. Observed: `[REDACTED:bearer_token] was rejected`. Verdict: PASS\n4. CU2 other prose words: scrub `Bearer header abc123def456ghi789` and `Authorization: invalid abc123def456ghi789`, expect the value masked. Observed: `[REDACTED:bearer_token]` for both. Verdict: PASS\n5. CU3 Bearer prose: scrub `The bearer token was rejected`, `Bearer token expired`, `Bearer token v2 is required`, `Bearer token 2026-12-13 was rejected`, expect them unchanged. Observed: all unchanged. Verdict: PASS\n6. CU3 Authorization prose and punctuation: scrub `Authorization: required for this endpoint`, `Authorization: error 401 unauthorized`, `Bearer token authentication, then retry`, `Bearer token expiration: 3600`, expect them unchanged. Observed: all unchanged. Verdict: PASS\n7. CU4 secrets masked on main: scrub `Bearer abc123def456ghi789`, `Authorization: Bearer abc.def.ghi`, `Bearer token <real JWT>`, `token: ghp_...`, expect each still masked. Observed: `[REDACTED:bearer_token]` x3 (the JWT label changed from `jwt` to `bearer_token`, still fully masked) and `token: [REDACTED:ghp_token]`. Verdict: PASS\n\nOverall result: PASS"
+    },
+    {
+      "author": "orchestrator",
+      "at": "2026-12-14T00:55:09.698Z",
+      "body": "ENTREGA — TASK-278\n\n1. CASOS DE USO APROBADOS (aprobados por el humano el 2026-12-13, \"Approve, drop CU5\"; CU1 y CU3 enmendados por el humano tras las reviews R1 y R2; texto completo en acceptance_criteria)\n   1. CU1 a credential after `Bearer token` (bare, Authorization header, wrapped, with : , % or non-ASCII, prose after) is masked whole -> cumplido\n   2. CU2 the same after every other Bearer/Authorization prose word -> cumplido\n   3. CU3 the nine listed prose sentences stay exactly as written -> cumplido\n   4. CU4 every secret masked on main stays masked -> cumplido, with one degraded exception (R5-R-1, below)\n\n2. RESULTADO\n   - El actor ahora puede: file a framework bug report with `Bearer token <value>` or `Authorization: invalid <value>` in it and the credential no longer shows; authorization diagnostics without a credential read as written.\n   - Donde quedo: src/framework-bug-report.js (scrubSecrets bearer pass: bearerValueSpan, pushEdit, position-keyed closer/word-end cache, entropy-gated glued-prefix extension), dist/halphy-mcp.cjs, dist/report-framework-bug.cjs, tests/framework-bug-report.spec.js (2 new specs + CU18 linearity inputs), design/wargame/TASK-278/CU1-CU4.md.\n   - Commits / PR: f24c557, 5b1dfd4, 5407ec8, b5a69af, ad1da9e; https://github.com/lordiwa/halphy/pull/7\n   - Fuera de alcance a proposito: letters-only value after `Bearer token` (dropped CU5); unterminated opening quote with a short first word; `Bearer token 'a b'x` (fix would be quadratic); a value whose first 256 chars are letters; pre-existing leaks `Authorization: Bearer invalid <v>`, `Bearer mytoken <v>`, `Bearer token is <v>`, `Bearer token\\n<v>`.\n\n3. WARGAMING\n   - Atacado: CU1 (main/1a/1b/1c/1d), CU2 (main/1a), CU3 (main/1a/1b/1c), CU4 (main/1a/1b/1c)\n   - Sobrevivio: all four cases; Wrecker seed 278 reached 100% of transitions on every spec, 0 counterexample/contradiction/dead_end. Code-level: differential fuzz against main over five review rounds (fuzz2 400k, fuzz 60k, g1 150k, 600k general, 1.27M CU1/CU2 sweep) and scaling probes up to 12.8 MB are linear and show no newly visible secret except R5-R-1.\n   - No sobrevivio: during reviews R1-R5, HIGH findings R1-R-1/R-2/R-3, R2-R-1/R-2, R3-R-1, R4-R-1 (leaks, CU4 regressions, quadratic time), all resolved; R5-R-1 (key name swallowed, value leaks only behind an earlier unclosed quote, ~1 in 600k) degraded by the human.\n   - E2E corridos aca: tests/e2e/mcp-portable-init.spec.js -> PASS (npm run test:all)\n   - Veredicto: PASS. 12 Wrecker gap questions (out-of-order actions in the spec model) are non-blocking questions for the spec owner.\n\n4. UAT\n   - Solicitado: si (requires_uat: true; a person reads the filed report)\n   - The approved CU1-CU4 list as a 7-step script; 7/7 Verdict: PASS by the human (\"Pass all\"); Overall result: PASS (uat comment). One visible change: `Bearer token <JWT>` now reads `[REDACTED:bearer_token]` instead of `Bearer token [REDACTED:jwt]` (still masked).\n\n5. ESTADO Y DEUDAS\n   - Degraded: R5-R-1, human decision.\n   - LOW not actioned: bcCache not cleared in clearLineEnd (memory held after a huge input until the next scrub); 19-31 char entropy-looking prefix before a header now masked; kind labels after a prose word merge into bearer_token; punctuation counts as a symbol (`Bearer token \"must be sent, always\" ok` masked).\n   - Test env: CU18's 300 ms bound can trip under full parallel load on `my password: !!binary |` (no Bearer text; same speed on main).\n   - Follow-up candidate: one scrubber ticket for R5-R-1, the pre-existing leaks above, the bcCache clear, and CU18's load flake.\n   - Knowledge draft: knowledge/proposed/scrubber-span-widening-needs-linear-memo-and-differential-fuzz.md"
+    }
+  ],
+  "created_at": "2026-12-13T21:36:49.847Z",
+  "updated_at": "2026-12-14T00:55:09.698Z",
+  "jira_key": null,
+  "verification_tier": "tests-after",
+  "requires_uat": true,
+  "marker": "[EXPLICIT]",
+  "source_tier": "T1",
+  "closed_at": "2026-12-14T00:55:09.698Z",
+  "linked_commits_verification": {
+    "at": "2026-12-14T00:55:09.698Z",
+    "checked": true,
+    "reason": null,
+    "commits": [
+      {
+        "sha": "f24c55739c7cfa558fd679f79370ca391f4c887c",
+        "state": "verified"
+      },
+      {
+        "sha": "5b1dfd4d763518fa39b5a51e899bbc84cde83360",
+        "state": "verified"
+      },
+      {
+        "sha": "5407ec829846ef6df843bd2aa5fe551d8a951369",
+        "state": "verified"
+      },
+      {
+        "sha": "b5a69af9b3e2227ebbeb78fbdf82ab921b6476d5",
+        "state": "verified"
+      },
+      {
+        "sha": "ad1da9e5179a2f40e3df70233c298734b84395b9",
+        "state": "verified"
+      }
+    ]
+  }
+}

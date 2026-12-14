@@ -1986,6 +1986,12 @@
       "type": "task",
       "ref": "tasks/TASK-277.json",
       "label": "Web de Halphy: poner al día el texto viejo (v0.25.0, aviso de novedades, notas de versión)"
+    },
+    {
+      "id": "task-278",
+      "type": "task",
+      "ref": "tasks/TASK-278.json",
+      "label": "Scrubber: \"Bearer token <value>\" masks the word \"token\" and leaks the real credential"
     }
   ],
   "edges": [

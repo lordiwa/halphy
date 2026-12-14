@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T21:33:29.589Z",
+  "generated_at": "2026-12-14T16:14:21.967Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1630,6 +1630,12 @@
     {
       "key": "TASK-277",
       "title": "Web de Halphy: poner al día el texto viejo (v0.25.0, aviso de novedades, notas de versión)",
+      "status": "done",
+      "priority": "medium"
+    },
+    {
+      "key": "TASK-278",
+      "title": "Scrubber: \"Bearer token <value>\" masks the word \"token\" and leaks the real credential",
       "status": "done",
       "priority": "medium"
     }
