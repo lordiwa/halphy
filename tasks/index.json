@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T17:08:52.435Z",
+  "generated_at": "2026-12-14T23:05:43.198Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1643,6 +1643,12 @@
       "key": "TASK-279",
       "title": "Scrubber follow-ups from TASK-278: leftover Bearer/Authorization leaks, nested-quote kv blind spot, bcCache retention, CU18 timing flake",
       "status": "done",
+      "priority": "high"
+    },
+    {
+      "key": "TASK-280",
+      "title": "Scrubber follow-ups from TASK-279: credential followed by a non-token character (JSON, HTML, punctuation) and adjacent Bearer shapes still leak",
+      "status": "in_progress",
       "priority": "high"
     }
   ]
