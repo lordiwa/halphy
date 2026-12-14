@@ -26,15 +26,14 @@ solution: >-
   historico. El schema de DATOS ALMACENADOS describe todo lo que legitimamente
   existe en disco, incluidos los valores retirados, marcados en su description
   como write-frozen y no asignables. La politica de ASIGNACION se hace cumplir
-  en las capas de ESCRITURA (en halphy: VERIFICATION_TIERS de
-  src/task-store.js y el z.enum de src/mcp-server.js). Regla general: un
-  validador que corre en CADA escritura no puede usarse para expresar una
-  politica sobre valores nuevos, porque revalida el objeto completo y castiga
-  retroactivamente a todo registro preexistente. Lock de regresion
-  imprescindible: mutar un registro preexistente que lleva el valor retirado. El
-  diseno necesita ademas un drift-guard que falle en AMBAS direcciones — si se
-  re-narrowea el schema de datos, y si un valor retirado reaparece en la capa de
-  asignacion.
+  en las capas de ESCRITURA (en halphy: VERIFICATION_TIERS de src/task-store.js
+  y el z.enum de src/mcp-server.js). Regla general: un validador que corre en
+  CADA escritura no puede usarse para expresar una politica sobre valores
+  nuevos, porque revalida el objeto completo y castiga retroactivamente a todo
+  registro preexistente. Lock de regresion imprescindible: mutar un registro
+  preexistente que lleva el valor retirado. El diseno necesita ademas un
+  drift-guard que falle en AMBAS direcciones — si se re-narrowea el schema de
+  datos, y si un valor retirado reaparece en la capa de asignacion.
 tags:
   - schema
   - ajv
