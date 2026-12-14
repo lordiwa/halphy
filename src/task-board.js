@@ -153,6 +153,7 @@ function buildHtml() {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Halphy Task Board</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2222.00%2012.25%20186%20186%22%20width%3D%2232%22%20height%3D%2232%22%20role%3D%22img%22%20aria-label%3D%22Halphy%22%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%22112%22%20r%3D%2258%22%20fill%3D%22%232B2840%22%2F%3E%3Cpath%20d%3D%22M128%2092C152%2086%20184%2094%20206%20118C182%20113%20156%20112%20132%20114Z%22%20fill%3D%22%233A3650%22%2F%3E%3Cpath%20d%3D%22M132%20114C156%20112%20182%20113%20199%20117C180%20128%20152%20131%20133%20126Z%22%20fill%3D%22%235C5878%22%2F%3E%3Ccircle%20cx%3D%22108%22%20cy%3D%22104%22%20r%3D%2217%22%20fill%3D%22%231E1B2E%22%2F%3E%3Ccircle%20cx%3D%22108%22%20cy%3D%22104%22%20r%3D%229.5%22%20fill%3D%22%237BD3C4%22%2F%3E%3Ccircle%20cx%3D%22111%22%20cy%3D%22101%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M30%2084C30%2026%20142%2026%20142%2084Z%22%20fill%3D%22%23FFC93C%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2278%22%20width%3D%22150%22%20height%3D%2213%22%20rx%3D%226.5%22%20fill%3D%22%23FFC93C%22%2F%3E%3C%2Fsvg%3E">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -200,6 +201,11 @@ function buildHtml() {
     background: var(--surface);
     flex-shrink: 0;
     height: 48px;
+  }
+
+  .app-header .brand-mark {
+    flex: none;
+    display: block;
   }
 
   .app-header h1 {
@@ -623,6 +629,7 @@ function buildHtml() {
   Header bar
   ======================================================================== -->
 <header class="app-header">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="15.00 5.25 200 200" width="26" height="26" aria-hidden="true" class="brand-mark"><circle cx="88" cy="112" r="58" fill="#5B60E0"/><path d="M128 92C152 86 184 94 206 118C182 113 156 112 132 114Z" fill="#D6D3E6"/><path d="M132 114C156 112 182 113 199 117C180 128 152 131 133 126Z" fill="#9A96B5"/><circle cx="108" cy="104" r="17" fill="#1E1B2E"/><circle cx="108" cy="104" r="9.5" fill="#7BD3C4"/><circle cx="111" cy="101" r="3" fill="#fff"/><path d="M30 84C30 26 142 26 142 84Z" fill="#FFC93C"/><rect x="24" y="78" width="150" height="13" rx="6.5" fill="#FFC93C"/></svg>
   <h1>Halphy Task Board</h1>
   <span class="tagline">halphy · agentic development framework</span>
   <a href="/graph" class="header-link">Knowledge graph</a>
