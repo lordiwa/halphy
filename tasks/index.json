@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T23:05:43.198Z",
+  "generated_at": "2026-12-15T01:05:07.437Z",
   "tasks": [
     {
       "key": "TASK-001",
@@ -1648,7 +1648,7 @@
     {
       "key": "TASK-280",
       "title": "Scrubber follow-ups from TASK-279: credential followed by a non-token character (JSON, HTML, punctuation) and adjacent Bearer shapes still leak",
-      "status": "in_progress",
+      "status": "done",
       "priority": "high"
     }
   ]
