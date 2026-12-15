@@ -2118,6 +2118,12 @@
       "type": "task",
       "ref": "tasks/TASK-279.json",
       "label": "Scrubber follow-ups from TASK-278: leftover Bearer/Authorization leaks, nested-quote kv blind spot, bcCache retention, CU18 timing flake"
+    },
+    {
+      "id": "task-280",
+      "type": "task",
+      "ref": "tasks/TASK-280.json",
+      "label": "Scrubber follow-ups from TASK-279: credential followed by a non-token character (JSON, HTML, punctuation) and adjacent Bearer shapes still leak"
     }
   ],
   "edges": [
