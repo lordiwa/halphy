@@ -842,6 +842,8 @@ var TAIL_HS_RE = /[^\S\r\n]+/y;
 var TAIL_WORD_RE = /[A-Za-z0-9\-._~+/]{1,65}/y;
 var TAIL_ISWAS_RE = /(?:is|was)(?![A-Za-z0-9+/_.~=-])/iy;
 var TAIL_VALUE_RE = /[\\"'`(\[<*“‘]{0,2}([A-Za-z0-9+/_.~-]+=*)/y;
+var TAIL_STOP = new Uint8Array(65536);
+for (let c = 0; c < 65536; c++) if (/\s/.test(String.fromCharCode(c)) || c === 34 || c === 39 || c === 96) TAIL_STOP[c] = 1;
 function tailGap(text, p) {
   TAIL_NL_RE.lastIndex = p;
   let m = TAIL_NL_RE.exec(text);
@@ -889,7 +891,8 @@ function bearerTailRanges(text) {
     const vs = p + v[0].length - v[1].length;
     let ve = p + v[0].length;
     if (!randomLike(text, vs, ve)) continue;
-    while (ve > vs && text[ve - 1] === ".") ve--;
+    while (ve < text.length && TAIL_STOP[text.charCodeAt(ve)] !== 1 && !(text[ve] === "\\" && (text[ve + 1] === "n" || text[ve + 1] === "r"))) ve++;
+    while (ve > vs && ".,;:".includes(text[ve - 1])) ve--;
     out.push([nl ? vs : h.index, ve, "bearer_token"]);
   }
   return out;

@@ -1550,7 +1550,9 @@ describe('TASK-275 — scrubSecrets: secret-by-key forms', () => {
   it('CU18: adversarial input scrubs in <= 300 ms', () => {
     // R4-H3: a header with thousands of secret-named columns followed by thousands of short rows (cost was columns x rows)
     const wide = (size) => '| password '.repeat(Math.floor(size / 20)) + '|\n|-|\n' + '|\n'.repeat(Math.floor(size / 4));
-    const t280Units = ['{"msg":"Bearer token is abc123def456ghi789"}', 'Bearer token\\nabc123def456ghi789\\', 'Bearer token is: abc123def456ghi789</b>', 'Bearer mytoken was abc123def456ghi789!', 'Authorization: Bearer\r\nabc123def456ghi789#', 'Bearer token\rabc123def456ghi789}', 'Bearer token\n\nabc123def456ghi789|', 'Bearer\nBearer\n\n', 'Bearer a Bearer is Bearer was: ', 'BearerBearerBearer'];
+    const t280Units = ['{"msg":"Bearer token is abc123def456ghi789"}', 'Bearer token\\nabc123def456ghi789\\', 'Bearer token is: abc123def456ghi789</b>', 'Bearer mytoken was abc123def456ghi789!', 'Authorization: Bearer\r\nabc123def456ghi789#', 'Bearer token\rabc123def456ghi789}', 'Bearer token\n\nabc123def456ghi789|', 'Bearer\nBearer\n\n', 'Bearer a Bearer is Bearer was: ', 'BearerBearerBearer',
+      // CU12: a mask that runs to the end of a long word (no whitespace), and many short ones
+      'Bearer token is abc123def456ghi789' + '!x'.repeat(40000) + ' ', 'Bearer token is abc123def456ghi789!extra987zyx ', 'Bearer token is "abc123def456ghi789!rest456" '];
     const inputs = [
       'password:'.repeat(20000), 'password: |\n' + '  block line\n'.repeat(20000), 'export API_TOKEN=a\\\n' + '  more\\\n'.repeat(20000),
       '\\'.repeat(200000), 'password:\n' + '# c\n'.repeat(20000), '<a key="PASSWORD" '.repeat(10000), '| PASSWORD | x |\n'.repeat(10000),
@@ -1708,6 +1710,13 @@ describe('TASK-280 — scrubSecrets Bearer credentials followed by a non-token c
     for (const h of heads) for (const t of tails) {
       const text = h + V + t;
       expect(scrubSecrets(text), JSON.stringify(text)).not.toMatch(/abc123|def456|ghi789/);
+    }
+    // CU12: a credential that itself holds a non-token character is masked to the end of its word; the text after the whitespace / quote stays
+    for (const [t, kept] of [[`Bearer token is ${V}!extra987zyx`, ''], [`Bearer token is ${V}%2Bmore123456`, ''], [`Bearer token is "${V}!rest456"`, '"'], [`Bearer token is ${V}!rest456 and more`, ' and more'],
+      [`{"msg":"Bearer mytoken ${V}","code":401}`, ',"code":401}'], [`{"msg":"Bearer token\\n${V}"}`, '"}']]) {
+      const out = scrubSecrets(t);
+      expect(out, t).not.toMatch(/abc123|def456|ghi789|extra987|2Bmore|rest456/);
+      expect(out.endsWith(kept), t).toBe(true);
     }
     for (const t of [`{"msg":"Bearer token is ${V}"}`, `{"msg":"Bearer mytoken ${V}","code":401}`, `{'error':'Authorization: Bearer invalid ${V}'}`, `{"msg":"Bearer token\\n${V}"}`]) {
       expect(scrubSecrets(t), t).not.toMatch(/abc123|def456|ghi789/);

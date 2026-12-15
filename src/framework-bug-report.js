@@ -802,6 +802,8 @@ const TAIL_HS_RE = /[^\S\r\n]+/y;
 const TAIL_WORD_RE = /[A-Za-z0-9\-._~+/]{1,65}/y;
 const TAIL_ISWAS_RE = /(?:is|was)(?![A-Za-z0-9+/_.~=-])/iy;
 const TAIL_VALUE_RE = /[\\"'`(\[<*“‘]{0,2}([A-Za-z0-9+/_.~-]+=*)/y;
+const TAIL_STOP = new Uint8Array(65536);   // whitespace (any code unit) and the quote characters end the word of CU12
+for (let c = 0; c < 65536; c++) if (/\s/.test(String.fromCharCode(c)) || c === 34 || c === 39 || c === 96) TAIL_STOP[c] = 1;
 function tailGap(text, p) {   // [end, crossedABreak] | null
   TAIL_NL_RE.lastIndex = p; let m = TAIL_NL_RE.exec(text);
   if (m) return [p + m[0].length, true];
@@ -843,7 +845,9 @@ function bearerTailRanges(text) {
     const vs = p + v[0].length - v[1].length;
     let ve = p + v[0].length;
     if (!randomLike(text, vs, ve)) continue;
-    while (ve > vs && text[ve - 1] === '.') ve--;
+    // TASK-280 CU12: once the run looks like a credential the mask goes on to the end of the word (next whitespace, quote, or a literal \n / \r escape): a credential holding a non-token character is not left half readable
+    while (ve < text.length && TAIL_STOP[text.charCodeAt(ve)] !== 1 && !(text[ve] === '\\' && (text[ve + 1] === 'n' || text[ve + 1] === 'r'))) ve++;
+    while (ve > vs && '.,;:'.includes(text[ve - 1])) ve--;
     out.push([nl ? vs : h.index, ve, 'bearer_token']);
   }
   return out;
